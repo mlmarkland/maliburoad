@@ -15,7 +15,9 @@ class Settings(BaseSettings):
     cors_origins: str = (
         "https://www.montgomerymarkland.com;"
         "https://montgomerymarkland.com;"
-        "http://localhost:3000"
+        "https://ops.montgomerymarkland.com;"
+        "http://localhost:3000;"
+        "http://localhost:3001"
     )
     use_dynamodb: bool = False
     validate_source_assets: bool = False

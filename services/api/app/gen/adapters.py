@@ -41,7 +41,7 @@ def _load_gen_settings() -> dict[str, Any]:
     if not settings.creative_source_bucket:
         return {}
     try:
-        client = _secrets_client()
+        client = _s3_client()
         response = client.get_object(
             Bucket=settings.creative_source_bucket,
             Key=GEN_SETTINGS_S3_KEY,
@@ -87,6 +87,12 @@ def _secrets_client():
     return boto3.client("secretsmanager", region_name=settings.aws_region)
 
 
+def _s3_client():
+    import boto3
+
+    return boto3.client("s3", region_name=settings.aws_region)
+
+
 def secret_configured(adapter_id: str) -> bool:
     if adapter_id in _MEMORY_KEYS and _MEMORY_KEYS[adapter_id]:
         return True
@@ -115,7 +121,7 @@ def list_integrations() -> dict[str, Any]:
             }
         )
     return {
-        "gen_mode": caps.get("gen_mode", "stub"),
+        "gen_mode": gen_mode(),
         "fallback_chain": caps.get("fallback_chain", []),
         "adapters": adapters,
     }
@@ -166,7 +172,7 @@ def save_gen_settings(*, gen_mode_value: str) -> dict[str, Any]:
     body = json.dumps(payload, indent=2) + "\n"
 
     if settings.creative_source_bucket:
-        client = _secrets_client()
+        client = _s3_client()
         client.put_object(
             Bucket=settings.creative_source_bucket,
             Key=GEN_SETTINGS_S3_KEY,

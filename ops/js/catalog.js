@@ -29,11 +29,33 @@
     setTimeout(() => { el.style.display = "none"; }, 4000);
   }
 
+  function apiMisconfiguredMessage() {
+    if (!API) return "Ops API URL is missing — set apiBase in js/config.js.";
+    if (/localhost|127\.0\.0\.1/.test(API)) {
+      return `Ops is pointing at ${API} — rebuild with MALIBUROAD_API_URL=https://api.montgomerymarkland.com and redeploy ops.`;
+    }
+    return "";
+  }
+
   async function api(path, options = {}) {
-    const res = await fetch(`${API}${path}`, {
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-      ...options,
-    });
+    const misconfigured = apiMisconfiguredMessage();
+    if (misconfigured) throw new Error(misconfigured);
+
+    let res;
+    try {
+      res = await fetch(`${API}${path}`, {
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options,
+      });
+    } catch (error) {
+      const msg = error?.message || "";
+      if (msg === "Failed to fetch") {
+        throw new Error(
+          `Could not reach ${API} (network or CORS). Confirm API allows https://ops.montgomerymarkland.com in CORS_ORIGINS.`
+        );
+      }
+      throw error;
+    }
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || `Request failed (${res.status})`);

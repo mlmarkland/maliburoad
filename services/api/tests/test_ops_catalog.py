@@ -62,6 +62,24 @@ def test_ops_integrations_list():
     assert "grok_imagine" in [a["id"] for a in data["adapters"]]
 
 
+@patch("app.gen.adapters._s3_client")
+def test_ops_put_gen_settings_persists_to_s3(mock_s3_factory):
+    mock_s3 = mock_s3_factory.return_value
+    with patch.object(
+        __import__("app.config", fromlist=["settings"]).settings,
+        "creative_source_bucket",
+        "maliburoad-creatives-source-test",
+    ):
+        response = client.put("/ops/integrations/settings", json={"gen_mode": "live"})
+    assert response.status_code == 200
+    assert response.json()["gen_mode"] == "live"
+    mock_s3.put_object.assert_called_once()
+    put_kwargs = mock_s3.put_object.call_args.kwargs
+    assert put_kwargs["Bucket"] == "maliburoad-creatives-source-test"
+    assert put_kwargs["Key"] == "fan/gen/settings.json"
+    assert b'"gen_mode": "live"' in put_kwargs["Body"]
+
+
 @patch("app.gen.adapters.save_integration_key", return_value={"id": "runway", "configured": True})
 def test_ops_put_integration(mock_save):
     response = client.put(

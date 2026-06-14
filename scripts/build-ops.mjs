@@ -7,7 +7,8 @@ const root = join(__dirname, "..");
 const opsSrc = join(root, "ops");
 const opsDist = join(root, "ops", "dist");
 
-const apiBase = process.env.MALIBUROAD_API_URL || "http://localhost:8000";
+const apiBase =
+  process.env.MALIBUROAD_API_URL || "https://api.montgomerymarkland.com";
 const opsUrl = process.env.MALIBUROAD_OPS_URL || "https://ops.montgomerymarkland.com";
 
 rmSync(opsDist, { recursive: true, force: true });
