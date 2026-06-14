@@ -945,11 +945,11 @@
   }
 
   function friendlyFetchError(error, responseDetail) {
-    if (responseDetail) return responseDetail;
     const msg = error?.message || "";
-    if (msg === "Failed to fetch") {
-      return "Could not reach the API (network or CORS). If you created several jobs recently, wait an hour — limit is 5 per hour.";
+    if (msg === "Failed to fetch" || responseDetail === "Failed to fetch") {
+      return "Could not reach the API (network, CORS, or the request timed out while generating). Try again — the job may still complete if you refresh. Rate limit is 50 jobs per hour.";
     }
+    if (responseDetail && responseDetail !== "Failed to fetch") return responseDetail;
     return msg || "Request failed.";
   }
 

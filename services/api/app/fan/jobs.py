@@ -373,7 +373,8 @@ def enqueue_fan_job(
         "utm_campaign": body.utm_campaign,
     }
     _save(item)
-    item = _maybe_process(item)
+    # Return immediately — studio polls GET /fan/jobs/{id} which runs _maybe_process.
+    # Avoids API Gateway timeouts on slow S3 + image/gen work during POST.
     return _to_out(item)
 
 

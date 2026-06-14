@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from app.config import settings
 from app.main import app
+from tests.conftest import finish_fan_job
 
 client = TestClient(app)
 
@@ -215,8 +216,7 @@ def test_fan_job_scene_short_video(mock_presign, mock_put, mock_load, mock_ff, m
                 "audio_mode": "retain_if_supported",
             },
         )
-        assert created.status_code == 200
-        data = created.json()
+        data = finish_fan_job(client, created)
         assert data["status"] == "complete"
         assert data["output_mode"] == "short_video"
         assert data["preview_url"]
@@ -348,8 +348,7 @@ def test_fan_job_short_video_mezzanine_extract(mock_extract, mock_presign, mock_
                 "audio_mode": "retain_if_supported",
             },
         )
-        assert created.status_code == 200
-        data = created.json()
+        data = finish_fan_job(client, created)
         assert data["status"] == "complete"
         assert data["output_mode"] == "short_video"
         assert data["preview_url"]
@@ -409,8 +408,11 @@ def test_gen_webhook_completes_job(
                 )
                 assert created.status_code == 200
                 job_id = created.json()["fan_job_id"]
-                assert created.json()["status"] == "queued_external"
-                assert created.json()["gen_adapter"] == "luma"
+                assert created.json()["status"] == "queued"
+                queued = client.get(f"/fan/jobs/{job_id}")
+                assert queued.status_code == 200
+                assert queued.json()["status"] == "queued_external"
+                assert queued.json()["gen_adapter"] == "luma"
 
                 webhook = client.post(
                     "/gen/webhook/luma?fan_job_id=" + job_id,
@@ -468,8 +470,7 @@ def test_fan_job_film_long_remix(mock_load, mock_put, mock_presign, mock_count):
             },
             headers={"X-Decoder": "1"},
         )
-        assert created.status_code == 200
-        data = created.json()
+        data = finish_fan_job(client, created)
         assert data["status"] == "complete"
         assert data["gen_adapter"]
 

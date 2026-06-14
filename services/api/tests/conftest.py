@@ -2,6 +2,24 @@ import pytest
 from pathlib import Path
 
 
+def finish_fan_job(client, created, *, max_polls: int = 30):
+    """POST returns queued; processing happens on GET poll."""
+    from app.fan.jobs import FanJobStatus
+
+    assert created.status_code == 200
+    data = created.json()
+    job_id = data["fan_job_id"]
+    pending = {FanJobStatus.QUEUED.value, FanJobStatus.RUNNING.value}
+    if data["status"] in pending:
+        for _ in range(max_polls):
+            fetched = client.get(f"/fan/jobs/{job_id}")
+            assert fetched.status_code == 200
+            data = fetched.json()
+            if data["status"] not in pending:
+                break
+    return data
+
+
 @pytest.fixture(autouse=True)
 def force_gen_stub_mode(monkeypatch):
     monkeypatch.delenv("MALIBUROAD_GEN_MODE", raising=False)

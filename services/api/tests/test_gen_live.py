@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.config import settings
 from app.main import app
+from tests.conftest import finish_fan_job
 
 client = TestClient(app)
 
@@ -41,7 +42,8 @@ def test_long_remix_live_queues_luma(
             },
         )
     assert response.status_code == 200
-    data = response.json()
+    assert response.json()["status"] == "queued"
+    data = finish_fan_job(client, response)
     assert data["status"] == "queued_external"
     assert data["external_job_id"] == "luma-gen-123"
     assert data["gen_adapter"] == "luma"
