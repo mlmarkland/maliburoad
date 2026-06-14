@@ -34,9 +34,12 @@ variable "canonical_domain" {
   default = "montgomerymarkland.com"
 }
 
-# Resources created by deploy-aws.ps1 in Phase 0:
+# Resources created by deploy-aws.ps1 in Phase 0/PR-1:
 # - maliburoad-events (DynamoDB)
+# - maliburoad-creative-jobs (DynamoDB) — see creatives.tf
 # - maliburoad-hub-static-{account} (S3)
+# - maliburoad-creatives-source-{account} (S3) — see creatives.tf
+# - maliburoad-creatives-derived-{account} (S3) — see creatives.tf
 # - maliburoad-api (Lambda)
 # - maliburoad-http-api (API Gateway)
 # - maliburoad-lambda-role (IAM)

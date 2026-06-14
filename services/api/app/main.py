@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.creative.jobs import CreativeJobIn, CreativeJobOut, enqueue_job, get_job, list_jobs
+from app.creative.upload import get_presigned_upload_url
 from app.events import list_events, log_event
 from app.place.channels import PRIVATE_CHANNELS, SOCIAL_CHANNELS, all_channels
 from app.place.hitl import PlacementBundleIn, PlacementBundleOut, approve_and_push, create_bundle, get_bundle, reject_bundle
@@ -100,9 +101,30 @@ def recent_events(limit: int = Query(50, ge=1, le=200)):
 # --- Creative plane (GenAI transform stubs) ---
 
 
+class UploadUrlOut(BaseModel):
+    upload_url: str
+    key: str
+    bucket: str
+    expires_in: int
+
+
+@app.get("/creative/upload-url", response_model=UploadUrlOut)
+def creative_upload_url(
+    key: str = Query(..., min_length=1, max_length=1024),
+    content_type: str | None = Query(None),
+):
+    try:
+        return get_presigned_upload_url(key=key, content_type=content_type)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/creative/jobs", response_model=CreativeJobOut)
 def create_creative_job(body: CreativeJobIn):
-    return enqueue_job(body)
+    try:
+        return enqueue_job(body)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/creative/jobs")

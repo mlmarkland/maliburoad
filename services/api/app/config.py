@@ -7,9 +7,13 @@ class Settings(BaseSettings):
     canonical_url: str = "https://montgomerymarkland.com"
     aws_region: str = "us-east-1"
     events_table: str = "maliburoad-events"
+    creative_jobs_table: str = "maliburoad-creative-jobs"
+    creative_source_bucket: str = ""
+    creative_derived_bucket: str = ""
     platforms_path: str = "platforms.json"
     cors_origins: str = "*"
     use_dynamodb: bool = False
+    validate_source_assets: bool = False
 
 
 settings = Settings()

@@ -6,7 +6,10 @@ $Region = "us-east-1"
 $Account = (aws sts get-caller-identity --query Account --output text).Trim()
 $Prefix = "maliburoad"
 $HubBucket = "$Prefix-hub-static-$Account"
+$SourceBucket = "$Prefix-creatives-source-$Account"
+$DerivedBucket = "$Prefix-creatives-derived-$Account"
 $EventsTable = "$Prefix-events"
+$CreativeJobsTable = "$Prefix-creative-jobs"
 $LambdaName = "$Prefix-api"
 $ApiName = "$Prefix-http-api"
 $RoleName = "$Prefix-lambda-role"
@@ -27,6 +30,19 @@ if (-not $TableExists) {
     aws dynamodb wait table-exists --table-name $EventsTable --region $Region
 }
 
+$CreativeTableExists = aws dynamodb describe-table --table-name $CreativeJobsTable --region $Region 2>$null
+if (-not $CreativeTableExists) {
+    Write-Host "Creating DynamoDB table $CreativeJobsTable..."
+    aws dynamodb create-table `
+        --table-name $CreativeJobsTable `
+        --attribute-definitions AttributeName=job_id,AttributeType=S `
+        --key-schema AttributeName=job_id,KeyType=HASH `
+        --billing-mode PAY_PER_REQUEST `
+        --tags Key=Project,Value=maliburoad `
+        --region $Region | Out-Null
+    aws dynamodb wait table-exists --table-name $CreativeJobsTable --region $Region
+}
+
 # --- IAM role for Lambda ---
 $TrustPolicy = '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
 $RoleExists = aws iam get-role --role-name $RoleName 2>$null
@@ -34,19 +50,36 @@ if (-not $RoleExists) {
     Write-Host "Creating IAM role $RoleName..."
     aws iam create-role --role-name $RoleName --assume-role-policy-document $TrustPolicy --tags Key=Project,Value=maliburoad | Out-Null
     aws iam attach-role-policy --role-name $RoleName --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
-    $InlinePolicy = @"
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Action": ["dynamodb:PutItem", "dynamodb:Scan", "dynamodb:GetItem"],
-    "Resource": "arn:aws:dynamodb:${Region}:${Account}:table/${EventsTable}"
-  }]
-}
-"@
-    aws iam put-role-policy --role-name $RoleName --policy-name "${Prefix}-dynamodb" --policy-document $InlinePolicy
     Start-Sleep -Seconds 10
 }
+
+$InlinePolicy = @"
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["dynamodb:PutItem", "dynamodb:Scan", "dynamodb:GetItem"],
+      "Resource": [
+        "arn:aws:dynamodb:${Region}:${Account}:table/${EventsTable}",
+        "arn:aws:dynamodb:${Region}:${Account}:table/${CreativeJobsTable}"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:HeadObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:::${SourceBucket}",
+        "arn:aws:s3:::${SourceBucket}/*",
+        "arn:aws:s3:::${DerivedBucket}",
+        "arn:aws:s3:::${DerivedBucket}/*"
+      ]
+    }
+  ]
+}
+"@
+aws iam put-role-policy --role-name $RoleName --policy-name "${Prefix}-data-access" --policy-document $InlinePolicy
+
 $RoleArn = (aws iam get-role --role-name $RoleName --query Role.Arn --output text).Trim()
 
 # --- Package Lambda ---
@@ -72,7 +105,7 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 # --- Lambda function ---
 $LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
-$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CANONICAL_URL=https://montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,VALIDATE_SOURCE_ASSETS=true,CANONICAL_URL=https://montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
 if (-not $LambdaExists) {
     Write-Host "Creating Lambda $LambdaName..."
     aws lambda create-function `
@@ -115,6 +148,24 @@ if ($CustomApiCheck) {
     Write-Host "API URL: $ApiUrl"
 }
 
+function Ensure-PrivateBucket {
+    param([string]$BucketName)
+    $Exists = aws s3api head-bucket --bucket $BucketName 2>$null
+    if (-not $Exists) {
+        Write-Host "Creating private S3 bucket $BucketName..."
+        if ($Region -eq "us-east-1") {
+            aws s3api create-bucket --bucket $BucketName --region $Region | Out-Null
+        } else {
+            aws s3api create-bucket --bucket $BucketName --region $Region --create-bucket-configuration LocationConstraint=$Region | Out-Null
+        }
+        aws s3api put-bucket-tagging --bucket $BucketName --tagging "TagSet=[{Key=Project,Value=maliburoad}]"
+    }
+    aws s3api put-public-access-block --bucket $BucketName --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+}
+
+Ensure-PrivateBucket -BucketName $SourceBucket
+Ensure-PrivateBucket -BucketName $DerivedBucket
+
 # --- Build & deploy hub to S3 ---
 $env:MALIBUROAD_API_URL = $ApiUrl
 $env:MALIBUROAD_CANONICAL_URL = "https://montgomerymarkland.com"
@@ -156,7 +207,7 @@ $HubUrl = "http://${HubBucket}.s3-website-${Region}.amazonaws.com"
 # --- Write deploy status ---
 $Status = @{
     project = "maliburoad"
-    version = "0.2.0-phase0"
+    version = "0.5.0-pr1-creative-plane"
     updatedAt = (Get-Date -Format "yyyy-MM-dd")
     phase = "phase0"
     canonicalDomain = "montgomerymarkland.com"
@@ -165,9 +216,12 @@ $Status = @{
     apiUrl = $ApiUrl
     hubBucket = $HubBucket
     eventsTable = $EventsTable
+    creativeJobsTable = $CreativeJobsTable
+    creativesSourceBucket = $SourceBucket
+    creativesDerivedBucket = $DerivedBucket
     awsAccount = $Account
     awsRegion = $Region
-    nextStep = "register-domain-wire-dns"
+    nextStep = "pr2-ops-command-center"
 } | ConvertTo-Json -Depth 3
 
 $Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json") -Encoding utf8
