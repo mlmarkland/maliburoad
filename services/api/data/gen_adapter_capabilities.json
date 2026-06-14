@@ -1,6 +1,6 @@
 {
   "gen_mode": "stub",
-  "fallback_chain": ["luma", "runway", "grok_imagine"],
+  "fallback_chain": ["grok_imagine"],
   "adapters": {
     "grok_imagine": {
       "label": "Grok Imagine",

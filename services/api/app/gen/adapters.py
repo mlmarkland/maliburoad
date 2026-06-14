@@ -66,19 +66,46 @@ def audio_retain_supported(adapter_id: str) -> bool:
     return retain is True or retain == "partial"
 
 
+def _parse_secret_string(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    cleaned = raw.strip()
+    if cleaned.startswith("{"):
+        try:
+            data = json.loads(cleaned)
+            if isinstance(data, dict):
+                for key in ("api_key", "XAI_API_KEY", "xai_api_key", "key", "token"):
+                    value = data.get(key)
+                    if value:
+                        return str(value).strip()
+        except json.JSONDecodeError:
+            pass
+    return cleaned or None
+
+
+def _secret_ids(adapter_id: str) -> tuple[str, ...]:
+    if adapter_id == "grok_imagine":
+        return ("maliburoad-imagine", f"maliburoad/gen/{adapter_id}_api_key")
+    return (f"maliburoad/gen/{adapter_id}_api_key",)
+
+
 def get_api_key(adapter_id: str) -> str | None:
     if adapter_id in _MEMORY_KEYS and _MEMORY_KEYS[adapter_id]:
         return _MEMORY_KEYS[adapter_id]
-    try:
-        client = _secrets_client()
-        response = client.get_secret_value(SecretId=_secret_name(adapter_id))
-        return response.get("SecretString")
-    except Exception:
-        return None
+    client = _secrets_client()
+    for secret_id in _secret_ids(adapter_id):
+        try:
+            response = client.get_secret_value(SecretId=secret_id)
+            parsed = _parse_secret_string(response.get("SecretString"))
+            if parsed:
+                return parsed
+        except Exception:
+            continue
+    return None
 
 
 def _secret_name(adapter_id: str) -> str:
-    return f"maliburoad/gen/{adapter_id}_api_key"
+    return _secret_ids(adapter_id)[0]
 
 
 def _secrets_client():
@@ -96,12 +123,16 @@ def _s3_client():
 def secret_configured(adapter_id: str) -> bool:
     if adapter_id in _MEMORY_KEYS and _MEMORY_KEYS[adapter_id]:
         return True
-    try:
-        client = _secrets_client()
-        client.describe_secret(SecretId=_secret_name(adapter_id))
+    if get_api_key(adapter_id):
         return True
-    except Exception:
-        return False
+    client = _secrets_client()
+    for secret_id in _secret_ids(adapter_id):
+        try:
+            client.describe_secret(SecretId=secret_id)
+            return True
+        except Exception:
+            continue
+    return False
 
 
 def list_integrations() -> dict[str, Any]:

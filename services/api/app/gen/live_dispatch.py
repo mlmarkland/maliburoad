@@ -8,6 +8,7 @@ from app.fan.jobs import FanJobStatus, _save
 from app.fan.worker import presigned_preview_url
 from app.gen.adapters import ADAPTER_IDS
 from app.gen.clients.common import resolve_image_url
+from app.gen.clients.grok_imagine import fetch_grok_video, submit_grok_imagine_job
 from app.gen.clients.luma import fetch_luma_generation, submit_luma_job
 from app.gen.clients.runway import fetch_runway_task, submit_runway_job
 from app.gen.webhooks import complete_from_remote_url
@@ -46,6 +47,8 @@ def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, An
     live_payload = prepare_live_payload(item, payload)
     fan_job_id = item["fan_job_id"]
 
+    if adapter_id == "grok_imagine":
+        return submit_grok_imagine_job(fan_job_id=fan_job_id, payload=live_payload)
     if adapter_id == "luma":
         return submit_luma_job(fan_job_id=fan_job_id, payload=live_payload)
     if adapter_id == "runway":
@@ -56,7 +59,7 @@ def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, An
         return submit_runway_job(fan_job_id=fan_job_id, payload=live_payload)
 
     raise ValueError(
-        f"Live dispatch is not implemented for {adapter_id} — configure Luma or Runway API keys"
+        f"Live dispatch is not implemented for {adapter_id} — configure Grok Imagine (maliburoad-imagine secret)"
     )
 
 
@@ -70,13 +73,40 @@ def maybe_poll_external_job(item: dict[str, Any]) -> dict[str, Any]:
         return item
 
     try:
-        if adapter_id == "luma":
+        if adapter_id == "grok_imagine":
+            item = _poll_grok_imagine(item, external_id)
+        elif adapter_id == "luma":
             item = _poll_luma(item, external_id)
         elif adapter_id == "runway":
             item = _poll_runway(item, external_id)
     except Exception as exc:
         item["message"] = f"Polling {adapter_id}: {exc}"
         _save(item)
+    return item
+
+
+def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
+    data = fetch_grok_video(request_id)
+    status = (data.get("status") or "").lower()
+    if status == "pending":
+        return item
+    if status in {"failed", "expired"}:
+        err = data.get("error") or {}
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = err.get("message") or f"Grok Imagine generation {status}"
+        _save(item)
+        return item
+    if status == "done":
+        video = data.get("video") or {}
+        video_url = video.get("url")
+        if video_url:
+            return complete_from_remote_url(
+                item,
+                video_url,
+                content_type="video/mp4",
+                ext="mp4",
+                output_type="video",
+            )
     return item
 
 

@@ -131,7 +131,10 @@ $InlinePolicy = @"
         "secretsmanager:DeleteSecret",
         "secretsmanager:TagResource"
       ],
-      "Resource": "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}/gen/*"
+      "Resource": [
+        "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}/gen/*",
+        "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}-imagine*"
+      ]
     }
   ]
 }

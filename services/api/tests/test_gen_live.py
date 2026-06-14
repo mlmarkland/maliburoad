@@ -102,6 +102,70 @@ def test_submit_luma_modify_video(mock_key):
     assert "callback_url" in body
 
 
+@patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
+def test_submit_grok_imagine_image_to_video(mock_key):
+    from app.gen.clients.grok_imagine import submit_grok_imagine_job
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"request_id": "xai-vid-req-1"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.grok_imagine.httpx.Client", return_value=mock_client):
+        job_id = submit_grok_imagine_job(
+            fan_job_id="fan-1",
+            payload={
+                "output_mode": "animated",
+                "input_image_url": "https://example.com/still.png",
+                "user_text": "psychedelic neon pulse",
+                "aspect": "9:16",
+            },
+        )
+
+    assert job_id == "xai-vid-req-1"
+    body = mock_client.post.call_args.kwargs["json"]
+    assert body["model"] == "grok-imagine-video"
+    assert body["image"]["url"] == "https://example.com/still.png"
+
+
+@patch("app.gen.live_dispatch.submit_live_job", return_value="xai-vid-req-99")
+@patch("app.gen.router.gen_mode", return_value="live")
+@patch("app.gen.adapters.gen_mode", return_value="live")
+@patch("app.gen.router.secret_configured", return_value=True)
+@patch("app.gen.adapters.secret_configured", return_value=True)
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_animated_live_queues_grok(
+    mock_count, mock_adapters_secret, mock_router_secret, mock_adapters_mode, mock_router_mode, mock_submit
+):
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"), patch.object(
+        settings, "creative_source_bucket", "maliburoad-creatives-source-test"
+    ), patch(
+        "app.gen.clients.common.presign_creative_source",
+        return_value="https://example.com/source.png",
+    ):
+        response = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "still",
+                "asset_id": "313f4e9a-6e2d-44d6-a1e3-7b547d2223d2",
+                "template_id": "poster_style",
+                "style_id": "neo_noir",
+                "aspect": "9:16",
+                "output_mode": "animated",
+                "gen_adapter": "grok_imagine",
+            },
+        )
+    assert response.status_code == 200
+    assert response.json()["status"] == "queued"
+    data = finish_fan_job(client, response)
+    assert data["status"] == "queued_external"
+    assert data["gen_adapter"] == "grok_imagine"
+    mock_submit.assert_called_once()
+
+
 @patch("app.gen.clients.runway.get_api_key", return_value="test-runway-key")
 def test_poll_runway_completes(mock_key):
     from app.gen.live_dispatch import _poll_runway

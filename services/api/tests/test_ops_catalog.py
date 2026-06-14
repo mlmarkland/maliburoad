@@ -54,6 +54,14 @@ def test_ops_patch_scene_metadata(mock_publish):
     mock_publish.assert_called_once()
 
 
+def test_grok_imagine_uses_maliburoad_imagine_secret():
+    from app.gen.adapters import _parse_secret_string, _secret_ids
+
+    assert _secret_ids("grok_imagine")[0] == "maliburoad-imagine"
+    assert _parse_secret_string('{"api_key":"xai-abc"}') == "xai-abc"
+    assert _parse_secret_string("plain-key") == "plain-key"
+
+
 def test_ops_integrations_list():
     response = client.get("/ops/integrations")
     assert response.status_code == 200
