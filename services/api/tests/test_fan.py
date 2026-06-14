@@ -163,6 +163,44 @@ def test_fan_job_custom_workflow(mock_load, mock_presign, mock_put):
         assert created.json()["workflow"] == "custom"
 
 
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=99)
+def test_fan_job_rate_limit_cors_origin(mock_count):
+    response = client.post(
+        "/fan/jobs",
+        json={"preset_id": "preset-onesheet-neo-noir-9x16"},
+        headers={"Origin": "https://www.montgomerymarkland.com"},
+    )
+    assert response.status_code == 429
+    assert response.headers.get("access-control-allow-origin") == "https://www.montgomerymarkland.com"
+
+
+@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker._load_source_bytes")
+def test_fan_job_scene_short_video(mock_load, mock_presign, mock_put):
+    mock_load.return_value = _tiny_png()
+
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        created = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "scene",
+                "asset_id": "scene-002",
+                "template_id": "scene_clip",
+                "style_id": "raw",
+                "aspect": "9:16",
+                "output_mode": "short_video",
+                "audio_mode": "retain_if_supported",
+            },
+        )
+        assert created.status_code == 200
+        data = created.json()
+        assert data["status"] == "complete"
+        assert data["output_mode"] == "short_video"
+        assert data["preview_url"]
+
+
 def test_fan_job_preset_custom_exclusive():
     response = client.post(
         "/fan/jobs",

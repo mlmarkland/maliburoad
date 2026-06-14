@@ -455,9 +455,21 @@
     els.galleryNext.disabled = galleryPage >= totalPages - 1;
   }
 
+  const SCENE_TEMPLATES = new Set(["scene_clip", "trailer_recut"]);
+  const IMAGE_TEMPLATES = new Set(["poster_style", "meme_card", "quote_card"]);
+
   function templatesForAsset(asset) {
     const allowed = new Set(asset.allowedTemplates || []);
-    return (templates.templates || []).filter((t) => !allowed.size || allowed.has(t.id));
+    return (templates.templates || []).filter((t) => {
+      if (allowed.size && !allowed.has(t.id)) return false;
+      if (asset.source_type === "scene" || customSourceType === "scene") {
+        return SCENE_TEMPLATES.has(t.id);
+      }
+      if (asset.source_type === "still" || asset.source_type === "onesheet") {
+        return IMAGE_TEMPLATES.has(t.id);
+      }
+      return true;
+    });
   }
 
   function selectCustomAsset(asset, cardEl) {
@@ -533,26 +545,56 @@
     }
   }
 
-  async function pollJob(jobId, statusEl, createBtn) {
+  function friendlyFetchError(error, responseDetail) {
+    if (responseDetail) return responseDetail;
+    const msg = error?.message || "";
+    if (msg === "Failed to fetch") {
+      return "Could not reach the API (network or CORS). If you created several jobs recently, wait an hour — limit is 5 per hour.";
+    }
+    return msg || "Request failed.";
+  }
+
+  async function pollJob(jobId, statusEl, createBtn, attempt = 0) {
     if (!API) {
       setStatus(statusEl, "API not configured — run with deploy or dev:api.");
       return;
     }
-    const response = await fetch(`${API}/fan/jobs/${jobId}`, fetchOpts());
-    const job = await response.json();
-    if (job.status === "queued" || job.status === "running") {
-      setStatus(statusEl, "Generating your creation…");
-      pollTimer = window.setTimeout(() => pollJob(jobId, statusEl, createBtn), 2000);
-      return;
-    }
-    if (job.status === "failed") {
-      setStatus(statusEl, job.message || "Generation failed.");
+    try {
+      const response = await fetch(`${API}/fan/jobs/${jobId}`, fetchOpts());
+      let job;
+      try {
+        job = await response.json();
+      } catch {
+        throw new Error(`Job status unreadable (HTTP ${response.status})`);
+      }
+      if (!response.ok) {
+        throw new Error(job.detail || `Job poll failed (HTTP ${response.status})`);
+      }
+      if (job.status === "queued" || job.status === "running") {
+        setStatus(statusEl, "Generating your creation…");
+        pollTimer = window.setTimeout(() => pollJob(jobId, statusEl, createBtn, 0), 2000);
+        return;
+      }
+      if (job.status === "failed") {
+        setStatus(statusEl, job.message || "Generation failed.");
+        createBtn.disabled = false;
+        return;
+      }
+      setStatus(statusEl, job.message || "Ready to share.");
       createBtn.disabled = false;
-      return;
+      if (job.preview_url) showPreview(job.preview_url, job);
+    } catch (error) {
+      if (attempt < 4) {
+        setStatus(statusEl, "Still working… retrying");
+        pollTimer = window.setTimeout(
+          () => pollJob(jobId, statusEl, createBtn, attempt + 1),
+          3000
+        );
+        return;
+      }
+      setStatus(statusEl, friendlyFetchError(error));
+      createBtn.disabled = false;
     }
-    setStatus(statusEl, job.message || "Ready to share.");
-    createBtn.disabled = false;
-    if (job.preview_url) showPreview(job.preview_url, job);
   }
 
   function audioModeFromCheckbox(checked) {
@@ -577,13 +619,35 @@
         credentials: "include",
         body: JSON.stringify({ ...payload, ...utmParams() }),
       });
-      const data = await response.json();
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(`Invalid API response (HTTP ${response.status})`);
+      }
       if (!response.ok) {
-        throw new Error(data.detail || "Could not start fan job");
+        const detail =
+          typeof data.detail === "string"
+            ? data.detail
+            : Array.isArray(data.detail)
+              ? data.detail.map((d) => d.msg || d).join("; ")
+              : "Could not start fan job";
+        throw new Error(detail);
+      }
+      if (data.status === "complete" && data.preview_url) {
+        setStatus(statusEl, data.message || "Ready to share.");
+        createBtn.disabled = false;
+        showPreview(data.preview_url, data);
+        return;
+      }
+      if (data.status === "failed") {
+        setStatus(statusEl, data.message || "Generation failed.");
+        createBtn.disabled = false;
+        return;
       }
       pollJob(data.fan_job_id, statusEl, createBtn);
     } catch (error) {
-      setStatus(statusEl, error.message || "Request failed.");
+      setStatus(statusEl, friendlyFetchError(error, error.message));
       createBtn.disabled = false;
     }
   }

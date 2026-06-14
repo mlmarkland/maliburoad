@@ -291,6 +291,7 @@ def enqueue_fan_job(
         "utm_campaign": body.utm_campaign,
     }
     _save(item)
+    item = _maybe_process(item)
     return _to_out(item)
 
 
