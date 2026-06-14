@@ -8,6 +8,7 @@ param(
     [string]$SourceKey = "fan/film/source/MalibuRoad_MotionPicture.mp4",
     [string]$LocalFilename = "MalibuRoad_MotionPicture.mp4",
     [switch]$SkipDriveIngest,
+    [switch]$SkipMediaConvert,
     [switch]$NoWait
 )
 
@@ -36,11 +37,16 @@ $inputObj = @{
     catalog_s3_key     = "fan/catalog.json"
     detect_threshold    = "15"
     skip_drive_ingest   = $false
+    skip_mediaconvert   = $false
 }
 if ($DriveUrl) {
     $inputObj.drive_url = $DriveUrl
 }
 if ($SkipDriveIngest) {
+    $inputObj.skip_drive_ingest = $true
+}
+if ($SkipMediaConvert) {
+    $inputObj.skip_mediaconvert = $true
     $inputObj.skip_drive_ingest = $true
 }
 
@@ -53,6 +59,9 @@ Write-Host "  State machine: $StateMachineArn"
 Write-Host "  Source: s3://$Bucket/$SourceKey"
 if ($SkipDriveIngest) {
     Write-Host "  Skipping Drive ingest (source must already exist on S3)"
+}
+if ($SkipMediaConvert) {
+    Write-Host "  Skipping MediaConvert (mezzanine HLS must already exist on S3)"
 }
 
 $execArn = (aws stepfunctions start-execution `
