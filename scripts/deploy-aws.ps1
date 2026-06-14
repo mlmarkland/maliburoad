@@ -65,7 +65,7 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 # --- Lambda function ---
 $LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
-$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CANONICAL_URL=https://maliburoad.film,PLATFORMS_PATH=platforms.json,AWS_REGION=$Region"
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CANONICAL_URL=https://maliburoad.film,PLATFORMS_PATH=platforms.json"
 if (-not $LambdaExists) {
     Write-Host "Creating Lambda $LambdaName..."
     aws lambda create-function `

@@ -1,22 +1,15 @@
 {
-  "project": "maliburoad",
+  "awsRegion": "us-east-1",
+  "phase": "phase0",
+  "nextStep": "register-domain-wire-dns",
+  "hubBucket": "maliburoad-hub-static-100002491542",
   "version": "0.2.0-phase0",
   "updatedAt": "2026-06-14",
-  "phase": "phase0",
-  "canonicalDomain": "maliburoad.film",
+  "apiUrl": "https://7ymxg7ixel.execute-api.us-east-1.amazonaws.com/prod",
+  "project": "maliburoad",
   "domainRegistered": false,
-  "conversionWeights": { "tubi": 0.6, "amazon": 0.4 },
-  "rinxIsolation": "enforced",
-  "awsAccount": "100002491542",
-  "awsRegion": "us-east-1",
-  "localDev": {
-    "hub": "npm run dev:hub",
-    "api": "npm run dev:api"
-  },
-  "deploy": {
-    "command": "npm run deploy:aws",
-    "status": "pending-aws-reauth",
-    "partialResources": ["maliburoad-events", "maliburoad-lambda-role"]
-  },
-  "nextStep": "aws-login-then-redeploy"
+  "hubUrl": "http://maliburoad-hub-static-100002491542.s3-website-us-east-1.amazonaws.com",
+  "canonicalDomain": "maliburoad.film",
+  "eventsTable": "maliburoad-events",
+  "awsAccount": "100002491542"
 }
