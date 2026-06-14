@@ -1,0 +1,29 @@
+{
+  "default": "US",
+  "countries": {
+    "US": {
+      "tubi": {
+        "url": "https://tubitv.com/movies/703260/malibu-road",
+        "label": "Watch Free on Tubi",
+        "free": true
+      },
+      "amazon": {
+        "url": "https://watch.amazon.com/detail?gti=amzn1.dv.gti.72cdf368-ba2f-4912-aad5-4f257de1b07a",
+        "label": "Rent on Amazon",
+        "free": false
+      }
+    },
+    "DEFAULT": {
+      "tubi": {
+        "url": "https://tubitv.com/movies/703260/malibu-road",
+        "label": "Watch Free on Tubi",
+        "free": true
+      },
+      "amazon": {
+        "url": "https://watch.amazon.com/detail?gti=amzn1.dv.gti.72cdf368-ba2f-4912-aad5-4f257de1b07a",
+        "label": "Rent on Amazon",
+        "free": false
+      }
+    }
+  }
+}

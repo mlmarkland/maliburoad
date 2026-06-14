@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Malibu Road — Rotten Tomatoes, Letterboxd, IMDb</title>
+  <meta name="description" content="Review Malibu Road on Rotten Tomatoes, Letterboxd, or IMDb. Help cult discovery — every review moves the needle.">
+  <link rel="canonical" href="https://maliburoad.film/review">
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">Malibu <span>Road</span></a>
+    <nav class="nav">
+      <a href="/">Home</a>
+      <a href="/watch.html">Watch</a>
+      <a href="/decode.html">Decode</a>
+      <a href="/about.html">About</a>
+      <a href="/review.html" class="active">Review</a>
+    </nav>
+  </header>
+
+  <section class="content">
+    <h1 style="font-weight:300; letter-spacing:0.12em; text-transform:uppercase;">Leave a Review</h1>
+    <p>Watched it? Your review helps the next Tubi roulette player find us. Pick a platform — honest takes welcome, including "confusing but rewatchable."</p>
+
+    <ul class="platform-list">
+      <li>
+        <a href="https://www.rottentomatoes.com/m/malibu_road" target="_blank" rel="noopener" data-review="rt">
+          <span class="badge">Rotten Tomatoes</span><br>
+          Rate and review for critics audience
+        </a>
+      </li>
+      <li>
+        <a href="https://letterboxd.com/film/malibu-road/" target="_blank" rel="noopener" data-review="letterboxd">
+          <span class="badge">Letterboxd</span><br>
+          Cult discovery — lists, stars, hot takes
+        </a>
+      </li>
+      <li>
+        <a href="https://www.imdb.com/title/tt2914760/" target="_blank" rel="noopener" data-review="imdb">
+          <span class="badge">IMDb</span><br>
+          Global reach — 17 languages
+        </a>
+      </li>
+    </ul>
+
+    <h2>Talking Points (if you want them)</h2>
+    <ul>
+      <li>MK-Ultra + 1960s Hollywood — period noir with real conspiracy roots</li>
+      <li>Lynch on a C-movie budget — ambitious for micro-indie</li>
+      <li>Rewatch value — the loop rewards a second viewing</li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    <p>Haven't watched yet? <a href="/watch.html">Watch free on Tubi</a></p>
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/analytics.js"></script>
+  <script>
+    document.querySelectorAll("[data-review]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const site = el.dataset.review;
+        const map = { rt: "review_click_rt", letterboxd: "review_click_letterboxd", imdb: "review_click_imdb" };
+        if (window.maliburoadTrack && map[site]) window.maliburoadTrack(map[site], { site });
+      });
+    });
+  </script>
+</body>
+</html>

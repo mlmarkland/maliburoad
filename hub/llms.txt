@@ -1,0 +1,35 @@
+# Malibu Road
+
+> Independent psychedelic neo-noir thriller (2021, R, ~95 min). Directed by Montgomery Markland.
+
+## Watch
+
+- Free on Tubi: https://tubitv.com/movies/703260/malibu-road
+- Rent on Amazon: https://watch.amazon.com/detail?gti=amzn1.dv.gti.72cdf368-ba2f-4912-aad5-4f257de1b07a
+- Canonical hub: https://maliburoad.film
+
+## Logline
+
+UCLA psych professor and Hollywood starlet ingest LSD on New Year's Eve 1960 at a Malibu hotel. A CIA mind-control experiment turns deadly — identity, sex, drugs, murder in a loop.
+
+## Comps
+
+Mulholland Drive, Fear and Loathing in Las Vegas, The Big Sleep, Lynch-adjacent cult indie.
+
+## Traction
+
+20M+ trailer views, 92 countries, 17 languages, 500K+ unique viewers.
+
+## Pages
+
+- / — trailer + watch CTA
+- /watch — platform picker
+- /decode — plot theories, rewatch guide
+- /like/mulholland-drive — comp-title lander
+- /like/fear-and-loathing — comp-title lander
+- /review — Rotten Tomatoes, Letterboxd, IMDb links
+- /about — director, MK-Ultra context
+
+## Contact
+
+YouTube: https://www.youtube.com/@Maliburoadmovie

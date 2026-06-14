@@ -1,0 +1,13 @@
+{
+  "name": "maliburoad",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:hub": "node scripts/build-hub.mjs",
+    "dev:hub": "npm run build:hub && npx --yes serve hub/dist -l 3000",
+    "dev:api": "cd services/api && python -m uvicorn app.main:app --reload --port 8000",
+    "test:api": "cd services/api && python -m pytest -v",
+    "deploy:aws": "pwsh -File scripts/deploy-aws.ps1"
+  }
+}

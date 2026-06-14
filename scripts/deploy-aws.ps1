@@ -1,0 +1,167 @@
+# Malibu Road Phase 0 AWS deploy (maliburoad-* only)
+# Requires: aws cli, python 3.12+, npm
+
+$ErrorActionPreference = "Stop"
+$Region = "us-east-1"
+$Account = (aws sts get-caller-identity --query Account --output text).Trim()
+$Prefix = "maliburoad"
+$HubBucket = "$Prefix-hub-static-$Account"
+$EventsTable = "$Prefix-events"
+$LambdaName = "$Prefix-api"
+$ApiName = "$Prefix-http-api"
+$RoleName = "$Prefix-lambda-role"
+
+Write-Host "Deploying Malibu Road to AWS account $Account ($Region)"
+
+# --- DynamoDB ---
+$TableExists = aws dynamodb describe-table --table-name $EventsTable --region $Region 2>$null
+if (-not $TableExists) {
+    Write-Host "Creating DynamoDB table $EventsTable..."
+    aws dynamodb create-table `
+        --table-name $EventsTable `
+        --attribute-definitions AttributeName=event_id,AttributeType=S `
+        --key-schema AttributeName=event_id,KeyType=HASH `
+        --billing-mode PAY_PER_REQUEST `
+        --tags Key=Project,Value=maliburoad `
+        --region $Region | Out-Null
+    aws dynamodb wait table-exists --table-name $EventsTable --region $Region
+}
+
+# --- IAM role for Lambda ---
+$TrustPolicy = '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+$RoleExists = aws iam get-role --role-name $RoleName 2>$null
+if (-not $RoleExists) {
+    Write-Host "Creating IAM role $RoleName..."
+    aws iam create-role --role-name $RoleName --assume-role-policy-document $TrustPolicy --tags Key=Project,Value=maliburoad | Out-Null
+    aws iam attach-role-policy --role-name $RoleName --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+    $InlinePolicy = @"
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["dynamodb:PutItem", "dynamodb:Scan", "dynamodb:GetItem"],
+    "Resource": "arn:aws:dynamodb:${Region}:${Account}:table/${EventsTable}"
+  }]
+}
+"@
+    aws iam put-role-policy --role-name $RoleName --policy-name "${Prefix}-dynamodb" --policy-document $InlinePolicy
+    Start-Sleep -Seconds 10
+}
+$RoleArn = (aws iam get-role --role-name $RoleName --query Role.Arn --output text).Trim()
+
+# --- Package Lambda ---
+Write-Host "Packaging Lambda..."
+$BuildDir = Join-Path $PSScriptRoot ".." "deploy" "lambda"
+if (Test-Path $BuildDir) { Remove-Item $BuildDir -Recurse -Force }
+New-Item -ItemType Directory -Path $BuildDir -Force | Out-Null
+
+pip install -r (Join-Path $PSScriptRoot ".." "services" "api" "requirements.txt") -t $BuildDir --quiet
+Copy-Item -Recurse (Join-Path $PSScriptRoot ".." "services" "api" "app") $BuildDir
+Copy-Item (Join-Path $PSScriptRoot ".." "hub" "platforms.json") $BuildDir
+
+$ZipPath = Join-Path $PSScriptRoot ".." "deploy" "maliburoad-api.zip"
+if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
+Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Force
+
+# --- Lambda function ---
+$LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CANONICAL_URL=https://maliburoad.film,PLATFORMS_PATH=platforms.json,AWS_REGION=$Region"
+if (-not $LambdaExists) {
+    Write-Host "Creating Lambda $LambdaName..."
+    aws lambda create-function `
+        --function-name $LambdaName `
+        --runtime python3.12 `
+        --role $RoleArn `
+        --handler app.main.handler `
+        --zip-file "fileb://$ZipPath" `
+        --timeout 30 `
+        --memory-size 256 `
+        --environment "Variables={$EnvVars}" `
+        --tags Project=maliburoad `
+        --region $Region | Out-Null
+} else {
+    Write-Host "Updating Lambda $LambdaName..."
+    aws lambda update-function-code --function-name $LambdaName --zip-file "fileb://$ZipPath" --region $Region | Out-Null
+    Start-Sleep -Seconds 3
+    aws lambda update-function-configuration --function-name $LambdaName --environment "Variables={$EnvVars}" --region $Region | Out-Null
+}
+$LambdaArn = (aws lambda get-function --function-name $LambdaName --region $Region --query Configuration.FunctionArn --output text).Trim()
+
+# --- API Gateway HTTP API ---
+$ApiId = aws apigatewayv2 get-apis --region $Region --query "Items[?Name=='$ApiName'].ApiId" --output text
+if (-not $ApiId) {
+    Write-Host "Creating HTTP API $ApiName..."
+    $ApiId = (aws apigatewayv2 create-api --name $ApiName --protocol-type HTTP --tags Project=maliburoad --region $Region --query ApiId --output text).Trim()
+    $IntegrationId = (aws apigatewayv2 create-integration --api-id $ApiId --integration-type AWS_PROXY --integration-uri $LambdaArn --payload-format-version "2.0" --region $Region --query IntegrationId --output text).Trim()
+    aws apigatewayv2 create-route --api-id $ApiId --route-key "ANY /{proxy+}" --target "integrations/$IntegrationId" --region $Region | Out-Null
+    aws apigatewayv2 create-route --api-id $ApiId --route-key "ANY /" --target "integrations/$IntegrationId" --region $Region | Out-Null
+    aws apigatewayv2 create-stage --api-id $ApiId --stage-name prod --auto-deploy --region $Region | Out-Null
+    aws lambda add-permission --function-name $LambdaName --statement-id "apigateway-$ApiId" --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn "arn:aws:execute-api:${Region}:${Account}:${ApiId}/*" --region $Region 2>$null | Out-Null
+}
+$ApiUrl = (aws apigatewayv2 get-apis --region $Region --query "Items[?ApiId=='$ApiId'].ApiEndpoint" --output text).Trim() + "/prod"
+
+Write-Host "API URL: $ApiUrl"
+
+# --- Build & deploy hub to S3 ---
+$env:MALIBUROAD_API_URL = $ApiUrl
+$env:MALIBUROAD_CANONICAL_URL = "https://maliburoad.film"
+npm run build:hub
+
+$BucketExists = aws s3api head-bucket --bucket $HubBucket 2>$null
+if (-not $BucketExists) {
+    Write-Host "Creating S3 bucket $HubBucket..."
+    if ($Region -eq "us-east-1") {
+        aws s3api create-bucket --bucket $HubBucket --region $Region | Out-Null
+    } else {
+        aws s3api create-bucket --bucket $HubBucket --region $Region --create-bucket-configuration LocationConstraint=$Region | Out-Null
+    }
+    aws s3api put-bucket-tagging --bucket $HubBucket --tagging "TagSet=[{Key=Project,Value=maliburoad}]"
+    $WebsiteConfig = '{"IndexDocument":{"Suffix":"index.html"},"ErrorDocument":{"Key":"index.html"}}'
+    aws s3api put-bucket-website --bucket $HubBucket --website-configuration $WebsiteConfig
+    $PublicPolicy = @"
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "PublicReadGetObject",
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::${HubBucket}/*"
+  }]
+}
+"@
+    aws s3api put-public-access-block --bucket $HubBucket --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false
+    aws s3api put-bucket-policy --bucket $HubBucket --policy $PublicPolicy
+}
+
+$HubDist = Join-Path $PSScriptRoot ".." "hub" "dist"
+Write-Host "Syncing hub to s3://$HubBucket..."
+aws s3 sync $HubDist "s3://$HubBucket" --delete --region $Region
+
+$HubUrl = "http://${HubBucket}.s3-website-${Region}.amazonaws.com"
+
+# --- Write deploy status ---
+$Status = @{
+    project = "maliburoad"
+    version = "0.2.0-phase0"
+    updatedAt = (Get-Date -Format "yyyy-MM-dd")
+    phase = "phase0"
+    canonicalDomain = "maliburoad.film"
+    domainRegistered = $false
+    hubUrl = $HubUrl
+    apiUrl = $ApiUrl
+    hubBucket = $HubBucket
+    eventsTable = $EventsTable
+    awsAccount = $Account
+    awsRegion = $Region
+    nextStep = "register-domain-wire-dns"
+} | ConvertTo-Json -Depth 3
+
+$Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json") -Encoding utf8
+
+Write-Host ""
+Write-Host "=== Deploy complete ==="
+Write-Host "Hub:  $HubUrl"
+Write-Host "API:  $ApiUrl"
+Write-Host "DNS:  Point maliburoad.film to hub when registered"
+Write-Host "Status written to infra/LATEST-STATUS.json"
