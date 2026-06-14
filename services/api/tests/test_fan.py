@@ -83,6 +83,101 @@ def test_fan_event_logged():
     assert response.json()["event_type"] == "fan_studio_visit"
 
 
+def test_fan_catalog():
+    response = client.get("/fan/catalog")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["assets"]["stills"]
+    assert data["assets"]["scenes"]
+    assert data["presets"]
+    scene = data["assets"]["scenes"][0]
+    assert "source_key" not in scene
+    assert "mezzanine_playlist" not in scene
+
+
+def test_fan_presets():
+    response = client.get("/fan/presets")
+    assert response.status_code == 200
+    presets = response.json()["presets"]
+    assert len(presets) >= 1
+    assert presets[0]["id"].startswith("preset-")
+
+
+def test_fan_assets_by_type():
+    response = client.get("/fan/assets?type=still")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["type"] == "still"
+    assert len(data["assets"]) >= 1
+
+
+@patch("app.fan.catalog_api.presigned_thumb_url", return_value="https://example.com/thumb.webp")
+def test_fan_asset_thumb(mock_thumb):
+    response = client.get("/fan/assets/malibu-road-filmhub-4x3/thumb")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["asset_id"] == "malibu-road-filmhub-4x3"
+    assert data["url"] == "https://example.com/thumb.webp"
+
+
+@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker._load_source_bytes")
+def test_fan_job_preset_flow(mock_load, mock_presign, mock_put):
+    mock_load.return_value = _tiny_png()
+
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        created = client.post(
+            "/fan/jobs",
+            json={"preset_id": "preset-onesheet-neo-noir-9x16"},
+        )
+        assert created.status_code == 200
+        data = created.json()
+        assert data["preset_id"] == "preset-onesheet-neo-noir-9x16"
+        assert data["template_id"] == "poster_style"
+
+        fetched = client.get(f"/fan/jobs/{data['fan_job_id']}")
+        assert fetched.status_code == 200
+        assert fetched.json()["status"] == "complete"
+
+
+@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker._load_source_bytes")
+def test_fan_job_custom_workflow(mock_load, mock_presign, mock_put):
+    mock_load.return_value = _tiny_png()
+
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        created = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "onesheet",
+                "asset_id": "malibu-road-filmhub-4x3",
+                "template_id": "poster_style",
+                "style_id": "neo_noir",
+                "aspect": "1:1",
+            },
+        )
+        assert created.status_code == 200
+        assert created.json()["workflow"] == "custom"
+
+
+def test_fan_job_preset_custom_exclusive():
+    response = client.post(
+        "/fan/jobs",
+        json={
+            "preset_id": "preset-onesheet-neo-noir-9x16",
+            "workflow": "custom",
+            "source_type": "onesheet",
+            "asset_id": "malibu-road-filmhub-4x3",
+            "template_id": "poster_style",
+            "style_id": "neo_noir",
+        },
+    )
+    assert response.status_code in {400, 422}
+
+
 def _tiny_png() -> bytes:
     from PIL import Image
     import io

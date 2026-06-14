@@ -41,10 +41,19 @@ def get_template(template_id: str) -> dict[str, Any] | None:
     return None
 
 
+def load_fan_catalog() -> dict[str, Any]:
+    return _load_json("fan-catalog.json")
+
+
 def get_scene(scene_id: str) -> dict[str, Any] | None:
     for scene in _load_json("fan-scenes.json").get("scenes", []):
         if scene["id"] == scene_id:
             return scene
+    from app.fan.catalog_api import get_asset
+
+    asset = get_asset(scene_id, include_spoilers=True)
+    if asset and asset.get("source_type") == "scene":
+        return asset
     return None
 
 
@@ -63,10 +72,42 @@ def resolve_source(template_id: str, source_id: str | None) -> dict[str, Any] | 
     return sources[0]
 
 
+def catalog_source_for_job(item: dict[str, Any]) -> dict[str, Any]:
+    source_key = item.get("source_key")
+    if source_key:
+        return {"source_key": source_key, "id": item.get("catalog_asset_id")}
+
+    if item.get("scene_id"):
+        scene = get_scene(item["scene_id"])
+        if scene:
+            source: dict[str, Any] = {"id": scene["id"]}
+            if scene.get("thumb_key"):
+                source["source_key"] = scene["thumb_key"]
+            if scene.get("preview_url"):
+                source["preview_url"] = scene["preview_url"]
+            if scene.get("title"):
+                source["default_quote"] = scene["title"]
+            return source
+
+    return resolve_source(item["template_id"], item.get("source_id")) or {}
+
+
 def allowed_source_keys() -> set[str]:
     keys: set[str] = set()
     for template in list_templates().get("templates", []):
         for source in template.get("sources", []):
             if source.get("source_key"):
                 keys.add(source["source_key"])
+    try:
+        catalog = load_fan_catalog()
+        assets = catalog.get("assets", {})
+        for collection in ("stills", "onesheets", "trailers"):
+            for asset in assets.get(collection, []):
+                if asset.get("source_key"):
+                    keys.add(asset["source_key"])
+        for scene in assets.get("scenes", []):
+            if scene.get("thumb_key"):
+                keys.add(scene["thumb_key"])
+    except FileNotFoundError:
+        pass
     return keys

@@ -24,6 +24,7 @@ from app.place.hitl import (
     update_bundle,
 )
 from app.fan.catalog import list_scenes, list_templates
+from app.fan.catalog_api import asset_thumb_url, list_assets, list_catalog, list_presets
 from app.fan.jobs import FanJobIn, FanJobOut, enqueue_fan_job, get_fan_job
 from app.fan.share import share_landing_html
 from app.scorecard import compute_scorecard
@@ -287,6 +288,38 @@ def fan_templates():
     return list_templates()
 
 
+@app.get("/fan/catalog")
+def fan_catalog():
+    return list_catalog()
+
+
+@app.get("/fan/presets")
+def fan_presets():
+    return list_presets()
+
+
+@app.get("/fan/assets")
+def fan_assets(
+    request: Request,
+    type: str | None = Query(None, alias="type", pattern="^(still|onesheet|scene|trailer)$"),
+):
+    from app.fan.catalog_api import decoder_unlocked
+
+    unlocked = decoder_unlocked(
+        cookie_header=request.headers.get("cookie"),
+        decoder_header=request.headers.get("x-decoder"),
+    )
+    return list_assets(asset_type=type, decoder_unlocked=unlocked)
+
+
+@app.get("/fan/assets/{asset_id}/thumb")
+def fan_asset_thumb(asset_id: str):
+    try:
+        return asset_thumb_url(asset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.get("/fan/scenes")
 def fan_scenes(spoiler_max: int = Query(2, ge=0, le=2)):
     return list_scenes(max_spoiler_tier=spoiler_max)
@@ -295,7 +328,14 @@ def fan_scenes(spoiler_max: int = Query(2, ge=0, le=2)):
 @app.post("/fan/jobs", response_model=FanJobOut)
 def create_fan_job(body: FanJobIn, request: Request):
     try:
-        return enqueue_fan_job(body, client_ip=_client_ip(request))
+        return enqueue_fan_job(
+            body,
+            client_ip=_client_ip(request),
+            cookie_header=request.headers.get("cookie"),
+            decoder_header=request.headers.get("x-decoder"),
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         detail = str(exc)
         status = 429 if "Rate limit" in detail else 400

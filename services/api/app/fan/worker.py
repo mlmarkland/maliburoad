@@ -5,7 +5,7 @@ from typing import Any
 import httpx
 
 from app.config import settings
-from app.fan.catalog import get_scene, get_template, resolve_source
+from app.fan.catalog import catalog_source_for_job, get_scene, get_template, resolve_source
 
 PROFANITY = re.compile(
     r"\b(shit|fuck|damn|bitch|asshole|cunt)\b",
@@ -196,9 +196,13 @@ def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:
         scene = get_scene(item.get("scene_id", ""))
         if not scene:
             raise ValueError("scene_id is required for scene_clip")
-        preview_bytes = _load_source_bytes(
-            {"preview_url": scene.get("preview_url"), "source_key": ""}
-        )
+        preview_source = catalog_source_for_job(item)
+        if not preview_source.get("source_key") and not preview_source.get("preview_url"):
+            preview_source = {
+                "preview_url": scene.get("preview_url"),
+                "source_key": scene.get("thumb_key", ""),
+            }
+        preview_bytes = _load_source_bytes(preview_source)
         output_key = f"fan/{job_id}/scene-{scene['id']}.png"
         from PIL import Image
 
@@ -234,7 +238,9 @@ def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:
         item["message"] = "Video recut stub — watermarked preview image ready to share."
         return item
 
-    source = resolve_source(template_id, item.get("source_id"))
+    source = catalog_source_for_job(item)
+    if not source:
+        source = resolve_source(template_id, item.get("source_id"))
     if not source:
         raise ValueError("source_id is required")
 

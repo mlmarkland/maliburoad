@@ -1,6 +1,6 @@
 {
   "project": "maliburoad",
-  "version": "1.0.0-pr11b-scene-detect",
+  "version": "1.0.0-pr11c-catalog-api",
   "updatedAt": "2026-06-14",
   "phase": "phase1",
   "canonicalDomain": "montgomerymarkland.com",
@@ -35,11 +35,11 @@
       "pr9-seo-optimization",
       "pr10-fan-studio",
       "pr11a-mezzanine-ingest",
-      "pr11b-scene-detect-aggressive"
+      "pr11b-scene-detect-aggressive",
+      "pr11c-catalog-api"
     ],
-    "next": "pr11c-catalog-api",
+    "next": "pr11d-studio-dual-workflow",
     "planned": [
-      "pr11c-catalog-api",
       "pr11d-studio-dual-workflow",
       "pr11e-timeline-slice-ui",
       "pr11f-ops-catalog",
@@ -84,5 +84,15 @@
     "thumbPrefix": "fan/thumbs/scene-",
     "needsOpsReview": true
   },
-  "nextStep": "pr11c-catalog-api"
+  "pr11cCatalogApi": {
+    "endpoints": [
+      "GET /fan/catalog",
+      "GET /fan/presets",
+      "GET /fan/assets",
+      "GET /fan/assets/{id}/thumb",
+      "POST /fan/jobs"
+    ],
+    "jobModes": ["preset_id", "workflow=custom", "legacy template_id"]
+  },
+  "nextStep": "pr11d-studio-dual-workflow"
 }
