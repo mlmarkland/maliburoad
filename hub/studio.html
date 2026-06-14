@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fan Studio — Create &amp; Share Malibu Road</title>
+  <meta name="description" content="Create generative fan art, memes, and scene clips from Malibu Road — then share to your socials from your own account.">
+  <link rel="canonical" href="https://www.montgomerymarkland.com/studio.html">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/studio.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">Malibu <span>Road</span></a>
+    <nav class="nav">
+      <a href="/">Home</a>
+      <a href="/watch.html">Watch</a>
+      <a href="/decode.html">Decode</a>
+      <a href="/studio.html" class="active">Studio</a>
+      <a href="/about.html">About</a>
+      <a href="/review.html">Review</a>
+    </nav>
+  </header>
+
+  <section class="studio-hero">
+    <h1>Fan Studio</h1>
+    <p>Create branded fan art, memes, and scene clips — then share to X, WhatsApp, SMS, and more from your own accounts.</p>
+  </section>
+
+  <div class="studio-grid">
+    <div class="studio-panel">
+      <h2>1 · Pick a template</h2>
+      <div class="template-list" id="template-list" aria-live="polite"></div>
+    </div>
+
+    <div class="studio-panel">
+      <h2>2 · Customize</h2>
+      <form id="studio-form">
+        <div class="studio-field" id="source-field" hidden>
+          <label for="source-id">Source</label>
+          <select id="source-id" name="source_id"></select>
+        </div>
+        <div class="studio-field" id="scene-field" hidden>
+          <label for="scene-id">Scene</label>
+          <select id="scene-id" name="scene_id"></select>
+        </div>
+        <div class="studio-field">
+          <label for="style-id">Style</label>
+          <select id="style-id" name="style_id"></select>
+        </div>
+        <div class="studio-field">
+          <label for="aspect">Aspect</label>
+          <select id="aspect" name="aspect"></select>
+        </div>
+        <div class="studio-field" id="text-field" hidden>
+          <label for="user-text">Your text</label>
+          <textarea id="user-text" name="user_text" maxlength="180" placeholder="Your hook or quote…"></textarea>
+        </div>
+        <div class="studio-actions">
+          <button type="submit" class="btn btn-primary" id="create-btn">Create</button>
+        </div>
+        <p class="studio-status" id="studio-status" role="status"></p>
+      </form>
+    </div>
+
+    <div class="studio-panel">
+      <h2>3 · Preview &amp; share</h2>
+      <div class="preview-frame" id="preview-frame">
+        <div class="preview-placeholder">Your creation appears here</div>
+      </div>
+      <div class="share-sheet" id="share-sheet">
+        <div class="share-grid" id="share-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="studio-note">
+    Fan outputs are watermarked and rate-limited. You post from your own social accounts — no studio bulk posting.
+    Film © Montgomery Markland. <a href="/watch.html">Watch on Tubi</a>.
+  </p>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/analytics.js"></script>
+  <script src="/js/share-sheet.js"></script>
+  <script src="/js/studio.js"></script>
+</body>
+</html>

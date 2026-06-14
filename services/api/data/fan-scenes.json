@@ -1,0 +1,44 @@
+{
+  "scenes": [
+    {
+      "id": "malibu_dawn",
+      "title": "Malibu Dawn",
+      "description": "Hotel exterior — New Year's Eve 1960.",
+      "start_tc": "00:02:15",
+      "end_tc": "00:03:15",
+      "duration_sec": 60,
+      "spoiler_tier": 0,
+      "preview_url": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg"
+    },
+    {
+      "id": "first_trip",
+      "title": "First Trip",
+      "description": "LSD takes hold in the suite.",
+      "start_tc": "00:18:40",
+      "end_tc": "00:19:25",
+      "duration_sec": 45,
+      "spoiler_tier": 1,
+      "preview_url": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg"
+    },
+    {
+      "id": "mirror_loop",
+      "title": "Mirror Loop",
+      "description": "Identity fractures — who's in the reflection?",
+      "start_tc": "00:42:10",
+      "end_tc": "00:43:10",
+      "duration_sec": 60,
+      "spoiler_tier": 2,
+      "preview_url": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg"
+    },
+    {
+      "id": "cia_reveal",
+      "title": "CIA Reveal",
+      "description": "Mind-control experiment surfaces — spoiler tier 2.",
+      "start_tc": "01:05:00",
+      "end_tc": "01:06:00",
+      "duration_sec": 60,
+      "spoiler_tier": 2,
+      "preview_url": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg"
+    }
+  ]
+}

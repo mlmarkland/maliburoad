@@ -1,0 +1,72 @@
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from app.config import settings
+
+
+def _data_dir() -> Path:
+    base = Path(settings.fan_data_dir)
+    if base.is_absolute():
+        return base
+    return Path(__file__).resolve().parent.parent.parent / base
+
+
+@lru_cache
+def _load_json(name: str) -> dict[str, Any]:
+    path = _data_dir() / name
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def list_templates() -> dict[str, Any]:
+    return _load_json("fan-templates.json")
+
+
+def list_scenes(*, max_spoiler_tier: int = 2) -> dict[str, Any]:
+    data = _load_json("fan-scenes.json")
+    scenes = [
+        scene
+        for scene in data.get("scenes", [])
+        if int(scene.get("spoiler_tier", 0)) <= max_spoiler_tier
+    ]
+    return {"scenes": scenes}
+
+
+def get_template(template_id: str) -> dict[str, Any] | None:
+    for template in list_templates().get("templates", []):
+        if template["id"] == template_id:
+            return template
+    return None
+
+
+def get_scene(scene_id: str) -> dict[str, Any] | None:
+    for scene in _load_json("fan-scenes.json").get("scenes", []):
+        if scene["id"] == scene_id:
+            return scene
+    return None
+
+
+def resolve_source(template_id: str, source_id: str | None) -> dict[str, Any] | None:
+    template = get_template(template_id)
+    if not template:
+        return None
+    sources = template.get("sources", [])
+    if not sources:
+        return None
+    if source_id:
+        for source in sources:
+            if source["id"] == source_id:
+                return source
+        return None
+    return sources[0]
+
+
+def allowed_source_keys() -> set[str]:
+    keys: set[str] = set()
+    for template in list_templates().get("templates", []):
+        for source in template.get("sources", []):
+            if source.get("source_key"):
+                keys.add(source["source_key"])
+    return keys

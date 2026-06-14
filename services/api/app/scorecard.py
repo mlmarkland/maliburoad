@@ -18,6 +18,12 @@ FUNNEL_EVENTS = {
     "trailer_play",
 }
 
+FAN_EVENTS = {
+    "fan_studio_visit",
+    "fan_job_complete",
+    "fan_share_click",
+}
+
 
 def compute_scorecard(
     events: list[dict[str, Any]],
@@ -30,6 +36,7 @@ def compute_scorecard(
 
     platform_clicks = {"tubi": 0, "amazon": 0}
     funnel = {"hub_visit": 0, "trailer_play": 0}
+    fan_advocacy: dict[str, int] = {key: 0 for key in FAN_EVENTS}
     reviews: dict[str, int] = {key: 0 for key in REVIEW_EVENTS}
     by_segment: dict[str, dict[str, int]] = {}
     by_medium: dict[str, int] = {}
@@ -51,6 +58,8 @@ def compute_scorecard(
             by_segment[segment][platform] += 1
         elif event_type in FUNNEL_EVENTS:
             funnel[event_type] += 1
+        elif event_type in FAN_EVENTS:
+            fan_advocacy[event_type] += 1
         elif event_type in REVIEW_EVENTS:
             reviews[event_type] += 1
 
@@ -63,6 +72,7 @@ def compute_scorecard(
         "weights": {"tubi": tubi_w, "amazon": amazon_w},
         "platform_clicks": platform_clicks,
         "funnel": funnel,
+        "fan_advocacy": fan_advocacy,
         "reviews": reviews,
         "by_segment": by_segment,
         "by_medium": by_medium,

@@ -143,6 +143,12 @@
         (reviews.review_click_imdb || 0);
       $("review-clicks").textContent = reviewTotal;
 
+      const fan = data.fan_advocacy || {};
+      const fanStudio = $("fan-studio-visits");
+      const fanShares = $("fan-share-clicks");
+      if (fanStudio) fanStudio.textContent = fan.fan_studio_visit ?? 0;
+      if (fanShares) fanShares.textContent = fan.fan_share_click ?? 0;
+
       renderSegmentTable(data.by_segment);
       renderEvents(data.recent_events);
 

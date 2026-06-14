@@ -1,0 +1,101 @@
+{
+  "templates": [
+    {
+      "id": "poster_style",
+      "name": "Noir Poster",
+      "description": "Restyle the official onesheet — psychedelic, neo-noir, or meme vibes.",
+      "outputType": "image",
+      "maxDurationSec": null,
+      "sources": [
+        {
+          "id": "onesheet",
+          "name": "Official Onesheet",
+          "source_key": "fan/onesheet/malibu-road.jpg",
+          "preview_url": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg"
+        }
+      ],
+      "styles": [
+        { "id": "psychedelic", "name": "Psychedelic" },
+        { "id": "neo_noir", "name": "Neo-Noir" },
+        { "id": "meme", "name": "Meme" }
+      ],
+      "aspects": ["1:1", "9:16"]
+    },
+    {
+      "id": "meme_card",
+      "name": "Meme Card",
+      "description": "Add your hook text to a still — branded for sharing.",
+      "outputType": "image",
+      "maxDurationSec": null,
+      "sources": [
+        {
+          "id": "hotel_still",
+          "name": "Malibu Hotel Still",
+          "source_key": "fan/stills/hotel-lobby.jpg",
+          "preview_url": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg"
+        }
+      ],
+      "styles": [
+        { "id": "classic", "name": "Classic Meme" },
+        { "id": "noir", "name": "Noir Caption" }
+      ],
+      "aspects": ["1:1", "4:5"],
+      "userText": { "maxLength": 120, "required": true }
+    },
+    {
+      "id": "quote_card",
+      "name": "Quote Card",
+      "description": "Dialogue line over a still — perfect for X and Stories.",
+      "outputType": "image",
+      "maxDurationSec": null,
+      "sources": [
+        {
+          "id": "quote_loop",
+          "name": "Identity Loop",
+          "source_key": "fan/stills/identity-loop.jpg",
+          "preview_url": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg",
+          "default_quote": "The loop doesn't break — it just changes faces."
+        }
+      ],
+      "styles": [
+        { "id": "neon", "name": "Neon" },
+        { "id": "typewriter", "name": "Typewriter" }
+      ],
+      "aspects": ["4:5", "9:16"],
+      "userText": { "maxLength": 180, "required": false }
+    },
+    {
+      "id": "scene_clip",
+      "name": "Scene Clip",
+      "description": "15–60s licensed scene cut — watermarked, share-ready.",
+      "outputType": "video",
+      "maxDurationSec": 60,
+      "sources": [],
+      "styles": [
+        { "id": "raw", "name": "Raw Cut" },
+        { "id": "captioned", "name": "Captioned" }
+      ],
+      "aspects": ["9:16"],
+      "requiresScene": true
+    },
+    {
+      "id": "trailer_recut",
+      "name": "Trailer Recut",
+      "description": "15s vertical trailer moment — vertical social format.",
+      "outputType": "video",
+      "maxDurationSec": 15,
+      "sources": [
+        {
+          "id": "trailer_master",
+          "name": "Official Trailer",
+          "source_key": "fan/trailers/official-15s.mp4",
+          "preview_url": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg"
+        }
+      ],
+      "styles": [
+        { "id": "vertical", "name": "Vertical" }
+      ],
+      "aspects": ["9:16"]
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import os
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from app.config import settings
@@ -23,6 +23,9 @@ from app.place.hitl import (
     reject_bundle,
     update_bundle,
 )
+from app.fan.catalog import list_scenes, list_templates
+from app.fan.jobs import FanJobIn, FanJobOut, enqueue_fan_job, get_fan_job
+from app.fan.share import share_landing_html
 from app.scorecard import compute_scorecard
 from app.router import build_redirect
 
@@ -255,6 +258,86 @@ def reject_placement_bundle(bundle_id: str, body: RejectIn):
         return reject_bundle(bundle_id, body.reason)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+# --- Fan studio (consumer GenAI share lane) ---
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    if request.client:
+        return request.client.host
+    return ""
+
+
+class FanEventIn(BaseModel):
+    event_type: str = Field(..., pattern="^(fan_share_click|fan_job_complete|fan_studio_visit)$")
+    fan_job_id: str | None = None
+    channel: str | None = None
+    template_id: str | None = None
+    utm_source: str | None = None
+    utm_medium: str | None = None
+    utm_campaign: str | None = None
+
+
+@app.get("/fan/templates")
+def fan_templates():
+    return list_templates()
+
+
+@app.get("/fan/scenes")
+def fan_scenes(spoiler_max: int = Query(2, ge=0, le=2)):
+    return list_scenes(max_spoiler_tier=spoiler_max)
+
+
+@app.post("/fan/jobs", response_model=FanJobOut)
+def create_fan_job(body: FanJobIn, request: Request):
+    try:
+        return enqueue_fan_job(body, client_ip=_client_ip(request))
+    except ValueError as exc:
+        detail = str(exc)
+        status = 429 if "Rate limit" in detail else 400
+        raise HTTPException(status_code=status, detail=detail) from exc
+
+
+@app.get("/fan/jobs/{fan_job_id}", response_model=FanJobOut)
+def fan_job(fan_job_id: str):
+    job = get_fan_job(fan_job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Fan job not found")
+    return job
+
+
+@app.get("/fan/share/{share_id}", response_class=HTMLResponse)
+def fan_share_page(share_id: str):
+    return HTMLResponse(content=share_landing_html(share_id))
+
+
+@app.get("/s/{share_id}")
+def fan_short_link(share_id: str):
+    return RedirectResponse(url=f"/fan/share/{share_id}", status_code=302)
+
+
+@app.post("/fan/events", response_model=EventOut)
+def fan_event(body: FanEventIn):
+    record = log_event(
+        {
+            "event_type": body.event_type,
+            "page": "/studio.html",
+            "utm_source": body.utm_source,
+            "utm_medium": body.utm_medium,
+            "utm_campaign": body.utm_campaign,
+            "segment": body.channel,
+            "site": body.template_id,
+        }
+    )
+    return EventOut(
+        event_id=record["event_id"],
+        timestamp=record["timestamp"],
+        event_type=record["event_type"],
+    )
 
 
 handler = None

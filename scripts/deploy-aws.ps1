@@ -13,6 +13,8 @@ $DerivedBucket = "$Prefix-creatives-derived-$Account"
 $EventsTable = "$Prefix-events"
 $CreativeJobsTable = "$Prefix-creative-jobs"
 $PlacementBundlesTable = "$Prefix-placement-bundles"
+$FanJobsTable = "$Prefix-fan-jobs"
+$FanDerivedBucket = "$Prefix-fan-derived-$Account"
 $LambdaName = "$Prefix-api"
 $ApiName = "$Prefix-http-api"
 $RoleName = "$Prefix-lambda-role"
@@ -59,6 +61,19 @@ if (-not $BundlesTableExists) {
     aws dynamodb wait table-exists --table-name $PlacementBundlesTable --region $Region
 }
 
+$FanTableExists = aws dynamodb describe-table --table-name $FanJobsTable --region $Region 2>$null
+if (-not $FanTableExists) {
+    Write-Host "Creating DynamoDB table $FanJobsTable..."
+    aws dynamodb create-table `
+        --table-name $FanJobsTable `
+        --attribute-definitions AttributeName=fan_job_id,AttributeType=S `
+        --key-schema AttributeName=fan_job_id,KeyType=HASH `
+        --billing-mode PAY_PER_REQUEST `
+        --tags Key=Project,Value=maliburoad `
+        --region $Region | Out-Null
+    aws dynamodb wait table-exists --table-name $FanJobsTable --region $Region
+}
+
 # --- IAM role for Lambda ---
 $TrustPolicy = '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
 $RoleExists = aws iam get-role --role-name $RoleName 2>$null
@@ -79,7 +94,8 @@ $InlinePolicy = @"
       "Resource": [
         "arn:aws:dynamodb:${Region}:${Account}:table/${EventsTable}",
         "arn:aws:dynamodb:${Region}:${Account}:table/${CreativeJobsTable}",
-        "arn:aws:dynamodb:${Region}:${Account}:table/${PlacementBundlesTable}"
+        "arn:aws:dynamodb:${Region}:${Account}:table/${PlacementBundlesTable}",
+        "arn:aws:dynamodb:${Region}:${Account}:table/${FanJobsTable}"
       ]
     },
     {
@@ -89,7 +105,9 @@ $InlinePolicy = @"
         "arn:aws:s3:::${SourceBucket}",
         "arn:aws:s3:::${SourceBucket}/*",
         "arn:aws:s3:::${DerivedBucket}",
-        "arn:aws:s3:::${DerivedBucket}/*"
+        "arn:aws:s3:::${DerivedBucket}/*",
+        "arn:aws:s3:::${FanDerivedBucket}",
+        "arn:aws:s3:::${FanDerivedBucket}/*"
       ]
     },
     {
@@ -119,6 +137,7 @@ pip install -r (Join-Path $PSScriptRoot ".." "services" "api" "requirements-lamb
     --upgrade `
     --quiet
 Copy-Item -Recurse (Join-Path $PSScriptRoot ".." "services" "api" "app") $BuildDir
+Copy-Item -Recurse (Join-Path $PSScriptRoot ".." "services" "api" "data") $BuildDir
 Copy-Item (Join-Path $PSScriptRoot ".." "hub" "platforms.json") $BuildDir
 
 $ZipPath = Join-Path $PSScriptRoot ".." "deploy" "maliburoad-api.zip"
@@ -127,7 +146,7 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 # --- Lambda function ---
 $LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
-$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,PLACEMENT_BUNDLES_TABLE=$PlacementBundlesTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,VALIDATE_SOURCE_ASSETS=true,PLACEMENT_MODE=stub,CANONICAL_URL=https://montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,PLACEMENT_BUNDLES_TABLE=$PlacementBundlesTable,FAN_JOBS_TABLE=$FanJobsTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,FAN_DERIVED_BUCKET=$FanDerivedBucket,VALIDATE_SOURCE_ASSETS=true,PLACEMENT_MODE=stub,CANONICAL_URL=https://www.montgomerymarkland.com,API_PUBLIC_URL=https://api.montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod,FAN_DATA_DIR=data,FAN_RATE_LIMIT_PER_HOUR=5"
 if (-not $LambdaExists) {
     Write-Host "Creating Lambda $LambdaName..."
     aws lambda create-function `
@@ -136,8 +155,8 @@ if (-not $LambdaExists) {
         --role $RoleArn `
         --handler app.main.handler `
         --zip-file "fileb://$ZipPath" `
-        --timeout 30 `
-        --memory-size 256 `
+        --timeout 60 `
+        --memory-size 512 `
         --environment "Variables={$EnvVars}" `
         --tags Project=maliburoad `
         --region $Region | Out-Null
@@ -187,6 +206,19 @@ function Ensure-PrivateBucket {
 
 Ensure-PrivateBucket -BucketName $SourceBucket
 Ensure-PrivateBucket -BucketName $DerivedBucket
+Ensure-PrivateBucket -BucketName $FanDerivedBucket
+$FanLifecyclePath = Join-Path $PSScriptRoot ".." "deploy" "fan-derived-lifecycle.json"
+@'
+{
+  "Rules": [{
+    "ID": "fan-derived-7d-ttl",
+    "Status": "Enabled",
+    "Filter": { "Prefix": "fan/" },
+    "Expiration": { "Days": 7 }
+  }]
+}
+'@ | Set-Content $FanLifecyclePath -Encoding utf8
+aws s3api put-bucket-lifecycle-configuration --bucket $FanDerivedBucket --lifecycle-configuration file://$FanLifecyclePath --region $Region 2>$null
 
 $StatusPath = Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json"
 $ExistingStatus = @{}
@@ -235,7 +267,7 @@ $HubCfId = $ExistingStatus.cloudFrontDistributionId
 if (-not $HubCfId) { $HubCfId = "E2NCP6GFMOAJZT" }
 if ($HubCfId) {
     Write-Host "Invalidating CloudFront $HubCfId (SEO + hub pages)..."
-    aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/like/*" | Out-Null
+    aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/studio.html" "/css/studio.css" "/js/studio.js" "/js/share-sheet.js" "/data/fan-*.json" "/like/*" | Out-Null
 }
 
 $HubUrl = "https://www.montgomerymarkland.com"
@@ -351,11 +383,12 @@ $OpsUrl = "https://$OpsDomain"
 # --- Write deploy status ---
 $Status = @{
     project = "maliburoad"
-    version = "0.9.0-pr9-seo-optimization"
+    version = "1.0.0-pr10-fan-studio"
     updatedAt = (Get-Date -Format "yyyy-MM-dd")
-    phase = "phase0"
+    phase = "phase1"
     canonicalDomain = "montgomerymarkland.com"
-    domainRegistered = $false
+    canonicalUrl = "https://www.montgomerymarkland.com"
+    domainRegistered = $true
     hubUrl = $HubUrl
     apiUrl = $ApiUrl
     hubBucket = $HubBucket
@@ -366,12 +399,24 @@ $Status = @{
     eventsTable = $EventsTable
     creativeJobsTable = $CreativeJobsTable
     placementBundlesTable = $PlacementBundlesTable
+    fanJobsTable = $FanJobsTable
     creativesSourceBucket = $SourceBucket
     creativesDerivedBucket = $DerivedBucket
+    fanDerivedBucket = $FanDerivedBucket
     awsAccount = $Account
     awsRegion = $Region
-    nextStep = "pr10-fan-studio-or-gsc-sitemap-submit"
-} | ConvertTo-Json -Depth 3
+    roadmap = @{
+        completed = @("pr1-creative-plane", "pr2-ops-command-center", "pr3-hitl-persistence", "pr4-live-adapters", "pr9-seo-optimization", "pr10-fan-studio")
+        next = "pr10d-scene-clip-ffmpeg-or-gsc-sitemap"
+        deferredEnd = @("pr5-ai-caption-translation-lane")
+    }
+    fanStudio = @{
+        hubPage = "/studio.html"
+        templates = @("poster_style", "meme_card", "quote_card", "scene_clip", "trailer_recut")
+        rateLimitPerHour = 5
+    }
+    nextStep = "pr10d-scene-clip-ffmpeg-or-gsc-sitemap"
+} | ConvertTo-Json -Depth 4
 
 $Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json") -Encoding utf8
 
