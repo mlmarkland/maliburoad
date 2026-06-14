@@ -6,8 +6,9 @@
 | **Status** | Draft — awaiting principal sign-off |
 | **Owner** | Montgomery Markland |
 | **Repo** | `C:\dev\maliburoad` · GitHub `mlmarkland/maliburoad` |
-| **Canonical domain** | `maliburoad.film` (TBD register) |
-| **Redirect domain** | `maliburoadmovie.com` → 301 → `.film` |
+| **Canonical domain** | `montgomerymarkland.com` (GoDaddy → AWS) |
+| **Redirect domain** | `maliburoadmovie.com` → 301 → `montgomerymarkland.com` (optional, TBD) |
+| **GenAI + HITL addendum** | `2026-06-14-genai-hitl-placement-design.md` |
 | **AWS account** | `100002491542` · `us-east-1` · **fully separated** from RINX |
 
 ---
@@ -20,8 +21,8 @@ The product has two surfaces:
 
 | Surface | Audience | Job |
 |---------|----------|-----|
-| **Public Hub** (`maliburoad.film`) | Film discovery audience | Trailer → smart watch router → Tubi/Amazon → review nudge |
-| **Command Center** (`ops.maliburoad.film`) | Principal + approved staff | Scorecard, TAM map, swarm missions, HITL approval queue |
+| **Public Hub** (`montgomerymarkland.com`) | Film discovery audience | Trailer → smart watch router → Tubi/Amazon → review nudge |
+| **Command Center** (`ops.montgomerymarkland.com`) | Principal + approved staff | Scorecard, TAM map, swarm missions, HITL approval queue |
 
 **Architecture choice (approved):** Hub-first conversion engine (**B**) + platform-native algorithm optimization (**C**).
 
@@ -362,8 +363,9 @@ C:\dev\maliburoad\
 
 | Phase | Scope | Exit criteria |
 |-------|-------|---------------|
-| **0** | Repo scaffold, hub MVP, smart router, UTM logging, domains wired | Click attribution works on staging |
-| **1** | Command center stub, scorecard, HITL queue (manual missions) | Principal can approve/reject drafts |
+| **0** | Repo scaffold, hub MVP, smart router, UTM logging, creative/place stubs | Click attribution works on staging |
+| **1** | Command center stub, scorecard, HITL queue + **Approve & Push** | Principal can approve/reject and queue placement |
+| **1b** | GenAI transform workers (image/caption), X + SES + Telegram adapters | First HITL bundle publishes to 3 channels |
 | **2** | Scout + Craft agents (Bedrock), Aurora events | Agents propose segment hooks |
 | **3** | Place + Measure agents, A/B hooks, intl routing | Scorecard drives mission priority |
 | **4** | Platform-native optimization lane (Amazon/Tubi SEO) | Measurable lift vs baseline |
@@ -375,14 +377,43 @@ C:\dev\maliburoad\
 
 | Domain | Role |
 |--------|------|
-| `maliburoad.film` | Canonical public hub |
-| `maliburoadmovie.com` | 301 → `.film` |
-| `ops.maliburoad.film` | Command center (CF Access) |
-| `api.maliburoad.film` | API (not browsable) |
+| `montgomerymarkland.com` | Canonical public hub (Malibu Road primary) |
+| `www.montgomerymarkland.com` | 301 → apex |
+| `ops.montgomerymarkland.com` | Command center (CF Access or Cognito) |
+| `api.montgomerymarkland.com` | API (API Gateway custom domain) |
+| `maliburoadmovie.com` | Optional 301 → `montgomerymarkland.com` (TBD) |
 
-**Registrar:** Cloudflare (recommended). Register both ASAP.
+**Registrar:** GoDaddy (held). **Hosting:** AWS account `100002491542` (unified).
 
-**Phase 0 without DNS:** `MALIBUROAD_CANONICAL_URL` env var; staging on `*.pages.dev`.
+### 12.1 Hosting recommendation (free → scale)
+
+| Layer | Service | Cost profile |
+|-------|---------|--------------|
+| Hub static | S3 + CloudFront | Pennies at low traffic; scales with CDN |
+| API | Lambda + API Gateway HTTP | Free tier → pay per request |
+| Events | DynamoDB on-demand | Free tier → pay per read/write |
+| Creatives | S3 + Bedrock (Phase 1b) | Storage cheap; model pay-per-use |
+| Email | SES | \$0.10/1k emails |
+| Ops | CloudFront + S3 or CF Access | Minimal pre-launch |
+
+**Why AWS over Cloudflare-only:** Keeps swarm plane, creatives, events, and API in one IAM/VPC/account. Cloudflare can sit in front later as CDN/WAF without moving origin.
+
+**Alternative:** Cloudflare Pages (hub) + Workers (edge) free tier — good for hub-only, but splits stack from Lambda/DynamoDB.
+
+### 12.2 GoDaddy → AWS cutover steps
+
+1. **ACM certificate** (us-east-1): Request `montgomerymarkland.com` + `www.montgomerymarkland.com` + `api.montgomerymarkland.com` (DNS validation).
+2. **CloudFront distribution** → S3 website origin `maliburoad-hub-static-{account}`; attach ACM cert; enable HTTPS redirect.
+3. **API Gateway custom domain** → `api.montgomerymarkland.com` → existing HTTP API; ACM cert on regional endpoint.
+4. **GoDaddy DNS:**
+   - `@` (apex): ALIAS/ANAME to CloudFront **or** forward to `www` (GoDaddy lacks ALIAS — use `www` as primary + forward apex).
+   - `www` CNAME → `d1234abcd.cloudfront.net`
+   - `api` CNAME → API Gateway domain target
+   - `ops` CNAME → ops distribution (Phase 1)
+5. **Deploy:** `MALIBUROAD_CANONICAL_URL=https://montgomerymarkland.com npm run deploy:aws`
+6. **Smoke:** `curl -I https://montgomerymarkland.com` · `/health` on api subdomain
+
+**Phase 0 without DNS:** `MALIBUROAD_CANONICAL_URL` env var; staging on S3 website URL.
 
 ---
 

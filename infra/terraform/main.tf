@@ -31,7 +31,7 @@ variable "aws_region" {
 }
 
 variable "canonical_domain" {
-  default = "maliburoad.film"
+  default = "montgomerymarkland.com"
 }
 
 # Resources created by deploy-aws.ps1 in Phase 0:

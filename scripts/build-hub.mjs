@@ -8,7 +8,7 @@ const hubSrc = join(root, "hub");
 const hubDist = join(root, "hub", "dist");
 
 const apiBase = process.env.MALIBUROAD_API_URL || "http://localhost:8000";
-const canonicalUrl = process.env.MALIBUROAD_CANONICAL_URL || "https://maliburoad.film";
+const canonicalUrl = process.env.MALIBUROAD_CANONICAL_URL || "https://montgomerymarkland.com";
 
 rmSync(hubDist, { recursive: true, force: true });
 mkdirSync(hubDist, { recursive: true });

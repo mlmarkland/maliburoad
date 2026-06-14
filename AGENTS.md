@@ -1,7 +1,7 @@
 # Malibu Road Swarm Platform — project rules (Grok / Cursor)
 
 Repo: `C:\dev\maliburoad` · GitHub: `mlmarkland/maliburoad`  
-Canonical domain: `maliburoad.film` (TBD) · Redirect: `maliburoadmovie.com`
+Canonical domain: `montgomerymarkland.com` (GoDaddy → AWS) · Redirect: `maliburoadmovie.com` (optional)
 
 ## Identity
 
@@ -54,7 +54,7 @@ Read at session start:
 
 ## Deploy (when code exists)
 
-- Public hub: Cloudflare Pages (`maliburoad.film`)
-- API: ECS Fargate (`api.maliburoad.film`)
-- Ops: Cloudflare Access (`ops.maliburoad.film`)
+- Public hub: S3 + CloudFront (`montgomerymarkland.com`)
+- API: Lambda + API Gateway (`api.montgomerymarkland.com`)
+- Ops: CloudFront + Access (`ops.montgomerymarkland.com`)
 - Always full-bundle deploy; no partial uploads

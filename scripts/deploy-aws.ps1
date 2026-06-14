@@ -72,7 +72,7 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 # --- Lambda function ---
 $LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
-$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CANONICAL_URL=https://maliburoad.film,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CANONICAL_URL=https://montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
 if (-not $LambdaExists) {
     Write-Host "Creating Lambda $LambdaName..."
     aws lambda create-function `
@@ -111,7 +111,7 @@ Write-Host "API URL: $ApiUrl"
 
 # --- Build & deploy hub to S3 ---
 $env:MALIBUROAD_API_URL = $ApiUrl
-$env:MALIBUROAD_CANONICAL_URL = "https://maliburoad.film"
+$env:MALIBUROAD_CANONICAL_URL = "https://montgomerymarkland.com"
 npm run build:hub
 
 $BucketExists = aws s3api head-bucket --bucket $HubBucket 2>$null
@@ -153,7 +153,7 @@ $Status = @{
     version = "0.2.0-phase0"
     updatedAt = (Get-Date -Format "yyyy-MM-dd")
     phase = "phase0"
-    canonicalDomain = "maliburoad.film"
+    canonicalDomain = "montgomerymarkland.com"
     domainRegistered = $false
     hubUrl = $HubUrl
     apiUrl = $ApiUrl
@@ -170,5 +170,5 @@ Write-Host ""
 Write-Host "=== Deploy complete ==="
 Write-Host "Hub:  $HubUrl"
 Write-Host "API:  $ApiUrl"
-Write-Host "DNS:  Point maliburoad.film to hub when registered"
+Write-Host "DNS:  Point montgomerymarkland.com to CloudFront (see README)"
 Write-Host "Status written to infra/LATEST-STATUS.json"

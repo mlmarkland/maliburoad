@@ -4,7 +4,7 @@ Agentic marketing command system for the independent film **Malibu Road** (Montg
 
 - **Design spec:** [`docs/superpowers/specs/2026-06-14-maliburoad-swarm-platform-design.md`](docs/superpowers/specs/2026-06-14-maliburoad-swarm-platform-design.md)
 - **Session bootstrap:** [`docs/CONTEXT-PORT.md`](docs/CONTEXT-PORT.md)
-- **Canonical domain (pending registration):** `maliburoad.film`
+- **Canonical domain:** `montgomerymarkland.com` (GoDaddy → AWS CloudFront)
 
 This project is **fully isolated** from RINX PAC — separate repo, AWS resources, and deploy targets.
 

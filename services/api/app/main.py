@@ -6,7 +6,10 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.creative.jobs import CreativeJobIn, CreativeJobOut, enqueue_job, get_job, list_jobs
 from app.events import list_events, log_event
+from app.place.channels import PRIVATE_CHANNELS, SOCIAL_CHANNELS, all_channels
+from app.place.hitl import PlacementBundleIn, PlacementBundleOut, approve_and_push, create_bundle, get_bundle, reject_bundle
 from app.router import build_redirect
 
 app = FastAPI(title="Malibu Road API", version="0.1.0")
@@ -92,6 +95,74 @@ def create_event(body: EventIn):
 @app.get("/events/recent")
 def recent_events(limit: int = Query(50, ge=1, le=200)):
     return {"events": list_events(limit=limit)}
+
+
+# --- Creative plane (GenAI transform stubs) ---
+
+
+@app.post("/creative/jobs", response_model=CreativeJobOut)
+def create_creative_job(body: CreativeJobIn):
+    return enqueue_job(body)
+
+
+@app.get("/creative/jobs")
+def creative_jobs(limit: int = Query(20, ge=1, le=100)):
+    return {"jobs": list_jobs(limit=limit)}
+
+
+@app.get("/creative/jobs/{job_id}", response_model=CreativeJobOut)
+def creative_job(job_id: str):
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job
+
+
+# --- Placement plane (HITL + channel stubs) ---
+
+
+@app.get("/place/channels")
+def place_channels():
+    return {
+        "social": SOCIAL_CHANNELS,
+        "private": PRIVATE_CHANNELS,
+        "all": all_channels(),
+    }
+
+
+@app.post("/place/bundles", response_model=PlacementBundleOut)
+def create_placement_bundle(body: PlacementBundleIn):
+    return create_bundle(body)
+
+
+@app.get("/place/bundles/{bundle_id}", response_model=PlacementBundleOut)
+def placement_bundle(bundle_id: str):
+    bundle = get_bundle(bundle_id)
+    if not bundle:
+        raise HTTPException(status_code=404, detail="Bundle not found")
+    return bundle
+
+
+class RejectIn(BaseModel):
+    reason: str = Field(..., min_length=1)
+
+
+@app.post("/place/bundles/{bundle_id}/approve", response_model=PlacementBundleOut)
+def approve_bundle(bundle_id: str):
+    try:
+        return approve_and_push(bundle_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/place/bundles/{bundle_id}/reject", response_model=PlacementBundleOut)
+def reject_placement_bundle(bundle_id: str, body: RejectIn):
+    try:
+        return reject_bundle(bundle_id, body.reason)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 handler = None

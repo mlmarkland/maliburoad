@@ -1,15 +1,27 @@
 {
-  "apiUrl": "https://7ymxg7ixel.execute-api.us-east-1.amazonaws.com/prod",
-  "awsRegion": "us-east-1",
-  "hubBucket": "maliburoad-hub-static-100002491542",
-  "version": "0.2.0-phase0",
-  "awsAccount": "100002491542",
-  "domainRegistered": false,
   "project": "maliburoad",
-  "phase": "phase0",
+  "version": "0.3.0-phase0-stubs",
   "updatedAt": "2026-06-14",
-  "nextStep": "register-domain-wire-dns",
+  "phase": "phase0",
+  "canonicalDomain": "montgomerymarkland.com",
+  "domainRegistrar": "godaddy",
+  "domainRegistered": true,
+  "conversionWeights": { "tubi": 0.6, "amazon": 0.4 },
+  "rinxIsolation": "enforced",
+  "awsAccount": "100002491542",
+  "awsRegion": "us-east-1",
   "hubUrl": "http://maliburoad-hub-static-100002491542.s3-website-us-east-1.amazonaws.com",
+  "apiUrl": "https://7ymxg7ixel.execute-api.us-east-1.amazonaws.com/prod",
+  "hubBucket": "maliburoad-hub-static-100002491542",
   "eventsTable": "maliburoad-events",
-  "canonicalDomain": "maliburoad.film"
+  "localDev": {
+    "hub": "http://localhost:3000",
+    "api": "http://localhost:8000"
+  },
+  "stubs": {
+    "creative": "POST /creative/jobs",
+    "place": "POST /place/bundles, POST /place/bundles/{id}/approve",
+    "channels": "GET /place/channels (25 social + 6 private)"
+  },
+  "nextStep": "godaddy-dns-to-cloudfront-then-redeploy"
 }
