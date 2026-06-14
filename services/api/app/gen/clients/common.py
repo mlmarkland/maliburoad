@@ -26,9 +26,20 @@ def map_aspect(aspect: str) -> str:
     allowed = {"1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "9:21", "4:5"}
     if aspect in allowed:
         return aspect
+    if aspect in {"2.39:1", "2.35:1"}:
+        return "21:9"
     if aspect == "4:5":
         return "3:4"
     return "9:16"
+
+
+def map_kling_aspect(aspect: str) -> str:
+    allowed = {"16:9", "9:16", "1:1"}
+    if aspect in allowed:
+        return aspect
+    if aspect in {"2.39:1", "2.35:1", "21:9", "4:5", "4:3", "3:4"}:
+        return "16:9"
+    return "16:9"
 
 
 def map_runway_ratio(aspect: str) -> str:

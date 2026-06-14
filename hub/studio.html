@@ -33,6 +33,14 @@
     <p>Create branded fan art, memes, and scene clips — then share to X, WhatsApp, SMS, and more from your own accounts.</p>
   </section>
 
+  <div class="studio-model-bar">
+    <div class="studio-field studio-field--model">
+      <label for="studio-gen-model">Model</label>
+      <select id="studio-gen-model" name="gen_adapter" aria-describedby="studio-model-hint"></select>
+      <p class="studio-hint" id="studio-model-hint">Default: Grok Imagine. Options below adapt to the model you pick.</p>
+    </div>
+  </div>
+
   <div class="studio-mode" role="tablist" aria-label="Creation mode">
     <button type="button" class="mode-tab active" id="mode-quick" role="tab" aria-selected="true" aria-controls="quick-panel">Quick Create</button>
     <button type="button" class="mode-tab" id="mode-custom" role="tab" aria-selected="false" aria-controls="custom-panel">Custom Create</button>
@@ -110,12 +118,6 @@
           </select>
         </div>
 
-        <div class="studio-field" id="gen-adapter-field" hidden>
-          <label for="gen-adapter">Gen model</label>
-          <select id="gen-adapter" name="gen_adapter"></select>
-          <p class="studio-hint" id="gen-adapter-hint" hidden></p>
-        </div>
-
         <div class="studio-field studio-checkbox" id="audio-field" hidden>
           <label>
             <input type="checkbox" id="retain-audio" name="retain_audio" checked>
@@ -187,11 +189,6 @@
               <option value="short_video">Short video</option>
               <option value="long_remix">Long remix</option>
             </select>
-          </div>
-          <div class="studio-field" id="custom-gen-adapter-field" hidden>
-            <label for="custom-gen-adapter">Gen model</label>
-            <select id="custom-gen-adapter" name="gen_adapter"></select>
-            <p class="studio-hint" id="custom-gen-adapter-hint" hidden></p>
           </div>
           <div class="studio-field studio-checkbox" id="custom-audio-field" hidden>
             <label>

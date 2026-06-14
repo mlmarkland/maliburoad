@@ -28,6 +28,16 @@
   border: 0;
 }
 
+.studio-model-bar {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.5rem 0.75rem;
+}
+
+.studio-field--model select {
+  font-size: 1.05rem;
+}
+
 .studio-mode {
   display: flex;
   justify-content: center;

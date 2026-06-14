@@ -80,6 +80,7 @@ def _fit_aspect(image, aspect: str):
         "4:5": (4, 5),
         "9:16": (9, 16),
         "16:9": (16, 9),
+        "2.39:1": (239, 100),
     }
     target = ratios.get(aspect, (1, 1))
     width, height = image.size
@@ -95,7 +96,7 @@ def _fit_aspect(image, aspect: str):
         top = (height - new_height) // 2
         image = image.crop((0, top, width, top + new_height))
 
-    sizes = {"1:1": 1080, "4:5": 1080, "9:16": 1080, "16:9": 1920}
+    sizes = {"1:1": 1080, "4:5": 1080, "9:16": 1080, "16:9": 1920, "2.39:1": 1920}
     edge = sizes.get(aspect, 1080)
     if aspect == "9:16":
         image = image.resize((edge, int(edge * 16 / 9)))
@@ -103,6 +104,8 @@ def _fit_aspect(image, aspect: str):
         image = image.resize((edge, int(edge * 5 / 4)))
     elif aspect == "16:9":
         image = image.resize((edge, int(edge * 9 / 16)))
+    elif aspect == "2.39:1":
+        image = image.resize((edge, int(edge * 100 / 239)))
     else:
         image = image.resize((edge, edge))
     return image

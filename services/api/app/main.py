@@ -165,7 +165,8 @@ class OpsAssetPatch(BaseModel):
 
 
 class GenIntegrationIn(BaseModel):
-    api_key: str = Field(..., min_length=8)
+    api_key: str = Field(..., min_length=4)
+    secret_key: str | None = None
 
 
 class GenSettingsIn(BaseModel):
@@ -268,7 +269,7 @@ def ops_put_integration(adapter_id: str, body: GenIntegrationIn):
     from app.gen.adapters import save_integration_key
 
     try:
-        return save_integration_key(adapter_id, body.api_key)
+        return save_integration_key(adapter_id, body.api_key, secret_key=body.secret_key)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

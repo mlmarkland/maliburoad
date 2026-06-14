@@ -104,6 +104,39 @@ def _secret_ids(adapter_id: str) -> tuple[str, ...]:
     return (f"maliburoad/gen/{adapter_id}_api_key",)
 
 
+def _parse_kling_secret(raw: str | None) -> tuple[str | None, str | None]:
+    if not raw:
+        return None, None
+    cleaned = raw.strip()
+    if cleaned.startswith("{"):
+        try:
+            data = json.loads(cleaned)
+            if isinstance(data, dict):
+                access = data.get("access_key") or data.get("ak") or data.get("AccessKey")
+                secret = data.get("secret_key") or data.get("sk") or data.get("SecretKey")
+                if access and secret:
+                    return str(access).strip(), str(secret).strip()
+        except json.JSONDecodeError:
+            pass
+    return None, None
+
+
+def get_kling_credentials() -> tuple[str | None, str | None]:
+    cached = _MEMORY_KEYS.get("kling")
+    if cached:
+        return _parse_kling_secret(cached)
+    client = _secrets_client()
+    for secret_id in ("maliburoad/gen/kling_api_key", "maliburoad-kling"):
+        try:
+            response = client.get_secret_value(SecretId=secret_id)
+            access, secret = _parse_kling_secret(response.get("SecretString"))
+            if access and secret:
+                return access, secret
+        except Exception:
+            continue
+    return None, None
+
+
 def get_api_key(adapter_id: str) -> str | None:
     if adapter_id in _MEMORY_KEYS and _MEMORY_KEYS[adapter_id]:
         return _MEMORY_KEYS[adapter_id]
@@ -136,6 +169,9 @@ def _s3_client():
 
 
 def secret_configured(adapter_id: str) -> bool:
+    if adapter_id == "kling":
+        access, secret = get_kling_credentials()
+        return bool(access and secret)
     if adapter_id in _MEMORY_KEYS and _MEMORY_KEYS[adapter_id]:
         return True
     if get_api_key(adapter_id):
@@ -162,6 +198,7 @@ def list_integrations() -> dict[str, Any]:
                 "provider": info.get("provider", adapter_id),
                 "audio_retain": info.get("audio_retain", False),
                 "max_duration_sec": info.get("max_duration_sec"),
+                "auth": info.get("auth", "api_key"),
                 "webhook_path": f"/gen/webhook/{adapter_id}",
                 "configured": secret_configured(adapter_id),
             }
@@ -173,22 +210,35 @@ def list_integrations() -> dict[str, Any]:
     }
 
 
-def save_integration_key(adapter_id: str, api_key: str) -> dict[str, Any]:
+def save_integration_key(
+    adapter_id: str,
+    api_key: str,
+    *,
+    secret_key: str | None = None,
+) -> dict[str, Any]:
     if adapter_id not in ADAPTER_IDS:
         raise ValueError(f"Unknown adapter: {adapter_id}")
     cleaned = (api_key or "").strip()
-    if len(cleaned) < 8:
-        raise ValueError("API key is too short")
-
-    _MEMORY_KEYS[adapter_id] = cleaned
+    if adapter_id == "kling":
+        cleaned_secret = (secret_key or "").strip()
+        if len(cleaned) < 4 or len(cleaned_secret) < 8:
+            raise ValueError("Kling requires access key and secret key")
+        payload = json.dumps({"access_key": cleaned, "secret_key": cleaned_secret})
+        _MEMORY_KEYS[adapter_id] = payload
+        secret_string = payload
+    else:
+        if len(cleaned) < 8:
+            raise ValueError("API key is too short")
+        _MEMORY_KEYS[adapter_id] = cleaned
+        secret_string = cleaned
 
     try:
         client = _secrets_client()
         name = _secret_name(adapter_id)
         try:
-            client.put_secret_value(SecretId=name, SecretString=cleaned)
+            client.put_secret_value(SecretId=name, SecretString=secret_string)
         except client.exceptions.ResourceNotFoundException:
-            client.create_secret(Name=name, SecretString=cleaned)
+            client.create_secret(Name=name, SecretString=secret_string)
     except Exception as exc:
         _MEMORY_KEYS.pop(adapter_id, None)
         raise ValueError(f"Could not store API key in Secrets Manager: {exc}") from exc

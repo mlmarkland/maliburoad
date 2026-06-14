@@ -13,7 +13,7 @@
       lanes: {
         still: { template_id: "meme_card", style_id: "noir", aspect: "1:1" },
         onesheet: { template_id: "poster_style", style_id: "neo_noir", aspect: "9:16" },
-        scene: { template_id: "scene_clip", style_id: "raw", aspect: "9:16" },
+        scene: { template_id: "scene_clip", style_id: "raw", aspect: "2.39:1" },
       },
     },
     {
@@ -22,7 +22,7 @@
       lanes: {
         still: { template_id: "poster_style", style_id: "psychedelic", aspect: "1:1" },
         onesheet: { template_id: "poster_style", style_id: "psychedelic", aspect: "1:1" },
-        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "9:16" },
+        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "2.39:1" },
       },
     },
     {
@@ -31,7 +31,7 @@
       lanes: {
         still: { template_id: "meme_card", style_id: "classic", aspect: "1:1" },
         onesheet: { template_id: "meme_card", style_id: "classic", aspect: "1:1" },
-        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "9:16" },
+        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "2.39:1" },
       },
     },
     {
@@ -40,7 +40,7 @@
       lanes: {
         still: { template_id: "quote_card", style_id: "neon", aspect: "4:5" },
         onesheet: { template_id: "quote_card", style_id: "neon", aspect: "4:5" },
-        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "9:16" },
+        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "2.39:1" },
       },
     },
     {
@@ -49,7 +49,7 @@
       lanes: {
         still: { template_id: "poster_style", style_id: "neo_noir", aspect: "9:16" },
         onesheet: { template_id: "poster_style", style_id: "neo_noir", aspect: "9:16" },
-        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "9:16" },
+        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "2.39:1" },
       },
     },
   ];
@@ -65,9 +65,8 @@
     stylePack: document.getElementById("style-pack"),
     quickAspect: document.getElementById("quick-aspect"),
     outputMode: document.getElementById("output-mode"),
-    genAdapterField: document.getElementById("gen-adapter-field"),
-    genAdapter: document.getElementById("gen-adapter"),
-    genAdapterHint: document.getElementById("gen-adapter-hint"),
+    studioModel: document.getElementById("studio-gen-model"),
+    studioModelHint: document.getElementById("studio-model-hint"),
     audioField: document.getElementById("audio-field"),
     retainAudio: document.getElementById("retain-audio"),
     quickTextField: document.getElementById("quick-text-field"),
@@ -85,9 +84,6 @@
     customStyle: document.getElementById("custom-style"),
     customAspect: document.getElementById("custom-aspect"),
     customOutputMode: document.getElementById("custom-output-mode"),
-    customGenAdapterField: document.getElementById("custom-gen-adapter-field"),
-    customGenAdapter: document.getElementById("custom-gen-adapter"),
-    customGenAdapterHint: document.getElementById("custom-gen-adapter-hint"),
     customAudioField: document.getElementById("custom-audio-field"),
     customRetainAudio: document.getElementById("custom-retain-audio"),
     customTextField: document.getElementById("custom-text-field"),
@@ -124,12 +120,14 @@
   let genCapabilities = { adapters: [], fallback_chain: [], gen_mode: "stub" };
   const EXTERNAL_GEN_MODES = ["animated", "long_remix"];
   const VIDEO_OUTPUT_MODES = ["animated", "short_video", "long_remix"];
-  const STUDIO_ASPECTS = [
-    { id: "9:16", name: "9:16 · Stories / Reels / TikTok" },
-    { id: "16:9", name: "16:9 · Landscape / YouTube" },
-    { id: "1:1", name: "1:1 · Square feed" },
-    { id: "4:5", name: "4:5 · Instagram feed" },
-  ];
+  const ASPECT_LABELS = {
+    "2.39:1": "2.39:1 · Cinemascope (native film)",
+    "9:16": "9:16 · Stories / Reels / TikTok",
+    "16:9": "16:9 · Landscape / YouTube",
+    "1:1": "1:1 · Square feed",
+    "4:5": "4:5 · Instagram feed",
+  };
+  const DEFAULT_MODEL_ID = "grok_imagine";
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
@@ -243,7 +241,11 @@
     const chain = genCapabilities.fallback_chain || [];
     if (chain.length) return chain[0];
     const adapters = genCapabilities.adapters || [];
-    return adapters[0]?.id || "grok_imagine";
+    return adapters[0]?.id || DEFAULT_MODEL_ID;
+  }
+
+  function selectedModel() {
+    return els.studioModel?.value || preferredAdapter();
   }
 
   function adapterInfo(adapterId) {
@@ -254,53 +256,62 @@
     return adapterInfo(adapterId)?.audio_retain_supported ?? false;
   }
 
-  function populateGenAdapters(selectEl) {
+  function modelOutputModes(modelId) {
+    const modes = adapterInfo(modelId)?.output_modes;
+    return Array.isArray(modes) ? modes : ["animated", "long_remix"];
+  }
+
+  function modelAspects(modelId, lane) {
+    const aspects = adapterInfo(modelId)?.aspects || ["9:16", "16:9", "1:1", "4:5"];
+    if ((lane === "scene" || lane === "film") && aspects.includes("2.39:1")) {
+      return ["2.39:1", ...aspects.filter((a) => a !== "2.39:1")];
+    }
+    return aspects;
+  }
+
+  function populateStudioModels() {
     const chain = genCapabilities.fallback_chain || [];
     const adapters = genCapabilities.adapters || [];
     const ordered = [
       ...chain.map((id) => adapters.find((a) => a.id === id)).filter(Boolean),
-      ...adapters.filter((a) => !chain.includes(a.id)),
+      ...adapters.filter((a) => !chain.includes(a.id) && modelOutputModes(a.id).length),
     ];
     fillSelect(
-      selectEl,
-      ordered.length ? ordered : [{ id: "grok_imagine", label: "Grok Imagine" }],
+      els.studioModel,
+      ordered.length ? ordered : [{ id: DEFAULT_MODEL_ID, label: "Grok Imagine" }],
       (a) => a.id,
       (a) => {
         const max = a.max_duration_sec ? ` · ≤${a.max_duration_sec}s` : "";
         return `${a.label || a.id}${max}`;
       }
     );
-    if (!selectEl.value) selectEl.value = preferredAdapter();
+    if (!els.studioModel.value) {
+      els.studioModel.value = preferredAdapter();
+    }
   }
 
-  function syncGenAdapterField(adapterFieldEl, adapterSelectEl, hintEl, outputMode) {
-    const show = EXTERNAL_GEN_MODES.includes(outputMode);
-    adapterFieldEl.hidden = !show;
-    if (!show) {
-      hintEl.hidden = true;
-      hintEl.textContent = "";
-      return;
-    }
-    if (!adapterSelectEl.options.length) populateGenAdapters(adapterSelectEl);
-    const adapter = adapterInfo(adapterSelectEl.value) || adapterInfo(preferredAdapter());
+  function modelHint(modelId, outputMode) {
+    const adapter = adapterInfo(modelId);
     const mode = genCapabilities.gen_mode || "stub";
-    let hint = "";
-    if (mode === "stub") {
-      hint =
+    let hint = `${adapter?.label || modelId} selected. `;
+    if (mode === "stub" && EXTERNAL_GEN_MODES.includes(outputMode)) {
+      hint +=
         outputMode === "long_remix"
-          ? "Stub mode returns a watermarked still preview. Live mode + API keys send mezzanine slice + prompt to the adapter for full remix video."
-          : "Stub mode returns a still preview. Live mode delivers animated video from the adapter.";
-    } else if (outputMode === "long_remix") {
-      hint =
-        "Queues async — Grok styles your mezzanine slice (video edit), then chains extensions until the trim length is reached.";
+          ? "Stub mode returns a still preview until live mode + keys are set."
+          : "Stub mode returns a still preview until live mode + keys are set.";
+    } else if (modelId === "grok_imagine" && outputMode === "long_remix") {
+      hint += "Video edit on your mezzanine slice, then chained extensions.";
+    } else if (modelId === "kling" && outputMode === "long_remix") {
+      hint += "Image-to-video from scene still, then Kling video extensions.";
+    } else if (EXTERNAL_GEN_MODES.includes(outputMode)) {
+      hint += "Queues async generative video from your source + prompt.";
     } else {
-      hint = "Adapter receives source image, style, and duration cap.";
+      hint += "Platform rendering for static and short video.";
     }
-    if (adapter?.max_duration_sec) {
-      hint += ` Max ${adapter.max_duration_sec}s on ${adapter.label || adapter.id}.`;
+    if (adapter?.max_duration_sec && EXTERNAL_GEN_MODES.includes(outputMode)) {
+      hint += ` Max ${adapter.max_duration_sec}s.`;
     }
-    hintEl.textContent = hint;
-    hintEl.hidden = !hint;
+    return hint;
   }
 
   function syncAudioRetain(checkbox, fieldEl, outputMode, adapterId) {
@@ -324,19 +335,9 @@
       : `${adapterInfo(adapter)?.label || adapter} cannot retain original audio — your preference is still sent.`;
   }
 
-  function syncVideoGenControls(
-    outputMode,
-    adapterFieldEl,
-    adapterSelectEl,
-    hintEl,
-    audioFieldEl,
-    audioCheckboxEl
-  ) {
-    syncGenAdapterField(adapterFieldEl, adapterSelectEl, hintEl, outputMode);
+  function syncVideoGenControls(outputMode, audioFieldEl, audioCheckboxEl, modelId) {
     if (audioCheckboxEl) {
-      const adapterId = EXTERNAL_GEN_MODES.includes(outputMode)
-        ? adapterSelectEl.value
-        : null;
+      const adapterId = EXTERNAL_GEN_MODES.includes(outputMode) ? modelId : null;
       syncAudioRetain(audioCheckboxEl, audioFieldEl, outputMode, adapterId);
     } else {
       const isVideo = ["short_video", "long_remix"].includes(outputMode);
@@ -405,20 +406,20 @@
     });
   }
 
-  function aspectsForJob(template, outputMode) {
+  function aspectsForJob(template, outputMode, lane, modelId) {
     const templateAspects = template?.aspects || ["1:1"];
-    if (VIDEO_OUTPUT_MODES.includes(outputMode)) {
-      return STUDIO_ASPECTS;
-    }
-    return templateAspects.map((id) => {
-      const known = STUDIO_ASPECTS.find((aspect) => aspect.id === id);
-      return known || { id, name: id };
-    });
+    const useModelAspects =
+      VIDEO_OUTPUT_MODES.includes(outputMode) || lane === "scene" || lane === "film";
+    const ids = useModelAspects
+      ? modelAspects(modelId, lane)
+      : templateAspects.filter((id) => modelAspects(modelId, lane).includes(id));
+    const chosen = ids.length ? ids : modelAspects(modelId, lane);
+    return chosen.map((id) => ({ id, name: ASPECT_LABELS[id] || id }));
   }
 
-  function syncAspectSelect(selectEl, template, outputMode, preferred) {
+  function syncAspectSelect(selectEl, template, outputMode, preferred, lane, modelId) {
     if (!selectEl) return;
-    const options = aspectsForJob(template, outputMode);
+    const options = aspectsForJob(template, outputMode, lane, modelId);
     fillSelect(selectEl, options, (aspect) => aspect.id, (aspect) => aspect.name);
     const remembered = selectEl.dataset.last;
     const pick =
@@ -490,40 +491,74 @@
     fillSelect(els.stylePack, STYLE_PACKS, (p) => p.id, (p) => p.label);
   }
 
-  function updateOutputModes(
-    selectEl,
-    lane,
-    audioFieldEl,
-    audioCheckboxEl,
-    genAdapterFieldEl,
-    genAdapterSelectEl,
-    genAdapterHintEl
-  ) {
-    const options = selectEl.options;
-    const imageModes = ["static", "animated"];
-    const videoModes = ["short_video", "long_remix"];
-    let allowed =
-      lane === "scene" || lane === "film" ? [...imageModes, ...videoModes] : imageModes;
-    if (lane === "film") allowed = ["long_remix"];
+  function outputModesForLane(lane, modelId) {
+    const genModes = modelOutputModes(modelId);
+    if (lane === "film") {
+      return genModes.includes("long_remix") ? ["long_remix"] : [];
+    }
+    const allowed = ["static"];
+    if (lane === "scene") allowed.push("short_video");
+    if (genModes.includes("animated")) allowed.push("animated");
+    if ((lane === "scene" || lane === "film") && genModes.includes("long_remix")) {
+      allowed.push("long_remix");
+    }
+    return allowed;
+  }
 
-    Array.from(options).forEach((opt) => {
+  function updateOutputModes(selectEl, lane, audioFieldEl, audioCheckboxEl, modelId) {
+    const allowed = outputModesForLane(lane, modelId);
+    Array.from(selectEl.options).forEach((opt) => {
       const show = allowed.includes(opt.value);
       opt.hidden = !show;
       opt.disabled = !show;
     });
-
     if (!allowed.includes(selectEl.value)) {
-      selectEl.value = allowed[0];
+      selectEl.value = allowed[0] || "static";
+    }
+    if (audioFieldEl) {
+      syncVideoGenControls(selectEl.value, audioFieldEl, audioCheckboxEl, modelId);
+    }
+  }
+
+  function syncModelDrivenUI() {
+    const modelId = selectedModel();
+    const quickLane = activeQuickLane();
+    const customLane =
+      selectedCustomAsset?.source_type === "film" ? "film" : customSourceType;
+    const quickTemplate = getTemplate(resolveStylePack(quickLane).template_id);
+    const customTemplate = getTemplate(els.customTemplate.value);
+
+    if (els.studioModelHint) {
+      const outputMode =
+        els.quickPanel.hidden === false ? els.outputMode.value : els.customOutputMode.value;
+      els.studioModelHint.textContent = modelHint(modelId, outputMode);
     }
 
-    if (audioFieldEl) {
-      syncVideoGenControls(
-        selectEl.value,
-        genAdapterFieldEl,
-        genAdapterSelectEl,
-        genAdapterHintEl,
-        audioFieldEl,
-        audioCheckboxEl
+    updateOutputModes(els.outputMode, quickLane, els.audioField, els.retainAudio, modelId);
+    updateOutputModes(
+      els.customOutputMode,
+      customLane,
+      els.customAudioField,
+      els.customRetainAudio,
+      modelId
+    );
+
+    syncAspectSelect(
+      els.quickAspect,
+      quickTemplate,
+      els.outputMode.value,
+      resolveStylePack(quickLane).aspect,
+      quickLane,
+      modelId
+    );
+    if (customTemplate) {
+      syncAspectSelect(
+        els.customAspect,
+        customTemplate,
+        els.customOutputMode.value,
+        els.customAspect.value,
+        customLane,
+        modelId
       );
     }
   }
@@ -547,16 +582,15 @@
     const lane = activeQuickLane();
     const resolved = resolveStylePack(lane);
     const template = getTemplate(resolved.template_id);
-    updateOutputModes(
-      els.outputMode,
+    syncModelDrivenUI();
+    syncAspectSelect(
+      els.quickAspect,
+      template,
+      els.outputMode.value,
+      resolved.aspect,
       lane,
-      els.audioField,
-      els.retainAudio,
-      els.genAdapterField,
-      els.genAdapter,
-      els.genAdapterHint
+      selectedModel()
     );
-    syncAspectSelect(els.quickAspect, template, els.outputMode.value, resolved.aspect);
     updateTextField(els.quickTextField, els.quickUserText, template);
   }
 
@@ -579,6 +613,7 @@
     els.modeCustom.setAttribute("aria-selected", String(!isQuick));
     els.quickPanel.hidden = !isQuick;
     els.customPanel.hidden = isQuick;
+    syncModelDrivenUI();
   }
 
   function parseTc(tc) {
@@ -862,15 +897,7 @@
 
     if (asset.virtual && asset.source_type === "film") {
       els.customOutputMode.value = "long_remix";
-      updateOutputModes(
-        els.customOutputMode,
-        "film",
-        els.customAudioField,
-        els.customRetainAudio,
-        els.customGenAdapterField,
-        els.customGenAdapter,
-        els.customGenAdapterHint
-      );
+      syncModelDrivenUI();
       els.customCreateBtn.disabled = false;
       setStatus(
         els.customStatus,
@@ -900,15 +927,7 @@
       els.customTemplate.value = compatible[0].id;
       syncCustomTemplateFields();
     }
-    updateOutputModes(
-      els.customOutputMode,
-      customSourceType,
-      els.customAudioField,
-      els.customRetainAudio,
-      els.customGenAdapterField,
-      els.customGenAdapter,
-      els.customGenAdapterHint
-    );
+    syncModelDrivenUI();
     if (customSourceType === "scene") {
       loadTimeline(asset.id);
     } else {
@@ -930,7 +949,9 @@
       els.customAspect,
       template,
       els.customOutputMode.value,
-      els.customAspect.value || (template.aspects || ["1:1"])[0]
+      els.customAspect.value || (template.aspects || ["1:1"])[0],
+      selectedCustomAsset?.source_type === "film" ? "film" : customSourceType,
+      selectedModel()
     );
     updateTextField(els.customTextField, els.customUserText, template);
   }
@@ -1127,10 +1148,9 @@
         aspect: els.quickAspect.value || resolved.aspect,
         output_mode: els.outputMode.value,
         audio_mode: audioModeFromCheckbox(els.retainAudio.checked),
-        gen_adapter:
-          EXTERNAL_GEN_MODES.includes(els.outputMode.value) && els.genAdapter.value
-            ? els.genAdapter.value
-            : undefined,
+        gen_adapter: EXTERNAL_GEN_MODES.includes(els.outputMode.value)
+          ? selectedModel()
+          : undefined,
         user_text: els.quickUserText.value.trim() || undefined,
       },
       els.quickStatus,
@@ -1175,11 +1195,9 @@
         aspect: els.customAspect.value,
         output_mode: els.customOutputMode.value,
         audio_mode: audioModeFromCheckbox(els.customRetainAudio.checked),
-        gen_adapter:
-          EXTERNAL_GEN_MODES.includes(els.customOutputMode.value) &&
-          els.customGenAdapter.value
-            ? els.customGenAdapter.value
-            : undefined,
+        gen_adapter: EXTERNAL_GEN_MODES.includes(els.customOutputMode.value)
+          ? selectedModel()
+          : undefined,
         user_text: els.customUserText.value.trim() || undefined,
         ...currentSlicePayload(),
       },
@@ -1200,15 +1218,7 @@
     try {
       await loadCustomAssets(type);
       await renderGallery();
-      updateOutputModes(
-        els.customOutputMode,
-        type,
-        els.customAudioField,
-        els.customRetainAudio,
-        els.customGenAdapterField,
-        els.customGenAdapter,
-        els.customGenAdapterHint
-      );
+      syncModelDrivenUI();
     } catch {
       setStatus(els.customStatus, "Could not load assets.");
     }
@@ -1222,19 +1232,12 @@
       radio.addEventListener("change", syncQuickForm);
     });
     els.stylePack.addEventListener("change", syncQuickForm);
-    els.outputMode.addEventListener("change", () => {
-      const lane = activeQuickLane();
-      updateOutputModes(
-        els.outputMode,
-        lane,
-        els.audioField,
-        els.retainAudio,
-        els.genAdapterField,
-        els.genAdapter,
-        els.genAdapterHint
-      );
-      syncQuickForm();
+    els.outputMode.addEventListener("change", syncModelDrivenUI);
+    els.customOutputMode.addEventListener("change", () => {
+      syncCustomTemplateFields();
+      syncModelDrivenUI();
     });
+    els.studioModel.addEventListener("change", syncModelDrivenUI);
     els.quickAspect.addEventListener("change", () => {
       els.quickAspect.dataset.last = els.quickAspect.value;
     });
@@ -1259,45 +1262,6 @@
     els.quickCreateBtn.addEventListener("click", onQuickCreate);
     els.customForm.addEventListener("submit", onCustomSubmit);
     els.customTemplate.addEventListener("change", syncCustomTemplateFields);
-    els.customOutputMode.addEventListener("change", () => {
-      const lane =
-        selectedCustomAsset?.source_type === "film" ? "film" : customSourceType;
-      updateOutputModes(
-        els.customOutputMode,
-        lane,
-        els.customAudioField,
-        els.customRetainAudio,
-        els.customGenAdapterField,
-        els.customGenAdapter,
-        els.customGenAdapterHint
-      );
-      syncCustomTemplateFields();
-    });
-
-    els.genAdapter.addEventListener("change", () => {
-      const lane = activeQuickLane();
-      syncVideoGenControls(
-        els.outputMode.value,
-        els.genAdapterField,
-        els.genAdapter,
-        els.genAdapterHint,
-        els.audioField,
-        els.retainAudio
-      );
-    });
-    els.customGenAdapter.addEventListener("change", () => {
-      const lane =
-        selectedCustomAsset?.source_type === "film" ? "film" : customSourceType;
-      syncVideoGenControls(
-        els.customOutputMode.value,
-        els.customGenAdapterField,
-        els.customGenAdapter,
-        els.customGenAdapterHint,
-        els.customAudioField,
-        els.customRetainAudio
-      );
-    });
-
     els.sourceTabs.forEach((tab) => {
       tab.addEventListener("click", () => switchCustomTab(tab.dataset.type));
     });
@@ -1337,11 +1301,11 @@
     try {
       assertDom();
       await loadData();
-      populateGenAdapters(els.genAdapter);
-      populateGenAdapters(els.customGenAdapter);
+      populateStudioModels();
       populateStylePacks();
       populateQuickLanes();
       syncQuickForm();
+      syncModelDrivenUI();
       bindEvents();
       bindTimelineDrag();
       if (catalogSource === "static" && API) {

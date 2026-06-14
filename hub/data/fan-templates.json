@@ -19,7 +19,7 @@
         { "id": "neo_noir", "name": "Neo-Noir" },
         { "id": "meme", "name": "Meme" }
       ],
-      "aspects": ["9:16", "16:9", "1:1", "4:5"]
+      "aspects": ["2.39:1", "9:16", "16:9", "1:1", "4:5"]
     },
     {
       "id": "meme_card",
@@ -75,7 +75,7 @@
         { "id": "raw", "name": "Raw Cut" },
         { "id": "captioned", "name": "Captioned" }
       ],
-      "aspects": ["9:16", "16:9", "1:1", "4:5"],
+      "aspects": ["2.39:1", "9:16", "16:9", "1:1", "4:5"],
       "requiresScene": true
     },
     {

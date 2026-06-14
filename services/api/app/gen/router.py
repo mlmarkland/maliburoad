@@ -128,6 +128,9 @@ def public_capabilities() -> dict[str, Any]:
                 "audio_retain": retain,
                 "audio_retain_supported": audio_retain_supported(adapter_id),
                 "max_duration_sec": info.get("max_duration_sec"),
+                "auth": info.get("auth", "api_key"),
+                "output_modes": info.get("output_modes", ["animated", "long_remix"]),
+                "aspects": info.get("aspects", ["9:16", "16:9", "1:1", "4:5"]),
             }
         )
     return {

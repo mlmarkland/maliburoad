@@ -239,6 +239,7 @@ def _serialize(item: dict) -> dict:
         "utm_campaign": item.get("utm_campaign"),
         "external_job_id": item.get("external_job_id"),
         "grok_chain": item.get("grok_chain"),
+        "kling_chain": item.get("kling_chain"),
     }
 
 

@@ -8,6 +8,16 @@ from app.fan.jobs import FanJobStatus, _save
 from app.fan.worker import presigned_preview_url
 from app.gen.adapters import ADAPTER_IDS
 from app.gen.clients.common import resolve_image_url
+from app.gen.clients.kling import (
+    build_remix_chain as build_kling_remix_chain,
+    fetch_kling_image2video,
+    fetch_kling_video_extend,
+    next_extension_seconds as kling_next_extension_seconds,
+    parse_kling_video_result,
+    submit_kling_job,
+    submit_kling_video_extend,
+    task_status as kling_task_status,
+)
 from app.gen.clients.grok_imagine import (
     build_remix_chain,
     fetch_grok_video,
@@ -28,6 +38,10 @@ def prepare_live_payload(item: dict[str, Any], payload: dict[str, Any]) -> dict[
 
     if output_mode == "long_remix":
         live["input_video_url"] = _prepare_input_video_url(item)
+        try:
+            live["input_image_url"] = resolve_image_url(live)
+        except ValueError:
+            pass
     elif output_mode == "animated":
         live["input_image_url"] = resolve_image_url(live)
 
@@ -59,6 +73,11 @@ def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, An
         if live_payload.get("output_mode") == "long_remix":
             item["grok_chain"] = build_remix_chain(live_payload)
         return provider_job_id
+    if adapter_id == "kling":
+        provider_job_id = submit_kling_job(fan_job_id=fan_job_id, payload=live_payload)
+        if live_payload.get("output_mode") == "long_remix":
+            item["kling_chain"] = build_kling_remix_chain(live_payload)
+        return provider_job_id
     if adapter_id == "luma":
         return submit_luma_job(fan_job_id=fan_job_id, payload=live_payload)
     if adapter_id == "runway":
@@ -85,6 +104,8 @@ def maybe_poll_external_job(item: dict[str, Any]) -> dict[str, Any]:
     try:
         if adapter_id == "grok_imagine":
             item = _poll_grok_imagine(item, external_id)
+        elif adapter_id == "kling":
+            item = _poll_kling(item, external_id)
         elif adapter_id == "luma":
             item = _poll_luma(item, external_id)
         elif adapter_id == "runway":
@@ -168,6 +189,75 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     )
     item["message"] = (
         f"Grok remix extending {extend_sec}s more "
+        f"({chain['current_sec']:.0f}/{target_sec:.0f}s)…"
+    )
+    _save(item)
+    return item
+
+
+def _poll_kling(item: dict[str, Any], task_id: str) -> dict[str, Any]:
+    chain = item.get("kling_chain") or {}
+    query_path = chain.get("query_path") or "/v1/videos/image2video"
+    if query_path.endswith("video-extend"):
+        data = fetch_kling_video_extend(task_id)
+    else:
+        data = fetch_kling_image2video(task_id)
+
+    status = kling_task_status(data)
+    if status in {"submitted", "processing"}:
+        return item
+    if status == "failed":
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = data.get("task_status_msg") or "Kling generation failed"
+        _save(item)
+        return item
+    if status != "succeed":
+        return item
+
+    video_url, video_id, video_duration = parse_kling_video_result(data)
+    if not video_url:
+        return item
+
+    if not chain:
+        return complete_from_remote_url(
+            item,
+            video_url,
+            content_type="video/mp4",
+            ext="mp4",
+            output_type="video",
+        )
+
+    chain["current_sec"] = max(float(chain.get("current_sec") or 0.0), video_duration)
+    if video_id:
+        chain["video_id"] = video_id
+    target_sec = float(chain.get("target_sec") or 0.0)
+    extend_sec = kling_next_extension_seconds(chain)
+
+    if extend_sec <= 0 or chain["current_sec"] >= target_sec - 0.5:
+        item.pop("kling_chain", None)
+        return complete_from_remote_url(
+            item,
+            video_url,
+            content_type="video/mp4",
+            ext="mp4",
+            output_type="video",
+        )
+
+    kling_video_id = chain.get("video_id")
+    if not kling_video_id:
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = "Kling remix missing video_id for extension"
+        _save(item)
+        return item
+
+    item["external_job_id"] = submit_kling_video_extend(
+        video_id=kling_video_id,
+        prompt=str(chain.get("prompt") or ""),
+    )
+    chain["phase"] = "extend"
+    chain["query_path"] = "/v1/videos/video-extend"
+    item["message"] = (
+        f"Kling remix extending (~{extend_sec}s) "
         f"({chain['current_sec']:.0f}/{target_sec:.0f}s)…"
     )
     _save(item)

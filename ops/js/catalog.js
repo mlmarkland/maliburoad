@@ -305,16 +305,29 @@
       ? '<span class="status-pill placed">configured</span>'
       : '<span class="status-pill pending">missing key</span>';
     const audio = adapter.audio_retain === "partial" ? "partial" : adapter.audio_retain ? "yes" : "no";
+    const isKling = adapter.auth === "access_secret" || adapter.id === "kling";
+    const keyFields = isKling
+      ? `
+        <label class="field-label">
+          Access key
+          <input type="password" class="integration-access-key" placeholder="Kling AccessKey" autocomplete="off">
+        </label>
+        <label class="field-label">
+          Secret key
+          <input type="password" class="integration-secret-key" placeholder="Kling SecretKey" autocomplete="off">
+        </label>`
+      : `
+        <label class="field-label">
+          API key
+          <input type="password" class="integration-key" placeholder="Paste key (min 8 chars)" autocomplete="off">
+        </label>`;
     return `
       <div class="integration-card" data-adapter="${adapter.id}">
         <div class="integration-head">
           <strong>${adapter.label}</strong> ${configured}
-          <span class="bundle-meta">${adapter.provider} · audio retain: ${audio} · webhook <code>${adapter.webhook_path}</code></span>
+          <span class="bundle-meta">${adapter.provider} · auth: ${adapter.auth || "api_key"} · audio retain: ${audio} · webhook <code>${adapter.webhook_path}</code></span>
         </div>
-        <label class="field-label">
-          API key
-          <input type="password" class="integration-key" placeholder="Paste key (min 8 chars)" autocomplete="off">
-        </label>
+        ${keyFields}
         <div class="action-row">
           <button type="button" class="btn btn-primary save-key">Save key</button>
           <button type="button" class="btn btn-danger clear-key">Clear key</button>
@@ -335,13 +348,23 @@
       btn.addEventListener("click", async () => {
         const card = btn.closest(".integration-card");
         const adapterId = card.dataset.adapter;
+        const accessInput = card.querySelector(".integration-access-key");
+        const secretInput = card.querySelector(".integration-secret-key");
         const keyInput = card.querySelector(".integration-key");
+        const body = accessInput
+          ? { api_key: accessInput.value, secret_key: secretInput?.value || "" }
+          : { api_key: keyInput.value };
         try {
           await api(`/ops/integrations/${adapterId}`, {
             method: "PUT",
-            body: JSON.stringify({ api_key: keyInput.value }),
+            body: JSON.stringify(body),
           });
-          keyInput.value = "";
+          if (accessInput) {
+            accessInput.value = "";
+            if (secretInput) secretInput.value = "";
+          } else if (keyInput) {
+            keyInput.value = "";
+          }
           showSuccess(`Saved ${adapterId} key`);
           await loadIntegrations();
         } catch (error) {

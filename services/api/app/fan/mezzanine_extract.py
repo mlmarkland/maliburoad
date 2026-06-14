@@ -145,6 +145,12 @@ def _aspect_filter(aspect: str) -> str:
             "crop=1920:1080,"
             "setsar=1"
         )
+    if aspect == "2.39:1":
+        return (
+            "scale=1920:803:force_original_aspect_ratio=increase,"
+            "crop=1920:803,"
+            "setsar=1"
+        )
     return "scale=1080:-2,setsar=1"
 
 

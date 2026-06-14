@@ -1,42 +1,60 @@
 {
   "gen_mode": "stub",
-  "fallback_chain": ["grok_imagine"],
+  "fallback_chain": ["grok_imagine", "kling"],
   "adapters": {
     "grok_imagine": {
       "label": "Grok Imagine",
       "provider": "xAI",
+      "auth": "api_key",
       "audio_retain": false,
-      "max_duration_sec": 60
-    },
-    "runway": {
-      "label": "Runway Gen-4",
-      "provider": "Runway",
-      "audio_retain": "partial",
-      "max_duration_sec": 10
-    },
-    "luma": {
-      "label": "Luma Dream Machine",
-      "provider": "Luma",
-      "audio_retain": "partial",
-      "max_duration_sec": 10
+      "max_duration_sec": 60,
+      "output_modes": ["animated", "long_remix"],
+      "aspects": ["2.39:1", "9:16", "16:9", "1:1", "4:5"]
     },
     "kling": {
       "label": "Kling",
       "provider": "Kling",
+      "auth": "access_secret",
       "audio_retain": "partial",
-      "max_duration_sec": 30
+      "max_duration_sec": 60,
+      "output_modes": ["animated", "long_remix"],
+      "aspects": ["2.39:1", "16:9", "9:16", "1:1"]
+    },
+    "runway": {
+      "label": "Runway Gen-4",
+      "provider": "Runway",
+      "auth": "api_key",
+      "audio_retain": "partial",
+      "max_duration_sec": 10,
+      "output_modes": ["animated"],
+      "aspects": ["9:16", "16:9", "1:1", "4:5"]
+    },
+    "luma": {
+      "label": "Luma Dream Machine",
+      "provider": "Luma",
+      "auth": "api_key",
+      "audio_retain": "partial",
+      "max_duration_sec": 10,
+      "output_modes": ["animated", "long_remix"],
+      "aspects": ["9:16", "16:9", "1:1", "4:5"]
     },
     "pika": {
       "label": "Pika",
       "provider": "Pika",
+      "auth": "api_key",
       "audio_retain": "partial",
-      "max_duration_sec": 15
+      "max_duration_sec": 15,
+      "output_modes": ["animated"],
+      "aspects": ["9:16", "16:9", "1:1"]
     },
     "midjourney": {
       "label": "Midjourney",
       "provider": "Midjourney",
+      "auth": "api_key",
       "audio_retain": false,
-      "max_duration_sec": 0
+      "max_duration_sec": 0,
+      "output_modes": [],
+      "aspects": ["1:1", "16:9", "9:16"]
     }
   }
 }
