@@ -19,7 +19,7 @@
         { "id": "neo_noir", "name": "Neo-Noir" },
         { "id": "meme", "name": "Meme" }
       ],
-      "aspects": ["1:1", "9:16"]
+      "aspects": ["9:16", "16:9", "1:1", "4:5"]
     },
     {
       "id": "meme_card",
@@ -39,7 +39,7 @@
         { "id": "classic", "name": "Classic Meme" },
         { "id": "noir", "name": "Noir Caption" }
       ],
-      "aspects": ["1:1", "4:5"],
+      "aspects": ["9:16", "16:9", "1:1", "4:5"],
       "userText": { "maxLength": 120, "required": true }
     },
     {
@@ -61,7 +61,7 @@
         { "id": "neon", "name": "Neon" },
         { "id": "typewriter", "name": "Typewriter" }
       ],
-      "aspects": ["4:5", "9:16"],
+      "aspects": ["9:16", "16:9", "1:1", "4:5"],
       "userText": { "maxLength": 180, "required": false }
     },
     {
@@ -75,7 +75,7 @@
         { "id": "raw", "name": "Raw Cut" },
         { "id": "captioned", "name": "Captioned" }
       ],
-      "aspects": ["9:16"],
+      "aspects": ["9:16", "16:9", "1:1", "4:5"],
       "requiresScene": true
     },
     {
@@ -95,7 +95,7 @@
       "styles": [
         { "id": "vertical", "name": "Vertical" }
       ],
-      "aspects": ["9:16"]
+      "aspects": ["9:16", "16:9", "1:1", "4:5"]
     }
   ]
 }

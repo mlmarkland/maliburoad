@@ -63,6 +63,7 @@
     quickOnesheet: document.getElementById("quick-onesheet"),
     quickScene: document.getElementById("quick-scene"),
     stylePack: document.getElementById("style-pack"),
+    quickAspect: document.getElementById("quick-aspect"),
     outputMode: document.getElementById("output-mode"),
     genAdapterField: document.getElementById("gen-adapter-field"),
     genAdapter: document.getElementById("gen-adapter"),
@@ -122,6 +123,13 @@
   let timelineDrag = null;
   let genCapabilities = { adapters: [], fallback_chain: [], gen_mode: "stub" };
   const EXTERNAL_GEN_MODES = ["animated", "long_remix"];
+  const VIDEO_OUTPUT_MODES = ["animated", "short_video", "long_remix"];
+  const STUDIO_ASPECTS = [
+    { id: "9:16", name: "9:16 · Stories / Reels / TikTok" },
+    { id: "16:9", name: "16:9 · Landscape / YouTube" },
+    { id: "1:1", name: "1:1 · Square feed" },
+    { id: "4:5", name: "4:5 · Instagram feed" },
+  ];
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
@@ -396,6 +404,32 @@
     });
   }
 
+  function aspectsForJob(template, outputMode) {
+    const templateAspects = template?.aspects || ["1:1"];
+    if (VIDEO_OUTPUT_MODES.includes(outputMode)) {
+      return STUDIO_ASPECTS;
+    }
+    return templateAspects.map((id) => {
+      const known = STUDIO_ASPECTS.find((aspect) => aspect.id === id);
+      return known || { id, name: id };
+    });
+  }
+
+  function syncAspectSelect(selectEl, template, outputMode, preferred) {
+    if (!selectEl) return;
+    const options = aspectsForJob(template, outputMode);
+    fillSelect(selectEl, options, (aspect) => aspect.id, (aspect) => aspect.name);
+    const remembered = selectEl.dataset.last;
+    const pick =
+      (preferred && options.some((aspect) => aspect.id === preferred) && preferred) ||
+      (remembered && options.some((aspect) => aspect.id === remembered) && remembered) ||
+      options[0]?.id;
+    if (pick) {
+      selectEl.value = pick;
+      selectEl.dataset.last = pick;
+    }
+  }
+
   function getTemplate(templateId) {
     return (templates.templates || []).find((t) => t.id === templateId) || null;
   }
@@ -521,6 +555,7 @@
       els.genAdapter,
       els.genAdapterHint
     );
+    syncAspectSelect(els.quickAspect, template, els.outputMode.value, resolved.aspect);
     updateTextField(els.quickTextField, els.quickUserText, template);
   }
 
@@ -890,11 +925,11 @@
       (s) => s.id,
       (s) => s.name
     );
-    fillSelect(
+    syncAspectSelect(
       els.customAspect,
-      (template.aspects || ["1:1"]).map((a) => ({ id: a, name: a })),
-      (a) => a.id,
-      (a) => a.name
+      template,
+      els.customOutputMode.value,
+      els.customAspect.value || (template.aspects || ["1:1"])[0]
     );
     updateTextField(els.customTextField, els.customUserText, template);
   }
@@ -1088,7 +1123,7 @@
         asset_id: assetId,
         template_id: resolved.template_id,
         style_id: resolved.style_id,
-        aspect: resolved.aspect,
+        aspect: els.quickAspect.value || resolved.aspect,
         output_mode: els.outputMode.value,
         audio_mode: audioModeFromCheckbox(els.retainAudio.checked),
         gen_adapter:
@@ -1189,14 +1224,21 @@
     els.outputMode.addEventListener("change", () => {
       const lane = activeQuickLane();
       updateOutputModes(
-      els.outputMode,
-      lane,
-      els.audioField,
-      els.retainAudio,
-      els.genAdapterField,
-      els.genAdapter,
-      els.genAdapterHint
-    );
+        els.outputMode,
+        lane,
+        els.audioField,
+        els.retainAudio,
+        els.genAdapterField,
+        els.genAdapter,
+        els.genAdapterHint
+      );
+      syncQuickForm();
+    });
+    els.quickAspect.addEventListener("change", () => {
+      els.quickAspect.dataset.last = els.quickAspect.value;
+    });
+    els.customAspect.addEventListener("change", () => {
+      els.customAspect.dataset.last = els.customAspect.value;
     });
 
     document.querySelectorAll(".btn-random").forEach((btn) => {
@@ -1228,6 +1270,7 @@
         els.customGenAdapter,
         els.customGenAdapterHint
       );
+      syncCustomTemplateFields();
     });
 
     els.genAdapter.addEventListener("change", () => {

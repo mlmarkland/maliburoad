@@ -95,6 +95,12 @@
         </div>
 
         <div class="studio-field">
+          <label for="quick-aspect">Aspect ratio</label>
+          <select id="quick-aspect" name="aspect" aria-describedby="quick-aspect-hint"></select>
+          <p class="studio-hint" id="quick-aspect-hint">Stories, feed, or landscape — applies to image and video output.</p>
+        </div>
+
+        <div class="studio-field">
           <label for="output-mode">Output mode</label>
           <select id="output-mode" name="output_mode">
             <option value="static">Static image</option>
@@ -169,8 +175,9 @@
             <select id="custom-style" name="style_id"></select>
           </div>
           <div class="studio-field">
-            <label for="custom-aspect">Aspect</label>
-            <select id="custom-aspect" name="aspect"></select>
+            <label for="custom-aspect">Aspect ratio</label>
+            <select id="custom-aspect" name="aspect" aria-describedby="custom-aspect-hint"></select>
+            <p class="studio-hint" id="custom-aspect-hint">Animated and video modes unlock all social formats.</p>
           </div>
           <div class="studio-field">
             <label for="custom-output-mode">Output mode</label>
