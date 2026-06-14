@@ -169,7 +169,7 @@ def run_ffmpeg_extract(
 ) -> None:
     filter_complex = (
         f"[0:v]{_aspect_filter(aspect)}[v];"
-        f"[v][1:v]overlay=0:H-h:format=auto,format=yuv420p"
+        f"[v][1:v]overlay=0:H-h:format=auto,format=yuv420p[outv]"
     )
     cmd = [
         ffmpeg_bin,
@@ -187,7 +187,7 @@ def run_ffmpeg_extract(
         "-filter_complex",
         filter_complex,
         "-map",
-        "0:a?",
+        "[outv]",
         "-c:v",
         "libx264",
         "-preset",
@@ -198,7 +198,18 @@ def run_ffmpeg_extract(
         "yuv420p",
     ]
     if retain_audio:
-        cmd.extend(["-c:a", "aac", "-b:a", "128k", "-ar", "48000"])
+        cmd.extend(
+            [
+                "-map",
+                "0:a?",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "128k",
+                "-ar",
+                "48000",
+            ]
+        )
     else:
         cmd.append("-an")
     cmd.extend(["-movflags", "+faststart", "-y", str(output_path)])

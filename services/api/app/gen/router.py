@@ -49,6 +49,71 @@ def audio_retain_warning(adapter_id: str, audio_mode: str | None) -> str | None:
     return f"{label} cannot retain original audio — using adapter default."
 
 
+def build_external_job_payload(item: dict[str, Any], adapter_id: str) -> dict[str, Any]:
+    """Normalized adapter request — slice, source keys, prompt, and audio prefs."""
+    from app.fan.catalog import catalog_source_for_job
+    from app.fan.mezzanine_extract import _presigned_source_url, resolve_extract_source
+
+    output_mode = item.get("output_mode", "static")
+    payload: dict[str, Any] = {
+        "adapter_id": adapter_id,
+        "output_mode": output_mode,
+        "audio_mode": item.get("audio_mode", "retain_if_supported"),
+        "template_id": item.get("template_id"),
+        "style_id": item.get("style_id"),
+        "aspect": item.get("aspect", "9:16"),
+        "user_text": item.get("user_text"),
+        "source_type": item.get("source_type"),
+        "catalog_asset_id": item.get("catalog_asset_id"),
+        "scene_id": item.get("scene_id"),
+    }
+
+    if item.get("start_tc") and item.get("end_tc"):
+        payload["start_tc"] = item["start_tc"]
+        payload["end_tc"] = item["end_tc"]
+        payload["duration_sec"] = item.get("duration_sec")
+        try:
+            extract = resolve_extract_source(item)
+            payload["mezzanine_source_key"] = extract["source_key"]
+            payload["extract_start_tc"] = extract["start_tc"]
+            payload["extract_end_tc"] = extract["end_tc"]
+            if settings_include_presigned():
+                payload["mezzanine_source_url"] = _presigned_source_url(extract["source_key"])
+        except ValueError:
+            pass
+
+    preview = catalog_source_for_job(item)
+    if preview.get("source_key"):
+        payload["preview_source_key"] = preview["source_key"]
+    if preview.get("preview_url"):
+        payload["preview_url"] = preview["preview_url"]
+
+    caps = _load_capabilities()
+    adapter_info = caps.get("adapters", {}).get(adapter_id, {})
+    payload["max_duration_sec"] = adapter_info.get("max_duration_sec")
+    payload["audio_retain_supported"] = audio_retain_supported(adapter_id)
+    return payload
+
+
+def settings_include_presigned() -> bool:
+    return gen_mode() != "stub"
+
+
+def stub_completion_message(output_mode: str, adapter_id: str) -> str:
+    caps = _load_capabilities()
+    label = caps.get("adapters", {}).get(adapter_id, {}).get("label", adapter_id)
+    if output_mode == "long_remix":
+        return (
+            f"Stub preview (watermarked still from {label}) — not the final remix. "
+            "Set GEN_MODE=live and add API keys in ops Integrations for full generative video."
+        )
+    if output_mode == "animated":
+        return (
+            f"Stub preview from {label} — live adapter + webhook delivers animated video."
+        )
+    return "Fan output ready — watermarked and shareable."
+
+
 def public_capabilities() -> dict[str, Any]:
     caps = _load_capabilities()
     adapters = []
@@ -80,6 +145,7 @@ def dispatch_external_job(item: dict[str, Any]) -> dict[str, Any]:
     item["external_job_id"] = f"{adapter_id}-{uuid.uuid4().hex[:12]}"
 
     warning = audio_retain_warning(adapter_id, item.get("audio_mode"))
+    item["external_payload"] = build_external_job_payload(item, adapter_id)
 
     if gen_mode() == "stub":
         output_bytes, content_type, ext, output_type = build_stub_output(item, adapter_id)
@@ -90,9 +156,11 @@ def dispatch_external_job(item: dict[str, Any]) -> dict[str, Any]:
             ext=ext,
             output_type=output_type,
         )
-        base_msg = item.get("message") or "Fan output ready — watermarked and shareable."
+        base_msg = stub_completion_message(item.get("output_mode", "static"), adapter_id)
         if warning:
             item["message"] = f"{base_msg} {warning}".strip()
+        else:
+            item["message"] = base_msg
         return item
 
     item["status"] = "queued_external"

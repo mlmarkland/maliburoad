@@ -316,6 +316,13 @@
   color: var(--muted);
 }
 
+.studio-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 .studio-field select,
 .studio-field input,
 .studio-field textarea {

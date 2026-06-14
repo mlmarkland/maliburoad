@@ -64,6 +64,9 @@
     quickScene: document.getElementById("quick-scene"),
     stylePack: document.getElementById("style-pack"),
     outputMode: document.getElementById("output-mode"),
+    genAdapterField: document.getElementById("gen-adapter-field"),
+    genAdapter: document.getElementById("gen-adapter"),
+    genAdapterHint: document.getElementById("gen-adapter-hint"),
     audioField: document.getElementById("audio-field"),
     retainAudio: document.getElementById("retain-audio"),
     quickTextField: document.getElementById("quick-text-field"),
@@ -81,6 +84,9 @@
     customStyle: document.getElementById("custom-style"),
     customAspect: document.getElementById("custom-aspect"),
     customOutputMode: document.getElementById("custom-output-mode"),
+    customGenAdapterField: document.getElementById("custom-gen-adapter-field"),
+    customGenAdapter: document.getElementById("custom-gen-adapter"),
+    customGenAdapterHint: document.getElementById("custom-gen-adapter-hint"),
     customAudioField: document.getElementById("custom-audio-field"),
     customRetainAudio: document.getElementById("custom-retain-audio"),
     customTextField: document.getElementById("custom-text-field"),
@@ -115,6 +121,7 @@
   let sliceOutSec = 0;
   let timelineDrag = null;
   let genCapabilities = { adapters: [], fallback_chain: [], gen_mode: "stub" };
+  const EXTERNAL_GEN_MODES = ["animated", "long_remix"];
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
@@ -231,12 +238,63 @@
     return adapters[0]?.id || "grok_imagine";
   }
 
-  function adapterSupportsAudioRetain(adapterId) {
-    const adapter = (genCapabilities.adapters || []).find((a) => a.id === adapterId);
-    return adapter?.audio_retain_supported ?? false;
+  function adapterInfo(adapterId) {
+    return (genCapabilities.adapters || []).find((a) => a.id === adapterId) || null;
   }
 
-  function syncAudioRetain(checkbox, fieldEl, outputMode) {
+  function adapterSupportsAudioRetain(adapterId) {
+    return adapterInfo(adapterId)?.audio_retain_supported ?? false;
+  }
+
+  function populateGenAdapters(selectEl) {
+    const chain = genCapabilities.fallback_chain || [];
+    const adapters = genCapabilities.adapters || [];
+    const ordered = [
+      ...chain.map((id) => adapters.find((a) => a.id === id)).filter(Boolean),
+      ...adapters.filter((a) => !chain.includes(a.id)),
+    ];
+    fillSelect(
+      selectEl,
+      ordered.length ? ordered : [{ id: "grok_imagine", label: "Grok Imagine" }],
+      (a) => a.id,
+      (a) => {
+        const max = a.max_duration_sec ? ` · ≤${a.max_duration_sec}s` : "";
+        return `${a.label || a.id}${max}`;
+      }
+    );
+    if (!selectEl.value) selectEl.value = preferredAdapter();
+  }
+
+  function syncGenAdapterField(adapterFieldEl, adapterSelectEl, hintEl, outputMode) {
+    const show = EXTERNAL_GEN_MODES.includes(outputMode);
+    adapterFieldEl.hidden = !show;
+    if (!show) {
+      hintEl.hidden = true;
+      hintEl.textContent = "";
+      return;
+    }
+    if (!adapterSelectEl.options.length) populateGenAdapters(adapterSelectEl);
+    const adapter = adapterInfo(adapterSelectEl.value) || adapterInfo(preferredAdapter());
+    const mode = genCapabilities.gen_mode || "stub";
+    let hint = "";
+    if (mode === "stub") {
+      hint =
+        outputMode === "long_remix"
+          ? "Stub mode returns a watermarked still preview. Live mode + API keys send mezzanine slice + prompt to the adapter for full remix video."
+          : "Stub mode returns a still preview. Live mode delivers animated video from the adapter.";
+    } else if (outputMode === "long_remix") {
+      hint = "Queues async — adapter receives mezzanine slice, timecodes, style, and audio preference.";
+    } else {
+      hint = "Adapter receives source image, style, and duration cap.";
+    }
+    if (adapter?.max_duration_sec) {
+      hint += ` Max ${adapter.max_duration_sec}s on ${adapter.label || adapter.id}.`;
+    }
+    hintEl.textContent = hint;
+    hintEl.hidden = !hint;
+  }
+
+  function syncAudioRetain(checkbox, fieldEl, outputMode, adapterId) {
     const videoModes = ["short_video", "long_remix", "animated"];
     if (!videoModes.includes(outputMode)) {
       fieldEl.hidden = true;
@@ -244,11 +302,37 @@
     }
     fieldEl.hidden = false;
     checkbox.disabled = false;
-    const supported = adapterSupportsAudioRetain(preferredAdapter());
+    if (outputMode === "short_video") {
+      fieldEl.classList.remove("studio-checkbox--hint");
+      fieldEl.title = "Short video uses on-platform FFmpeg — retains mezzanine audio when checked.";
+      return;
+    }
+    const adapter = adapterId || preferredAdapter();
+    const supported = adapterSupportsAudioRetain(adapter);
     fieldEl.classList.toggle("studio-checkbox--hint", !supported);
     fieldEl.title = supported
       ? ""
-      : "Current gen adapter cannot retain original audio — your preference is still sent.";
+      : `${adapterInfo(adapter)?.label || adapter} cannot retain original audio — your preference is still sent.`;
+  }
+
+  function syncVideoGenControls(
+    outputMode,
+    adapterFieldEl,
+    adapterSelectEl,
+    hintEl,
+    audioFieldEl,
+    audioCheckboxEl
+  ) {
+    syncGenAdapterField(adapterFieldEl, adapterSelectEl, hintEl, outputMode);
+    if (audioCheckboxEl) {
+      const adapterId = EXTERNAL_GEN_MODES.includes(outputMode)
+        ? adapterSelectEl.value
+        : null;
+      syncAudioRetain(audioCheckboxEl, audioFieldEl, outputMode, adapterId);
+    } else {
+      const isVideo = ["short_video", "long_remix"].includes(outputMode);
+      audioFieldEl.hidden = !isVideo;
+    }
   }
 
   async function loadData() {
@@ -371,7 +455,15 @@
     fillSelect(els.stylePack, STYLE_PACKS, (p) => p.id, (p) => p.label);
   }
 
-  function updateOutputModes(selectEl, lane, audioFieldEl, audioCheckboxEl) {
+  function updateOutputModes(
+    selectEl,
+    lane,
+    audioFieldEl,
+    audioCheckboxEl,
+    genAdapterFieldEl,
+    genAdapterSelectEl,
+    genAdapterHintEl
+  ) {
     const options = selectEl.options;
     const imageModes = ["static", "animated"];
     const videoModes = ["short_video", "long_remix"];
@@ -389,11 +481,15 @@
       selectEl.value = allowed[0];
     }
 
-    if (audioCheckboxEl) {
-      syncAudioRetain(audioCheckboxEl, audioFieldEl, selectEl.value);
-    } else {
-      const isVideo = videoModes.includes(selectEl.value);
-      audioFieldEl.hidden = !isVideo;
+    if (audioFieldEl) {
+      syncVideoGenControls(
+        selectEl.value,
+        genAdapterFieldEl,
+        genAdapterSelectEl,
+        genAdapterHintEl,
+        audioFieldEl,
+        audioCheckboxEl
+      );
     }
   }
 
@@ -416,7 +512,15 @@
     const lane = activeQuickLane();
     const resolved = resolveStylePack(lane);
     const template = getTemplate(resolved.template_id);
-    updateOutputModes(els.outputMode, lane, els.audioField, els.retainAudio);
+    updateOutputModes(
+      els.outputMode,
+      lane,
+      els.audioField,
+      els.retainAudio,
+      els.genAdapterField,
+      els.genAdapter,
+      els.genAdapterHint
+    );
     updateTextField(els.quickTextField, els.quickUserText, template);
   }
 
@@ -726,7 +830,10 @@
         els.customOutputMode,
         "film",
         els.customAudioField,
-        els.customRetainAudio
+        els.customRetainAudio,
+        els.customGenAdapterField,
+        els.customGenAdapter,
+        els.customGenAdapterHint
       );
       els.customCreateBtn.disabled = false;
       setStatus(
@@ -761,7 +868,10 @@
       els.customOutputMode,
       customSourceType,
       els.customAudioField,
-      els.customRetainAudio
+      els.customRetainAudio,
+      els.customGenAdapterField,
+      els.customGenAdapter,
+      els.customGenAdapterHint
     );
     if (customSourceType === "scene") {
       loadTimeline(asset.id);
@@ -981,6 +1091,10 @@
         aspect: resolved.aspect,
         output_mode: els.outputMode.value,
         audio_mode: audioModeFromCheckbox(els.retainAudio.checked),
+        gen_adapter:
+          EXTERNAL_GEN_MODES.includes(els.outputMode.value) && els.genAdapter.value
+            ? els.genAdapter.value
+            : undefined,
         user_text: els.quickUserText.value.trim() || undefined,
       },
       els.quickStatus,
@@ -1025,6 +1139,11 @@
         aspect: els.customAspect.value,
         output_mode: els.customOutputMode.value,
         audio_mode: audioModeFromCheckbox(els.customRetainAudio.checked),
+        gen_adapter:
+          EXTERNAL_GEN_MODES.includes(els.customOutputMode.value) &&
+          els.customGenAdapter.value
+            ? els.customGenAdapter.value
+            : undefined,
         user_text: els.customUserText.value.trim() || undefined,
         ...currentSlicePayload(),
       },
@@ -1045,7 +1164,15 @@
     try {
       await loadCustomAssets(type);
       await renderGallery();
-      updateOutputModes(els.customOutputMode, type, els.customAudioField, els.customRetainAudio);
+      updateOutputModes(
+        els.customOutputMode,
+        type,
+        els.customAudioField,
+        els.customRetainAudio,
+        els.customGenAdapterField,
+        els.customGenAdapter,
+        els.customGenAdapterHint
+      );
     } catch {
       setStatus(els.customStatus, "Could not load assets.");
     }
@@ -1061,7 +1188,15 @@
     els.stylePack.addEventListener("change", syncQuickForm);
     els.outputMode.addEventListener("change", () => {
       const lane = activeQuickLane();
-      updateOutputModes(els.outputMode, lane, els.audioField, els.retainAudio);
+      updateOutputModes(
+      els.outputMode,
+      lane,
+      els.audioField,
+      els.retainAudio,
+      els.genAdapterField,
+      els.genAdapter,
+      els.genAdapterHint
+    );
     });
 
     document.querySelectorAll(".btn-random").forEach((btn) => {
@@ -1087,6 +1222,33 @@
       updateOutputModes(
         els.customOutputMode,
         lane,
+        els.customAudioField,
+        els.customRetainAudio,
+        els.customGenAdapterField,
+        els.customGenAdapter,
+        els.customGenAdapterHint
+      );
+    });
+
+    els.genAdapter.addEventListener("change", () => {
+      const lane = activeQuickLane();
+      syncVideoGenControls(
+        els.outputMode.value,
+        els.genAdapterField,
+        els.genAdapter,
+        els.genAdapterHint,
+        els.audioField,
+        els.retainAudio
+      );
+    });
+    els.customGenAdapter.addEventListener("change", () => {
+      const lane =
+        selectedCustomAsset?.source_type === "film" ? "film" : customSourceType;
+      syncVideoGenControls(
+        els.customOutputMode.value,
+        els.customGenAdapterField,
+        els.customGenAdapter,
+        els.customGenAdapterHint,
         els.customAudioField,
         els.customRetainAudio
       );
@@ -1131,6 +1293,8 @@
     try {
       assertDom();
       await loadData();
+      populateGenAdapters(els.genAdapter);
+      populateGenAdapters(els.customGenAdapter);
       populateStylePacks();
       populateQuickLanes();
       syncQuickForm();

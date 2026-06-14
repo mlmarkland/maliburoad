@@ -104,6 +104,12 @@
           </select>
         </div>
 
+        <div class="studio-field" id="gen-adapter-field" hidden>
+          <label for="gen-adapter">Gen model</label>
+          <select id="gen-adapter" name="gen_adapter"></select>
+          <p class="studio-hint" id="gen-adapter-hint" hidden></p>
+        </div>
+
         <div class="studio-field studio-checkbox" id="audio-field" hidden>
           <label>
             <input type="checkbox" id="retain-audio" name="retain_audio" checked>
@@ -174,6 +180,11 @@
               <option value="short_video">Short video</option>
               <option value="long_remix">Long remix</option>
             </select>
+          </div>
+          <div class="studio-field" id="custom-gen-adapter-field" hidden>
+            <label for="custom-gen-adapter">Gen model</label>
+            <select id="custom-gen-adapter" name="gen_adapter"></select>
+            <p class="studio-hint" id="custom-gen-adapter-hint" hidden></p>
           </div>
           <div class="studio-field studio-checkbox" id="custom-audio-field" hidden>
             <label>
