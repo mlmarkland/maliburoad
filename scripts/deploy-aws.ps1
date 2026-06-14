@@ -189,6 +189,28 @@ if ($CustomApiCheck) {
     Write-Host "API URL: $ApiUrl"
 }
 
+function Resolve-AcmCertArn {
+    param([string]$DomainName)
+    $raw = aws acm list-certificates --region $Region --certificate-statuses ISSUED --output json 2>$null
+    if (-not $raw) { return $null }
+    $parsed = $raw | ConvertFrom-Json
+    foreach ($cert in $parsed.CertificateSummaryList) {
+        if ($cert.DomainName -eq $DomainName) {
+            return $cert.CertificateArn
+        }
+        $sans = $cert.SubjectAlternativeNameSummary
+        if ($sans -is [string] -and $sans -like "*$DomainName*") {
+            return $cert.CertificateArn
+        }
+        if ($sans -is [System.Array]) {
+            foreach ($san in $sans) {
+                if ($san -eq $DomainName) { return $cert.CertificateArn }
+            }
+        }
+    }
+    return $null
+}
+
 function Ensure-PrivateBucket {
     param([string]$BucketName)
     $Exists = aws s3api head-bucket --bucket $BucketName 2>$null
@@ -310,13 +332,13 @@ aws s3 sync $OpsDist "s3://$OpsBucket" --delete --region $Region
 $OpsOrigin = "${OpsBucket}.s3-website-${Region}.amazonaws.com"
 $CertArn = $ExistingStatus.acmCertificateArnOps
 if (-not $CertArn -or $CertArn -eq "None") {
-    $CertArn = (aws acm list-certificates --region $Region --certificate-statuses ISSUED --query "CertificateSummaryList[?contains(SubjectAlternativeNameSummary, 'ops.montgomerymarkland.com')].CertificateArn | [0]" --output text).Trim()
+    $CertArn = Resolve-AcmCertArn -DomainName $OpsDomain
 }
 if (-not $CertArn -or $CertArn -eq "None") {
     $CertArn = $ExistingStatus.acmCertificateArn
 }
 if (-not $CertArn -or $CertArn -eq "None") {
-    $CertArn = (aws acm list-certificates --region $Region --query "CertificateSummaryList[?DomainName=='montgomerymarkland.com'].CertificateArn | [0]" --output text).Trim()
+    $CertArn = Resolve-AcmCertArn -DomainName "montgomerymarkland.com"
 }
 
 $OpsCfId = $ExistingStatus.opsCloudFrontDistributionId
