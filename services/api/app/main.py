@@ -32,11 +32,19 @@ from app.router import build_redirect
 
 app = FastAPI(title="Malibu Road API", version="0.1.0")
 
-origins = (
-    [o.strip() for o in settings.cors_origins.split(",")]
-    if settings.cors_origins != "*"
-    else ["*"]
-)
+def _cors_origins() -> list[str]:
+    raw = settings.cors_origins.strip()
+    if not raw or raw == "*":
+        return ["*"]
+    parts = []
+    for chunk in raw.replace(";", ",").split(","):
+        origin = chunk.strip()
+        if origin:
+            parts.append(origin)
+    return parts
+
+
+origins = _cors_origins()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

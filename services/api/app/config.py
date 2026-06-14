@@ -13,8 +13,8 @@ class Settings(BaseSettings):
     creative_derived_bucket: str = ""
     platforms_path: str = "platforms.json"
     cors_origins: str = (
-        "https://www.montgomerymarkland.com,"
-        "https://montgomerymarkland.com,"
+        "https://www.montgomerymarkland.com;"
+        "https://montgomerymarkland.com;"
         "http://localhost:3000"
     )
     use_dynamodb: bool = False
