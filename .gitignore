@@ -17,3 +17,8 @@ Thumbs.db
 mcps/
 terminals/
 deploy/
+
+# Principal ingest drops (masters stay local)
+fan-ingest/**/*
+!fan-ingest/**/.gitkeep
+!fan-ingest/INGEST.txt

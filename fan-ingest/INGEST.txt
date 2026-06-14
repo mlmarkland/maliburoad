@@ -1,0 +1,11 @@
+Malibu Road — fan asset drop folders (PR-11)
+
+stills/       Movie frames (JPG/PNG/WebP, 1920px+ wide)
+onesheets/    Official one-sheets (JPG/PNG)
+trailers/     Pre-cut trailer MP4s (optional; ≤60s)
+
+film/source/  Raw video for mezzanine encode — start with a 2–5 min 1080p24 test clip
+film/mezzanine/  HLS output lands here after build-mezzanine (or aws s3 sync)
+
+Do not commit large media to git. Run ingest when PR-11a script ships:
+  pwsh scripts/ingest-fan-catalog.ps1 -SourceDir fan-ingest -RebuildCatalog
