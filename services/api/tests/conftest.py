@@ -9,8 +9,8 @@ def reset_memory_stores():
 
     events._memory_events.clear()
     creative_jobs._memory_jobs.clear()
-    hitl._bundles.clear()
+    hitl._memory_bundles.clear()
     yield
     events._memory_events.clear()
     creative_jobs._memory_jobs.clear()
-    hitl._bundles.clear()
+    hitl._memory_bundles.clear()

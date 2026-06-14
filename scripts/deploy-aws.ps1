@@ -12,6 +12,7 @@ $SourceBucket = "$Prefix-creatives-source-$Account"
 $DerivedBucket = "$Prefix-creatives-derived-$Account"
 $EventsTable = "$Prefix-events"
 $CreativeJobsTable = "$Prefix-creative-jobs"
+$PlacementBundlesTable = "$Prefix-placement-bundles"
 $LambdaName = "$Prefix-api"
 $ApiName = "$Prefix-http-api"
 $RoleName = "$Prefix-lambda-role"
@@ -45,6 +46,19 @@ if (-not $CreativeTableExists) {
     aws dynamodb wait table-exists --table-name $CreativeJobsTable --region $Region
 }
 
+$BundlesTableExists = aws dynamodb describe-table --table-name $PlacementBundlesTable --region $Region 2>$null
+if (-not $BundlesTableExists) {
+    Write-Host "Creating DynamoDB table $PlacementBundlesTable..."
+    aws dynamodb create-table `
+        --table-name $PlacementBundlesTable `
+        --attribute-definitions AttributeName=bundle_id,AttributeType=S `
+        --key-schema AttributeName=bundle_id,KeyType=HASH `
+        --billing-mode PAY_PER_REQUEST `
+        --tags Key=Project,Value=maliburoad `
+        --region $Region | Out-Null
+    aws dynamodb wait table-exists --table-name $PlacementBundlesTable --region $Region
+}
+
 # --- IAM role for Lambda ---
 $TrustPolicy = '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
 $RoleExists = aws iam get-role --role-name $RoleName 2>$null
@@ -64,7 +78,8 @@ $InlinePolicy = @"
       "Action": ["dynamodb:PutItem", "dynamodb:Scan", "dynamodb:GetItem"],
       "Resource": [
         "arn:aws:dynamodb:${Region}:${Account}:table/${EventsTable}",
-        "arn:aws:dynamodb:${Region}:${Account}:table/${CreativeJobsTable}"
+        "arn:aws:dynamodb:${Region}:${Account}:table/${CreativeJobsTable}",
+        "arn:aws:dynamodb:${Region}:${Account}:table/${PlacementBundlesTable}"
       ]
     },
     {
@@ -107,7 +122,7 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 # --- Lambda function ---
 $LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
-$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,VALIDATE_SOURCE_ASSETS=true,CANONICAL_URL=https://montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,PLACEMENT_BUNDLES_TABLE=$PlacementBundlesTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,VALIDATE_SOURCE_ASSETS=true,CANONICAL_URL=https://montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
 if (-not $LambdaExists) {
     Write-Host "Creating Lambda $LambdaName..."
     aws lambda create-function `
@@ -322,7 +337,7 @@ $OpsUrl = "https://$OpsDomain"
 # --- Write deploy status ---
 $Status = @{
     project = "maliburoad"
-    version = "0.6.0-pr2-ops-command-center"
+    version = "0.7.0-pr3-hitl-persistence"
     updatedAt = (Get-Date -Format "yyyy-MM-dd")
     phase = "phase0"
     canonicalDomain = "montgomerymarkland.com"
@@ -336,11 +351,12 @@ $Status = @{
     opsCloudFrontDomain = $OpsCfDomain
     eventsTable = $EventsTable
     creativeJobsTable = $CreativeJobsTable
+    placementBundlesTable = $PlacementBundlesTable
     creativesSourceBucket = $SourceBucket
     creativesDerivedBucket = $DerivedBucket
     awsAccount = $Account
     awsRegion = $Region
-    nextStep = "pr3-hitl-bundle-persistence"
+    nextStep = "pr4-channel-adapters-live"
 } | ConvertTo-Json -Depth 3
 
 $Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json") -Encoding utf8

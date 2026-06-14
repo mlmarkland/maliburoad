@@ -16,7 +16,9 @@ mkdirSync(opsDist, { recursive: true });
 for (const item of ["css", "js", "robots.txt"]) {
   cpSync(join(opsSrc, item), join(opsDist, item), { recursive: true });
 }
-cpSync(join(opsSrc, "index.html"), join(opsDist, "index.html"));
+for (const page of ["index.html", "hitl.html"]) {
+  cpSync(join(opsSrc, page), join(opsDist, page));
+}
 
 const configPath = join(opsDist, "js", "config.js");
 const config = readFileSync(configPath, "utf8");

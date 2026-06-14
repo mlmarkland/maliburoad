@@ -1,6 +1,6 @@
 {
   "project": "maliburoad",
-  "version": "0.6.0-pr2-ops-command-center",
+  "version": "0.7.0-pr3-hitl-persistence",
   "updatedAt": "2026-06-14",
   "phase": "phase1",
   "canonicalDomain": "montgomerymarkland.com",
@@ -24,6 +24,7 @@
   "opsBucket": "maliburoad-ops-static-100002491542",
   "eventsTable": "maliburoad-events",
   "creativeJobsTable": "maliburoad-creative-jobs",
+  "placementBundlesTable": "maliburoad-placement-bundles",
   "creativesSourceBucket": "maliburoad-creatives-source-100002491542",
   "creativesDerivedBucket": "maliburoad-creatives-derived-100002491542",
   "godaddyDns": {
@@ -32,6 +33,9 @@
     "ops": "d1v2vjglbbq2b8.cloudfront.net",
     "apexForwarding": "UI-only — enable https://www.montgomerymarkland.com in GoDaddy Domain Forwarding"
   },
-  "nextStep": "pr3-hitl-bundle-persistence",
-  "futurePr": "pr9-film-site-seo-optimization"
+  "nextStep": "pr4-channel-adapters-live",
+  "futurePr": {
+    "pr9": "film-site-seo-optimization",
+    "pr10": "fan-generative-share-studio"
+  }
 }

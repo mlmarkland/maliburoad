@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     aws_region: str = "us-east-1"
     events_table: str = "maliburoad-events"
     creative_jobs_table: str = "maliburoad-creative-jobs"
+    placement_bundles_table: str = "maliburoad-placement-bundles"
     creative_source_bucket: str = ""
     creative_derived_bucket: str = ""
     platforms_path: str = "platforms.json"

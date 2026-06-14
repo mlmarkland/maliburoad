@@ -10,7 +10,10 @@
 <body>
   <header class="ops-header">
     <h1>Malibu <span>Road</span> Ops</h1>
-    <span class="ops-badge">SCORE · HITL · Phase 1</span>
+    <nav class="ops-nav">
+      <a href="/index.html" class="active">Scorecard</a>
+      <a href="/hitl.html">Approve &amp; Push</a>
+    </nav>
   </header>
 
   <main class="ops-main">
@@ -40,7 +43,7 @@
             <input type="range" id="amazon-weight" min="0" max="1" step="0.05" value="0.4">
           </label>
         </div>
-        <p class="placeholder">Stored locally until PR-3 persists to Secrets Manager.</p>
+        <p class="placeholder">Stored locally until PR-4 persists to Secrets Manager.</p>
       </article>
 
       <article class="card">
@@ -72,6 +75,7 @@
     <section class="ops-grid">
       <article class="card">
         <h2>HITL queue</h2>
+        <p class="placeholder"><a href="/hitl.html">Open Approve &amp; Push →</a></p>
         <div class="table-wrap">
           <table>
             <thead>

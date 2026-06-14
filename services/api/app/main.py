@@ -11,13 +11,16 @@ from app.creative.upload import get_presigned_upload_url
 from app.events import list_events, log_event
 from app.place.channels import PRIVATE_CHANNELS, SOCIAL_CHANNELS, all_channels
 from app.place.hitl import (
+    BundleStatus,
     PlacementBundleIn,
     PlacementBundleOut,
+    PlacementBundleUpdate,
     approve_and_push,
     create_bundle,
     get_bundle,
     list_bundles,
     reject_bundle,
+    update_bundle,
 )
 from app.scorecard import compute_scorecard
 from app.router import build_redirect
@@ -190,8 +193,17 @@ def place_channels():
 
 
 @app.get("/place/bundles")
-def placement_bundles(limit: int = Query(20, ge=1, le=100)):
-    return {"bundles": list_bundles(limit=limit)}
+def placement_bundles(
+    limit: int = Query(20, ge=1, le=100),
+    status: str | None = Query(None),
+):
+    bundle_status = None
+    if status:
+        try:
+            bundle_status = BundleStatus(status)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid status: {status}") from exc
+    return {"bundles": list_bundles(limit=limit, status=bundle_status)}
 
 
 @app.post("/place/bundles", response_model=PlacementBundleOut)
@@ -205,6 +217,16 @@ def placement_bundle(bundle_id: str):
     if not bundle:
         raise HTTPException(status_code=404, detail="Bundle not found")
     return bundle
+
+
+@app.patch("/place/bundles/{bundle_id}", response_model=PlacementBundleOut)
+def patch_placement_bundle(bundle_id: str, body: PlacementBundleUpdate):
+    try:
+        return update_bundle(bundle_id, body)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 class RejectIn(BaseModel):

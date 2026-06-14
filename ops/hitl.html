@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Malibu Road — HITL Queue</title>
+  <link rel="stylesheet" href="/css/ops.css">
+</head>
+<body>
+  <header class="ops-header">
+    <h1>Malibu <span>Road</span> HITL</h1>
+    <nav class="ops-nav">
+      <a href="/index.html">Scorecard</a>
+      <a href="/hitl.html" class="active">Approve &amp; Push</a>
+    </nav>
+  </header>
+
+  <main class="ops-main hitl-layout">
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <div id="success-banner" class="success-banner" role="status"></div>
+
+    <section class="ops-grid hitl-grid">
+      <article class="card">
+        <h2>Pending bundles</h2>
+        <div class="filter-row">
+          <label>
+            Status
+            <select id="status-filter">
+              <option value="pending_review">Pending review</option>
+              <option value="">All</option>
+              <option value="placed">Placed</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-secondary" id="refresh-bundles">Refresh</button>
+        </div>
+        <ul id="bundle-list" class="bundle-list"></ul>
+      </article>
+
+      <article class="card hitl-detail" id="bundle-detail">
+        <h2>Bundle preview</h2>
+        <p class="placeholder" id="no-selection">Select a bundle to preview, edit captions, and approve.</p>
+        <div id="detail-panel" hidden>
+          <div class="metric-row"><span>Bundle ID</span><code id="detail-id"></code></div>
+          <div class="metric-row"><span>Status</span><strong id="detail-status"></strong></div>
+          <div class="metric-row"><span>Created</span><span id="detail-created"></span></div>
+          <div class="metric-row"><span>Creative jobs</span><span id="detail-jobs"></span></div>
+
+          <h3 class="subhead">Channels</h3>
+          <div id="channel-checkboxes" class="channel-grid"></div>
+
+          <h3 class="subhead">Captions</h3>
+          <div id="caption-fields"></div>
+
+          <div class="action-row" id="review-actions">
+            <button type="button" class="btn btn-primary" id="approve-btn">Approve &amp; Push</button>
+            <button type="button" class="btn btn-danger" id="reject-btn">Reject</button>
+            <button type="button" class="btn btn-secondary" id="save-btn">Save edits</button>
+          </div>
+
+          <div id="placement-results" class="results-block" hidden>
+            <h3 class="subhead">Placement results</h3>
+            <pre id="results-pre"></pre>
+          </div>
+          <div id="rejection-block" class="results-block" hidden>
+            <h3 class="subhead">Rejection reason</h3>
+            <p id="rejection-text"></p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Create test bundle</h2>
+      <p class="placeholder">Quick-create for staff testing (production bundles come from Craft agents).</p>
+      <form id="create-bundle-form" class="create-form">
+        <label>
+          Default caption
+          <textarea id="default-caption" rows="2" placeholder="Malibu Road — free on Tubi. Psychedelic neo-noir."></textarea>
+        </label>
+        <div class="channel-grid" id="create-channels"></div>
+        <button type="submit" class="btn btn-secondary">Create pending bundle</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="ops-footer">ops.montgomerymarkland.com · HITL required before public publish</footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/hitl.js"></script>
+</body>
+</html>
