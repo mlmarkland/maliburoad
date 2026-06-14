@@ -304,6 +304,127 @@ def test_fan_job_slice_pair_required(mock_count):
     assert response.status_code in {400, 422}
 
 
+def test_fan_gen_capabilities():
+    response = client.get("/fan/gen/capabilities")
+    assert response.status_code == 200
+    data = response.json()
+    assert "grok_imagine" in [a["id"] for a in data["adapters"]]
+    assert "short_video" in data["external_output_modes"]
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker._load_source_bytes")
+def test_fan_job_short_video_gen_adapter(mock_load, mock_presign, mock_put, mock_count):
+    mock_load.return_value = _tiny_png()
+
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        created = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "scene",
+                "asset_id": "scene-002",
+                "template_id": "scene_clip",
+                "style_id": "raw",
+                "aspect": "9:16",
+                "output_mode": "short_video",
+                "audio_mode": "retain_if_supported",
+            },
+        )
+        assert created.status_code == 200
+        data = created.json()
+        assert data["status"] == "complete"
+        assert data["gen_adapter"] == "grok_imagine"
+        assert data["preview_url"]
+        assert "cannot retain" in (data.get("message") or "").lower()
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+@patch("app.gen.router.gen_mode", return_value="live")
+@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker._load_source_bytes")
+def test_gen_webhook_completes_job(mock_load, mock_presign, mock_put, mock_gen_mode, mock_count):
+    mock_load.return_value = _tiny_png()
+
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        with patch("app.gen.router.secret_configured", return_value=True):
+            created = client.post(
+                "/fan/jobs",
+                json={
+                    "workflow": "custom",
+                    "source_type": "scene",
+                    "asset_id": "scene-002",
+                    "template_id": "scene_clip",
+                    "style_id": "raw",
+                    "aspect": "9:16",
+                    "output_mode": "long_remix",
+                },
+            )
+        assert created.status_code == 200
+        job_id = created.json()["fan_job_id"]
+        assert created.json()["status"] == "queued_external"
+
+        webhook = client.post(
+            f"/gen/webhook/grok_imagine",
+            json={"fan_job_id": job_id, "stub_complete": True},
+        )
+        assert webhook.status_code == 200
+        assert webhook.json()["status"] == "complete"
+
+        fetched = client.get(f"/fan/jobs/{job_id}")
+        assert fetched.status_code == 200
+        assert fetched.json()["status"] == "complete"
+        assert fetched.json()["preview_url"]
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_film_timeline_requires_decoder(mock_count):
+    response = client.get("/fan/assets/__film_full__/timeline")
+    assert response.status_code == 403
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_film_timeline_unlocked(mock_count):
+    response = client.get(
+        "/fan/assets/__film_full__/timeline",
+        headers={"X-Decoder": "1"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["asset_id"] == "__film_full__"
+    assert data["max_slice_sec"] == 600
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker._load_source_bytes")
+def test_fan_job_film_long_remix(mock_load, mock_presign, mock_put, mock_count):
+    mock_load.return_value = _tiny_png()
+
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        created = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "film",
+                "asset_id": "__film_full__",
+                "template_id": "scene_clip",
+                "style_id": "raw",
+                "aspect": "9:16",
+                "output_mode": "long_remix",
+            },
+            headers={"X-Decoder": "1"},
+        )
+        assert created.status_code == 200
+        data = created.json()
+        assert data["status"] == "complete"
+        assert data["gen_adapter"]
+
+
 def test_fan_job_preset_custom_exclusive():
     response = client.post(
         "/fan/jobs",

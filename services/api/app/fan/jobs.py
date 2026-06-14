@@ -21,6 +21,7 @@ _memory_jobs: dict[str, dict] = {}
 class FanJobStatus(str, Enum):
     QUEUED = "queued"
     RUNNING = "running"
+    QUEUED_EXTERNAL = "queued_external"
     COMPLETE = "complete"
     FAILED = "failed"
 
@@ -28,7 +29,7 @@ class FanJobStatus(str, Enum):
 class FanJobIn(BaseModel):
     preset_id: str | None = None
     workflow: Literal["custom"] | None = None
-    source_type: Literal["still", "onesheet", "scene", "trailer"] | None = None
+    source_type: Literal["still", "onesheet", "scene", "trailer", "film"] | None = None
     asset_id: str | None = None
     template_id: str | None = None
     style_id: str | None = None
@@ -85,6 +86,8 @@ class FanJobOut(BaseModel):
     start_tc: str | None = None
     end_tc: str | None = None
     duration_sec: float | None = None
+    gen_adapter: str | None = None
+    external_job_id: str | None = None
 
 
 def _dynamodb_table():
@@ -227,6 +230,8 @@ def _serialize(item: dict) -> dict:
         "utm_source": item.get("utm_source"),
         "utm_medium": item.get("utm_medium"),
         "utm_campaign": item.get("utm_campaign"),
+        "gen_adapter": item.get("gen_adapter"),
+        "external_job_id": item.get("external_job_id"),
     }
 
 
@@ -263,11 +268,36 @@ def _to_out(item: dict) -> FanJobOut:
         start_tc=item.get("start_tc"),
         end_tc=item.get("end_tc"),
         duration_sec=item.get("duration_sec"),
+        gen_adapter=item.get("gen_adapter"),
+        external_job_id=item.get("external_job_id"),
     )
 
 
 def _maybe_process(item: dict) -> dict:
-    if item["status"] not in {FanJobStatus.QUEUED.value, FanJobStatus.RUNNING.value}:
+    if item["status"] not in {
+        FanJobStatus.QUEUED.value,
+        FanJobStatus.RUNNING.value,
+        FanJobStatus.QUEUED_EXTERNAL.value,
+    }:
+        return item
+
+    if item["status"] == FanJobStatus.QUEUED_EXTERNAL.value:
+        return item
+
+    from app.gen.router import dispatch_external_job, needs_external_gen
+
+    output_mode = item.get("output_mode", "static")
+    if needs_external_gen(output_mode):
+        item["status"] = FanJobStatus.RUNNING.value
+        _save(item)
+        try:
+            item = dispatch_external_job(item)
+            if item["status"] != FanJobStatus.COMPLETE.value:
+                item["status"] = FanJobStatus.QUEUED_EXTERNAL.value
+        except Exception as exc:
+            item["status"] = FanJobStatus.FAILED.value
+            item["message"] = str(exc)
+        _save(item)
         return item
 
     item["status"] = FanJobStatus.RUNNING.value

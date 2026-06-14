@@ -1,4 +1,4 @@
-"""Generative adapter capability matrix + BYOK status (PR-11f stub for PR-11h)."""
+"""Generative adapter capability matrix + BYOK status (PR-11f/PR-11h)."""
 
 from __future__ import annotations
 
@@ -30,6 +30,26 @@ def _load_capabilities() -> dict[str, Any]:
     path = _capabilities_path()
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def gen_mode() -> str:
+    return _load_capabilities().get("gen_mode", "stub")
+
+
+def audio_retain_supported(adapter_id: str) -> bool:
+    retain = _load_capabilities().get("adapters", {}).get(adapter_id, {}).get("audio_retain", False)
+    return retain is True or retain == "partial"
+
+
+def get_api_key(adapter_id: str) -> str | None:
+    if adapter_id in _MEMORY_KEYS and _MEMORY_KEYS[adapter_id]:
+        return _MEMORY_KEYS[adapter_id]
+    try:
+        client = _secrets_client()
+        response = client.get_secret_value(SecretId=_secret_name(adapter_id))
+        return response.get("SecretString")
+    except Exception:
+        return None
 
 
 def _secret_name(adapter_id: str) -> str:

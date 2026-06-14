@@ -15,7 +15,9 @@ from app.fan.timecode import (
 )
 
 AssetType = Literal["still", "onesheet", "scene", "trailer"]
-SOURCE_TYPES = {"still", "onesheet", "scene", "trailer"}
+SOURCE_TYPES = {"still", "onesheet", "scene", "trailer", "film"}
+FILM_FULL_ID = "__film_full__"
+MAX_FILM_SLICE_SEC = 600
 COLLECTIONS = {
     "still": "stills",
     "onesheet": "onesheets",
@@ -144,6 +146,28 @@ def presigned_thumb_url(thumb_key: str, *, expires_in: int = 3600) -> str:
     )
 
 
+def resolve_film_full_asset(*, decoder_unlocked: bool) -> dict[str, Any]:
+    if not decoder_unlocked:
+        raise PermissionError("Decoder unlock required for full film")
+    catalog = load_fan_catalog()
+    film = (catalog.get("assets") or {}).get("film") or {}
+    mezzanine = film.get("mezzanine") or {}
+    if not mezzanine:
+        raise ValueError("Full film mezzanine not available")
+    duration = float(mezzanine.get("duration_sec") or 5880)
+    return {
+        "id": FILM_FULL_ID,
+        "source_type": "film",
+        "title": "Full feature",
+        "is_spoiler": True,
+        "virtual": True,
+        "duration_sec": duration,
+        "start_tc": "00:00:00",
+        "end_tc": format_tc(duration),
+        "allowedTemplates": ["scene_clip"],
+    }
+
+
 def film_duration_sec() -> float | None:
     catalog = load_fan_catalog()
     film = (catalog.get("assets") or {}).get("film") or {}
@@ -153,40 +177,55 @@ def film_duration_sec() -> float | None:
 
 
 def asset_timeline(asset_id: str, *, decoder_unlocked: bool = False) -> dict[str, Any]:
-    asset = get_asset(asset_id, include_spoilers=decoder_unlocked)
+    if asset_id == FILM_FULL_ID:
+        asset = resolve_film_full_asset(decoder_unlocked=decoder_unlocked)
+    else:
+        asset = get_asset(asset_id, include_spoilers=decoder_unlocked)
     if not asset:
         raise ValueError(f"Unknown asset_id: {asset_id}")
     if asset.get("is_spoiler") and not decoder_unlocked:
         raise PermissionError("Decoder unlock required for this asset")
 
     source_type = asset.get("source_type", "scene")
-    if source_type not in {"scene", "trailer"}:
+    if source_type not in {"scene", "trailer", "film"}:
         raise ValueError(f"Timeline not available for source_type: {source_type}")
 
-    start_tc = asset.get("start_tc")
-    end_tc = asset.get("end_tc")
-    if not start_tc or not end_tc:
-        raise ValueError(f"Asset {asset_id} has no timecode range")
-
     film_dur = film_duration_sec()
-    default = validate_fan_slice(
-        start_tc,
-        end_tc,
-        film_duration_sec=film_dur,
-        max_slice_sec=MAX_FAN_SLICE_SEC,
-    )
+    max_slice = MAX_FILM_SLICE_SEC if source_type == "film" else MAX_FAN_SLICE_SEC
+
+    if source_type == "film":
+        bounds_start = "00:00:00"
+        bounds_end = format_tc(film_dur or max_slice)
+        default_end = min(max_slice, film_dur or max_slice)
+        default = validate_fan_slice(
+            bounds_start,
+            format_tc(default_end),
+            film_duration_sec=film_dur,
+            max_slice_sec=max_slice,
+        )
+    else:
+        bounds_start = asset.get("start_tc")
+        bounds_end = asset.get("end_tc")
+        if not bounds_start or not bounds_end:
+            raise ValueError(f"Asset {asset_id} has no timecode range")
+        default = validate_fan_slice(
+            bounds_start,
+            bounds_end,
+            film_duration_sec=film_dur,
+            max_slice_sec=max_slice,
+        )
     return {
         "asset_id": asset_id,
         "source_type": source_type,
         "title": asset.get("title") or asset.get("metadata", {}).get("suggested_title"),
         "film_duration_sec": film_dur,
-        "max_slice_sec": MAX_FAN_SLICE_SEC,
+        "max_slice_sec": max_slice,
         "default": default,
         "bounds": {
-            "start_tc": format_tc(parse_tc(start_tc)),
-            "end_tc": format_tc(parse_tc(end_tc)),
+            "start_tc": format_tc(parse_tc(bounds_start)),
+            "end_tc": format_tc(parse_tc(bounds_end)),
             "min_duration_sec": 1.0,
-            "max_duration_sec": MAX_FAN_SLICE_SEC,
+            "max_duration_sec": max_slice,
         },
     }
 
@@ -220,6 +259,10 @@ def asset_thumb_url(asset_id: str) -> dict[str, Any]:
 def _resolve_asset(source_type: str, asset_id: str, *, decoder_unlocked: bool) -> dict[str, Any]:
     if source_type not in SOURCE_TYPES:
         raise ValueError(f"Invalid source_type: {source_type}")
+    if asset_id == FILM_FULL_ID or source_type == "film":
+        if asset_id != FILM_FULL_ID:
+            raise ValueError(f"Unknown film asset_id: {asset_id}")
+        return resolve_film_full_asset(decoder_unlocked=decoder_unlocked)
     asset = get_asset(asset_id, include_spoilers=decoder_unlocked)
     if not asset:
         raise ValueError(f"Unknown asset_id: {asset_id}")
@@ -238,25 +281,39 @@ def _apply_slice_fields(
     end_tc: str | None = None,
 ) -> dict[str, Any]:
     source_type = fields.get("source_type")
-    if source_type not in {"scene", "trailer"}:
+    if source_type not in {"scene", "trailer", "film"}:
         if start_tc or end_tc:
-            raise ValueError("start_tc/end_tc only apply to scene or trailer sources")
+            raise ValueError("start_tc/end_tc only apply to scene, trailer, or film sources")
         return fields
 
     film_dur = film_duration_sec()
+    max_slice = MAX_FILM_SLICE_SEC if source_type == "film" else MAX_FAN_SLICE_SEC
+
     if start_tc and end_tc:
         slice_info = validate_fan_slice(
             start_tc,
             end_tc,
             film_duration_sec=film_dur,
-            max_slice_sec=MAX_FAN_SLICE_SEC,
+            max_slice_sec=max_slice,
         )
-        asset_start = parse_tc(asset["start_tc"])
-        asset_end = parse_tc(asset["end_tc"])
-        custom_start = parse_tc(slice_info["start_tc"])
-        custom_end = parse_tc(slice_info["end_tc"])
-        if custom_start < asset_start - 0.05 or custom_end > asset_end + 0.05:
-            raise ValueError("Slice must stay within scene bounds")
+        if source_type != "film":
+            asset_start = parse_tc(asset["start_tc"])
+            asset_end = parse_tc(asset["end_tc"])
+            custom_start = parse_tc(slice_info["start_tc"])
+            custom_end = parse_tc(slice_info["end_tc"])
+            if custom_start < asset_start - 0.05 or custom_end > asset_end + 0.05:
+                raise ValueError("Slice must stay within scene bounds")
+        fields.update(slice_info)
+        return fields
+
+    if source_type == "film":
+        default_end = min(max_slice, film_dur or max_slice)
+        slice_info = validate_fan_slice(
+            "00:00:00",
+            format_tc(default_end),
+            film_duration_sec=film_dur,
+            max_slice_sec=max_slice,
+        )
         fields.update(slice_info)
         return fields
 
@@ -265,7 +322,7 @@ def _apply_slice_fields(
             asset["start_tc"],
             asset["end_tc"],
             film_duration_sec=film_dur,
-            max_slice_sec=MAX_FAN_SLICE_SEC,
+            max_slice_sec=max_slice,
         )
         fields.update(slice_info)
     return fields
@@ -303,6 +360,9 @@ def resolve_preset_job(
     if source_type in {"scene", "trailer"}:
         fields["scene_id"] = asset["id"]
         fields = _apply_slice_fields(fields, asset, start_tc=start_tc, end_tc=end_tc)
+    elif source_type == "film":
+        fields["scene_id"] = asset["id"]
+        fields = _apply_slice_fields(fields, asset, start_tc=start_tc, end_tc=end_tc)
     else:
         fields["source_key"] = asset.get("source_key", "")
         fields["source_id"] = asset["id"]
@@ -325,6 +385,8 @@ def resolve_custom_job(
     decoder_unlocked: bool = False,
 ) -> dict[str, Any]:
     asset = _resolve_asset(source_type, asset_id, decoder_unlocked=decoder_unlocked)
+    if source_type == "film" and (output_mode or "static") != "long_remix":
+        raise ValueError("Full film remix requires output_mode long_remix")
     allowed = set(asset.get("allowedTemplates", []))
     if allowed and template_id not in allowed:
         raise ValueError(f"template_id {template_id} not allowed for asset {asset_id}")
@@ -351,7 +413,7 @@ def resolve_custom_job(
         "gen_adapter": gen_adapter,
         "user_text": user_text,
     }
-    if source_type in {"scene", "trailer"}:
+    if source_type in {"scene", "trailer", "film"}:
         fields["scene_id"] = asset_id
         fields = _apply_slice_fields(fields, asset, start_tc=start_tc, end_tc=end_tc)
     else:

@@ -477,6 +477,27 @@ def fan_scenes(spoiler_max: int = Query(2, ge=0, le=2)):
     return list_scenes(max_spoiler_tier=spoiler_max)
 
 
+@app.get("/fan/gen/capabilities")
+def fan_gen_capabilities():
+    from app.gen.router import public_capabilities
+
+    return public_capabilities()
+
+
+@app.post("/gen/webhook/{adapter_id}")
+async def gen_webhook(adapter_id: str, request: Request):
+    from app.gen.webhooks import handle_webhook
+
+    try:
+        body = await request.json()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="Invalid JSON body") from exc
+    try:
+        return handle_webhook(adapter_id, body)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/fan/jobs", response_model=FanJobOut)
 def create_fan_job(body: FanJobIn, request: Request):
     try:

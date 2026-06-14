@@ -114,6 +114,7 @@
   let sliceInSec = 0;
   let sliceOutSec = 0;
   let timelineDrag = null;
+  let genCapabilities = { adapters: [], fallback_chain: [], gen_mode: "stub" };
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
@@ -223,16 +224,45 @@
     catalogSource = "static";
   }
 
+  function preferredAdapter() {
+    const chain = genCapabilities.fallback_chain || [];
+    if (chain.length) return chain[0];
+    const adapters = genCapabilities.adapters || [];
+    return adapters[0]?.id || "grok_imagine";
+  }
+
+  function adapterSupportsAudioRetain(adapterId) {
+    const adapter = (genCapabilities.adapters || []).find((a) => a.id === adapterId);
+    return adapter?.audio_retain_supported ?? false;
+  }
+
+  function syncAudioRetain(checkbox, fieldEl, outputMode) {
+    const videoModes = ["short_video", "long_remix", "animated"];
+    if (!videoModes.includes(outputMode)) {
+      fieldEl.hidden = true;
+      return;
+    }
+    fieldEl.hidden = false;
+    const supported = adapterSupportsAudioRetain(preferredAdapter());
+    checkbox.disabled = !supported;
+    if (!supported) checkbox.checked = false;
+    fieldEl.title = supported
+      ? ""
+      : "Current gen adapter cannot retain original audio";
+  }
+
   async function loadData() {
     if (!API) {
       await loadStaticData();
       return;
     }
     try {
-      const [catalogRes, templatesRes] = await Promise.all([
+      const [catalogRes, templatesRes, genRes] = await Promise.all([
         apiGet("/fan/catalog"),
         apiGet("/fan/templates"),
+        apiGet("/fan/gen/capabilities").catch(() => ({ adapters: [], fallback_chain: [] })),
       ]);
+      genCapabilities = genRes;
       if (!catalogRes.assets) {
         throw new Error("/fan/catalog missing assets");
       }
@@ -341,11 +371,13 @@
     fillSelect(els.stylePack, STYLE_PACKS, (p) => p.id, (p) => p.label);
   }
 
-  function updateOutputModes(selectEl, lane, audioFieldEl) {
+  function updateOutputModes(selectEl, lane, audioFieldEl, audioCheckboxEl) {
     const options = selectEl.options;
     const imageModes = ["static", "animated"];
     const videoModes = ["short_video", "long_remix"];
-    const allowed = lane === "scene" ? [...imageModes, ...videoModes] : imageModes;
+    let allowed =
+      lane === "scene" || lane === "film" ? [...imageModes, ...videoModes] : imageModes;
+    if (lane === "film") allowed = ["long_remix"];
 
     Array.from(options).forEach((opt) => {
       const show = allowed.includes(opt.value);
@@ -357,8 +389,12 @@
       selectEl.value = allowed[0];
     }
 
-    const isVideo = videoModes.includes(selectEl.value);
-    audioFieldEl.hidden = !isVideo;
+    if (audioCheckboxEl) {
+      syncAudioRetain(audioCheckboxEl, audioFieldEl, selectEl.value);
+    } else {
+      const isVideo = videoModes.includes(selectEl.value);
+      audioFieldEl.hidden = !isVideo;
+    }
   }
 
   function updateTextField(fieldEl, textareaEl, template) {
@@ -380,7 +416,7 @@
     const lane = activeQuickLane();
     const resolved = resolveStylePack(lane);
     const template = getTemplate(resolved.template_id);
-    updateOutputModes(els.outputMode, lane, els.audioField);
+    updateOutputModes(els.outputMode, lane, els.audioField, els.retainAudio);
     updateTextField(els.quickTextField, els.quickUserText, template);
   }
 
@@ -665,7 +701,11 @@
     const allowed = new Set(asset.allowedTemplates || []);
     return (templates.templates || []).filter((t) => {
       if (allowed.size && !allowed.has(t.id)) return false;
-      if (asset.source_type === "scene" || customSourceType === "scene") {
+      if (
+        asset.source_type === "scene" ||
+        asset.source_type === "film" ||
+        customSourceType === "scene"
+      ) {
         return SCENE_TEMPLATES.has(t.id);
       }
       if (asset.source_type === "still" || asset.source_type === "onesheet") {
@@ -680,13 +720,32 @@
     document.querySelectorAll(".asset-card").forEach((card) => card.classList.remove("active"));
     if (cardEl) cardEl.classList.add("active");
 
+    if (asset.virtual && asset.source_type === "film") {
+      els.customOutputMode.value = "long_remix";
+      updateOutputModes(
+        els.customOutputMode,
+        "film",
+        els.customAudioField,
+        els.customRetainAudio
+      );
+      els.customCreateBtn.disabled = false;
+      setStatus(
+        els.customStatus,
+        "Long remix queues async via gen adapter — pick your slice on the timeline."
+      );
+      const compatible = templatesForAsset(asset);
+      fillSelect(els.customTemplate, compatible, (t) => t.id, (t) => t.name);
+      if (compatible[0]) {
+        els.customTemplate.value = compatible[0].id;
+        syncCustomTemplateFields();
+      }
+      loadTimeline(asset.id);
+      return;
+    }
     if (asset.virtual) {
       hideTimeline();
       els.customCreateBtn.disabled = true;
-      setStatus(
-        els.customStatus,
-        "Full-film remix clips queue in PR-11h — browse spoiler scenes below for now."
-      );
+      setStatus(els.customStatus, "This asset is not available for creation yet.");
       return;
     }
     els.customCreateBtn.disabled = false;
@@ -698,7 +757,12 @@
       els.customTemplate.value = compatible[0].id;
       syncCustomTemplateFields();
     }
-    updateOutputModes(els.customOutputMode, customSourceType, els.customAudioField);
+    updateOutputModes(
+      els.customOutputMode,
+      customSourceType,
+      els.customAudioField,
+      els.customRetainAudio
+    );
     if (customSourceType === "scene") {
       loadTimeline(asset.id);
     } else {
@@ -790,8 +854,18 @@
       if (!response.ok) {
         throw new Error(job.detail || `Job poll failed (HTTP ${response.status})`);
       }
-      if (job.status === "queued" || job.status === "running") {
-        setStatus(statusEl, "Generating your creation…");
+      if (
+        job.status === "queued" ||
+        job.status === "running" ||
+        job.status === "queued_external"
+      ) {
+        const adapterNote = job.gen_adapter ? ` (${job.gen_adapter})` : "";
+        setStatus(
+          statusEl,
+          job.status === "queued_external"
+            ? `Queued on gen adapter${adapterNote}…`
+            : "Generating your creation…"
+        );
         pollTimer = window.setTimeout(() => pollJob(jobId, statusEl, createBtn, 0), 2000);
         return;
       }
@@ -854,6 +928,10 @@
               : "Could not start fan job";
         throw new Error(detail);
       }
+      if (data.status === "queued_external") {
+        pollJob(data.fan_job_id, statusEl, createBtn);
+        return;
+      }
       if (data.status === "complete" && data.preview_url) {
         setStatus(statusEl, data.message || "Ready to share.");
         createBtn.disabled = false;
@@ -911,11 +989,15 @@
       setStatus(els.customStatus, "Select an asset from the gallery.");
       return;
     }
-    if (selectedCustomAsset.virtual) {
-      setStatus(
-        els.customStatus,
-        "Full-film remix is not available yet — pick a scene clip instead."
-      );
+    if (selectedCustomAsset.virtual && selectedCustomAsset.source_type !== "film") {
+      setStatus(els.customStatus, "This asset is not available for creation yet.");
+      return;
+    }
+    if (
+      selectedCustomAsset.source_type === "film" &&
+      els.customOutputMode.value !== "long_remix"
+    ) {
+      setStatus(els.customStatus, "Full film requires Long remix output mode.");
       return;
     }
 
@@ -925,10 +1007,13 @@
       return;
     }
 
+    const sourceType =
+      selectedCustomAsset.source_type === "film" ? "film" : customSourceType;
+
     startJob(
       {
         workflow: "custom",
-        source_type: customSourceType,
+        source_type: sourceType,
         asset_id: selectedCustomAsset.id,
         template_id: els.customTemplate.value,
         style_id: els.customStyle.value,
@@ -971,7 +1056,7 @@
     els.stylePack.addEventListener("change", syncQuickForm);
     els.outputMode.addEventListener("change", () => {
       const lane = activeQuickLane();
-      updateOutputModes(els.outputMode, lane, els.audioField);
+      updateOutputModes(els.outputMode, lane, els.audioField, els.retainAudio);
     });
 
     document.querySelectorAll(".btn-random").forEach((btn) => {
@@ -992,7 +1077,14 @@
     els.customForm.addEventListener("submit", onCustomSubmit);
     els.customTemplate.addEventListener("change", syncCustomTemplateFields);
     els.customOutputMode.addEventListener("change", () => {
-      updateOutputModes(els.customOutputMode, customSourceType, els.customAudioField);
+      const lane =
+        selectedCustomAsset?.source_type === "film" ? "film" : customSourceType;
+      updateOutputModes(
+        els.customOutputMode,
+        lane,
+        els.customAudioField,
+        els.customRetainAudio
+      );
     });
 
     els.sourceTabs.forEach((tab) => {

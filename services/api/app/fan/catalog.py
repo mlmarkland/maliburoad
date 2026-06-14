@@ -86,6 +86,15 @@ def catalog_source_for_job(item: dict[str, Any]) -> dict[str, Any]:
     if source_key:
         return {"source_key": source_key, "id": item.get("catalog_asset_id")}
 
+    if item.get("source_type") == "film":
+        catalog = load_fan_catalog()
+        assets = catalog.get("assets", {})
+        for collection in ("onesheets", "stills"):
+            for asset in assets.get(collection, []):
+                if asset.get("source_key"):
+                    return {"source_key": asset["source_key"], "id": asset.get("id")}
+        return {}
+
     if item.get("scene_id"):
         scene = get_scene(item["scene_id"])
         if scene:
