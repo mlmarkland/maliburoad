@@ -143,10 +143,11 @@ def save_integration_key(adapter_id: str, api_key: str) -> dict[str, Any]:
             client.put_secret_value(SecretId=name, SecretString=cleaned)
         except client.exceptions.ResourceNotFoundException:
             client.create_secret(Name=name, SecretString=cleaned)
-    except Exception:
-        pass
+    except Exception as exc:
+        _MEMORY_KEYS.pop(adapter_id, None)
+        raise ValueError(f"Could not store API key in Secrets Manager: {exc}") from exc
 
-    return {"id": adapter_id, "configured": True}
+    return {"id": adapter_id, "configured": secret_configured(adapter_id)}
 
 
 def delete_integration_key(adapter_id: str) -> dict[str, Any]:

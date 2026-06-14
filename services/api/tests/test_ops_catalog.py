@@ -80,6 +80,23 @@ def test_ops_put_gen_settings_persists_to_s3(mock_s3_factory):
     assert b'"gen_mode": "live"' in put_kwargs["Body"]
 
 
+@patch("app.gen.adapters._secrets_client")
+def test_ops_save_integration_key_persists(mock_secrets_factory):
+    mock_client = mock_secrets_factory.return_value
+    mock_client.exceptions.ResourceNotFoundException = type(
+        "ResourceNotFoundException", (Exception,), {}
+    )
+    mock_client.put_secret_value.side_effect = mock_client.exceptions.ResourceNotFoundException()
+
+    from app.gen.adapters import save_integration_key
+
+    result = save_integration_key("luma", "test-luma-api-key-12345")
+    assert result["configured"] is True
+    mock_client.create_secret.assert_called_once()
+    create_kwargs = mock_client.create_secret.call_args.kwargs
+    assert create_kwargs["Name"] == "maliburoad/gen/luma_api_key"
+
+
 @patch("app.gen.adapters.save_integration_key", return_value={"id": "runway", "configured": True})
 def test_ops_put_integration(mock_save):
     response = client.put(
