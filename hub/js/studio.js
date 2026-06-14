@@ -99,7 +99,17 @@
   let galleryPage = 0;
   let pollTimer = null;
   let activeJobMeta = null;
+  let catalogSource = "api";
   const thumbCache = new Map();
+
+  const REQUIRED_ELS = [
+    ["quickStill", "quick-still"],
+    ["quickOnesheet", "quick-onesheet"],
+    ["quickScene", "quick-scene"],
+    ["stylePack", "style-pack"],
+    ["assetGallery", "asset-gallery"],
+    ["customTemplate", "custom-template"],
+  ];
 
   function utmParams() {
     const params = new URLSearchParams(window.location.search);
@@ -123,28 +133,55 @@
     return API ? { credentials: "include" } : {};
   }
 
-  async function apiGet(path) {
-    const response = await fetch(`${API}${path}`, fetchOpts());
-    if (!response.ok) throw new Error(`Failed to load ${path}`);
+  function assertDom() {
+    const missing = REQUIRED_ELS.filter(([key]) => !els[key]).map(([, id]) => `#${id}`);
+    if (missing.length) {
+      throw new Error(`Studio markup missing: ${missing.join(", ")}`);
+    }
+  }
+
+  async function fetchJson(url, label) {
+    const response = await fetch(url, url.startsWith("http") ? fetchOpts() : {});
+    if (!response.ok) {
+      throw new Error(`${label} returned ${response.status}`);
+    }
     return response.json();
   }
 
-  async function loadData() {
-    if (API) {
-      const [catalogRes, templatesRes] = await Promise.all([
-        apiGet("/fan/catalog"),
-        fetch(`${API}/fan/templates`).then((r) => r.json()),
-      ]);
-      catalog = { assets: catalogRes.assets || {} };
-      templates = templatesRes;
-      return;
-    }
+  async function apiGet(path) {
+    return fetchJson(`${API}${path}`, path);
+  }
+
+  async function loadStaticData() {
     const [catalogData, templateData] = await Promise.all([
-      fetch("/data/fan-catalog.json").then((r) => r.json()),
-      fetch("/data/fan-templates.json").then((r) => r.json()),
+      fetchJson("/data/fan-catalog.json", "fan-catalog.json"),
+      fetchJson("/data/fan-templates.json", "fan-templates.json"),
     ]);
     catalog = { assets: catalogData.assets || {} };
     templates = templateData;
+    catalogSource = "static";
+  }
+
+  async function loadData() {
+    if (!API) {
+      await loadStaticData();
+      return;
+    }
+    try {
+      const [catalogRes, templatesRes] = await Promise.all([
+        apiGet("/fan/catalog"),
+        apiGet("/fan/templates"),
+      ]);
+      if (!catalogRes.assets) {
+        throw new Error("/fan/catalog missing assets");
+      }
+      catalog = { assets: catalogRes.assets };
+      templates = templatesRes;
+      catalogSource = "api";
+    } catch (apiError) {
+      console.warn("Studio API catalog failed, using static copy:", apiError);
+      await loadStaticData();
+    }
   }
 
   function sortAssets(items, pinnedKey) {
@@ -309,7 +346,7 @@
 
   async function thumbUrl(assetId) {
     if (thumbCache.has(assetId)) return thumbCache.get(assetId);
-    if (!API) return null;
+    if (catalogSource !== "api" || !API) return null;
     try {
       const data = await apiGet(`/fan/assets/${assetId}/thumb`);
       thumbCache.set(assetId, data.url);
@@ -334,7 +371,7 @@
   }
 
   async function loadCustomAssets(type) {
-    if (API) {
+    if (catalogSource === "api" && API) {
       const data = await apiGet(`/fan/assets?type=${type}`);
       customAssets = data.assets || [];
       return;
@@ -702,15 +739,31 @@
     }
 
     try {
+      assertDom();
       await loadData();
       populateStylePacks();
       populateQuickLanes();
       syncQuickForm();
       bindEvents();
+      if (catalogSource === "static" && API) {
+        setStatus(
+          els.quickStatus,
+          "Loaded offline catalog copy — API was unreachable. Job creation may fail until API is back."
+        );
+      }
+    } catch (error) {
+      console.error("Studio catalog init failed:", error);
+      const detail = error?.message || "unknown error";
+      setStatus(els.quickStatus, `Could not load studio catalog (${detail}).`);
+      setStatus(els.customStatus, `Could not load studio catalog (${detail}).`);
+      return;
+    }
+
+    try {
       await switchCustomTab("still");
-    } catch {
-      setStatus(els.quickStatus, "Could not load studio catalog.");
-      setStatus(els.customStatus, "Could not load studio catalog.");
+    } catch (error) {
+      console.error("Studio gallery init failed:", error);
+      setStatus(els.customStatus, "Gallery could not load — try refreshing the page.");
     }
   });
 
