@@ -374,3 +374,13 @@ th {
   background: rgba(255, 107, 107, 0.15);
   color: var(--danger);
 }
+
+.adapter-live {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.adapter-dry-run {
+  border-color: var(--gold);
+  color: var(--gold);
+}

@@ -61,8 +61,8 @@ def test_bundle_approve_uses_adapters():
     assert approve.status_code == 200
     data = approve.json()
     assert data["status"] == "placed"
-    assert data["placement_results"]["x"].startswith("x-api-v2:queued:")
-    assert data["placement_results"]["email"].startswith("ses:queued:")
+    assert data["placement_results"]["x"].startswith("x:dry-run:")
+    assert data["placement_results"]["email"].startswith("ses:dry-run:")
     assert data["placed_at"]
 
 

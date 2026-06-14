@@ -158,6 +158,21 @@
     renderCreateChannels();
   }
 
+  async function loadAdapterStatus() {
+    const status = await api("/place/adapters/status");
+    $("placement-mode").textContent = status.placement_mode || "stub";
+    const badges = $("adapter-badges");
+    if (!badges) return;
+    badges.innerHTML = "";
+    for (const [id, info] of Object.entries(status.channels || {})) {
+      if (!info.live_capable) continue;
+      const span = document.createElement("span");
+      span.className = `channel-chip adapter-${info.mode}`;
+      span.textContent = `${id}: ${info.mode}${info.configured ? "" : " (no creds)"}`;
+      badges.appendChild(span);
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
     if (!API) {
       showError("API not configured.");
@@ -165,6 +180,7 @@
     }
     try {
       await loadChannels();
+      await loadAdapterStatus();
       await loadBundles();
     } catch (e) {
       showError(e.message);

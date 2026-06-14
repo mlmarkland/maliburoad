@@ -91,6 +91,11 @@ $InlinePolicy = @"
         "arn:aws:s3:::${DerivedBucket}",
         "arn:aws:s3:::${DerivedBucket}/*"
       ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["ses:SendEmail", "ses:SendRawEmail"],
+      "Resource": "*"
     }
   ]
 }
@@ -122,7 +127,7 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 # --- Lambda function ---
 $LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
-$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,PLACEMENT_BUNDLES_TABLE=$PlacementBundlesTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,VALIDATE_SOURCE_ASSETS=true,CANONICAL_URL=https://montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,PLACEMENT_BUNDLES_TABLE=$PlacementBundlesTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,VALIDATE_SOURCE_ASSETS=true,PLACEMENT_MODE=stub,CANONICAL_URL=https://montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
 if (-not $LambdaExists) {
     Write-Host "Creating Lambda $LambdaName..."
     aws lambda create-function `
@@ -337,7 +342,7 @@ $OpsUrl = "https://$OpsDomain"
 # --- Write deploy status ---
 $Status = @{
     project = "maliburoad"
-    version = "0.7.0-pr3-hitl-persistence"
+    version = "0.8.0-pr4-live-adapters"
     updatedAt = (Get-Date -Format "yyyy-MM-dd")
     phase = "phase0"
     canonicalDomain = "montgomerymarkland.com"
@@ -356,7 +361,7 @@ $Status = @{
     creativesDerivedBucket = $DerivedBucket
     awsAccount = $Account
     awsRegion = $Region
-    nextStep = "pr4-channel-adapters-live"
+    nextStep = "configure-placement-secrets-sync-placement-secrets.ps1"
 } | ConvertTo-Json -Depth 3
 
 $Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json") -Encoding utf8

@@ -15,6 +15,13 @@ class Settings(BaseSettings):
     cors_origins: str = "*"
     use_dynamodb: bool = False
     validate_source_assets: bool = False
+    placement_mode: str = "stub"
+    ses_from_email: str = ""
+    ses_reply_to: str = ""
+    ses_recipients: str = ""
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+    x_bearer_token: str = ""
 
 
 settings = Settings()

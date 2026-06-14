@@ -9,6 +9,7 @@ from app.config import settings
 from app.creative.jobs import CreativeJobIn, CreativeJobOut, enqueue_job, get_job, list_jobs
 from app.creative.upload import get_presigned_upload_url
 from app.events import list_events, log_event
+from app.place.adapters import adapter_status
 from app.place.channels import PRIVATE_CHANNELS, SOCIAL_CHANNELS, all_channels
 from app.place.hitl import (
     BundleStatus,
@@ -190,6 +191,11 @@ def place_channels():
         "private": PRIVATE_CHANNELS,
         "all": all_channels(),
     }
+
+
+@app.get("/place/adapters/status")
+def place_adapters_status():
+    return adapter_status()
 
 
 @app.get("/place/bundles")
