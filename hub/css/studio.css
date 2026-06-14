@@ -312,6 +312,10 @@
   accent-color: var(--neon);
 }
 
+.studio-checkbox--hint label {
+  color: var(--muted);
+}
+
 .studio-field select,
 .studio-field input,
 .studio-field textarea {

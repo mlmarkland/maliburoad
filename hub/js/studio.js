@@ -243,12 +243,12 @@
       return;
     }
     fieldEl.hidden = false;
+    checkbox.disabled = false;
     const supported = adapterSupportsAudioRetain(preferredAdapter());
-    checkbox.disabled = !supported;
-    if (!supported) checkbox.checked = false;
+    fieldEl.classList.toggle("studio-checkbox--hint", !supported);
     fieldEl.title = supported
       ? ""
-      : "Current gen adapter cannot retain original audio";
+      : "Current gen adapter cannot retain original audio — your preference is still sent.";
   }
 
   async function loadData() {
@@ -789,8 +789,13 @@
     updateTextField(els.customTextField, els.customUserText, template);
   }
 
+  function previewIsVideo(url, job) {
+    if (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(url)) return false;
+    return job.output_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  }
+
   function showPreview(url, job) {
-    const isVideo = job.output_type === "video" || /\.(mp4|webm)(\?|$)/i.test(url);
+    const isVideo = previewIsVideo(url, job);
     els.preview.innerHTML = isVideo
       ? `<video src="${url}" controls playsinline></video>`
       : `<img src="${url}" alt="Fan creation preview" />`;
@@ -1040,7 +1045,7 @@
     try {
       await loadCustomAssets(type);
       await renderGallery();
-      updateOutputModes(els.customOutputMode, type, els.customAudioField);
+      updateOutputModes(els.customOutputMode, type, els.customAudioField, els.customRetainAudio);
     } catch {
       setStatus(els.customStatus, "Could not load assets.");
     }
