@@ -6,7 +6,7 @@
       "label": "Grok Imagine",
       "provider": "xAI",
       "audio_retain": false,
-      "max_duration_sec": 8
+      "max_duration_sec": 60
     },
     "runway": {
       "label": "Runway Gen-4",

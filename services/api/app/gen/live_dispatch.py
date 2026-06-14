@@ -8,7 +8,14 @@ from app.fan.jobs import FanJobStatus, _save
 from app.fan.worker import presigned_preview_url
 from app.gen.adapters import ADAPTER_IDS
 from app.gen.clients.common import resolve_image_url
-from app.gen.clients.grok_imagine import fetch_grok_video, submit_grok_imagine_job
+from app.gen.clients.grok_imagine import (
+    build_remix_chain,
+    fetch_grok_video,
+    next_extension_seconds,
+    parse_grok_video_result,
+    submit_grok_imagine_job,
+    submit_grok_video_extension,
+)
 from app.gen.clients.luma import fetch_luma_generation, submit_luma_job
 from app.gen.clients.runway import fetch_runway_task, submit_runway_job
 from app.gen.webhooks import complete_from_remote_url
@@ -48,7 +55,10 @@ def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, An
     fan_job_id = item["fan_job_id"]
 
     if adapter_id == "grok_imagine":
-        return submit_grok_imagine_job(fan_job_id=fan_job_id, payload=live_payload)
+        provider_job_id = submit_grok_imagine_job(fan_job_id=fan_job_id, payload=live_payload)
+        if live_payload.get("output_mode") == "long_remix":
+            item["grok_chain"] = build_remix_chain(live_payload)
+        return provider_job_id
     if adapter_id == "luma":
         return submit_luma_job(fan_job_id=fan_job_id, payload=live_payload)
     if adapter_id == "runway":
@@ -96,10 +106,32 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
         item["message"] = err.get("message") or f"Grok Imagine generation {status}"
         _save(item)
         return item
-    if status == "done":
-        video = data.get("video") or {}
-        video_url = video.get("url")
-        if video_url:
+    if status != "done":
+        return item
+
+    video_url, video_duration = parse_grok_video_result(data)
+    if not video_url:
+        return item
+
+    chain = item.get("grok_chain")
+    if not chain:
+        return complete_from_remote_url(
+            item,
+            video_url,
+            content_type="video/mp4",
+            ext="mp4",
+            output_type="video",
+        )
+
+    chain["current_sec"] = max(float(chain.get("current_sec") or 0.0), video_duration)
+    chain["last_video_url"] = video_url
+    target_sec = float(chain.get("target_sec") or 0.0)
+    extend_sec = next_extension_seconds(chain)
+
+    if chain.get("phase") == "edit":
+        chain["phase"] = "extend"
+        if extend_sec <= 0 or chain["current_sec"] >= target_sec - 0.5:
+            item.pop("grok_chain", None)
             return complete_from_remote_url(
                 item,
                 video_url,
@@ -107,6 +139,38 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
                 ext="mp4",
                 output_type="video",
             )
+        item["external_job_id"] = submit_grok_video_extension(
+            video_url=video_url,
+            prompt=str(chain.get("prompt") or ""),
+            duration=extend_sec,
+        )
+        item["message"] = (
+            f"Grok remix styled — extending {extend_sec}s "
+            f"({chain['current_sec']:.0f}/{target_sec:.0f}s)…"
+        )
+        _save(item)
+        return item
+
+    if extend_sec <= 0 or chain["current_sec"] >= target_sec - 0.5:
+        item.pop("grok_chain", None)
+        return complete_from_remote_url(
+            item,
+            video_url,
+            content_type="video/mp4",
+            ext="mp4",
+            output_type="video",
+        )
+
+    item["external_job_id"] = submit_grok_video_extension(
+        video_url=video_url,
+        prompt=str(chain.get("prompt") or ""),
+        duration=extend_sec,
+    )
+    item["message"] = (
+        f"Grok remix extending {extend_sec}s more "
+        f"({chain['current_sec']:.0f}/{target_sec:.0f}s)…"
+    )
+    _save(item)
     return item
 
 

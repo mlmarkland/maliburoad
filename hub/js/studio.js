@@ -291,7 +291,8 @@
           ? "Stub mode returns a watermarked still preview. Live mode + API keys send mezzanine slice + prompt to the adapter for full remix video."
           : "Stub mode returns a still preview. Live mode delivers animated video from the adapter.";
     } else if (outputMode === "long_remix") {
-      hint = "Queues async — adapter receives mezzanine slice, timecodes, style, and audio preference.";
+      hint =
+        "Queues async — Grok styles your mezzanine slice (video edit), then chains extensions until the trim length is reached.";
     } else {
       hint = "Adapter receives source image, style, and duration cap.";
     }

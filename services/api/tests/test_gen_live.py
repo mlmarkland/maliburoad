@@ -103,6 +103,80 @@ def test_submit_luma_modify_video(mock_key):
 
 
 @patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
+def test_submit_grok_video_edit(mock_key):
+    from app.gen.clients.grok_imagine import submit_grok_video_edit
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"request_id": "xai-edit-req-1"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.grok_imagine.httpx.Client", return_value=mock_client):
+        job_id = submit_grok_video_edit(
+            video_url="https://example.com/clip.mp4",
+            prompt="psychedelic neo-noir remix",
+        )
+
+    assert job_id == "xai-edit-req-1"
+    posted = mock_client.post.call_args
+    assert posted.args[0].endswith("/videos/edits")
+    body = posted.kwargs["json"]
+    assert body["video"]["url"] == "https://example.com/clip.mp4"
+
+
+@patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
+def test_submit_grok_video_extension(mock_key):
+    from app.gen.clients.grok_imagine import submit_grok_video_extension
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"request_id": "xai-extend-req-1"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.grok_imagine.httpx.Client", return_value=mock_client):
+        job_id = submit_grok_video_extension(
+            video_url="https://example.com/styled.mp4",
+            prompt="continue the trip",
+            duration=12,
+        )
+
+    assert job_id == "xai-extend-req-1"
+    posted = mock_client.post.call_args
+    assert posted.args[0].endswith("/videos/extensions")
+    assert posted.kwargs["json"]["duration"] == 12
+
+
+@patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
+def test_submit_grok_long_remix_uses_edit(mock_key):
+    from app.gen.clients.grok_imagine import submit_grok_imagine_job
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"request_id": "xai-edit-req-2"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.grok_imagine.httpx.Client", return_value=mock_client):
+        job_id = submit_grok_imagine_job(
+            fan_job_id="fan-1",
+            payload={
+                "output_mode": "long_remix",
+                "input_video_url": "https://example.com/slice.mp4",
+                "user_text": "psychedelic remix",
+                "duration_sec": 30,
+            },
+        )
+
+    assert job_id == "xai-edit-req-2"
+    assert mock_client.post.call_args.args[0].endswith("/videos/edits")
+
+
+@patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
 def test_submit_grok_imagine_image_to_video(mock_key):
     from app.gen.clients.grok_imagine import submit_grok_imagine_job
 
@@ -164,6 +238,70 @@ def test_animated_live_queues_grok(
     assert data["status"] == "queued_external"
     assert data["gen_adapter"] == "grok_imagine"
     mock_submit.assert_called_once()
+
+
+@patch("app.gen.live_dispatch.submit_live_job", return_value="xai-remix-req-1")
+@patch("app.gen.router.gen_mode", return_value="live")
+@patch("app.gen.adapters.gen_mode", return_value="live")
+@patch("app.gen.router.secret_configured", return_value=True)
+@patch("app.gen.adapters.secret_configured", return_value=True)
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_long_remix_live_queues_grok(
+    mock_count, mock_adapters_secret, mock_router_secret, mock_adapters_mode, mock_router_mode, mock_submit
+):
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        response = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "scene",
+                "asset_id": "scene-002",
+                "template_id": "scene_clip",
+                "style_id": "raw",
+                "aspect": "9:16",
+                "output_mode": "long_remix",
+                "gen_adapter": "grok_imagine",
+                "start_tc": "00:00:06.000",
+                "end_tc": "00:00:11.000",
+            },
+        )
+    assert response.status_code == 200
+    data = finish_fan_job(client, response)
+    assert data["status"] == "queued_external"
+    assert data["gen_adapter"] == "grok_imagine"
+    mock_submit.assert_called_once()
+
+
+@patch("app.gen.live_dispatch.submit_grok_video_extension", return_value="xai-extend-req-9")
+@patch("app.gen.live_dispatch.fetch_grok_video")
+def test_poll_grok_remix_chains_extension(mock_fetch, mock_extend):
+    from app.fan.jobs import FanJobStatus
+    from app.gen.live_dispatch import _poll_grok_imagine
+
+    mock_fetch.return_value = {
+        "status": "done",
+        "video": {"url": "https://example.com/edited.mp4", "duration": 8},
+    }
+    item = {
+        "fan_job_id": "fan-3",
+        "template_id": "scene_clip",
+        "style_id": "raw",
+        "status": FanJobStatus.QUEUED_EXTERNAL.value,
+        "gen_adapter": "grok_imagine",
+        "created_at": "2026-06-14T00:00:00Z",
+        "grok_chain": {
+            "phase": "edit",
+            "target_sec": 20,
+            "prompt": "psychedelic remix",
+            "current_sec": 0.0,
+        },
+    }
+
+    result = _poll_grok_imagine(item, "xai-edit-req-1")
+    assert result["status"] == FanJobStatus.QUEUED_EXTERNAL.value
+    assert result["external_job_id"] == "xai-extend-req-9"
+    assert result["grok_chain"]["phase"] == "extend"
+    mock_extend.assert_called_once()
 
 
 @patch("app.gen.clients.runway.get_api_key", return_value="test-runway-key")
