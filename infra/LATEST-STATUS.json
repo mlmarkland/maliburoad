@@ -1,6 +1,6 @@
 {
   "project": "maliburoad",
-  "version": "0.3.0-phase0-stubs",
+  "version": "0.4.0-production-dns",
   "updatedAt": "2026-06-14",
   "phase": "phase0",
   "canonicalDomain": "montgomerymarkland.com",
@@ -10,18 +10,18 @@
   "rinxIsolation": "enforced",
   "awsAccount": "100002491542",
   "awsRegion": "us-east-1",
-  "hubUrl": "http://maliburoad-hub-static-100002491542.s3-website-us-east-1.amazonaws.com",
-  "apiUrl": "https://7ymxg7ixel.execute-api.us-east-1.amazonaws.com/prod",
+  "acmCertificateArn": "arn:aws:acm:us-east-1:100002491542:certificate/456246f4-ca4d-4ddd-845d-f1aa9dbfb8bc",
+  "cloudFrontDistributionId": "E2NCP6GFMOAJZT",
+  "cloudFrontDomain": "d2350wzxhnzd8k.cloudfront.net",
+  "hubUrl": "https://www.montgomerymarkland.com",
+  "apiUrl": "https://api.montgomerymarkland.com",
+  "apiUrlFallback": "https://7ymxg7ixel.execute-api.us-east-1.amazonaws.com/prod",
   "hubBucket": "maliburoad-hub-static-100002491542",
   "eventsTable": "maliburoad-events",
-  "localDev": {
-    "hub": "http://localhost:3000",
-    "api": "http://localhost:8000"
+  "godaddyDns": {
+    "www": "d2350wzxhnzd8k.cloudfront.net",
+    "api": "d-hyry13m8o0.execute-api.us-east-1.amazonaws.com",
+    "apexForwarding": "UI-only — enable https://www.montgomerymarkland.com in GoDaddy Domain Forwarding"
   },
-  "stubs": {
-    "creative": "POST /creative/jobs",
-    "place": "POST /place/bundles, POST /place/bundles/{id}/approve",
-    "channels": "GET /place/channels (25 social + 6 private)"
-  },
-  "nextStep": "godaddy-dns-to-cloudfront-then-redeploy"
+  "nextStep": "godaddy-ui-apex-forwarding-then-verify-https"
 }

@@ -106,8 +106,14 @@ if (-not $ApiId) {
     aws lambda add-permission --function-name $LambdaName --statement-id "apigateway-$ApiId" --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn "arn:aws:execute-api:${Region}:${Account}:${ApiId}/*" --region $Region 2>$null | Out-Null
 }
 $ApiUrl = (aws apigatewayv2 get-apis --region $Region --query "Items[?ApiId=='$ApiId'].ApiEndpoint" --output text).Trim() + "/prod"
-
-Write-Host "API URL: $ApiUrl"
+$CustomApiDomain = "api.montgomerymarkland.com"
+$CustomApiCheck = aws apigatewayv2 get-domain-name --domain-name $CustomApiDomain --region $Region 2>$null
+if ($CustomApiCheck) {
+    $ApiUrl = "https://$CustomApiDomain"
+    Write-Host "API URL (custom domain): $ApiUrl"
+} else {
+    Write-Host "API URL: $ApiUrl"
+}
 
 # --- Build & deploy hub to S3 ---
 $env:MALIBUROAD_API_URL = $ApiUrl
