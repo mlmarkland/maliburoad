@@ -1,98 +1,51 @@
 {
-  "project": "maliburoad",
-  "version": "1.0.0-pr11c-catalog-api",
-  "updatedAt": "2026-06-14",
-  "phase": "phase1",
-  "canonicalDomain": "montgomerymarkland.com",
-  "canonicalUrl": "https://www.montgomerymarkland.com",
-  "domainRegistered": true,
-  "conversionWeights": { "tubi": 0.6, "amazon": 0.4 },
-  "rinxIsolation": "enforced",
-  "awsAccount": "100002491542",
-  "awsRegion": "us-east-1",
-  "cloudFrontDistributionId": "E2NCP6GFMOAJZT",
-  "hubUrl": "https://www.montgomerymarkland.com",
-  "opsUrl": "https://ops.montgomerymarkland.com",
   "apiUrl": "https://api.montgomerymarkland.com",
-  "hubBucket": "maliburoad-hub-static-100002491542",
-  "opsBucket": "maliburoad-ops-static-100002491542",
-  "opsCloudFrontDistributionId": "EFX2BJDHBD15I",
-  "eventsTable": "maliburoad-events",
-  "creativeJobsTable": "maliburoad-creative-jobs",
-  "placementBundlesTable": "maliburoad-placement-bundles",
-  "fanJobsTable": "maliburoad-fan-jobs",
+  "awsAccount": "100002491542",
+  "project": "maliburoad",
   "creativesSourceBucket": "maliburoad-creatives-source-100002491542",
-  "creativesDerivedBucket": "maliburoad-creatives-derived-100002491542",
-  "fanDerivedBucket": "maliburoad-fan-derived-100002491542",
-  "placementMode": "stub",
-  "liveAdapters": ["x", "email", "telegram"],
   "roadmap": {
+    "next": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
     "completed": [
       "pr1-creative-plane",
       "pr2-ops-command-center",
       "pr3-hitl-persistence",
       "pr4-live-adapters",
       "pr9-seo-optimization",
-      "pr10-fan-studio",
-      "pr11a-mezzanine-ingest",
-      "pr11b-scene-detect-aggressive",
-      "pr11c-catalog-api"
-    ],
-    "next": "pr11d-studio-dual-workflow",
-    "planned": [
-      "pr11d-studio-dual-workflow",
-      "pr11e-timeline-slice-ui",
-      "pr11f-ops-catalog",
-      "pr11g-decoder-ux",
-      "pr11h-gen-adapters",
-      "pr10d-ffmpeg-scene-extract",
-      "pr10f-turnstile-moderation"
+      "pr10-fan-studio"
     ],
     "deferredEnd": [
-      "pr5-ai-caption-translation-lane",
-      "pr-stub-account"
+      "pr5-ai-caption-translation-lane"
     ]
   },
-  "pr11Design": {
-    "spec": "docs/superpowers/specs/2026-06-14-fan-catalog-ingest-studio-workflows-design.md",
-    "plan": "docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md",
-    "mezzanine": { "resolution": "1080p", "fps": 24, "format": "HLS", "preSlices": false },
-    "sceneDetect": "aggressive",
-    "genAdapters": ["grok_imagine", "runway", "luma", "kling", "pika", "midjourney"],
-    "decoderDwellSec": 60,
-    "audioRetainLabel": "Retain Original Audio if Supported"
-  },
+  "nextStep": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
+  "phase": "phase1",
+  "version": "1.0.0-pr10-fan-studio",
+  "eventsTable": "maliburoad-events",
+  "hubBucket": "maliburoad-hub-static-100002491542",
+  "placementBundlesTable": "maliburoad-placement-bundles",
+  "opsUrl": "https://ops.montgomerymarkland.com",
+  "opsBucket": "maliburoad-ops-static-100002491542",
+  "fanJobsTable": "maliburoad-fan-jobs",
+  "updatedAt": "2026-06-14",
+  "canonicalDomain": "montgomerymarkland.com",
+  "canonicalUrl": "https://www.montgomerymarkland.com",
+  "creativeJobsTable": "maliburoad-creative-jobs",
+  "opsCloudFrontDistributionId": "EFX2BJDHBD15I",
+  "creativesDerivedBucket": "maliburoad-creatives-derived-100002491542",
   "fanStudio": {
+    "rateLimitPerHour": 5,
     "hubPage": "/studio.html",
-    "shareApiBase": "https://api.montgomerymarkland.com",
-    "rateLimitPerHour": 5
+    "templates": [
+      "poster_style",
+      "meme_card",
+      "quote_card",
+      "scene_clip",
+      "trailer_recut"
+    ]
   },
-  "pr11aIngest": {
-    "stills": 6,
-    "onesheets": 6,
-    "trailers": 1,
-    "mezzanineDurationSec": 135,
-    "mezzanineSegments": 23,
-    "s3Prefix": "fan/",
-    "catalogKey": "fan/catalog.json"
-  },
-  "pr11bSceneDetect": {
-    "mode": "aggressive",
-    "threshold": 15.0,
-    "scenes": 30,
-    "scenesKey": "fan/film/scenes.json",
-    "thumbPrefix": "fan/thumbs/scene-",
-    "needsOpsReview": true
-  },
-  "pr11cCatalogApi": {
-    "endpoints": [
-      "GET /fan/catalog",
-      "GET /fan/presets",
-      "GET /fan/assets",
-      "GET /fan/assets/{id}/thumb",
-      "POST /fan/jobs"
-    ],
-    "jobModes": ["preset_id", "workflow=custom", "legacy template_id"]
-  },
-  "nextStep": "pr11d-studio-dual-workflow"
+  "domainRegistered": true,
+  "awsRegion": "us-east-1",
+  "hubUrl": "https://www.montgomerymarkland.com",
+  "fanDerivedBucket": "maliburoad-fan-derived-100002491542",
+  "opsCloudFrontDomain": null
 }
