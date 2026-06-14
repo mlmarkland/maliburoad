@@ -1,9 +1,12 @@
 # Malibu Road — Context port for new sessions
 
-**Generated:** 2026-06-14 (design spec bootstrap)  
+**Updated:** 2026-06-14  
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
-**Use:** Open Cursor in this folder. Paste the [bootstrap prompt](#bootstrap-prompt-for-new-session) into a fresh Grok session.
+**Branch:** `pr-11-fan-catalog-design`  
+**Latest session:** `019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b` — see `docs/sessions/LATEST-SESSION.json`
+
+**Bootstrap:** Run `/maliburoad-bootstrap` in Grok, or load skill `.grok/skills/maliburoad/SKILL.md`.
 
 ---
 
@@ -13,31 +16,27 @@
 You are working on the Malibu Road Swarm Platform — agentic marketing for the
 independent film Malibu Road (director: Montgomery Markland). This is NOT RINX.
 
-Read these first:
-- C:\dev\maliburoad\AGENTS.md
-- C:\dev\maliburoad\docs\CONTEXT-PORT.md (this file)
-- C:\dev\maliburoad\docs\superpowers\specs\2026-06-14-maliburoad-swarm-platform-design.md
+Read these first (in order):
+1. C:\dev\maliburoad\AGENTS.md
+2. C:\dev\maliburoad\docs\CONTEXT-PORT.md
+3. C:\dev\maliburoad\infra\LATEST-STATUS.json
+4. C:\dev\maliburoad\docs\sessions\LATEST-SESSION.json
+5. C:\dev\maliburoad\docs\superpowers\plans\2026-06-14-fan-catalog-ingest-studio-workflows-plan.md
 
 Hard rules:
 - Repo root: C:\dev\maliburoad ONLY. Never edit C:\dev\rinx or deploy to rinx.win.
 - RINX is a separate closed Political SuperPAC project. Zero shared imports, DBs,
   secrets, IAM, Terraform state, or DNS with RINX.
-- Patterns may be READ from C:\dev\rinx for inspiration; always reimplement clean
-  in maliburoad. Never symlink or submodule rinx.
 - AWS account 100002491542, us-east-1. All resources prefixed maliburoad-*.
-  New VPC, IAM roles, Secrets (maliburoad/*), Terraform state, ECS cluster.
-- Canonical domain: maliburoad.film. Redirect: maliburoadmovie.com → .film (TBD register).
-- Conversion scorecard default: 60% Tubi / 40% Amazon. Review velocity = secondary track.
-- Architecture: Hub-first (B) + platform-native optimization (C). Web first, native app later.
-- Agents propose, humans publish (HITL). No auto-public outreach.
-- Run commands yourself. Do not hand the user runbooks unless blocked on auth.
-- Design spec is approved path; next work is Phase 0 implementation plan then hub MVP.
+- Canonical domain: montgomerymarkland.com (live). API: api.montgomerymarkland.com.
+- Conversion scorecard default: 60% Tubi / 40% Amazon.
+- HITL before any public outreach. Run commands yourself.
+- Always full-bundle deploy (scripts/deploy-aws.ps1); no partial S3 uploads.
 
-Film facts:
-- 20M+ trailer views, 92 countries, 17 languages, 500K+ viewers (target 1M)
-- Tubi = easiest watch; Amazon = highest visibility; 23+ platforms total
-- Genre: psychedelic thriller / neo-noir / MK-Ultra-adjacent mystery
-- Comps: Mulholland Drive, Fear and Loathing, Lynch-adjacent cult indie
+Current step: PR-11 fan catalog — PR-11d (studio UI) done; next PR-11e (thumbs polish)
+or PR-11f (ops catalog). Mezzanine pipeline complete (886 scenes, 98 min HLS).
+
+Say: "Continue Malibu Road PR-11 — [task]"
 ```
 
 ---
@@ -46,9 +45,9 @@ Film facts:
 
 **Malibu Road Swarm Platform** converts trailer awareness into platform watches (Tubi/Amazon) and review advocacy via:
 
-1. **Public hub** (`maliburoad.film`) — trailer, smart watch router, comp-title SEO, plot decoder
-2. **Command center** (`ops.maliburoad.film`) — scorecard, TAM map, swarm missions, HITL queue
-3. **AWS swarm plane** — Bedrock multi-agent + AgentCore + Step Functions (maliburoad-* only)
+1. **Public hub** (`www.montgomerymarkland.com`) — watch router, SEO, decode ritual, fan studio
+2. **Command center** (`ops.montgomerymarkland.com`) — scorecard, TAM map, HITL queue
+3. **AWS swarm plane** — Bedrock multi-agent + AgentCore + Step Functions (`maliburoad-*` only)
 
 ---
 
@@ -56,12 +55,57 @@ Film facts:
 
 | Item | Status |
 |------|--------|
-| Brainstorming | Complete |
-| Design spec | Written — awaiting principal sign-off |
-| GitHub repo | `mlmarkland/maliburoad` |
-| Domain | TBD — register `maliburoad.film` + `maliburoadmovie.com` |
-| Code | Not started — Phase 0 next |
-| RINX | Untouched — separate project |
+| Hub + API + Ops | **Live** on `montgomerymarkland.com` |
+| Fan Studio (PR-10) | Template-first studio shipped |
+| PR-11 mezzanine pipeline (PR-11i) | **Complete** — Drive → MediaConvert HLS → scene detect → catalog refresh |
+| Fan catalog | 886 scenes, ~98 min mezzanine, stills + onesheets in S3 |
+| Catalog API (PR-11c) | `/fan/catalog`, `/presets`, `/assets`, `/assets/{id}/thumb`, job resolver |
+| Studio dual workflow (PR-11d) | **Complete** — Quick (3 lanes) + Custom (gallery tabs) deployed |
+| Next | PR-11e thumbs/timeline · PR-11f ops catalog · PR-11g decoder · PR-11h gen adapters |
+
+### Live URLs
+
+| Surface | URL |
+|---------|-----|
+| Hub | https://www.montgomerymarkland.com |
+| Fan Studio | https://www.montgomerymarkland.com/studio.html |
+| API | https://api.montgomerymarkland.com |
+| Ops | https://ops.montgomerymarkland.com |
+
+### Key S3 paths (creatives-source bucket)
+
+| Path | Contents |
+|------|----------|
+| `fan/film/source/MalibuRoad_MotionPicture.mp4` | 7.64 GB source |
+| `fan/film/mezzanine/` | 1080p24 HLS (~1,013 segments, master.m3u8) |
+| `fan/film/scenes.json` | 886 auto-detected scenes |
+| `fan/stills/`, `fan/onesheets/` | Principal stills + one-sheets |
+| `fan/thumbs/` | WebP thumbs for studio gallery |
+
+### Mezzanine pipeline scripts
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/deploy-mezzanine-pipeline.ps1` | Deploy Step Functions + Fargate + Lambdas |
+| `scripts/start-cloud-mezzanine.ps1` | Start ingest (`-SkipDriveIngest`, `-SkipMediaConvert`, `-NoWait`) |
+| `scripts/deploy-aws.ps1` | Full hub + API + ops deploy |
+
+---
+
+## PR-11 roadmap (fan catalog + studio)
+
+**Design:** `docs/superpowers/specs/2026-06-14-fan-catalog-ingest-studio-workflows-design.md`  
+**Plan:** `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md`
+
+```
+PR-11a (schema + ingest) ─► PR-11b (scenes + assets) ─► PR-11c (catalog API)
+  ├─ PR-11d studio Quick/Custom UI          ✅ done (commit 6d6face)
+  ├─ PR-11e thumbs + timeline slice UI      ○ next
+  ├─ PR-11f ops/catalog.html + BYOK         ○ planned
+  └─ PR-11g decoder UX                      ○ planned
+        └─ PR-11h gen adapters + webhooks
+              └─ PR-10d FFmpeg extract worker
+```
 
 ---
 
@@ -69,24 +113,35 @@ Film facts:
 
 | Malibu Road | Never use |
 |-------------|-----------|
-| `maliburoad-vpc` | `rinx-*` VPC |
-| `maliburoad-cluster` (ECS) | RINX ECS services |
-| `maliburoad/*` secrets | `rinx/*` secrets |
-| `maliburoad-analytics` (Aurora) | RINX voter Aurora |
-| `api.maliburoad.film` | `api.rinx.win` |
-| `ops.maliburoad.film` | `ops.rinx.win` |
+| `maliburoad-*` prefix | `rinx-*` anything |
+| `maliburoad-creatives-source-100002491542` | RINX S3 buckets |
+| `api.montgomerymarkland.com` | `api.rinx.win` |
+| `ops.montgomerymarkland.com` | `ops.rinx.win` |
 
 ---
 
 ## Restart instructions
 
-**Yes — restart Grok/Cursor in `C:\dev\maliburoad`.**
+1. `File → Open Folder → C:\dev\maliburoad`
+2. Checkout branch: `git checkout pr-11-fan-catalog-design`
+3. New Grok chat → `/maliburoad-bootstrap` or paste bootstrap prompt above
+4. Agent reads `infra/LATEST-STATUS.json` + `docs/sessions/LATEST-SESSION.json`
 
-1. Register domains when ready (Cloudflare recommended).
-2. `File → Open Folder → C:\dev\maliburoad`
-3. New Grok chat → paste bootstrap prompt above
-4. Say: "Continue Malibu Road — implement Phase 0 per design spec"
+Do **not** open `C:\dev\rinx` as workspace for this project.
 
-Do **not** open `C:\dev\rinx` or `C:\Users\19727` as workspace for this project.
+### Recover a crashed session
 
-**Optional alias:** `C:\dev\malibu` is fine if you prefer a short path — but pick one canonical folder and stick to it. This repo uses `C:\dev\maliburoad`.
+Grok transcript (local, not in repo):
+
+```
+C:\Users\19727\.grok\sessions\C%3A%5Cdev%5Cmaliburoad\019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b\updates.jsonl
+```
+
+Repo session summary: `docs/sessions/2026-06-14-pr11-mezzanine-studio.md`
+
+---
+
+## Do not commit
+
+- `services/lambda/mezzanine_*/boto3*` (pip install debris)
+- `infra/godaddy-swagger.json`, `infra/mezzanine-pipeline/LATEST-DEPLOY.json` (local deploy artifacts)

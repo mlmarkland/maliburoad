@@ -1,0 +1,28 @@
+{
+  "sessionId": "019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b",
+  "workspace": "C:\\dev\\maliburoad",
+  "branch": "pr-11-fan-catalog-design",
+  "updatedAt": "2026-06-14T20:00:00Z",
+  "title": "PR-11i mezzanine pipeline + catalog sync + PR-11d studio UI",
+  "summaryFile": "docs/sessions/2026-06-14-pr11-mezzanine-studio.md",
+  "grokTranscript": "C:\\Users\\19727\\.grok\\sessions\\C%3A%5Cdev%5Cmaliburoad\\019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b\\updates.jsonl",
+  "lastCommit": "6d6face",
+  "lastCommitMessage": "PR-11d: Studio Quick/Custom dual workflow UI",
+  "liveUrls": {
+    "hub": "https://www.montgomerymarkland.com",
+    "studio": "https://www.montgomerymarkland.com/studio.html",
+    "api": "https://api.montgomerymarkland.com",
+    "ops": "https://ops.montgomerymarkland.com"
+  },
+  "completedThisSession": [
+    "pr-11i-cloud-mezzanine-pipeline",
+    "fan-catalog-sync-886-scenes",
+    "pr-11d-studio-quick-custom-ui",
+    "full-deploy-hub-api-ops"
+  ],
+  "nextStep": "pr-11e-thumbs-timeline-or-pr-11f-ops-catalog",
+  "resumeCommands": [
+    "git checkout pr-11-fan-catalog-design",
+    "pwsh scripts/deploy-aws.ps1"
+  ]
+}

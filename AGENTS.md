@@ -33,10 +33,13 @@ Default weights: **60% Tubi** · **40% Amazon**. Review velocity (RT/Letterboxd/
 
 Read at session start:
 - `docs/CONTEXT-PORT.md`
-- `docs/superpowers/specs/2026-06-14-maliburoad-swarm-platform-design.md`
-- `infra/LATEST-STATUS.json` (when it exists)
+- `docs/sessions/LATEST-SESSION.json`
+- `infra/LATEST-STATUS.json`
+- `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md`
 
-**Current step:** Design spec written — Phase 0 hub MVP next (after sign-off).
+**Bootstrap:** `/maliburoad-bootstrap` or skill `.grok/skills/maliburoad/SKILL.md`
+
+**Current step:** PR-11 fan catalog — PR-11d studio UI done; next PR-11e (thumbs/timeline) or PR-11f (ops catalog). Branch: `pr-11-fan-catalog-design`.
 
 ## AWS
 
@@ -50,7 +53,7 @@ Read at session start:
 - **HITL required** before any public outreach (posts, ads, mass email)
 - **No voter/FEC/PAC** concepts in this codebase
 - **Run commands yourself** — do not tell the user what to run unless blocked on auth
-- **Domains TBD** — use `MALIBUROAD_CANONICAL_URL` env until DNS live
+- **Domains live** — `montgomerymarkland.com` (hub), `api.montgomerymarkland.com`, `ops.montgomerymarkland.com`
 
 ## Deploy (when code exists)
 
