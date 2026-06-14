@@ -1,0 +1,168 @@
+{
+  "Comment": "PR-11i cloud mezzanine: Drive -> S3 -> MediaConvert HLS -> scene detect -> catalog",
+  "StartAt": "DriveIngest",
+  "States": {
+    "DriveIngest": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::ecs:runTask.sync",
+      "Parameters": {
+        "Cluster": "${ECS_CLUSTER_ARN}",
+        "TaskDefinition": "${DRIVE_INGEST_TASK_DEF}",
+        "LaunchType": "FARGATE",
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "Subnets": ${SUBNET_IDS_JSON},
+            "SecurityGroups": ["${SECURITY_GROUP_ID}"],
+            "AssignPublicIp": "ENABLED"
+          }
+        },
+        "Overrides": {
+          "ContainerOverrides": [
+            {
+              "Name": "drive-ingest",
+              "Environment": [
+                { "Name": "DRIVE_FILE_ID", "Value.$": "$.drive_file_id" },
+                { "Name": "DRIVE_RESOURCE_KEY", "Value.$": "$.drive_resource_key" },
+                { "Name": "SOURCE_S3_BUCKET", "Value.$": "$.source_s3_bucket" },
+                { "Name": "SOURCE_S3_KEY", "Value.$": "$.source_s3_key" },
+                { "Name": "LOCAL_FILENAME", "Value.$": "$.local_filename" }
+              ]
+            }
+          ]
+        }
+      },
+      "ResultPath": "$.drive_task",
+      "Next": "MediaConvertSubmit",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed", "States.Timeout"],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ]
+    },
+    "MediaConvertSubmit": {
+      "Type": "Task",
+      "Resource": "${MEDIACONVERT_LAMBDA_ARN}",
+      "Parameters": {
+        "action": "submit",
+        "source_s3_bucket.$": "$.source_s3_bucket",
+        "source_s3_key.$": "$.source_s3_key",
+        "mezzanine_s3_prefix.$": "$.mezzanine_s3_prefix",
+        "mediaconvert_role_arn": "${MEDIACONVERT_ROLE_ARN}"
+      },
+      "ResultPath": "$.mediaconvert",
+      "Next": "WaitForMediaConvert",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed", "Lambda.ServiceException", "Lambda.TooManyRequestsException"],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ]
+    },
+    "WaitForMediaConvert": {
+      "Type": "Wait",
+      "Seconds": 60,
+      "Next": "MediaConvertPoll"
+    },
+    "MediaConvertPoll": {
+      "Type": "Task",
+      "Resource": "${MEDIACONVERT_LAMBDA_ARN}",
+      "Parameters": {
+        "action": "poll",
+        "mediaconvert_job_id.$": "$.mediaconvert.mediaconvert_job_id",
+        "source_s3_bucket.$": "$.mediaconvert.source_s3_bucket",
+        "source_s3_key.$": "$.mediaconvert.source_s3_key",
+        "mezzanine_s3_prefix.$": "$.mediaconvert.mezzanine_s3_prefix",
+        "mediaconvert_role_arn.$": "$.mediaconvert.mediaconvert_role_arn"
+      },
+      "ResultPath": "$.mediaconvert",
+      "Next": "MediaConvertStatusChoice",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed", "Lambda.ServiceException", "Lambda.TooManyRequestsException"],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ]
+    },
+    "MediaConvertStatusChoice": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.mediaconvert.status",
+          "StringEquals": "COMPLETE",
+          "Next": "SceneDetect"
+        },
+        {
+          "Variable": "$.mediaconvert.status",
+          "StringEquals": "PROGRESSING",
+          "Next": "WaitForMediaConvert"
+        }
+      ],
+      "Default": "MediaConvertFailed"
+    },
+    "MediaConvertFailed": {
+      "Type": "Fail",
+      "Error": "MediaConvertFailed",
+      "Cause": "MediaConvert job did not complete successfully"
+    },
+    "SceneDetect": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::ecs:runTask.sync",
+      "Parameters": {
+        "Cluster": "${ECS_CLUSTER_ARN}",
+        "TaskDefinition": "${SCENE_DETECT_TASK_DEF}",
+        "LaunchType": "FARGATE",
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "Subnets": ${SUBNET_IDS_JSON},
+            "SecurityGroups": ["${SECURITY_GROUP_ID}"],
+            "AssignPublicIp": "ENABLED"
+          }
+        },
+        "Overrides": {
+          "ContainerOverrides": [
+            {
+              "Name": "scene-detect",
+              "Environment": [
+                { "Name": "SOURCE_S3_BUCKET", "Value.$": "$.source_s3_bucket" },
+                { "Name": "SOURCE_S3_KEY", "Value.$": "$.source_s3_key" },
+                { "Name": "SCENES_S3_KEY", "Value.$": "$.scenes_s3_key" },
+                { "Name": "DETECT_THRESHOLD", "Value.$": "$.detect_threshold" }
+              ]
+            }
+          ]
+        }
+      },
+      "ResultPath": "$.scene_task",
+      "Next": "CatalogRefresh",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed", "States.Timeout"],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ]
+    },
+    "CatalogRefresh": {
+      "Type": "Task",
+      "Resource": "${CATALOG_REFRESH_LAMBDA_ARN}",
+      "Parameters": {
+        "source_s3_bucket.$": "$.source_s3_bucket",
+        "source_s3_key.$": "$.source_s3_key",
+        "mezzanine_s3_prefix.$": "$.mezzanine_s3_prefix",
+        "scenes_s3_key.$": "$.scenes_s3_key",
+        "catalog_s3_key.$": "$.catalog_s3_key",
+        "master_playlist_key.$": "$.mediaconvert.master_playlist_key",
+        "mediaconvert_job_id.$": "$.mediaconvert.mediaconvert_job_id"
+      },
+      "End": true
+    }
+  }
+}

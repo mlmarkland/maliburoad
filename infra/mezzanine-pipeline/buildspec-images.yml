@@ -1,0 +1,28 @@
+version: 0.2
+
+env:
+  variables:
+    IMAGE_TAG: latest
+
+phases:
+  pre_build:
+    commands:
+      - echo "Logging in to Amazon ECR..."
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - DRIVE_REPO=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/maliburoad-drive-ingest
+      - SCENE_REPO=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/maliburoad-scene-detect
+  build:
+    commands:
+      - echo "Building drive-ingest image..."
+      - docker build -t $DRIVE_REPO:$IMAGE_TAG -f docker/drive-ingest/Dockerfile docker/drive-ingest
+      - echo "Building scene-detect image..."
+      - docker build -t $SCENE_REPO:$IMAGE_TAG -f docker/scene-detect/Dockerfile docker/scene-detect
+  post_build:
+    commands:
+      - docker push $DRIVE_REPO:$IMAGE_TAG
+      - docker push $SCENE_REPO:$IMAGE_TAG
+      - printf '{"drive_ingest":"%s","scene_detect":"%s"}' $DRIVE_REPO:$IMAGE_TAG $SCENE_REPO:$IMAGE_TAG > image-manifest.json
+
+artifacts:
+  files:
+    - image-manifest.json
