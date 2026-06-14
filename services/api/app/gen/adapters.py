@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+import os
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from app.config import settings
+
+GEN_SETTINGS_S3_KEY = "fan/gen/settings.json"
 
 ADAPTER_IDS = (
     "grok_imagine",
@@ -32,7 +36,28 @@ def _load_capabilities() -> dict[str, Any]:
         return json.load(handle)
 
 
+@lru_cache
+def _load_gen_settings() -> dict[str, Any]:
+    if not settings.creative_source_bucket:
+        return {}
+    try:
+        client = _secrets_client()
+        response = client.get_object(
+            Bucket=settings.creative_source_bucket,
+            Key=GEN_SETTINGS_S3_KEY,
+        )
+        return json.loads(response["Body"].read().decode("utf-8"))
+    except Exception:
+        return {}
+
+
 def gen_mode() -> str:
+    env = os.environ.get("MALIBUROAD_GEN_MODE") or os.environ.get("GEN_MODE")
+    if env in {"stub", "live"}:
+        return env
+    remote = _load_gen_settings().get("gen_mode")
+    if remote in {"stub", "live"}:
+        return remote
     return _load_capabilities().get("gen_mode", "stub")
 
 
@@ -128,3 +153,26 @@ def delete_integration_key(adapter_id: str) -> dict[str, Any]:
     except Exception:
         pass
     return {"id": adapter_id, "configured": False}
+
+
+def save_gen_settings(*, gen_mode_value: str) -> dict[str, Any]:
+    if gen_mode_value not in {"stub", "live"}:
+        raise ValueError("gen_mode must be stub or live")
+
+    payload = {
+        "gen_mode": gen_mode_value,
+        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    body = json.dumps(payload, indent=2) + "\n"
+
+    if settings.creative_source_bucket:
+        client = _secrets_client()
+        client.put_object(
+            Bucket=settings.creative_source_bucket,
+            Key=GEN_SETTINGS_S3_KEY,
+            Body=body.encode("utf-8"),
+            ContentType="application/json",
+        )
+
+    _load_gen_settings.cache_clear()
+    return {"gen_mode": gen_mode_value, "updatedAt": payload["updatedAt"]}

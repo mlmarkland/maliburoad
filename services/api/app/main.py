@@ -168,6 +168,10 @@ class GenIntegrationIn(BaseModel):
     api_key: str = Field(..., min_length=8)
 
 
+class GenSettingsIn(BaseModel):
+    gen_mode: str = Field(..., pattern="^(stub|live)$")
+
+
 @app.get("/ops/scorecard")
 def ops_scorecard(
     limit: int = Query(500, ge=1, le=2000),
@@ -247,6 +251,16 @@ def ops_integrations():
     from app.gen.adapters import list_integrations
 
     return list_integrations()
+
+
+@app.put("/ops/integrations/settings")
+def ops_put_integration_settings(body: GenSettingsIn):
+    from app.gen.adapters import save_gen_settings
+
+    try:
+        return save_gen_settings(gen_mode_value=body.gen_mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.put("/ops/integrations/{adapter_id}")
@@ -485,13 +499,19 @@ def fan_gen_capabilities():
 
 
 @app.post("/gen/webhook/{adapter_id}")
-async def gen_webhook(adapter_id: str, request: Request):
+async def gen_webhook(
+    adapter_id: str,
+    request: Request,
+    fan_job_id: str | None = Query(None),
+):
     from app.gen.webhooks import handle_webhook
 
     try:
         body = await request.json()
     except Exception as exc:
         raise HTTPException(status_code=400, detail="Invalid JSON body") from exc
+    if fan_job_id and "fan_job_id" not in body:
+        body["fan_job_id"] = fan_job_id
     try:
         return handle_webhook(adapter_id, body)
     except ValueError as exc:

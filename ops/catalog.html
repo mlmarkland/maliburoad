@@ -141,7 +141,18 @@
       <article class="card">
         <h2>Generative adapters (BYOK)</h2>
         <p class="placeholder">Store API keys in Secrets Manager via this UI or <code>scripts/sync-gen-secrets.ps1</code>. Keys are never shown after save.</p>
-        <p class="placeholder">Mode: <strong id="gen-mode">—</strong> · Fallback: <span id="gen-fallback">—</span></p>
+        <div class="filter-row">
+          <label>
+            Gen mode
+            <select id="gen-mode-select">
+              <option value="stub">Stub (local preview)</option>
+              <option value="live">Live (adapter APIs)</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-secondary" id="save-gen-mode">Save mode</button>
+        </div>
+        <p class="placeholder">Active mode: <strong id="gen-mode">—</strong> · Fallback: <span id="gen-fallback">—</span></p>
+        <p class="placeholder">Long remix uses <strong>Luma modify_video</strong> when live. Runway supports animated image-to-video only in v1.</p>
         <div id="integration-list" class="integration-list"></div>
       </article>
     </section>

@@ -292,7 +292,9 @@ def _maybe_process(item: dict) -> dict:
         return item
 
     if item["status"] == FanJobStatus.QUEUED_EXTERNAL.value:
-        return item
+        from app.gen.live_dispatch import maybe_poll_external_job
+
+        return maybe_poll_external_job(item)
 
     from app.fan.mezzanine_extract import needs_mezzanine_extract, process_mezzanine_extract_job
     from app.gen.router import dispatch_external_job, needs_external_gen
@@ -317,7 +319,11 @@ def _maybe_process(item: dict) -> dict:
         _save(item)
         try:
             item = dispatch_external_job(item)
-            if item["status"] != FanJobStatus.COMPLETE.value:
+            if item["status"] not in {
+                FanJobStatus.COMPLETE.value,
+                FanJobStatus.FAILED.value,
+                FanJobStatus.QUEUED_EXTERNAL.value,
+            }:
                 item["status"] = FanJobStatus.QUEUED_EXTERNAL.value
         except Exception as exc:
             item["status"] = FanJobStatus.FAILED.value

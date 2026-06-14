@@ -358,42 +358,75 @@ def test_fan_job_short_video_mezzanine_extract(mock_extract, mock_presign, mock_
 
 
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+@patch("app.gen.webhooks.complete_from_remote_url")
+@patch("app.gen.live_dispatch.submit_live_job", return_value="luma-test-gen-1")
+@patch("app.gen.adapters.gen_mode", return_value="live")
 @patch("app.gen.router.gen_mode", return_value="live")
 @patch("app.fan.worker._put_derived_object")
-@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker.presigned_preview_url", return_value="https://example.com/preview.png")
 @patch("app.fan.worker._load_source_bytes")
-def test_gen_webhook_completes_job(mock_load, mock_presign, mock_put, mock_gen_mode, mock_count):
+def test_gen_webhook_completes_job(
+    mock_load,
+    mock_presign,
+    mock_put,
+    mock_router_gen_mode,
+    mock_adapters_gen_mode,
+    mock_submit,
+    mock_remote,
+    mock_count,
+):
     mock_load.return_value = _tiny_png()
+    def _fake_complete(item, url, **kwargs):
+        from app.fan.jobs import _memory_jobs, _save
+
+        item = {
+            **item,
+            "status": "complete",
+            "preview_url": "https://example.com/preview.mp4",
+            "output_type": "video",
+            "outputs": [f"fan/{item['fan_job_id']}/luma-derived.mp4"],
+        }
+        _save(item)
+        return item
+
+    mock_remote.side_effect = _fake_complete
 
     with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
-        with patch("app.gen.router.secret_configured", return_value=True):
-            created = client.post(
-                "/fan/jobs",
-                json={
-                    "workflow": "custom",
-                    "source_type": "scene",
-                    "asset_id": "scene-002",
-                    "template_id": "scene_clip",
-                    "style_id": "raw",
-                    "aspect": "9:16",
-                    "output_mode": "long_remix",
-                },
-            )
-        assert created.status_code == 200
-        job_id = created.json()["fan_job_id"]
-        assert created.json()["status"] == "queued_external"
+        with patch("app.gen.adapters.secret_configured", return_value=True):
+            with patch("app.gen.router.secret_configured", return_value=True):
+                created = client.post(
+                    "/fan/jobs",
+                    json={
+                        "workflow": "custom",
+                        "source_type": "scene",
+                        "asset_id": "scene-002",
+                        "template_id": "scene_clip",
+                        "style_id": "raw",
+                        "aspect": "9:16",
+                        "output_mode": "long_remix",
+                        "gen_adapter": "luma",
+                    },
+                )
+                assert created.status_code == 200
+                job_id = created.json()["fan_job_id"]
+                assert created.json()["status"] == "queued_external"
+                assert created.json()["gen_adapter"] == "luma"
 
-        webhook = client.post(
-            f"/gen/webhook/grok_imagine",
-            json={"fan_job_id": job_id, "stub_complete": True},
-        )
-        assert webhook.status_code == 200
-        assert webhook.json()["status"] == "complete"
+                webhook = client.post(
+                    "/gen/webhook/luma?fan_job_id=" + job_id,
+                    json={
+                        "id": "luma-test-gen-1",
+                        "state": "completed",
+                        "assets": {"video": "https://example.com/remix.mp4"},
+                    },
+                )
+                assert webhook.status_code == 200
+                assert webhook.json()["status"] == "complete"
 
-        fetched = client.get(f"/fan/jobs/{job_id}")
-        assert fetched.status_code == 200
-        assert fetched.json()["status"] == "complete"
-        assert fetched.json()["preview_url"]
+                fetched = client.get(f"/fan/jobs/{job_id}")
+                assert fetched.status_code == 200
+                assert fetched.json()["status"] == "complete"
+                assert fetched.json()["preview_url"]
 
 
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
@@ -415,10 +448,10 @@ def test_fan_film_timeline_unlocked(mock_count):
 
 
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+@patch("app.fan.worker.presigned_preview_url", return_value="https://example.com/preview.png")
 @patch("app.fan.worker._put_derived_object")
-@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
 @patch("app.fan.worker._load_source_bytes")
-def test_fan_job_film_long_remix(mock_load, mock_presign, mock_put, mock_count):
+def test_fan_job_film_long_remix(mock_load, mock_put, mock_presign, mock_count):
     mock_load.return_value = _tiny_png()
 
     with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):

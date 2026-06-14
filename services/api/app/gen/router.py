@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
+from app.fan.jobs import FanJobStatus
 from app.gen.adapters import (
     ADAPTER_IDS,
     _load_capabilities,
@@ -163,10 +164,18 @@ def dispatch_external_job(item: dict[str, Any]) -> dict[str, Any]:
             item["message"] = base_msg
         return item
 
-    item["status"] = "queued_external"
-    item["message"] = (
-        f"Queued on {adapter_id} — webhook will deliver the watermarked output."
-    )
-    if warning:
-        item["message"] = f"{item['message']} {warning}"
+    from app.gen.live_dispatch import submit_live_job
+
+    try:
+        provider_job_id = submit_live_job(item, adapter_id, item["external_payload"])
+        item["external_job_id"] = provider_job_id
+        item["status"] = FanJobStatus.QUEUED_EXTERNAL.value
+        item["message"] = (
+            f"Queued on {adapter_id} ({provider_job_id}) — webhook or poll will deliver output."
+        )
+        if warning:
+            item["message"] = f"{item['message']} {warning}"
+    except Exception as exc:
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = str(exc)
     return item

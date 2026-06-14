@@ -1,0 +1,1 @@
+"""HTTP clients for live generative adapter dispatch (PR-11h)."""

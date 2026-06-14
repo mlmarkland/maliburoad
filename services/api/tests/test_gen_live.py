@@ -1,0 +1,129 @@
+from unittest.mock import MagicMock, patch
+
+import httpx
+from fastapi.testclient import TestClient
+
+from app.config import settings
+from app.main import app
+
+client = TestClient(app)
+
+
+@patch("app.gen.adapters.save_gen_settings", return_value={"gen_mode": "live", "updatedAt": "2026-06-14T00:00:00Z"})
+def test_ops_put_gen_settings(mock_save):
+    response = client.put("/ops/integrations/settings", json={"gen_mode": "live"})
+    assert response.status_code == 200
+    assert response.json()["gen_mode"] == "live"
+    mock_save.assert_called_once_with(gen_mode_value="live")
+
+
+@patch("app.gen.live_dispatch.submit_live_job", return_value="luma-gen-123")
+@patch("app.gen.router.gen_mode", return_value="live")
+@patch("app.gen.adapters.gen_mode", return_value="live")
+@patch("app.gen.router.secret_configured", return_value=True)
+@patch("app.gen.adapters.secret_configured", return_value=True)
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_long_remix_live_queues_luma(
+    mock_count, mock_adapters_secret, mock_router_secret, mock_adapters_mode, mock_router_mode, mock_submit
+):
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        response = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "scene",
+                "asset_id": "scene-002",
+                "template_id": "scene_clip",
+                "style_id": "raw",
+                "aspect": "9:16",
+                "output_mode": "long_remix",
+                "gen_adapter": "luma",
+            },
+        )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "queued_external"
+    assert data["external_job_id"] == "luma-gen-123"
+    assert data["gen_adapter"] == "luma"
+    mock_submit.assert_called_once()
+
+
+@patch("app.gen.webhooks.complete_from_remote_url")
+def test_luma_webhook_completes(mock_complete):
+    mock_complete.return_value = {"fan_job_id": "job-1", "status": "complete"}
+
+    with patch("app.gen.webhooks._get_job_record") as mock_get:
+        mock_get.return_value = {
+            "fan_job_id": "job-1",
+            "status": "queued_external",
+            "gen_adapter": "luma",
+        }
+        response = client.post(
+            "/gen/webhook/luma?fan_job_id=job-1",
+            json={
+                "id": "luma-gen-123",
+                "state": "completed",
+                "assets": {"video": "https://example.com/out.mp4"},
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "complete"
+    mock_complete.assert_called_once()
+
+
+@patch("app.gen.clients.luma.get_api_key", return_value="test-luma-key")
+def test_submit_luma_modify_video(mock_key):
+    from app.gen.clients.luma import submit_luma_job
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"id": "gen-uuid-1"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.luma.httpx.Client", return_value=mock_client):
+        job_id = submit_luma_job(
+            fan_job_id="fan-1",
+            payload={
+                "output_mode": "long_remix",
+                "input_video_url": "https://example.com/clip.mp4",
+                "user_text": "psychedelic remix",
+            },
+        )
+
+    assert job_id == "gen-uuid-1"
+    posted = mock_client.post.call_args
+    body = posted.kwargs["json"]
+    assert body["generation_type"] == "modify_video"
+    assert "callback_url" in body
+
+
+@patch("app.gen.clients.runway.get_api_key", return_value="test-runway-key")
+def test_poll_runway_completes(mock_key):
+    from app.gen.live_dispatch import _poll_runway
+
+    item = {
+        "fan_job_id": "fan-2",
+        "status": "queued_external",
+        "gen_adapter": "runway",
+    }
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {
+        "status": "SUCCEEDED",
+        "output": ["https://example.com/runway.mp4"],
+    }
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.get.return_value = mock_response
+
+    with patch("app.gen.clients.runway.httpx.Client", return_value=mock_client):
+        with patch("app.gen.live_dispatch.complete_from_remote_url") as mock_complete:
+            mock_complete.return_value = {**item, "status": "complete"}
+            result = _poll_runway(item, "task-99")
+
+    assert result["status"] == "complete"
+    mock_complete.assert_called_once()

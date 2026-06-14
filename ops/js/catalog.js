@@ -302,7 +302,9 @@
 
   async function loadIntegrations() {
     const data = await api("/ops/integrations");
-    $("gen-mode").textContent = data.gen_mode || "stub";
+    const mode = data.gen_mode || "stub";
+    $("gen-mode").textContent = mode;
+    if ($("gen-mode-select")) $("gen-mode-select").value = mode;
     $("gen-fallback").textContent = (data.fallback_chain || []).join(" → ") || "—";
     const list = $("integration-list");
     list.innerHTML = data.adapters.map(integrationRow).join("");
@@ -341,9 +343,27 @@
     });
   }
 
+  async function saveGenMode() {
+    const mode = $("gen-mode-select")?.value;
+    if (!mode) return;
+    try {
+      await api("/ops/integrations/settings", {
+        method: "PUT",
+        body: JSON.stringify({ gen_mode: mode }),
+      });
+      showSuccess(`Gen mode set to ${mode}`);
+      await loadIntegrations();
+    } catch (error) {
+      showError(error.message);
+    }
+  }
+
   function bindEvents() {
     $("tab-assets")?.addEventListener("click", () => setMode("assets"));
     $("tab-integrations")?.addEventListener("click", () => setMode("integrations"));
+    $("save-gen-mode")?.addEventListener("click", () => {
+      saveGenMode().catch((e) => showError(e.message));
+    });
 
     document.querySelectorAll(".source-tab").forEach((tab) => {
       tab.addEventListener("click", () => setAssetType(tab.dataset.type));

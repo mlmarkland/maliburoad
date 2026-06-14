@@ -93,6 +93,12 @@ def catalog_source_for_job(item: dict[str, Any]) -> dict[str, Any]:
             for asset in assets.get(collection, []):
                 if asset.get("source_key"):
                     return {"source_key": asset["source_key"], "id": asset.get("id")}
+        film = assets.get("film") or {}
+        mezzanine = film.get("mezzanine") or {}
+        if mezzanine.get("thumb_key"):
+            return {"source_key": mezzanine["thumb_key"], "id": item.get("catalog_asset_id")}
+        if mezzanine.get("preview_url"):
+            return {"preview_url": mezzanine["preview_url"], "id": item.get("catalog_asset_id")}
         return {}
 
     if item.get("scene_id"):

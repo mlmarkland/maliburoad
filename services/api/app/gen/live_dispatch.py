@@ -1,0 +1,131 @@
+"""Live generative adapter submit + status polling (PR-11h)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from app.fan.jobs import FanJobStatus, _save
+from app.fan.worker import presigned_preview_url
+from app.gen.adapters import ADAPTER_IDS
+from app.gen.clients.common import resolve_image_url
+from app.gen.clients.luma import fetch_luma_generation, submit_luma_job
+from app.gen.clients.runway import fetch_runway_task, submit_runway_job
+from app.gen.webhooks import complete_from_remote_url
+
+
+def prepare_live_payload(item: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+    """Attach presigned media URLs adapters can fetch."""
+    live = dict(payload)
+    output_mode = live.get("output_mode", "static")
+
+    if output_mode == "long_remix":
+        live["input_video_url"] = _prepare_input_video_url(item)
+    elif output_mode == "animated":
+        live["input_image_url"] = resolve_image_url(live)
+
+    return live
+
+
+def _prepare_input_video_url(item: dict[str, Any]) -> str:
+    if not item.get("start_tc") or not item.get("end_tc"):
+        raise ValueError("Long remix requires start_tc and end_tc for mezzanine extract")
+
+    from app.fan.mezzanine_extract import process_mezzanine_extract_job
+
+    work_item = dict(item)
+    work_item["output_mode"] = "short_video"
+    result = process_mezzanine_extract_job(work_item)
+    output_key = result["outputs"][0]
+    return presigned_preview_url(output_key, expires_in=86_400)
+
+
+def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, Any]) -> str:
+    if adapter_id not in ADAPTER_IDS:
+        raise ValueError(f"Unknown adapter: {adapter_id}")
+
+    live_payload = prepare_live_payload(item, payload)
+    fan_job_id = item["fan_job_id"]
+
+    if adapter_id == "luma":
+        return submit_luma_job(fan_job_id=fan_job_id, payload=live_payload)
+    if adapter_id == "runway":
+        if live_payload.get("output_mode") == "long_remix":
+            raise ValueError(
+                "Runway does not support long remix in v1 — pick Luma in studio or ops fallback chain"
+            )
+        return submit_runway_job(fan_job_id=fan_job_id, payload=live_payload)
+
+    raise ValueError(
+        f"Live dispatch is not implemented for {adapter_id} — configure Luma or Runway API keys"
+    )
+
+
+def maybe_poll_external_job(item: dict[str, Any]) -> dict[str, Any]:
+    if item.get("status") != FanJobStatus.QUEUED_EXTERNAL.value:
+        return item
+
+    adapter_id = item.get("gen_adapter")
+    external_id = item.get("external_job_id")
+    if not adapter_id or not external_id:
+        return item
+
+    try:
+        if adapter_id == "luma":
+            item = _poll_luma(item, external_id)
+        elif adapter_id == "runway":
+            item = _poll_runway(item, external_id)
+    except Exception as exc:
+        item["message"] = f"Polling {adapter_id}: {exc}"
+        _save(item)
+    return item
+
+
+def _poll_luma(item: dict[str, Any], generation_id: str) -> dict[str, Any]:
+    data = fetch_luma_generation(generation_id)
+    state = data.get("state")
+    if state in {"queued", "dreaming"}:
+        return item
+    if state == "failed":
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = data.get("failure_reason") or "Luma generation failed"
+        _save(item)
+        return item
+    if state == "completed":
+        video_url = (data.get("assets") or {}).get("video")
+        if video_url:
+            return complete_from_remote_url(
+                item,
+                video_url,
+                content_type="video/mp4",
+                ext="mp4",
+                output_type="video",
+            )
+    return item
+
+
+def _poll_runway(item: dict[str, Any], task_id: str) -> dict[str, Any]:
+    data = fetch_runway_task(task_id)
+    status = (data.get("status") or "").upper()
+    if status in {"PENDING", "RUNNING", "THROTTLED"}:
+        return item
+    if status in {"FAILED", "CANCELLED"}:
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = data.get("failure") or data.get("failureCode") or "Runway task failed"
+        _save(item)
+        return item
+    if status in {"SUCCEEDED", "COMPLETED"}:
+        output = data.get("output") or data.get("outputs") or []
+        video_url = None
+        if isinstance(output, list) and output:
+            video_url = output[0]
+        elif isinstance(output, str):
+            video_url = output
+        if video_url:
+            return complete_from_remote_url(
+                item,
+                video_url,
+                content_type="video/mp4",
+                ext="mp4",
+                output_type="video",
+            )
+    return item
