@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from enum import Enum
 from typing import Literal
 
@@ -198,6 +199,12 @@ def _validate_request(
     }
 
 
+def _dynamo_value(value):
+    if isinstance(value, float):
+        return Decimal(str(value))
+    return value
+
+
 def _serialize(item: dict) -> dict:
     return {
         "fan_job_id": item["fan_job_id"],
@@ -226,17 +233,20 @@ def _serialize(item: dict) -> dict:
         "gen_adapter": item.get("gen_adapter"),
         "start_tc": item.get("start_tc"),
         "end_tc": item.get("end_tc"),
-        "duration_sec": item.get("duration_sec"),
+        "duration_sec": _dynamo_value(item.get("duration_sec")),
         "utm_source": item.get("utm_source"),
         "utm_medium": item.get("utm_medium"),
         "utm_campaign": item.get("utm_campaign"),
-        "gen_adapter": item.get("gen_adapter"),
         "external_job_id": item.get("external_job_id"),
     }
 
 
 def _deserialize(item: dict) -> dict:
-    return dict(item)
+    out = dict(item)
+    duration = out.get("duration_sec")
+    if isinstance(duration, Decimal):
+        out["duration_sec"] = float(duration)
+    return out
 
 
 def _save(item: dict) -> None:
