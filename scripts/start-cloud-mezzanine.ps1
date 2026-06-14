@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$DriveFileId,
     [string]$DriveResourceKey = "",
+    [string]$DriveUrl = "",
     [string]$Region = "us-east-1",
     [string]$SourceKey = "fan/film/source/MalibuRoad_MotionPicture.mp4",
     [string]$LocalFilename = "MalibuRoad_MotionPicture.mp4",
@@ -34,6 +35,9 @@ $inputObj = @{
     scenes_s3_key      = "fan/film/scenes.json"
     catalog_s3_key     = "fan/catalog.json"
     detect_threshold   = "15"
+}
+if ($DriveUrl) {
+    $inputObj.drive_url = $DriveUrl
 }
 if ($SkipDriveIngest) {
     $inputObj.skip_drive_ingest = $true

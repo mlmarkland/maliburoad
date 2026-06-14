@@ -9,8 +9,10 @@ LOCAL_FILE="${LOCAL_FILENAME:-MalibuRoad_MotionPicture.mp4}"
 TMP="/tmp/${LOCAL_FILE}"
 
 echo "Downloading Google Drive file ${DRIVE_FILE_ID} ..."
-if [[ -n "${DRIVE_RESOURCE_KEY:-}" ]]; then
-  GDOWN_URL="https://drive.google.com/uc?id=${DRIVE_FILE_ID}&export=download&resourcekey=${DRIVE_RESOURCE_KEY}"
+if [[ -n "${DRIVE_URL:-}" ]]; then
+  gdown "${DRIVE_URL}" --fuzzy -O "${TMP}"
+elif [[ -n "${DRIVE_RESOURCE_KEY:-}" ]]; then
+  GDOWN_URL="https://drive.google.com/file/d/${DRIVE_FILE_ID}/view?usp=sharing&resourcekey=${DRIVE_RESOURCE_KEY}"
   gdown "${GDOWN_URL}" --fuzzy -O "${TMP}"
 else
   gdown "${DRIVE_FILE_ID}" --fuzzy -O "${TMP}"
