@@ -1,29 +1,105 @@
 (function () {
   const cfg = window.MALIBUROAD_CONFIG || {};
   const API = cfg.apiBase || "";
+  const GALLERY_PAGE_SIZE = 9;
+  const QUICK_SCENE_LIMIT = 7;
+
+  const STYLE_PACKS = [
+    {
+      id: "pack-noir-share",
+      label: "Share-ready noir",
+      lanes: {
+        still: { template_id: "meme_card", style_id: "noir", aspect: "1:1" },
+        onesheet: { template_id: "poster_style", style_id: "neo_noir", aspect: "9:16" },
+        scene: { template_id: "scene_clip", style_id: "raw", aspect: "9:16" },
+      },
+    },
+    {
+      id: "pack-psychedelic",
+      label: "Psychedelic glow",
+      lanes: {
+        still: { template_id: "poster_style", style_id: "psychedelic", aspect: "1:1" },
+        onesheet: { template_id: "poster_style", style_id: "psychedelic", aspect: "1:1" },
+        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "9:16" },
+      },
+    },
+    {
+      id: "pack-meme-classic",
+      label: "Classic meme",
+      lanes: {
+        still: { template_id: "meme_card", style_id: "classic", aspect: "1:1" },
+        onesheet: { template_id: "meme_card", style_id: "classic", aspect: "1:1" },
+        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "9:16" },
+      },
+    },
+    {
+      id: "pack-quote-neon",
+      label: "Neon quote",
+      lanes: {
+        still: { template_id: "quote_card", style_id: "neon", aspect: "4:5" },
+        onesheet: { template_id: "quote_card", style_id: "neon", aspect: "4:5" },
+        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "9:16" },
+      },
+    },
+    {
+      id: "pack-vertical-clip",
+      label: "Vertical clip",
+      lanes: {
+        still: { template_id: "poster_style", style_id: "neo_noir", aspect: "9:16" },
+        onesheet: { template_id: "poster_style", style_id: "neo_noir", aspect: "9:16" },
+        scene: { template_id: "scene_clip", style_id: "captioned", aspect: "9:16" },
+      },
+    },
+  ];
 
   const els = {
-    templateList: document.getElementById("template-list"),
-    form: document.getElementById("studio-form"),
-    sourceField: document.getElementById("source-field"),
-    sceneField: document.getElementById("scene-field"),
-    textField: document.getElementById("text-field"),
-    sourceId: document.getElementById("source-id"),
-    sceneId: document.getElementById("scene-id"),
-    styleId: document.getElementById("style-id"),
-    aspect: document.getElementById("aspect"),
-    userText: document.getElementById("user-text"),
-    status: document.getElementById("studio-status"),
+    modeQuick: document.getElementById("mode-quick"),
+    modeCustom: document.getElementById("mode-custom"),
+    quickPanel: document.getElementById("quick-panel"),
+    customPanel: document.getElementById("custom-panel"),
+    quickStill: document.getElementById("quick-still"),
+    quickOnesheet: document.getElementById("quick-onesheet"),
+    quickScene: document.getElementById("quick-scene"),
+    stylePack: document.getElementById("style-pack"),
+    outputMode: document.getElementById("output-mode"),
+    audioField: document.getElementById("audio-field"),
+    retainAudio: document.getElementById("retain-audio"),
+    quickTextField: document.getElementById("quick-text-field"),
+    quickUserText: document.getElementById("quick-user-text"),
+    quickCreateBtn: document.getElementById("quick-create-btn"),
+    quickStatus: document.getElementById("quick-status"),
+    sourceTabs: document.querySelectorAll(".source-tab"),
+    assetGallery: document.getElementById("asset-gallery"),
+    galleryNav: document.getElementById("gallery-nav"),
+    galleryPrev: document.getElementById("gallery-prev"),
+    galleryNext: document.getElementById("gallery-next"),
+    galleryPageLabel: document.getElementById("gallery-page-label"),
+    customForm: document.getElementById("custom-form"),
+    customTemplate: document.getElementById("custom-template"),
+    customStyle: document.getElementById("custom-style"),
+    customAspect: document.getElementById("custom-aspect"),
+    customOutputMode: document.getElementById("custom-output-mode"),
+    customAudioField: document.getElementById("custom-audio-field"),
+    customRetainAudio: document.getElementById("custom-retain-audio"),
+    customTextField: document.getElementById("custom-text-field"),
+    customUserText: document.getElementById("custom-user-text"),
+    customCreateBtn: document.getElementById("custom-create-btn"),
+    customStatus: document.getElementById("custom-status"),
     preview: document.getElementById("preview-frame"),
     shareSheet: document.getElementById("share-sheet"),
     shareGrid: document.getElementById("share-grid"),
-    createBtn: document.getElementById("create-btn"),
   };
 
-  let catalog = { templates: [] };
-  let scenes = [];
-  let selectedTemplate = null;
+  let templates = { templates: [] };
+  let catalog = { assets: { stills: [], onesheets: [], scenes: [], trailers: [] } };
+  let quickScenes = [];
+  let customAssets = [];
+  let customSourceType = "still";
+  let selectedCustomAsset = null;
+  let galleryPage = 0;
   let pollTimer = null;
+  let activeJobMeta = null;
+  const thumbCache = new Map();
 
   function utmParams() {
     const params = new URLSearchParams(window.location.search);
@@ -34,27 +110,68 @@
     };
   }
 
-  async function loadCatalog() {
-    if (API) {
-      const [templatesRes, scenesRes] = await Promise.all([
-        fetch(`${API}/fan/templates`),
-        fetch(`${API}/fan/scenes`),
-      ]);
-      catalog = await templatesRes.json();
-      const scenesData = await scenesRes.json();
-      scenes = scenesData.scenes || [];
-      return;
+  function decoderUnlocked() {
+    if (/maliburoad_decoder=(1|true)/.test(document.cookie)) return true;
+    try {
+      return localStorage.getItem("maliburoad_decoder") === "1";
+    } catch {
+      return false;
     }
-    const [templates, sceneData] = await Promise.all([
-      fetch("/data/fan-templates.json").then((r) => r.json()),
-      fetch("/data/fan-scenes.json").then((r) => r.json()),
-    ]);
-    catalog = templates;
-    scenes = sceneData.scenes || [];
   }
 
-  function setStatus(message) {
-    els.status.textContent = message || "";
+  function fetchOpts() {
+    return API ? { credentials: "include" } : {};
+  }
+
+  async function apiGet(path) {
+    const response = await fetch(`${API}${path}`, fetchOpts());
+    if (!response.ok) throw new Error(`Failed to load ${path}`);
+    return response.json();
+  }
+
+  async function loadData() {
+    if (API) {
+      const [catalogRes, templatesRes] = await Promise.all([
+        apiGet("/fan/catalog"),
+        fetch(`${API}/fan/templates`).then((r) => r.json()),
+      ]);
+      catalog = { assets: catalogRes.assets || {} };
+      templates = templatesRes;
+      return;
+    }
+    const [catalogData, templateData] = await Promise.all([
+      fetch("/data/fan-catalog.json").then((r) => r.json()),
+      fetch("/data/fan-templates.json").then((r) => r.json()),
+    ]);
+    catalog = { assets: catalogData.assets || {} };
+    templates = templateData;
+  }
+
+  function sortAssets(items, pinnedKey) {
+    return [...items].sort((a, b) => {
+      const aPinned = !!(a.ops && a.ops[pinnedKey]);
+      const bPinned = !!(b.ops && b.ops[pinnedKey]);
+      if (aPinned !== bPinned) return aPinned ? -1 : 1;
+      const aOrder = a.ops?.sort_order;
+      const bOrder = b.ops?.sort_order;
+      if (aOrder != null || bOrder != null) {
+        return (aOrder ?? 9999) - (bOrder ?? 9999);
+      }
+      const aCreated = a.metadata?.created_at || "";
+      const bCreated = b.metadata?.created_at || "";
+      return aCreated.localeCompare(bCreated) || a.id.localeCompare(b.id);
+    });
+  }
+
+  function defaultAssetId(items, pinnedKey) {
+    const sorted = sortAssets(items, pinnedKey);
+    const pinned = sorted.find((item) => item.ops && item.ops[pinnedKey]);
+    return (pinned || sorted[0])?.id || "";
+  }
+
+  function quickSceneList() {
+    const scenes = (catalog.assets.scenes || []).filter((s) => !s.is_spoiler);
+    return sortAssets(scenes, "pinned_as_preset_scene").slice(0, QUICK_SCENE_LIMIT);
   }
 
   function fillSelect(select, options, getValue, getLabel) {
@@ -67,83 +184,291 @@
     });
   }
 
-  function selectTemplate(template) {
-    selectedTemplate = template;
-    document.querySelectorAll(".template-card").forEach((card) => {
-      card.classList.toggle("active", card.dataset.templateId === template.id);
+  function getTemplate(templateId) {
+    return (templates.templates || []).find((t) => t.id === templateId) || null;
+  }
+
+  function activeQuickLane() {
+    const checked = document.querySelector('input[name="quick-lane"]:checked');
+    return checked ? checked.value : "still";
+  }
+
+  function laneSelect(lane) {
+    if (lane === "still") return els.quickStill;
+    if (lane === "onesheet") return els.quickOnesheet;
+    return els.quickScene;
+  }
+
+  function laneAssets(lane) {
+    if (lane === "still") return catalog.assets.stills || [];
+    if (lane === "onesheet") return catalog.assets.onesheets || [];
+    if (lane === "scene") return quickScenes;
+    return [];
+  }
+
+  function pinnedKeyForLane(lane) {
+    if (lane === "still") return "pinned_as_preset_still";
+    if (lane === "onesheet") return "pinned_as_preset_onesheet";
+    return "pinned_as_preset_scene";
+  }
+
+  function resolveStylePack(lane) {
+    const packId = els.stylePack.value;
+    const pack = STYLE_PACKS.find((p) => p.id === packId) || STYLE_PACKS[0];
+    return pack.lanes[lane] || pack.lanes.still;
+  }
+
+  function assetLabel(asset) {
+    return asset.title || asset.metadata?.suggested_title || asset.id;
+  }
+
+  function populateQuickLanes() {
+    quickScenes = quickSceneList();
+    const stills = sortAssets(catalog.assets.stills || [], "pinned_as_preset_still");
+    const onesheets = sortAssets(catalog.assets.onesheets || [], "pinned_as_preset_onesheet");
+
+    fillSelect(els.quickStill, stills, (a) => a.id, assetLabel);
+    fillSelect(els.quickOnesheet, onesheets, (a) => a.id, assetLabel);
+    fillSelect(els.quickScene, quickScenes, (a) => a.id, (a) => {
+      const dur = a.duration_sec ? ` (${Math.round(a.duration_sec)}s)` : "";
+      return `${assetLabel(a)}${dur}`;
     });
 
-    const hasSources = (template.sources || []).length > 0;
-    const needsScene = !!template.requiresScene;
-    els.sourceField.hidden = !hasSources;
-    els.sceneField.hidden = !needsScene;
+    els.quickStill.value = defaultAssetId(stills, "pinned_as_preset_still");
+    els.quickOnesheet.value = defaultAssetId(onesheets, "pinned_as_preset_onesheet");
+    els.quickScene.value = defaultAssetId(quickScenes, "pinned_as_preset_scene");
+  }
 
-    if (hasSources) {
-      fillSelect(
-        els.sourceId,
-        template.sources,
-        (s) => s.id,
-        (s) => s.name
-      );
+  function populateStylePacks() {
+    fillSelect(els.stylePack, STYLE_PACKS, (p) => p.id, (p) => p.label);
+  }
+
+  function updateOutputModes(selectEl, lane, audioFieldEl) {
+    const options = selectEl.options;
+    const imageModes = ["static", "animated"];
+    const videoModes = ["short_video", "long_remix"];
+    const allowed = lane === "scene" ? [...imageModes, ...videoModes] : imageModes;
+
+    Array.from(options).forEach((opt) => {
+      const show = allowed.includes(opt.value);
+      opt.hidden = !show;
+      opt.disabled = !show;
+    });
+
+    if (!allowed.includes(selectEl.value)) {
+      selectEl.value = allowed[0];
     }
 
-    if (needsScene) {
-      fillSelect(
-        els.sceneId,
-        scenes,
-        (s) => s.id,
-        (s) => `${s.title} (${s.duration_sec}s)`
+    const isVideo = videoModes.includes(selectEl.value);
+    audioFieldEl.hidden = !isVideo;
+  }
+
+  function updateTextField(fieldEl, textareaEl, template) {
+    const userTextCfg = template?.userText;
+    fieldEl.hidden = !userTextCfg;
+    if (!userTextCfg) {
+      textareaEl.value = "";
+      textareaEl.required = false;
+      return;
+    }
+    textareaEl.maxLength = userTextCfg.maxLength || 180;
+    textareaEl.required = !!userTextCfg.required;
+    textareaEl.placeholder = userTextCfg.required
+      ? "Required hook or quote…"
+      : "Optional quote or hook…";
+  }
+
+  function syncQuickForm() {
+    const lane = activeQuickLane();
+    const resolved = resolveStylePack(lane);
+    const template = getTemplate(resolved.template_id);
+    updateOutputModes(els.outputMode, lane, els.audioField);
+    updateTextField(els.quickTextField, els.quickUserText, template);
+  }
+
+  function randomLaneAsset(lane) {
+    const items = laneAssets(lane);
+    if (!items.length) return "";
+    const idx = Math.floor(Math.random() * items.length);
+    return items[idx].id;
+  }
+
+  function setStatus(target, message) {
+    target.textContent = message || "";
+  }
+
+  function setMode(mode) {
+    const isQuick = mode === "quick";
+    els.modeQuick.classList.toggle("active", isQuick);
+    els.modeCustom.classList.toggle("active", !isQuick);
+    els.modeQuick.setAttribute("aria-selected", String(isQuick));
+    els.modeCustom.setAttribute("aria-selected", String(!isQuick));
+    els.quickPanel.hidden = !isQuick;
+    els.customPanel.hidden = isQuick;
+  }
+
+  async function thumbUrl(assetId) {
+    if (thumbCache.has(assetId)) return thumbCache.get(assetId);
+    if (!API) return null;
+    try {
+      const data = await apiGet(`/fan/assets/${assetId}/thumb`);
+      thumbCache.set(assetId, data.url);
+      return data.url;
+    } catch {
+      return null;
+    }
+  }
+
+  function collectionForType(type) {
+    if (type === "still") return catalog.assets.stills || [];
+    if (type === "onesheet") return catalog.assets.onesheets || [];
+    if (type === "scene") {
+      const scenes = catalog.assets.scenes || [];
+      if (decoderUnlocked()) return sortAssets(scenes, "pinned_as_preset_scene");
+      return sortAssets(
+        scenes.filter((s) => !s.is_spoiler),
+        "pinned_as_preset_scene"
       );
     }
+    return [];
+  }
+
+  async function loadCustomAssets(type) {
+    if (API) {
+      const data = await apiGet(`/fan/assets?type=${type}`);
+      customAssets = data.assets || [];
+      return;
+    }
+    customAssets = collectionForType(type);
+  }
+
+  function galleryPageCount() {
+    return Math.max(1, Math.ceil(customAssets.length / GALLERY_PAGE_SIZE));
+  }
+
+  async function renderGallery() {
+    const totalPages = galleryPageCount();
+    if (galleryPage >= totalPages) galleryPage = totalPages - 1;
+    if (galleryPage < 0) galleryPage = 0;
+
+    const start = galleryPage * GALLERY_PAGE_SIZE;
+    const pageItems = customAssets.slice(start, start + GALLERY_PAGE_SIZE);
+    els.assetGallery.innerHTML = "";
+
+    if (!pageItems.length) {
+      els.assetGallery.innerHTML = '<p class="gallery-empty">No assets in this category yet.</p>';
+      els.galleryNav.hidden = true;
+      selectedCustomAsset = null;
+      return;
+    }
+
+    const isMobile = window.matchMedia("(max-width: 640px)").matches;
+    els.assetGallery.classList.toggle("carousel", isMobile);
+
+    for (const asset of pageItems) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "asset-card";
+      btn.dataset.assetId = asset.id;
+      btn.setAttribute("aria-label", assetLabel(asset));
+
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.className = "asset-thumb";
+      const url = await thumbUrl(asset.id);
+      if (url) {
+        img.src = url;
+      } else {
+        img.classList.add("asset-thumb--placeholder");
+        btn.classList.add("asset-card--text");
+      }
+
+      const caption = document.createElement("span");
+      caption.className = "asset-caption";
+      caption.textContent = assetLabel(asset);
+      if (asset.duration_sec) {
+        caption.textContent += ` · ${Math.round(asset.duration_sec)}s`;
+      }
+      if (asset.is_spoiler) {
+        const badge = document.createElement("span");
+        badge.className = "spoiler-badge";
+        badge.textContent = "Spoiler";
+        caption.appendChild(badge);
+      }
+
+      btn.appendChild(img);
+      btn.appendChild(caption);
+      btn.addEventListener("click", () => selectCustomAsset(asset, btn));
+      els.assetGallery.appendChild(btn);
+    }
+
+    const keepSelection = pageItems.find((a) => a.id === selectedCustomAsset?.id);
+    if (keepSelection) {
+      const card = els.assetGallery.querySelector(`[data-asset-id="${keepSelection.id}"]`);
+      if (card) card.classList.add("active");
+    } else {
+      const firstCard = els.assetGallery.querySelector(".asset-card");
+      if (firstCard) firstCard.click();
+    }
+
+    els.galleryNav.hidden = totalPages <= 1;
+    els.galleryPageLabel.textContent = `${galleryPage + 1} / ${totalPages}`;
+    els.galleryPrev.disabled = galleryPage === 0;
+    els.galleryNext.disabled = galleryPage >= totalPages - 1;
+  }
+
+  function templatesForAsset(asset) {
+    const allowed = new Set(asset.allowedTemplates || []);
+    return (templates.templates || []).filter((t) => !allowed.size || allowed.has(t.id));
+  }
+
+  function selectCustomAsset(asset, cardEl) {
+    selectedCustomAsset = asset;
+    document.querySelectorAll(".asset-card").forEach((card) => card.classList.remove("active"));
+    if (cardEl) cardEl.classList.add("active");
+
+    const compatible = templatesForAsset(asset);
+    fillSelect(els.customTemplate, compatible, (t) => t.id, (t) => t.name);
+    if (compatible[0]) {
+      els.customTemplate.value = compatible[0].id;
+      syncCustomTemplateFields();
+    }
+    updateOutputModes(els.customOutputMode, customSourceType, els.customAudioField);
+  }
+
+  function syncCustomTemplateFields() {
+    const template = getTemplate(els.customTemplate.value);
+    if (!template) return;
 
     fillSelect(
-      els.styleId,
+      els.customStyle,
       template.styles || [],
       (s) => s.id,
       (s) => s.name
     );
     fillSelect(
-      els.aspect,
+      els.customAspect,
       (template.aspects || ["1:1"]).map((a) => ({ id: a, name: a })),
       (a) => a.id,
       (a) => a.name
     );
-
-    const userTextCfg = template.userText;
-    els.textField.hidden = !userTextCfg;
-    if (userTextCfg) {
-      els.userText.maxLength = userTextCfg.maxLength || 180;
-      els.userText.required = !!userTextCfg.required;
-      if (!userTextCfg.required) {
-        const defaultSource = (template.sources || [])[0];
-        els.userText.placeholder =
-          defaultSource?.default_quote || "Optional quote or hook…";
-      }
-    }
-  }
-
-  function renderTemplates() {
-    els.templateList.innerHTML = "";
-    catalog.templates.forEach((template) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "template-card";
-      btn.dataset.templateId = template.id;
-      btn.innerHTML = `<strong>${template.name}</strong><span>${template.description}</span>`;
-      btn.addEventListener("click", () => selectTemplate(template));
-      els.templateList.appendChild(btn);
-    });
-    if (catalog.templates[0]) selectTemplate(catalog.templates[0]);
+    updateTextField(els.customTextField, els.customUserText, template);
   }
 
   function showPreview(url, job) {
-    els.preview.innerHTML = `<img src="${url}" alt="Fan creation preview" />`;
+    const isVideo = job.output_type === "video" || /\.(mp4|webm)(\?|$)/i.test(url);
+    els.preview.innerHTML = isVideo
+      ? `<video src="${url}" controls playsinline></video>`
+      : `<img src="${url}" alt="Fan creation preview" />`;
     els.shareSheet.classList.add("visible");
+
+    const template = getTemplate(job.template_id);
     if (window.MalibuShareSheet && job.share_url) {
       window.MalibuShareSheet.renderShareButtons(els.shareGrid, {
         shareUrl: job.share_url,
         previewUrl: url,
-        templateName: selectedTemplate?.name,
+        templateName: template?.name,
         templateId: job.template_id,
         jobId: job.fan_job_id,
       });
@@ -152,6 +477,7 @@
       window.maliburoadTrack("fan_job_complete", {
         template_id: job.template_id,
         segment: job.style_id,
+        workflow: job.workflow || "quick",
       });
     }
     if (API) {
@@ -162,6 +488,7 @@
           event_type: "fan_job_complete",
           fan_job_id: job.fan_job_id,
           template_id: job.template_id,
+          workflow: job.workflow,
           ...utmParams(),
         }),
         keepalive: true,
@@ -169,65 +496,195 @@
     }
   }
 
-  async function pollJob(jobId) {
+  async function pollJob(jobId, statusEl, createBtn) {
     if (!API) {
-      setStatus("API not configured — run with deploy or dev:api.");
+      setStatus(statusEl, "API not configured — run with deploy or dev:api.");
       return;
     }
-    const response = await fetch(`${API}/fan/jobs/${jobId}`);
+    const response = await fetch(`${API}/fan/jobs/${jobId}`, fetchOpts());
     const job = await response.json();
     if (job.status === "queued" || job.status === "running") {
-      setStatus("Generating your creation…");
-      pollTimer = window.setTimeout(() => pollJob(jobId), 2000);
+      setStatus(statusEl, "Generating your creation…");
+      pollTimer = window.setTimeout(() => pollJob(jobId, statusEl, createBtn), 2000);
       return;
     }
     if (job.status === "failed") {
-      setStatus(job.message || "Generation failed.");
-      els.createBtn.disabled = false;
+      setStatus(statusEl, job.message || "Generation failed.");
+      createBtn.disabled = false;
       return;
     }
-    setStatus(job.message || "Ready to share.");
-    els.createBtn.disabled = false;
+    setStatus(statusEl, job.message || "Ready to share.");
+    createBtn.disabled = false;
     if (job.preview_url) showPreview(job.preview_url, job);
   }
 
-  async function onSubmit(event) {
-    event.preventDefault();
-    if (!selectedTemplate) return;
+  function audioModeFromCheckbox(checked) {
+    return checked ? "retain_if_supported" : "generate";
+  }
+
+  async function startJob(payload, statusEl, createBtn) {
     if (!API) {
-      setStatus("Connect API to create fan jobs (npm run dev:api).");
+      setStatus(statusEl, "Connect API to create fan jobs (npm run dev:api).");
       return;
     }
 
-    els.createBtn.disabled = true;
-    setStatus("Starting fan job…");
+    createBtn.disabled = true;
+    setStatus(statusEl, "Starting fan job…");
     els.shareSheet.classList.remove("visible");
-
-    const payload = {
-      template_id: selectedTemplate.id,
-      style_id: els.styleId.value,
-      aspect: els.aspect.value,
-      ...utmParams(),
-    };
-    if (!els.sourceField.hidden) payload.source_id = els.sourceId.value;
-    if (!els.sceneField.hidden) payload.scene_id = els.sceneId.value;
-    if (!els.textField.hidden) payload.user_text = els.userText.value.trim();
+    activeJobMeta = payload;
 
     try {
       const response = await fetch(`${API}/fan/jobs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        credentials: "include",
+        body: JSON.stringify({ ...payload, ...utmParams() }),
       });
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.detail || "Could not start fan job");
       }
-      pollJob(data.fan_job_id);
+      pollJob(data.fan_job_id, statusEl, createBtn);
     } catch (error) {
-      setStatus(error.message || "Request failed.");
-      els.createBtn.disabled = false;
+      setStatus(statusEl, error.message || "Request failed.");
+      createBtn.disabled = false;
     }
+  }
+
+  function onQuickCreate() {
+    const lane = activeQuickLane();
+    const select = laneSelect(lane);
+    const assetId = select.value;
+    if (!assetId) {
+      setStatus(els.quickStatus, "Pick an asset first.");
+      return;
+    }
+
+    const resolved = resolveStylePack(lane);
+    const template = getTemplate(resolved.template_id);
+    if (template?.userText?.required && !els.quickUserText.value.trim()) {
+      setStatus(els.quickStatus, "Add your text for this style pack.");
+      return;
+    }
+
+    startJob(
+      {
+        workflow: "custom",
+        source_type: lane,
+        asset_id: assetId,
+        template_id: resolved.template_id,
+        style_id: resolved.style_id,
+        aspect: resolved.aspect,
+        output_mode: els.outputMode.value,
+        audio_mode: audioModeFromCheckbox(els.retainAudio.checked),
+        user_text: els.quickUserText.value.trim() || undefined,
+      },
+      els.quickStatus,
+      els.quickCreateBtn
+    );
+  }
+
+  function onCustomSubmit(event) {
+    event.preventDefault();
+    if (!selectedCustomAsset) {
+      setStatus(els.customStatus, "Select an asset from the gallery.");
+      return;
+    }
+
+    const template = getTemplate(els.customTemplate.value);
+    if (template?.userText?.required && !els.customUserText.value.trim()) {
+      setStatus(els.customStatus, "Add your text for this template.");
+      return;
+    }
+
+    startJob(
+      {
+        workflow: "custom",
+        source_type: customSourceType,
+        asset_id: selectedCustomAsset.id,
+        template_id: els.customTemplate.value,
+        style_id: els.customStyle.value,
+        aspect: els.customAspect.value,
+        output_mode: els.customOutputMode.value,
+        audio_mode: audioModeFromCheckbox(els.customRetainAudio.checked),
+        user_text: els.customUserText.value.trim() || undefined,
+      },
+      els.customStatus,
+      els.customCreateBtn
+    );
+  }
+
+  async function switchCustomTab(type) {
+    customSourceType = type;
+    galleryPage = 0;
+    els.sourceTabs.forEach((tab) => {
+      const active = tab.dataset.type === type;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    try {
+      await loadCustomAssets(type);
+      await renderGallery();
+      updateOutputModes(els.customOutputMode, type, els.customAudioField);
+    } catch {
+      setStatus(els.customStatus, "Could not load assets.");
+    }
+  }
+
+  function bindEvents() {
+    els.modeQuick.addEventListener("click", () => setMode("quick"));
+    els.modeCustom.addEventListener("click", () => setMode("custom"));
+
+    document.querySelectorAll('input[name="quick-lane"]').forEach((radio) => {
+      radio.addEventListener("change", syncQuickForm);
+    });
+    els.stylePack.addEventListener("change", syncQuickForm);
+    els.outputMode.addEventListener("change", () => {
+      const lane = activeQuickLane();
+      updateOutputModes(els.outputMode, lane, els.audioField);
+    });
+
+    document.querySelectorAll(".btn-random").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lane = btn.dataset.lane;
+        const id = randomLaneAsset(lane);
+        if (!id) return;
+        laneSelect(lane).value = id;
+        document.querySelector(`input[name="quick-lane"][value="${lane}"]`).checked = true;
+        syncQuickForm();
+        if (typeof window.maliburoadTrack === "function") {
+          window.maliburoadTrack("fan_quick_random", { segment: lane, asset_id: id });
+        }
+      });
+    });
+
+    els.quickCreateBtn.addEventListener("click", onQuickCreate);
+    els.customForm.addEventListener("submit", onCustomSubmit);
+    els.customTemplate.addEventListener("change", syncCustomTemplateFields);
+    els.customOutputMode.addEventListener("change", () => {
+      updateOutputModes(els.customOutputMode, customSourceType, els.customAudioField);
+    });
+
+    els.sourceTabs.forEach((tab) => {
+      tab.addEventListener("click", () => switchCustomTab(tab.dataset.type));
+    });
+
+    els.galleryPrev.addEventListener("click", async () => {
+      if (galleryPage > 0) {
+        galleryPage -= 1;
+        await renderGallery();
+      }
+    });
+    els.galleryNext.addEventListener("click", async () => {
+      if (galleryPage < galleryPageCount() - 1) {
+        galleryPage += 1;
+        await renderGallery();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (!els.customPanel.hidden) renderGallery();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
@@ -238,16 +695,22 @@
       fetch(`${API}/fan/events`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ event_type: "fan_studio_visit", ...utmParams() }),
         keepalive: true,
       }).catch(() => {});
     }
+
     try {
-      await loadCatalog();
-      renderTemplates();
-      els.form.addEventListener("submit", onSubmit);
-    } catch (error) {
-      setStatus("Could not load studio catalog.");
+      await loadData();
+      populateStylePacks();
+      populateQuickLanes();
+      syncQuickForm();
+      bindEvents();
+      await switchCustomTab("still");
+    } catch {
+      setStatus(els.quickStatus, "Could not load studio catalog.");
+      setStatus(els.customStatus, "Could not load studio catalog.");
     }
   });
 

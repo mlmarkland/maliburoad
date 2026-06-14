@@ -27,51 +27,160 @@
     <p>Create branded fan art, memes, and scene clips — then share to X, WhatsApp, SMS, and more from your own accounts.</p>
   </section>
 
-  <div class="studio-grid">
-    <div class="studio-panel">
-      <h2>1 · Pick a template</h2>
-      <div class="template-list" id="template-list" aria-live="polite"></div>
-    </div>
+  <div class="studio-mode" role="tablist" aria-label="Creation mode">
+    <button type="button" class="mode-tab active" id="mode-quick" role="tab" aria-selected="true" aria-controls="quick-panel">Quick Create</button>
+    <button type="button" class="mode-tab" id="mode-custom" role="tab" aria-selected="false" aria-controls="custom-panel">Custom Create</button>
+  </div>
 
-    <div class="studio-panel">
-      <h2>2 · Customize</h2>
-      <form id="studio-form">
-        <div class="studio-field" id="source-field" hidden>
-          <label for="source-id">Source</label>
-          <select id="source-id" name="source_id"></select>
-        </div>
-        <div class="studio-field" id="scene-field" hidden>
-          <label for="scene-id">Scene</label>
-          <select id="scene-id" name="scene_id"></select>
-        </div>
+  <div class="studio-workspace">
+    <div class="studio-main">
+      <section class="workflow-panel" id="quick-panel" role="tabpanel" aria-labelledby="mode-quick">
+        <p class="workflow-intro">Pick your lane — we handle the style.</p>
+
+        <fieldset class="quick-lanes">
+          <legend class="sr-only">Source lane</legend>
+
+          <div class="lane-row">
+            <label class="lane-radio">
+              <input type="radio" name="quick-lane" value="still" checked>
+              <span class="lane-head">
+                <strong>Frame it</strong>
+                <span class="lane-sub">Turn a film still into a shareable meme or quote card</span>
+              </span>
+            </label>
+            <div class="lane-controls">
+              <select id="quick-still" aria-label="Still"></select>
+              <button type="button" class="btn btn-ghost btn-random" data-lane="still" title="Random still">Random</button>
+            </div>
+          </div>
+
+          <div class="lane-row">
+            <label class="lane-radio">
+              <input type="radio" name="quick-lane" value="onesheet">
+              <span class="lane-head">
+                <strong>Poster pulse</strong>
+                <span class="lane-sub">Neo-noir one-sheet energy for Stories and X</span>
+              </span>
+            </label>
+            <div class="lane-controls">
+              <select id="quick-onesheet" aria-label="One-sheet"></select>
+              <button type="button" class="btn btn-ghost btn-random" data-lane="onesheet" title="Random one-sheet">Random</button>
+            </div>
+          </div>
+
+          <div class="lane-row">
+            <label class="lane-radio">
+              <input type="radio" name="quick-lane" value="scene">
+              <span class="lane-head">
+                <strong>Clip the trip</strong>
+                <span class="lane-sub">A watermarked moment — spoiler-safe picks first</span>
+              </span>
+            </label>
+            <div class="lane-controls">
+              <select id="quick-scene" aria-label="Scene"></select>
+              <button type="button" class="btn btn-ghost btn-random" data-lane="scene" title="Random scene">Random</button>
+            </div>
+          </div>
+        </fieldset>
+
         <div class="studio-field">
-          <label for="style-id">Style</label>
-          <select id="style-id" name="style_id"></select>
+          <label for="style-pack">Style pack</label>
+          <select id="style-pack" name="style_pack"></select>
         </div>
+
         <div class="studio-field">
-          <label for="aspect">Aspect</label>
-          <select id="aspect" name="aspect"></select>
+          <label for="output-mode">Output mode</label>
+          <select id="output-mode" name="output_mode">
+            <option value="static">Static image</option>
+            <option value="animated">Animated photo</option>
+            <option value="short_video">Short video</option>
+            <option value="long_remix">Long remix</option>
+          </select>
         </div>
-        <div class="studio-field" id="text-field" hidden>
-          <label for="user-text">Your text</label>
-          <textarea id="user-text" name="user_text" maxlength="180" placeholder="Your hook or quote…"></textarea>
+
+        <div class="studio-field studio-checkbox" id="audio-field" hidden>
+          <label>
+            <input type="checkbox" id="retain-audio" name="retain_audio" checked>
+            Retain Original Audio if Supported
+          </label>
         </div>
+
+        <div class="studio-field" id="quick-text-field" hidden>
+          <label for="quick-user-text">Your text</label>
+          <textarea id="quick-user-text" name="user_text" maxlength="180" placeholder="Your hook or quote…"></textarea>
+        </div>
+
         <div class="studio-actions">
-          <button type="submit" class="btn btn-primary" id="create-btn">Create</button>
+          <button type="button" class="btn btn-primary" id="quick-create-btn">Create</button>
         </div>
-        <p class="studio-status" id="studio-status" role="status"></p>
-      </form>
+        <p class="studio-status" id="quick-status" role="status"></p>
+      </section>
+
+      <section class="workflow-panel" id="custom-panel" role="tabpanel" aria-labelledby="mode-custom" hidden>
+        <div class="source-tabs" role="tablist" aria-label="Asset type">
+          <button type="button" class="source-tab active" data-type="still" role="tab" aria-selected="true">Stills</button>
+          <button type="button" class="source-tab" data-type="onesheet" role="tab" aria-selected="false">One-sheets</button>
+          <button type="button" class="source-tab" data-type="scene" role="tab" aria-selected="false">Movie</button>
+        </div>
+
+        <div class="asset-gallery-wrap">
+          <div class="asset-gallery" id="asset-gallery" aria-live="polite"></div>
+          <div class="gallery-nav" id="gallery-nav" hidden>
+            <button type="button" class="btn btn-ghost" id="gallery-prev" aria-label="Previous page">←</button>
+            <span id="gallery-page-label">1 / 1</span>
+            <button type="button" class="btn btn-ghost" id="gallery-next" aria-label="Next page">→</button>
+          </div>
+        </div>
+
+        <form id="custom-form">
+          <div class="studio-field">
+            <label for="custom-template">Template</label>
+            <select id="custom-template" name="template_id"></select>
+          </div>
+          <div class="studio-field">
+            <label for="custom-style">Style</label>
+            <select id="custom-style" name="style_id"></select>
+          </div>
+          <div class="studio-field">
+            <label for="custom-aspect">Aspect</label>
+            <select id="custom-aspect" name="aspect"></select>
+          </div>
+          <div class="studio-field">
+            <label for="custom-output-mode">Output mode</label>
+            <select id="custom-output-mode" name="output_mode">
+              <option value="static">Static image</option>
+              <option value="animated">Animated photo</option>
+              <option value="short_video">Short video</option>
+              <option value="long_remix">Long remix</option>
+            </select>
+          </div>
+          <div class="studio-field studio-checkbox" id="custom-audio-field" hidden>
+            <label>
+              <input type="checkbox" id="custom-retain-audio" checked>
+              Retain Original Audio if Supported
+            </label>
+          </div>
+          <div class="studio-field" id="custom-text-field" hidden>
+            <label for="custom-user-text">Your text</label>
+            <textarea id="custom-user-text" name="user_text" maxlength="180" placeholder="Your hook or quote…"></textarea>
+          </div>
+          <div class="studio-actions">
+            <button type="submit" class="btn btn-primary" id="custom-create-btn">Create</button>
+          </div>
+          <p class="studio-status" id="custom-status" role="status"></p>
+        </form>
+      </section>
     </div>
 
-    <div class="studio-panel">
-      <h2>3 · Preview &amp; share</h2>
+    <aside class="studio-preview-panel">
+      <h2>Preview &amp; share</h2>
       <div class="preview-frame" id="preview-frame">
         <div class="preview-placeholder">Your creation appears here</div>
       </div>
       <div class="share-sheet" id="share-sheet">
         <div class="share-grid" id="share-grid"></div>
       </div>
-    </div>
+    </aside>
   </div>
 
   <p class="studio-note">
