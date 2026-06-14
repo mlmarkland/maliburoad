@@ -142,12 +142,18 @@ def _aspect_filter(aspect: str) -> str:
     return "scale=1080:-2,setsar=1"
 
 
-def _watermark_filter() -> str:
-    return (
-        "drawbox=x=0:y=ih-56:color=black@0.75:width=iw:height=56:t=fill,"
-        "drawtext=text='montgomerymarkland.com':"
-        "fontcolor=0x00FFD5:fontsize=22:x=16:y=h-th-16"
-    )
+def _write_watermark_png(path: Path, *, width: int = 1080) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+
+    bar_h = 56
+    img = Image.new("RGBA", (width, bar_h), (10, 6, 18, 200))
+    draw = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype("arial.ttf", 22)
+    except OSError:
+        font = ImageFont.load_default()
+    draw.text((16, 14), "montgomerymarkland.com", fill=(0, 255, 213, 255), font=font)
+    img.save(path)
 
 
 def run_ffmpeg_extract(
@@ -159,8 +165,12 @@ def run_ffmpeg_extract(
     retain_audio: bool,
     output_path: Path,
     ffmpeg_bin: str,
+    watermark_path: Path,
 ) -> None:
-    vf = f"{_aspect_filter(aspect)},{_watermark_filter()}"
+    filter_complex = (
+        f"[0:v]{_aspect_filter(aspect)}[v];"
+        f"[v][1:v]overlay=0:H-h:format=auto,format=yuv420p"
+    )
     cmd = [
         ffmpeg_bin,
         "-hide_banner",
@@ -170,10 +180,14 @@ def run_ffmpeg_extract(
         f"{start_sec:.3f}",
         "-i",
         input_url,
+        "-i",
+        str(watermark_path),
         "-t",
         f"{duration_sec:.3f}",
-        "-vf",
-        vf,
+        "-filter_complex",
+        filter_complex,
+        "-map",
+        "0:a?",
         "-c:v",
         "libx264",
         "-preset",
@@ -205,7 +219,10 @@ def _extract_with_ffmpeg(item: dict[str, Any], ffmpeg_bin: str) -> dict[str, Any
     job_id = item["fan_job_id"]
 
     with tempfile.TemporaryDirectory() as tmp:
-        out_path = Path(tmp) / "clip.mp4"
+        tmp_dir = Path(tmp)
+        out_path = tmp_dir / "clip.mp4"
+        wm_path = tmp_dir / "watermark.png"
+        _write_watermark_png(wm_path)
         run_ffmpeg_extract(
             input_url=input_url,
             start_sec=start_sec,
@@ -214,6 +231,7 @@ def _extract_with_ffmpeg(item: dict[str, Any], ffmpeg_bin: str) -> dict[str, Any
             retain_audio=retain_audio,
             output_path=out_path,
             ffmpeg_bin=ffmpeg_bin,
+            watermark_path=wm_path,
         )
         mp4_bytes = out_path.read_bytes()
 

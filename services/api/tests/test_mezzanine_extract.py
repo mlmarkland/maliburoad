@@ -44,6 +44,7 @@ def test_resolve_extract_source_scene():
 @patch.object(settings, "fan_extract_mode", "ffmpeg")
 def test_process_mezzanine_extract_ffmpeg(mock_ff, mock_put, mock_url, mock_run):
     def _write_mp4(**kwargs):
+        assert kwargs["watermark_path"].exists()
         kwargs["output_path"].write_bytes(b"\x00\x00\x00\x20ftypmp42")
 
     mock_run.side_effect = _write_mp4
