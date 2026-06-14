@@ -59,6 +59,7 @@ def test_grok_imagine_uses_maliburoad_imagine_secret():
 
     assert _secret_ids("grok_imagine")[0] == "maliburoad-imagine"
     assert _parse_secret_string('{"api_key":"xai-abc"}') == "xai-abc"
+    assert _parse_secret_string('{"maliburoad-imagine":"xai-abc"}') == "xai-abc"
     assert _parse_secret_string("plain-key") == "plain-key"
 
 

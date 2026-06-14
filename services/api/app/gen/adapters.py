@@ -74,10 +74,25 @@ def _parse_secret_string(raw: str | None) -> str | None:
         try:
             data = json.loads(cleaned)
             if isinstance(data, dict):
-                for key in ("api_key", "XAI_API_KEY", "xai_api_key", "key", "token"):
+                for key in (
+                    "api_key",
+                    "XAI_API_KEY",
+                    "xai_api_key",
+                    "key",
+                    "token",
+                    "maliburoad-imagine",
+                    "secret",
+                ):
                     value = data.get(key)
-                    if value:
-                        return str(value).strip()
+                    if isinstance(value, str) and value.strip():
+                        return value.strip()
+                string_values = [
+                    str(value).strip()
+                    for value in data.values()
+                    if isinstance(value, str) and str(value).strip()
+                ]
+                if len(string_values) == 1:
+                    return string_values[0]
         except json.JSONDecodeError:
             pass
     return cleaned or None
