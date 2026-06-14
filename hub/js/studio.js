@@ -143,7 +143,54 @@
   }
 
   function fetchOpts() {
-    return API ? { credentials: "include" } : {};
+    if (!API) return {};
+    const headers = {};
+    if (decoderUnlocked()) headers["X-Decoder"] = "1";
+    return { credentials: "include", headers };
+  }
+
+  function apiHeaders(extra) {
+    return { "Content-Type": "application/json", ...fetchOpts().headers, ...extra };
+  }
+
+  function filmFullCard() {
+    const film = catalog.assets?.film;
+    if (!film?.mezzanine || !decoderUnlocked()) return null;
+    const dur = film.mezzanine.duration_sec;
+    const min = dur ? Math.round(dur / 60) : 98;
+    return {
+      id: "__film_full__",
+      title: `Full feature · ${min} min`,
+      source_type: "film",
+      duration_sec: dur,
+      is_spoiler: true,
+      virtual: true,
+    };
+  }
+
+  function showDecoderToast() {
+    const toast = document.getElementById("decoder-toast");
+    if (!toast || !decoderUnlocked()) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const justUnlocked = params.get("decoder") === "unlocked";
+    const seenKey = "maliburoad_decoder_toast";
+    try {
+      if (!justUnlocked && sessionStorage.getItem(seenKey)) return;
+      sessionStorage.setItem(seenKey, "1");
+    } catch {
+      /* ignore */
+    }
+
+    toast.hidden = false;
+    window.setTimeout(() => {
+      toast.hidden = true;
+    }, 4000);
+
+    if (justUnlocked) {
+      const clean = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, "", clean);
+    }
   }
 
   function assertDom() {
@@ -154,7 +201,8 @@
   }
 
   async function fetchJson(url, label) {
-    const response = await fetch(url, url.startsWith("http") ? fetchOpts() : {});
+    const opts = url.startsWith("http") ? fetchOpts() : {};
+    const response = await fetch(url, opts);
     if (!response.ok) {
       throw new Error(`${label} returned ${response.status}`);
     }
@@ -520,9 +568,13 @@
     if (catalogSource === "api" && API) {
       const data = await apiGet(`/fan/assets?type=${type}`);
       customAssets = data.assets || [];
-      return;
+    } else {
+      customAssets = collectionForType(type);
     }
-    customAssets = collectionForType(type);
+    if (type === "scene") {
+      const full = filmFullCard();
+      if (full) customAssets = [full, ...customAssets];
+    }
   }
 
   function galleryPageCount() {
@@ -559,12 +611,17 @@
       img.alt = "";
       img.loading = "lazy";
       img.className = "asset-thumb";
-      const url = await thumbUrl(asset.id);
-      if (url) {
-        img.src = url;
-      } else {
+      if (asset.virtual) {
+        btn.classList.add("asset-card--film", "asset-card--text");
         img.classList.add("asset-thumb--placeholder");
-        btn.classList.add("asset-card--text");
+      } else {
+        const url = await thumbUrl(asset.id);
+        if (url) {
+          img.src = url;
+        } else {
+          img.classList.add("asset-thumb--placeholder");
+          btn.classList.add("asset-card--text");
+        }
       }
 
       const caption = document.createElement("span");
@@ -622,6 +679,18 @@
     selectedCustomAsset = asset;
     document.querySelectorAll(".asset-card").forEach((card) => card.classList.remove("active"));
     if (cardEl) cardEl.classList.add("active");
+
+    if (asset.virtual) {
+      hideTimeline();
+      els.customCreateBtn.disabled = true;
+      setStatus(
+        els.customStatus,
+        "Full-film remix clips queue in PR-11h — browse spoiler scenes below for now."
+      );
+      return;
+    }
+    els.customCreateBtn.disabled = false;
+    setStatus(els.customStatus, "");
 
     const compatible = templatesForAsset(asset);
     fillSelect(els.customTemplate, compatible, (t) => t.id, (t) => t.name);
@@ -766,7 +835,7 @@
     try {
       const response = await fetch(`${API}/fan/jobs`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         credentials: "include",
         body: JSON.stringify({ ...payload, ...utmParams() }),
       });
@@ -840,6 +909,13 @@
     event.preventDefault();
     if (!selectedCustomAsset) {
       setStatus(els.customStatus, "Select an asset from the gallery.");
+      return;
+    }
+    if (selectedCustomAsset.virtual) {
+      setStatus(
+        els.customStatus,
+        "Full-film remix is not available yet — pick a scene clip instead."
+      );
       return;
     }
 
@@ -983,6 +1059,8 @@
       console.error("Studio gallery init failed:", error);
       setStatus(els.customStatus, "Gallery could not load — try refreshing the page.");
     }
+
+    showDecoderToast();
   });
 
   window.addEventListener("beforeunload", () => {

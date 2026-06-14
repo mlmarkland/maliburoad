@@ -6,4 +6,5 @@ window.MALIBUROAD_CONFIG = {
   youtubePlaylistId: "PLKNXt0lzCyOK3S2PAmqfXTvmxrNc8RhAr",
   instagramProfile: "https://www.instagram.com/maliburoadmovie/",
   conversionWeights: { tubi: 0.6, amazon: 0.4 },
+  decoderMinDwellSec: 60,
 };

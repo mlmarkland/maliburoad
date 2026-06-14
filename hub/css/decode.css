@@ -1,0 +1,104 @@
+.decode-ritual {
+  margin: 2rem 0;
+  padding: 1.25rem;
+  border: 1px solid rgba(196, 77, 255, 0.25);
+  border-radius: 12px;
+  background: rgba(18, 10, 28, 0.75);
+}
+
+.decode-ritual h2 {
+  margin-top: 0;
+}
+
+.decode-progress {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.decode-step {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.decode-step.done {
+  color: var(--neon);
+}
+
+.decode-step-icon {
+  width: 1.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.decode-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.decode-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.decode-checklist input {
+  margin-top: 0.2rem;
+  accent-color: var(--neon);
+}
+
+.decode-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.decode-unlocked {
+  border-color: rgba(0, 255, 213, 0.45);
+  background: rgba(0, 255, 213, 0.06);
+}
+
+.decode-unlocked .decode-burst {
+  display: block;
+}
+
+.decode-burst {
+  display: none;
+  height: 3px;
+  margin: 0 0 1rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--neon), var(--accent), transparent);
+  animation: decode-burst 1.2s ease-out;
+}
+
+@keyframes decode-burst {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.decode-hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+}

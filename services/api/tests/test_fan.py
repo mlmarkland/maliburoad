@@ -103,6 +103,23 @@ def test_fan_presets():
     assert presets[0]["id"].startswith("preset-")
 
 
+def test_fan_assets_decoder_header():
+    base = client.get("/fan/assets?type=scene")
+    unlocked = client.get("/fan/assets?type=scene", headers={"X-Decoder": "1"})
+    assert base.status_code == 200
+    assert unlocked.status_code == 200
+    assert len(unlocked.json()["assets"]) >= len(base.json()["assets"])
+
+
+def test_fan_assets_decoder_cookie():
+    response = client.get(
+        "/fan/assets?type=scene",
+        headers={"Cookie": "maliburoad_decoder=1"},
+    )
+    assert response.status_code == 200
+    assert response.json()["type"] == "scene"
+
+
 def test_fan_assets_by_type():
     response = client.get("/fan/assets?type=still")
     assert response.status_code == 200

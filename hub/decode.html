@@ -7,6 +7,7 @@
   <meta name="description" content="Confused but rewatchable? Decode Malibu Road — plot theories, timeline loops, MK-Ultra clues, and cult-film discussion.">
   <link rel="canonical" href="https://montgomerymarkland.com/decode">
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/decode.css">
 </head>
 <body>
   <header class="site-header">
@@ -24,6 +25,36 @@
   <section class="content">
     <h1 style="font-weight:300; letter-spacing:0.12em; text-transform:uppercase;">Decode the Plot</h1>
     <p>Letterboxd calls it "confusing but rewatchable." That's the point. Here are threads to pull on your second watch.</p>
+
+    <section class="decode-ritual" id="decode-ritual" aria-labelledby="ritual-heading">
+      <div class="decode-burst" aria-hidden="true"></div>
+      <h2 id="ritual-heading">Becoming a Decoder</h2>
+      <p class="decode-hint" id="decode-hint">Complete all three steps to unlock spoiler scenes in Fan Studio.</p>
+
+      <div class="decode-progress" aria-live="polite">
+        <div class="decode-step" id="step-dwell">
+          <span class="decode-step-icon" aria-hidden="true">○</span>
+          <span class="decode-step-label">Stay on this page (60s remaining)</span>
+        </div>
+        <div class="decode-step" id="step-theory">
+          <span class="decode-step-icon" aria-hidden="true">○</span>
+          <span class="decode-step-label">Scroll to the theory wall</span>
+        </div>
+        <div class="decode-step" id="step-checklist">
+          <span class="decode-step-icon" aria-hidden="true">○</span>
+          <span class="decode-step-label">Rewatch checklist (0/4, need 3)</span>
+        </div>
+      </div>
+
+      <div class="decode-actions">
+        <button type="button" class="btn btn-primary" id="decoder-unlock-btn" disabled>
+          Unlock the deeper cut
+        </button>
+        <a href="/studio.html?decoder=unlocked" class="btn btn-secondary" id="decoder-studio-link" hidden>
+          Open Fan Studio
+        </a>
+      </div>
+    </section>
 
     <h2>Theory Wall</h2>
     <div class="card-grid">
@@ -46,11 +77,31 @@
     </div>
 
     <h2>Rewatch Checklist</h2>
-    <ul>
-      <li>First line of dialogue vs. last — do they match?</li>
-      <li>Background radio/news clips — real 1960 events or planted?</li>
-      <li>Color grading shifts — sober vs. dosed scenes</li>
-      <li>Which character knows the layout of the hotel before arrival?</li>
+    <ul class="decode-checklist">
+      <li>
+        <label>
+          <input type="checkbox" name="rewatch">
+          First line of dialogue vs. last — do they match?
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="rewatch">
+          Background radio/news clips — real 1960 events or planted?
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="rewatch">
+          Color grading shifts — sober vs. dosed scenes
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="rewatch">
+          Which character knows the layout of the hotel before arrival?
+        </label>
+      </li>
     </ul>
 
     <p>Finished decoding? <a href="/review.html">Leave a review</a> — cult films live on advocacy.</p>
@@ -67,5 +118,6 @@
   <script src="/js/config.js"></script>
   <script src="/js/analytics.js"></script>
   <script src="/js/router.js"></script>
+  <script src="/js/decode.js"></script>
 </body>
 </html>
