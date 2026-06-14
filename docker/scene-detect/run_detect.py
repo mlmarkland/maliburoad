@@ -100,7 +100,7 @@ def main() -> int:
         s3.download_file(bucket, source_key, str(local_video))
 
         scene_list = detect(str(local_video), ContentDetector(threshold=threshold, min_scene_len=12))
-        pairs = [(a.seconds, b.seconds) for a, b in scene_list]
+        pairs = [(a.get_seconds(), b.get_seconds()) for a, b in scene_list]
         pairs = merge_short(pairs, MIN_SCENE_SEC)
         pairs = split_long(pairs, MAX_SCENE_SEC)
         duration = probe_duration(local_video)
