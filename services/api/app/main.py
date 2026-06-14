@@ -10,7 +10,16 @@ from app.creative.jobs import CreativeJobIn, CreativeJobOut, enqueue_job, get_jo
 from app.creative.upload import get_presigned_upload_url
 from app.events import list_events, log_event
 from app.place.channels import PRIVATE_CHANNELS, SOCIAL_CHANNELS, all_channels
-from app.place.hitl import PlacementBundleIn, PlacementBundleOut, approve_and_push, create_bundle, get_bundle, reject_bundle
+from app.place.hitl import (
+    PlacementBundleIn,
+    PlacementBundleOut,
+    approve_and_push,
+    create_bundle,
+    get_bundle,
+    list_bundles,
+    reject_bundle,
+)
+from app.scorecard import compute_scorecard
 from app.router import build_redirect
 
 app = FastAPI(title="Malibu Road API", version="0.1.0")
@@ -98,6 +107,34 @@ def recent_events(limit: int = Query(50, ge=1, le=200)):
     return {"events": list_events(limit=limit)}
 
 
+# --- Ops / scorecard ---
+
+
+class ScorecardWeights(BaseModel):
+    tubi: float = Field(0.6, ge=0, le=1)
+    amazon: float = Field(0.4, ge=0, le=1)
+
+
+@app.get("/ops/scorecard")
+def ops_scorecard(
+    limit: int = Query(500, ge=1, le=2000),
+    tubi_weight: float | None = Query(None, ge=0, le=1),
+    amazon_weight: float | None = Query(None, ge=0, le=1),
+):
+    events = list_events(limit=limit)
+    weights = None
+    if tubi_weight is not None or amazon_weight is not None:
+        weights = {
+            "tubi": tubi_weight if tubi_weight is not None else 0.6,
+            "amazon": amazon_weight if amazon_weight is not None else 0.4,
+        }
+    scorecard = compute_scorecard(events, weights=weights)
+    return {
+        **scorecard,
+        "recent_events": events[:25],
+    }
+
+
 # --- Creative plane (GenAI transform stubs) ---
 
 
@@ -150,6 +187,11 @@ def place_channels():
         "private": PRIVATE_CHANNELS,
         "all": all_channels(),
     }
+
+
+@app.get("/place/bundles")
+def placement_bundles(limit: int = Query(20, ge=1, le=100)):
+    return {"bundles": list_bundles(limit=limit)}
 
 
 @app.post("/place/bundles", response_model=PlacementBundleOut)

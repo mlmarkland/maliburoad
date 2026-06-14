@@ -51,6 +51,11 @@ def get_bundle(bundle_id: str) -> PlacementBundleOut | None:
     return _bundles.get(bundle_id)
 
 
+def list_bundles(limit: int = 20) -> list[PlacementBundleOut]:
+    items = sorted(_bundles.values(), key=lambda bundle: bundle.created_at, reverse=True)
+    return items[:limit]
+
+
 def approve_and_push(bundle_id: str) -> PlacementBundleOut:
     bundle = _bundles.get(bundle_id)
     if not bundle:

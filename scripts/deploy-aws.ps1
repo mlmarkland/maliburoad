@@ -6,6 +6,8 @@ $Region = "us-east-1"
 $Account = (aws sts get-caller-identity --query Account --output text).Trim()
 $Prefix = "maliburoad"
 $HubBucket = "$Prefix-hub-static-$Account"
+$OpsBucket = "$Prefix-ops-static-$Account"
+$OpsDomain = "ops.montgomerymarkland.com"
 $SourceBucket = "$Prefix-creatives-source-$Account"
 $DerivedBucket = "$Prefix-creatives-derived-$Account"
 $EventsTable = "$Prefix-events"
@@ -204,10 +206,123 @@ aws s3 sync $HubDist "s3://$HubBucket" --delete --region $Region
 
 $HubUrl = "http://${HubBucket}.s3-website-${Region}.amazonaws.com"
 
+# --- Build & deploy ops command center ---
+$env:MALIBUROAD_OPS_URL = "https://$OpsDomain"
+npm run build:ops
+
+$OpsBucketExists = aws s3api head-bucket --bucket $OpsBucket 2>$null
+if (-not $OpsBucketExists) {
+    Write-Host "Creating S3 bucket $OpsBucket..."
+    if ($Region -eq "us-east-1") {
+        aws s3api create-bucket --bucket $OpsBucket --region $Region | Out-Null
+    } else {
+        aws s3api create-bucket --bucket $OpsBucket --region $Region --create-bucket-configuration LocationConstraint=$Region | Out-Null
+    }
+    aws s3api put-bucket-tagging --bucket $OpsBucket --tagging "TagSet=[{Key=Project,Value=maliburoad}]"
+    $OpsWebsiteConfig = '{"IndexDocument":{"Suffix":"index.html"},"ErrorDocument":{"Key":"index.html"}}'
+    aws s3api put-bucket-website --bucket $OpsBucket --website-configuration $OpsWebsiteConfig
+    $OpsPublicPolicy = @"
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "PublicReadGetObject",
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::${OpsBucket}/*"
+  }]
+}
+"@
+    aws s3api put-public-access-block --bucket $OpsBucket --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false
+    aws s3api put-bucket-policy --bucket $OpsBucket --policy $OpsPublicPolicy
+}
+
+$OpsDist = Join-Path $PSScriptRoot ".." "ops" "dist"
+Write-Host "Syncing ops to s3://$OpsBucket..."
+aws s3 sync $OpsDist "s3://$OpsBucket" --delete --region $Region
+
+$OpsOrigin = "${OpsBucket}.s3-website-${Region}.amazonaws.com"
+$StatusPath = Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json"
+$ExistingStatus = @{}
+if (Test-Path $StatusPath) {
+    $ExistingStatus = Get-Content $StatusPath -Raw | ConvertFrom-Json
+}
+$CertArn = $ExistingStatus.acmCertificateArnOps
+if (-not $CertArn -or $CertArn -eq "None") {
+    $CertArn = (aws acm list-certificates --region $Region --certificate-statuses ISSUED --query "CertificateSummaryList[?contains(SubjectAlternativeNameSummary, 'ops.montgomerymarkland.com')].CertificateArn | [0]" --output text).Trim()
+}
+if (-not $CertArn -or $CertArn -eq "None") {
+    $CertArn = $ExistingStatus.acmCertificateArn
+}
+if (-not $CertArn -or $CertArn -eq "None") {
+    $CertArn = (aws acm list-certificates --region $Region --query "CertificateSummaryList[?DomainName=='montgomerymarkland.com'].CertificateArn | [0]" --output text).Trim()
+}
+
+$OpsCfId = $ExistingStatus.opsCloudFrontDistributionId
+$OpsCfDomain = $ExistingStatus.opsCloudFrontDomain
+if (-not $OpsCfId -or $OpsCfId -eq "None") {
+    Write-Host "Creating CloudFront distribution for $OpsDomain..."
+    $CallerRef = "$Prefix-ops-$(Get-Date -Format 'yyyyMMddHHmmss')"
+    $CfConfig = @"
+{
+  "CallerReference": "$CallerRef",
+  "Aliases": { "Quantity": 1, "Items": ["$OpsDomain"] },
+  "DefaultRootObject": "index.html",
+  "Origins": {
+    "Quantity": 1,
+    "Items": [{
+      "Id": "S3-$OpsBucket",
+      "DomainName": "$OpsOrigin",
+      "OriginPath": "",
+      "CustomHeaders": { "Quantity": 0 },
+      "CustomOriginConfig": {
+        "HTTPPort": 80,
+        "HTTPSPort": 443,
+        "OriginProtocolPolicy": "http-only",
+        "OriginSslProtocols": { "Quantity": 1, "Items": ["TLSv1.2"] },
+        "OriginReadTimeout": 30,
+        "OriginKeepaliveTimeout": 5
+      },
+      "ConnectionAttempts": 3,
+      "ConnectionTimeout": 10
+    }]
+  },
+  "DefaultCacheBehavior": {
+    "TargetOriginId": "S3-$OpsBucket",
+    "ViewerProtocolPolicy": "redirect-to-https",
+    "AllowedMethods": { "Quantity": 2, "Items": ["GET", "HEAD"], "CachedMethods": { "Quantity": 2, "Items": ["GET", "HEAD"] } },
+    "Compress": true,
+    "ForwardedValues": { "QueryString": false, "Cookies": { "Forward": "none" } },
+    "MinTTL": 0,
+    "DefaultTTL": 300,
+    "MaxTTL": 86400
+  },
+  "Comment": "maliburoad ops command center",
+  "Enabled": true,
+  "ViewerCertificate": {
+    "ACMCertificateArn": "$CertArn",
+    "SSLSupportMethod": "sni-only",
+    "MinimumProtocolVersion": "TLSv1.2_2021"
+  }
+}
+"@
+    $CfConfigPath = Join-Path $PSScriptRoot ".." "deploy" "ops-cf-config.json"
+    New-Item -ItemType Directory -Path (Split-Path $CfConfigPath) -Force | Out-Null
+    $CfConfig | Set-Content $CfConfigPath -Encoding utf8
+    $CreateCf = aws cloudfront create-distribution --distribution-config file://$CfConfigPath --region $Region | ConvertFrom-Json
+    $OpsCfId = $CreateCf.Distribution.Id
+    $OpsCfDomain = $CreateCf.Distribution.DomainName
+    Write-Host "Ops CloudFront: $OpsCfId -> $OpsCfDomain"
+} else {
+    Write-Host "Ops CloudFront exists: $OpsCfId ($OpsCfDomain)"
+}
+
+$OpsUrl = "https://$OpsDomain"
+
 # --- Write deploy status ---
 $Status = @{
     project = "maliburoad"
-    version = "0.5.0-pr1-creative-plane"
+    version = "0.6.0-pr2-ops-command-center"
     updatedAt = (Get-Date -Format "yyyy-MM-dd")
     phase = "phase0"
     canonicalDomain = "montgomerymarkland.com"
@@ -215,13 +330,17 @@ $Status = @{
     hubUrl = $HubUrl
     apiUrl = $ApiUrl
     hubBucket = $HubBucket
+    opsBucket = $OpsBucket
+    opsUrl = $OpsUrl
+    opsCloudFrontDistributionId = $OpsCfId
+    opsCloudFrontDomain = $OpsCfDomain
     eventsTable = $EventsTable
     creativeJobsTable = $CreativeJobsTable
     creativesSourceBucket = $SourceBucket
     creativesDerivedBucket = $DerivedBucket
     awsAccount = $Account
     awsRegion = $Region
-    nextStep = "pr2-ops-command-center"
+    nextStep = "pr3-hitl-bundle-persistence"
 } | ConvertTo-Json -Depth 3
 
 $Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json") -Encoding utf8
@@ -229,6 +348,7 @@ $Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json"
 Write-Host ""
 Write-Host "=== Deploy complete ==="
 Write-Host "Hub:  $HubUrl"
+Write-Host "Ops:  $OpsUrl ($OpsCfDomain)"
 Write-Host "API:  $ApiUrl"
 Write-Host "DNS:  Point montgomerymarkland.com to CloudFront (see README)"
 Write-Host "Status written to infra/LATEST-STATUS.json"

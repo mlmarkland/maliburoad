@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Malibu Road — Command Center</title>
+  <link rel="stylesheet" href="/css/ops.css">
+</head>
+<body>
+  <header class="ops-header">
+    <h1>Malibu <span>Road</span> Ops</h1>
+    <span class="ops-badge">SCORE · HITL · Phase 1</span>
+  </header>
+
+  <main class="ops-main">
+    <div id="error-banner" class="error-banner" role="alert"></div>
+
+    <section class="ops-grid">
+      <article class="card">
+        <h2>Conversion score</h2>
+        <div class="score-hero" id="conversion-score">—</div>
+        <p class="placeholder">(W<sub>tubi</sub> × Tubi) + (W<sub>amazon</sub> × Amazon)</p>
+        <div class="metric-row"><span>Tubi clicks</span><strong id="tubi-clicks">0</strong></div>
+        <div class="metric-row"><span>Amazon clicks</span><strong id="amazon-clicks">0</strong></div>
+        <div class="metric-row"><span>Hub visits</span><strong id="hub-visits">0</strong></div>
+        <div class="metric-row"><span>Review clicks</span><strong id="review-clicks">0</strong></div>
+        <div class="metric-row"><span>Total events</span><strong id="total-events">0</strong></div>
+      </article>
+
+      <article class="card">
+        <h2>Weight sliders</h2>
+        <div class="weights">
+          <label>
+            Tubi weight <span id="tubi-label">60%</span>
+            <input type="range" id="tubi-weight" min="0" max="1" step="0.05" value="0.6">
+          </label>
+          <label>
+            Amazon weight <span id="amazon-label">40%</span>
+            <input type="range" id="amazon-weight" min="0" max="1" step="0.05" value="0.4">
+          </label>
+        </div>
+        <p class="placeholder">Stored locally until PR-3 persists to Secrets Manager.</p>
+      </article>
+
+      <article class="card">
+        <h2>TAM segments</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Segment</th><th>Tubi</th><th>Amazon</th><th>Total</th></tr>
+            </thead>
+            <tbody id="segment-rows"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Recent events</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Type</th><th>Source</th><th>Medium</th></tr>
+          </thead>
+          <tbody id="event-rows"></tbody>
+        </table>
+      </div>
+      <p class="placeholder">Updated <span id="last-updated">—</span> · auto-refresh 60s</p>
+    </section>
+
+    <section class="ops-grid">
+      <article class="card">
+        <h2>HITL queue</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Bundle</th><th>Status</th><th>Channels</th><th>Created</th></tr>
+            </thead>
+            <tbody id="bundle-rows"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Creative jobs</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Job</th><th>Transform</th><th>Status</th></tr>
+            </thead>
+            <tbody id="job-rows"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Mission board</h2>
+        <p class="placeholder">Swarm missions (Scout/Craft/Place/Measure) — Phase 2 Bedrock agents.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="ops-footer">
+    ops.montgomerymarkland.com · staff only · not indexed
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/scorecard.js"></script>
+</body>
+</html>

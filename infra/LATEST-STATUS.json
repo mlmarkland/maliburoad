@@ -1,8 +1,8 @@
 {
   "project": "maliburoad",
-  "version": "0.5.0-pr1-creative-plane",
+  "version": "0.6.0-pr2-ops-command-center",
   "updatedAt": "2026-06-14",
-  "phase": "phase0",
+  "phase": "phase1",
   "canonicalDomain": "montgomerymarkland.com",
   "domainRegistrar": "godaddy",
   "domainRegistered": true,
@@ -11,12 +11,17 @@
   "awsAccount": "100002491542",
   "awsRegion": "us-east-1",
   "acmCertificateArn": "arn:aws:acm:us-east-1:100002491542:certificate/456246f4-ca4d-4ddd-845d-f1aa9dbfb8bc",
+  "acmCertificateArnOps": "arn:aws:acm:us-east-1:100002491542:certificate/927c9e00-4633-41e3-83dc-995e0cb0b313",
   "cloudFrontDistributionId": "E2NCP6GFMOAJZT",
   "cloudFrontDomain": "d2350wzxhnzd8k.cloudfront.net",
+  "opsCloudFrontDistributionId": "EFX2BJDHBD15I",
+  "opsCloudFrontDomain": "d1v2vjglbbq2b8.cloudfront.net",
   "hubUrl": "https://www.montgomerymarkland.com",
+  "opsUrl": "https://ops.montgomerymarkland.com",
   "apiUrl": "https://api.montgomerymarkland.com",
   "apiUrlFallback": "https://7ymxg7ixel.execute-api.us-east-1.amazonaws.com/prod",
   "hubBucket": "maliburoad-hub-static-100002491542",
+  "opsBucket": "maliburoad-ops-static-100002491542",
   "eventsTable": "maliburoad-events",
   "creativeJobsTable": "maliburoad-creative-jobs",
   "creativesSourceBucket": "maliburoad-creatives-source-100002491542",
@@ -24,7 +29,9 @@
   "godaddyDns": {
     "www": "d2350wzxhnzd8k.cloudfront.net",
     "api": "d-hyry13m8o0.execute-api.us-east-1.amazonaws.com",
+    "ops": "d1v2vjglbbq2b8.cloudfront.net",
     "apexForwarding": "UI-only — enable https://www.montgomerymarkland.com in GoDaddy Domain Forwarding"
   },
-  "nextStep": "pr2-ops-command-center"
+  "nextStep": "pr3-hitl-bundle-persistence",
+  "futurePr": "pr9-film-site-seo-optimization"
 }

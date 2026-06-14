@@ -1,9 +1,10 @@
 # GoDaddy DNS helpers — requires GODADDY_API_KEY, GODADDY_API_SECRET, GODADDY_DOMAIN in .env
 param(
     [Parameter(Mandatory=$true)]
-    [ValidateSet("list", "www-cloudfront", "api-gateway")]
+    [ValidateSet("list", "www-cloudfront", "api-gateway", "ops-cloudfront")]
     [string]$Action,
     [string]$CloudFrontDomain = "d2350wzxhnzd8k.cloudfront.net",
+    [string]$OpsCloudFrontDomain = "",
     [string]$ApiGatewayDomain = "d-hyry13m8o0.execute-api.us-east-1.amazonaws.com"
 )
 
@@ -33,5 +34,11 @@ switch ($Action) {
         $body = "[{`"data`":`"$ApiGatewayDomain`",`"ttl`":600}]"
         Invoke-RestMethod -Method PUT -Uri "https://api.godaddy.com/v1/domains/$domain/records/CNAME/api" -Headers ($auth + @{"Content-Type"="application/json"}) -Body $body
         Write-Host "api -> $ApiGatewayDomain"
+    }
+    "ops-cloudfront" {
+        if (-not $OpsCloudFrontDomain) { throw "Set -OpsCloudFrontDomain to the ops CloudFront domain (e.g. dxxxx.cloudfront.net)" }
+        $body = "[{`"data`":`"$OpsCloudFrontDomain`",`"ttl`":600}]"
+        Invoke-RestMethod -Method PUT -Uri "https://api.godaddy.com/v1/domains/$domain/records/CNAME/ops" -Headers ($auth + @{"Content-Type"="application/json"}) -Body $body
+        Write-Host "ops -> $OpsCloudFrontDomain"
     }
 }
