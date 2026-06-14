@@ -9,11 +9,12 @@ LOCAL_FILE="${LOCAL_FILENAME:-MalibuRoad_MotionPicture.mp4}"
 TMP="/tmp/${LOCAL_FILE}"
 
 echo "Downloading Google Drive file ${DRIVE_FILE_ID} ..."
-GDOWN_ARGS=("${DRIVE_FILE_ID}" "--fuzzy" "-O" "${TMP}")
 if [[ -n "${DRIVE_RESOURCE_KEY:-}" ]]; then
-  GDOWN_ARGS+=("--resource-key" "${DRIVE_RESOURCE_KEY}")
+  GDOWN_URL="https://drive.google.com/uc?id=${DRIVE_FILE_ID}&export=download&resourcekey=${DRIVE_RESOURCE_KEY}"
+  gdown "${GDOWN_URL}" --fuzzy -O "${TMP}"
+else
+  gdown "${DRIVE_FILE_ID}" --fuzzy -O "${TMP}"
 fi
-gdown "${GDOWN_ARGS[@]}"
 
 BYTES=$(stat -c%s "${TMP}" 2>/dev/null || stat -f%z "${TMP}")
 echo "Downloaded ${BYTES} bytes -> s3://${SOURCE_S3_BUCKET}/${SOURCE_S3_KEY}"
