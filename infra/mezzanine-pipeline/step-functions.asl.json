@@ -1,7 +1,18 @@
 {
   "Comment": "PR-11i cloud mezzanine: Drive -> S3 -> MediaConvert HLS -> scene detect -> catalog",
-  "StartAt": "DriveIngest",
+  "StartAt": "CheckDriveIngest",
   "States": {
+    "CheckDriveIngest": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.skip_drive_ingest",
+          "BooleanEquals": true,
+          "Next": "MediaConvertSubmit"
+        }
+      ],
+      "Default": "DriveIngest"
+    },
     "DriveIngest": {
       "Type": "Task",
       "Resource": "arn:aws:states:::ecs:runTask.sync",

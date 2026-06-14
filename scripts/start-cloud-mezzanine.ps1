@@ -6,6 +6,7 @@ param(
     [string]$Region = "us-east-1",
     [string]$SourceKey = "fan/film/source/MalibuRoad_MotionPicture.mp4",
     [string]$LocalFilename = "MalibuRoad_MotionPicture.mp4",
+    [switch]$SkipDriveIngest,
     [switch]$NoWait
 )
 
@@ -34,6 +35,9 @@ $inputObj = @{
     catalog_s3_key     = "fan/catalog.json"
     detect_threshold   = "15"
 }
+if ($SkipDriveIngest) {
+    $inputObj.skip_drive_ingest = $true
+}
 
 $inputFile = Join-Path $env:TEMP "maliburoad-mezzanine-input.json"
 $inputObj | ConvertTo-Json -Depth 4 | Set-Content -Path $inputFile -Encoding utf8
@@ -42,6 +46,9 @@ $execName = "feature-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 Write-Host "Starting mezzanine pipeline: $execName"
 Write-Host "  State machine: $StateMachineArn"
 Write-Host "  Source: s3://$Bucket/$SourceKey"
+if ($SkipDriveIngest) {
+    Write-Host "  Skipping Drive ingest (source must already exist on S3)"
+}
 
 $execArn = (aws stepfunctions start-execution `
     --state-machine-arn $StateMachineArn `
