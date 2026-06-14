@@ -193,6 +193,11 @@ def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:
     output_type = template.get("outputType", "image")
 
     if template_id == "scene_clip":
+        from app.fan.mezzanine_extract import needs_mezzanine_extract, process_mezzanine_extract_job
+
+        if needs_mezzanine_extract(item):
+            return process_mezzanine_extract_job(item)
+
         scene = get_scene(item.get("scene_id", ""))
         if not scene:
             raise ValueError("scene_id is required for scene_clip")
@@ -219,9 +224,7 @@ def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:
             dur = item.get("duration_sec")
             dur_label = f" ({dur}s)" if dur else ""
             slice_note = f" Slice {item['start_tc']}→{item['end_tc']}{dur_label}."
-        item["message"] = (
-            f"Scene clip preview ready.{slice_note} Full FFmpeg mezzanine extract ships in PR-10d."
-        )
+        item["message"] = f"Scene still ready.{slice_note}"
         return item
 
     if output_type == "video":

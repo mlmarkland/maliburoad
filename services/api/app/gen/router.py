@@ -13,7 +13,7 @@ from app.gen.adapters import (
     secret_configured,
 )
 
-EXTERNAL_OUTPUT_MODES = frozenset({"animated", "short_video", "long_remix"})
+EXTERNAL_OUTPUT_MODES = frozenset({"animated", "long_remix"})
 
 
 def needs_external_gen(output_mode: str | None) -> bool:

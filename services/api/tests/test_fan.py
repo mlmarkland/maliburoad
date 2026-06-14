@@ -191,13 +191,17 @@ def test_fan_job_rate_limit_cors_origin(mock_count):
     assert response.headers.get("access-control-allow-origin") == "https://www.montgomerymarkland.com"
 
 
-@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+@patch("app.fan.mezzanine_extract.resolve_ffmpeg", return_value=None)
+@patch("app.fan.mezzanine_extract._load_source_bytes")
+@patch("app.fan.mezzanine_extract._put_derived_object")
 @patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
-@patch("app.fan.worker._load_source_bytes")
-def test_fan_job_scene_short_video(mock_load, mock_presign, mock_put):
+def test_fan_job_scene_short_video(mock_presign, mock_put, mock_load, mock_ff, mock_count):
     mock_load.return_value = _tiny_png()
 
-    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"), patch.object(
+        settings, "fan_extract_mode", "stub"
+    ):
         created = client.post(
             "/fan/jobs",
             json={
@@ -309,15 +313,26 @@ def test_fan_gen_capabilities():
     assert response.status_code == 200
     data = response.json()
     assert "grok_imagine" in [a["id"] for a in data["adapters"]]
-    assert "short_video" in data["external_output_modes"]
+    assert "long_remix" in data["external_output_modes"]
+    assert "short_video" not in data["external_output_modes"]
 
 
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
-@patch("app.fan.worker._put_derived_object")
-@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
-@patch("app.fan.worker._load_source_bytes")
-def test_fan_job_short_video_gen_adapter(mock_load, mock_presign, mock_put, mock_count):
-    mock_load.return_value = _tiny_png()
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/clip.mp4")
+@patch("app.fan.mezzanine_extract.process_mezzanine_extract_job")
+def test_fan_job_short_video_mezzanine_extract(mock_extract, mock_presign, mock_count):
+    def _fake_extract(item):
+        item.update(
+            {
+                "outputs": [f"fan/{item['fan_job_id']}/clip-scene-002.mp4"],
+                "output_type": "video",
+                "preview_url": "https://example.com/clip.mp4",
+                "message": "Scene clip ready — 5s watermarked MP4 with original audio.",
+            }
+        )
+        return item
+
+    mock_extract.side_effect = _fake_extract
 
     with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
         created = client.post(
@@ -336,9 +351,10 @@ def test_fan_job_short_video_gen_adapter(mock_load, mock_presign, mock_put, mock
         assert created.status_code == 200
         data = created.json()
         assert data["status"] == "complete"
-        assert data["gen_adapter"] == "grok_imagine"
+        assert data["output_mode"] == "short_video"
         assert data["preview_url"]
-        assert "cannot retain" in (data.get("message") or "").lower()
+        assert "MP4" in (data.get("message") or "")
+        mock_extract.assert_called_once()
 
 
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)

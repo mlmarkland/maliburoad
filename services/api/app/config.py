@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     fan_data_dir: str = "data"
     fan_rate_limit_per_hour: int = 5
     api_public_url: str = ""
+    fan_extract_mode: str = "auto"
+    fan_extract_lambda: str = ""
 
 
 settings = Settings()

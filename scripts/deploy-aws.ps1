@@ -16,6 +16,7 @@ $PlacementBundlesTable = "$Prefix-placement-bundles"
 $FanJobsTable = "$Prefix-fan-jobs"
 $FanDerivedBucket = "$Prefix-fan-derived-$Account"
 $LambdaName = "$Prefix-api"
+$FanExtractLambdaName = "$Prefix-fan-extract"
 $ApiName = "$Prefix-http-api"
 $RoleName = "$Prefix-lambda-role"
 
@@ -114,6 +115,11 @@ $InlinePolicy = @"
       "Effect": "Allow",
       "Action": ["ses:SendEmail", "ses:SendRawEmail"],
       "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["lambda:InvokeFunction"],
+      "Resource": "arn:aws:lambda:${Region}:${Account}:function:${Prefix}-fan-extract"
     }
   ]
 }
@@ -146,7 +152,7 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 # --- Lambda function ---
 $LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
-$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,PLACEMENT_BUNDLES_TABLE=$PlacementBundlesTable,FAN_JOBS_TABLE=$FanJobsTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,FAN_DERIVED_BUCKET=$FanDerivedBucket,VALIDATE_SOURCE_ASSETS=true,PLACEMENT_MODE=stub,CANONICAL_URL=https://www.montgomerymarkland.com,API_PUBLIC_URL=https://api.montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod,FAN_DATA_DIR=data,FAN_RATE_LIMIT_PER_HOUR=5,CORS_ORIGINS=https://www.montgomerymarkland.com;https://montgomerymarkland.com;http://localhost:3000"
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CREATIVE_JOBS_TABLE=$CreativeJobsTable,PLACEMENT_BUNDLES_TABLE=$PlacementBundlesTable,FAN_JOBS_TABLE=$FanJobsTable,CREATIVE_SOURCE_BUCKET=$SourceBucket,CREATIVE_DERIVED_BUCKET=$DerivedBucket,FAN_DERIVED_BUCKET=$FanDerivedBucket,VALIDATE_SOURCE_ASSETS=true,PLACEMENT_MODE=stub,CANONICAL_URL=https://www.montgomerymarkland.com,API_PUBLIC_URL=https://api.montgomerymarkland.com,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod,FAN_DATA_DIR=data,FAN_RATE_LIMIT_PER_HOUR=5,FAN_EXTRACT_MODE=lambda,FAN_EXTRACT_LAMBDA=$FanExtractLambdaName,CORS_ORIGINS=https://www.montgomerymarkland.com;https://montgomerymarkland.com;http://localhost:3000"
 if (-not $LambdaExists) {
     Write-Host "Creating Lambda $LambdaName..."
     aws lambda create-function `
@@ -167,6 +173,72 @@ if (-not $LambdaExists) {
     aws lambda update-function-configuration --function-name $LambdaName --environment "Variables={$EnvVars}" --region $Region | Out-Null
 }
 $LambdaArn = (aws lambda get-function --function-name $LambdaName --region $Region --query Configuration.FunctionArn --output text).Trim()
+
+# --- Fan mezzanine extract Lambda (PR-10d FFmpeg) ---
+Write-Host "Packaging fan extract Lambda..."
+$FanExtractBuild = Join-Path $PSScriptRoot ".." "deploy" "fan-extract-lambda"
+if (Test-Path $FanExtractBuild) { Remove-Item $FanExtractBuild -Recurse -Force }
+New-Item -ItemType Directory -Path (Join-Path $FanExtractBuild "bin") -Force | Out-Null
+pip install -r (Join-Path $PSScriptRoot ".." "services" "api" "requirements-lambda.txt") `
+    -t $FanExtractBuild `
+    --platform manylinux2014_x86_64 `
+    --implementation cp `
+    --python-version 3.12 `
+    --only-binary=:all: `
+    --upgrade `
+    --quiet
+Copy-Item -Recurse (Join-Path $PSScriptRoot ".." "services" "api" "app") $FanExtractBuild
+Copy-Item -Recurse (Join-Path $PSScriptRoot ".." "services" "api" "data") $FanExtractBuild
+Copy-Item (Join-Path $PSScriptRoot ".." "services" "lambda" "fan_mezzanine_extract" "handler.py") $FanExtractBuild
+
+$FfmpegLinuxDir = Join-Path $PSScriptRoot ".." "deploy" "ffmpeg-linux"
+$FfmpegLinuxBin = Join-Path $FfmpegLinuxDir "ffmpeg"
+if (-not (Test-Path $FfmpegLinuxBin)) {
+    Write-Host "Downloading static FFmpeg for fan extract Lambda..."
+    New-Item -ItemType Directory -Force -Path $FfmpegLinuxDir | Out-Null
+    $FfmpegTar = Join-Path $env:TEMP "ffmpeg-linux-static.tar.xz"
+    Invoke-WebRequest -Uri "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz" -OutFile $FfmpegTar
+    tar -xf $FfmpegTar -C $FfmpegLinuxDir --strip-components=1
+}
+Copy-Item $FfmpegLinuxBin (Join-Path $FanExtractBuild "bin" "ffmpeg")
+
+$FanExtractZip = Join-Path $PSScriptRoot ".." "deploy" "maliburoad-fan-extract.zip"
+if (Test-Path $FanExtractZip) { Remove-Item $FanExtractZip -Force }
+Compress-Archive -Path (Join-Path $FanExtractBuild "*") -DestinationPath $FanExtractZip -Force
+
+$FanExtractExists = aws lambda get-function --function-name $FanExtractLambdaName --region $Region 2>$null
+if (-not $FanExtractExists) {
+    Write-Host "Creating Lambda $FanExtractLambdaName..."
+    aws lambda create-function `
+        --function-name $FanExtractLambdaName `
+        --runtime python3.12 `
+        --role $RoleArn `
+        --handler handler.handler `
+        --zip-file "fileb://$FanExtractZip" `
+        --timeout 300 `
+        --memory-size 2048 `
+        --environment "Variables={FAN_EXTRACT_MODE=ffmpeg,CREATIVE_SOURCE_BUCKET=$SourceBucket,FAN_DERIVED_BUCKET=$FanDerivedBucket,FAN_DATA_DIR=data,FFMPEG_PATH=/var/task/bin/ffmpeg}" `
+        --tags Project=maliburoad `
+        --region $Region | Out-Null
+} else {
+    Write-Host "Updating Lambda $FanExtractLambdaName..."
+    aws lambda update-function-code --function-name $FanExtractLambdaName --zip-file "fileb://$FanExtractZip" --region $Region | Out-Null
+    Start-Sleep -Seconds 5
+    aws lambda update-function-configuration `
+        --function-name $FanExtractLambdaName `
+        --timeout 300 `
+        --memory-size 2048 `
+        --environment "Variables={FAN_EXTRACT_MODE=ffmpeg,CREATIVE_SOURCE_BUCKET=$SourceBucket,FAN_DERIVED_BUCKET=$FanDerivedBucket,FAN_DATA_DIR=data,FFMPEG_PATH=/var/task/bin/ffmpeg}" `
+        --region $Region | Out-Null
+}
+$FanExtractArn = (aws lambda get-function --function-name $FanExtractLambdaName --region $Region --query Configuration.FunctionArn --output text).Trim()
+aws lambda add-permission `
+    --function-name $FanExtractLambdaName `
+    --statement-id "api-invoke-fan-extract" `
+    --action lambda:InvokeFunction `
+    --principal lambda.amazonaws.com `
+    --source-arn $LambdaArn `
+    --region $Region 2>$null | Out-Null
 
 # --- API Gateway HTTP API ---
 $ApiId = aws apigatewayv2 get-apis --region $Region --query "Items[?Name=='$ApiName'].ApiId" --output text

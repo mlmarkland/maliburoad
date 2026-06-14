@@ -284,7 +284,22 @@ def _maybe_process(item: dict) -> dict:
     if item["status"] == FanJobStatus.QUEUED_EXTERNAL.value:
         return item
 
+    from app.fan.mezzanine_extract import needs_mezzanine_extract, process_mezzanine_extract_job
     from app.gen.router import dispatch_external_job, needs_external_gen
+
+    if needs_mezzanine_extract(item):
+        item["status"] = FanJobStatus.RUNNING.value
+        _save(item)
+        try:
+            item = process_mezzanine_extract_job(item)
+            output_key = item["outputs"][0]
+            item["preview_url"] = presigned_preview_url(output_key)
+            item["status"] = FanJobStatus.COMPLETE.value
+        except Exception as exc:
+            item["status"] = FanJobStatus.FAILED.value
+            item["message"] = str(exc)
+        _save(item)
+        return item
 
     output_mode = item.get("output_mode", "static")
     if needs_external_gen(output_mode):
