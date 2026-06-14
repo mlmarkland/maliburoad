@@ -179,8 +179,7 @@
         "mezzanine_s3_prefix.$": "$.mezzanine_s3_prefix",
         "scenes_s3_key.$": "$.scenes_s3_key",
         "catalog_s3_key.$": "$.catalog_s3_key",
-        "master_playlist_key.$": "$.mediaconvert.master_playlist_key",
-        "mediaconvert_job_id.$": "$.mediaconvert.mediaconvert_job_id"
+        "master_playlist_key.$": "States.Format('{}{}', $.mezzanine_s3_prefix, 'master.m3u8')"
       },
       "End": true
     }
