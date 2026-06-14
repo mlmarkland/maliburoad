@@ -90,7 +90,8 @@ $CbPolicy = @"
   "Version": "2012-10-17",
   "Statement": [
     {"Effect": "Allow", "Action": ["logs:CreateLogGroup","logs:CreateLogStream","logs:PutLogEvents"], "Resource": "*"},
-    {"Effect": "Allow", "Action": ["ecr:GetAuthorizationToken","ecr:BatchCheckLayerAvailability","ecr:PutImage","ecr:InitiateLayerUpload","ecr:UploadLayerPart","ecr:CompleteLayerUpload"], "Resource": "*"}
+    {"Effect": "Allow", "Action": ["ecr:GetAuthorizationToken","ecr:BatchCheckLayerAvailability","ecr:PutImage","ecr:InitiateLayerUpload","ecr:UploadLayerPart","ecr:CompleteLayerUpload"], "Resource": "*"},
+    {"Effect": "Allow", "Action": ["s3:GetObject","s3:GetObjectVersion"], "Resource": ["arn:aws:s3:::$SourceBucket/_build/*"]}
   ]
 }
 "@
@@ -100,21 +101,55 @@ $CbExists = aws codebuild batch-get-projects --names $CodeBuildProject --region 
 if (-not $CbExists -or $CbExists -eq "None") {
     Write-Host "Creating CodeBuild project $CodeBuildProject"
     $Buildspec = (Get-Content (Join-Path $RepoRoot "infra\mezzanine-pipeline\buildspec-images.yml") -Raw) -replace "`r`n", "`n"
-    $BuildspecPath = Join-Path $env:TEMP "maliburoad-buildspec-images.yml"
-    Set-Content -Path $BuildspecPath -Value $Buildspec -NoNewline
-    aws codebuild create-project `
-        --name $CodeBuildProject `
-        --source type=GITHUB,location=https://github.com/mlmarkland/maliburoad.git,buildspec=$Buildspec `
-        --artifacts type=NO_ARTIFACTS `
-        --environment type=LINUX_CONTAINER,image=aws/codebuild/amazonlinux2-x86_64-standard:5.0,computeType=BUILD_GENERAL1_MEDIUM,privilegedMode=true,environmentVariables="[{name=AWS_ACCOUNT_ID,value=$Account,type=PLAINTEXT}]" `
-        --service-role $CbRoleArn `
-        --region $Region | Out-Null
+    $CbProjectFile = Join-Path $env:TEMP "maliburoad-codebuild-project.json"
+    @{
+        name = $CodeBuildProject
+        source = @{
+            type = "GITHUB"
+            location = "https://github.com/mlmarkland/maliburoad.git"
+            buildspec = $Buildspec
+        }
+        artifacts = @{ type = "NO_ARTIFACTS" }
+        environment = @{
+            type = "LINUX_CONTAINER"
+            image = "aws/codebuild/amazonlinux2-x86_64-standard:5.0"
+            computeType = "BUILD_GENERAL1_MEDIUM"
+            privilegedMode = $true
+            environmentVariables = @(
+                @{ name = "AWS_ACCOUNT_ID"; value = "$Account"; type = "PLAINTEXT" }
+            )
+        }
+        serviceRole = $CbRoleArn
+    } | ConvertTo-Json -Depth 6 | Set-Content -Path $CbProjectFile -Encoding utf8
+    aws codebuild create-project --cli-input-json "file://$CbProjectFile" --region $Region | Out-Null
 }
 
 if (-not $SkipImageBuild) {
-    $gitBranch = (git -C $RepoRoot rev-parse --abbrev-ref HEAD).Trim()
-    Write-Host "Starting CodeBuild image build from branch $gitBranch (may take several minutes)..."
-    $buildId = (aws codebuild start-build --project-name $CodeBuildProject --source-version $gitBranch --region $Region --query build.id --output text).Trim()
+    $stageDir = Join-Path $env:TEMP "maliburoad-docker-stage"
+    if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path (Join-Path $stageDir "docker") | Out-Null
+    Copy-Item -Recurse (Join-Path $RepoRoot "docker\drive-ingest") (Join-Path $stageDir "docker\drive-ingest")
+    Copy-Item -Recurse (Join-Path $RepoRoot "docker\scene-detect") (Join-Path $stageDir "docker\scene-detect")
+    $zipPath = Join-Path $env:TEMP "maliburoad-docker-src.zip"
+    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+    Compress-Archive -Path (Join-Path $stageDir "*") -DestinationPath $zipPath -Force
+    $dockerSrcKey = "_build/mezzanine-docker-src.zip"
+    Write-Host "Uploading Docker source to s3://$SourceBucket/$dockerSrcKey"
+    aws s3 cp $zipPath "s3://$SourceBucket/$dockerSrcKey" --region $Region | Out-Null
+
+    $BuildspecPath = Join-Path $env:TEMP "maliburoad-buildspec-images.yml"
+    (Get-Content (Join-Path $RepoRoot "infra\mezzanine-pipeline\buildspec-images.yml") -Raw) -replace "`r`n", "`n" |
+        Set-Content -Path $BuildspecPath -NoNewline
+
+    Write-Host "Starting CodeBuild image build from S3 (may take several minutes)..."
+    $buildId = (aws codebuild start-build `
+        --project-name $CodeBuildProject `
+        --source-type-override S3 `
+        --source-location-override "$SourceBucket/$dockerSrcKey" `
+        --buildspec-override "file://$BuildspecPath" `
+        --region $Region `
+        --query build.id `
+        --output text).Trim()
     Write-Host "CodeBuild id: $buildId"
     do {
         Start-Sleep -Seconds 20
