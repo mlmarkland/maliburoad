@@ -34,7 +34,8 @@ $inputObj = @{
     mezzanine_s3_prefix = "fan/film/mezzanine/"
     scenes_s3_key      = "fan/film/scenes.json"
     catalog_s3_key     = "fan/catalog.json"
-    detect_threshold   = "15"
+    detect_threshold    = "15"
+    skip_drive_ingest   = $false
 }
 if ($DriveUrl) {
     $inputObj.drive_url = $DriveUrl
