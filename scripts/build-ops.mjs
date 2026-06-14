@@ -16,7 +16,7 @@ mkdirSync(opsDist, { recursive: true });
 for (const item of ["css", "js", "robots.txt"]) {
   cpSync(join(opsSrc, item), join(opsDist, item), { recursive: true });
 }
-for (const page of ["index.html", "hitl.html"]) {
+for (const page of ["index.html", "hitl.html", "catalog.html"]) {
   cpSync(join(opsSrc, page), join(opsDist, page));
 }
 

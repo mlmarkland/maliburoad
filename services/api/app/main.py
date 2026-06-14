@@ -138,6 +138,36 @@ class ScorecardWeights(BaseModel):
     amazon: float = Field(0.4, ge=0, le=1)
 
 
+class OpsMetadataPatch(BaseModel):
+    marketing_blurb: str | None = None
+    decode_blurb: str | None = None
+    director: str | None = None
+    suggested_title: str | None = None
+    characters: list[str] | None = None
+    cast: list[str] | None = None
+
+
+class OpsFlagsPatch(BaseModel):
+    pinned_as_preset_still: bool | None = None
+    pinned_as_preset_onesheet: bool | None = None
+    pinned_as_preset_scene: bool | None = None
+    sort_order: int | None = None
+    needs_review: bool | None = None
+
+
+class OpsAssetPatch(BaseModel):
+    title: str | None = None
+    is_spoiler: bool | None = None
+    start_tc: str | None = None
+    end_tc: str | None = None
+    ops: OpsFlagsPatch | None = None
+    metadata: OpsMetadataPatch | None = None
+
+
+class GenIntegrationIn(BaseModel):
+    api_key: str = Field(..., min_length=8)
+
+
 @app.get("/ops/scorecard")
 def ops_scorecard(
     limit: int = Query(500, ge=1, le=2000),
@@ -156,6 +186,87 @@ def ops_scorecard(
         **scorecard,
         "recent_events": events[:25],
     }
+
+
+# --- Ops catalog + gen integrations (PR-11f) ---
+
+
+@app.get("/ops/catalog")
+def ops_catalog_summary():
+    from app.ops.catalog import ops_catalog_summary as summary
+
+    return summary()
+
+
+@app.get("/ops/catalog/assets")
+def ops_catalog_assets(
+    type: str | None = Query(None, alias="type", pattern="^(still|onesheet|scene|trailer)$"),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    q: str | None = Query(None, max_length=120),
+    needs_review: bool | None = Query(None),
+):
+    from app.ops.catalog import list_ops_assets
+
+    return list_ops_assets(
+        asset_type=type,
+        limit=limit,
+        offset=offset,
+        q=q,
+        needs_review=needs_review,
+    )
+
+
+@app.get("/ops/catalog/assets/{asset_id}")
+def ops_catalog_asset(asset_id: str):
+    from app.ops.catalog import get_ops_asset
+
+    try:
+        return get_ops_asset(asset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.patch("/ops/catalog/assets/{asset_id}")
+def ops_patch_catalog_asset(asset_id: str, body: OpsAssetPatch):
+    from app.ops.catalog import patch_ops_asset
+
+    patch = body.model_dump(exclude_none=True)
+    if body.ops:
+        patch["ops"] = body.ops.model_dump(exclude_none=True)
+    if body.metadata:
+        patch["metadata"] = body.metadata.model_dump(exclude_none=True)
+    try:
+        return patch_ops_asset(asset_id, patch)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/ops/integrations")
+def ops_integrations():
+    from app.gen.adapters import list_integrations
+
+    return list_integrations()
+
+
+@app.put("/ops/integrations/{adapter_id}")
+def ops_put_integration(adapter_id: str, body: GenIntegrationIn):
+    from app.gen.adapters import save_integration_key
+
+    try:
+        return save_integration_key(adapter_id, body.api_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.delete("/ops/integrations/{adapter_id}")
+def ops_delete_integration(adapter_id: str):
+    from app.gen.adapters import delete_integration_key
+
+    try:
+        return delete_integration_key(adapter_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 # --- Creative plane (GenAI transform stubs) ---

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Malibu Road — Fan Catalog</title>
+  <link rel="stylesheet" href="/css/ops.css">
+</head>
+<body>
+  <header class="ops-header">
+    <h1>Malibu <span>Road</span> Catalog</h1>
+    <nav class="ops-nav">
+      <a href="/index.html">Scorecard</a>
+      <a href="/hitl.html">Approve &amp; Push</a>
+      <a href="/catalog.html" class="active">Fan Catalog</a>
+    </nav>
+  </header>
+
+  <main class="ops-main catalog-layout">
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <div id="success-banner" class="success-banner" role="status"></div>
+
+    <section class="card catalog-summary" id="catalog-summary">
+      <h2>Catalog manifest</h2>
+      <p class="placeholder">Loading…</p>
+    </section>
+
+    <div class="catalog-mode" role="tablist" aria-label="Catalog mode">
+      <button type="button" class="mode-tab active" id="tab-assets" data-mode="assets">Assets</button>
+      <button type="button" class="mode-tab" id="tab-integrations" data-mode="integrations">Integrations</button>
+    </div>
+
+    <section class="catalog-panel" id="assets-panel">
+      <div class="source-tabs" role="tablist" aria-label="Asset type">
+        <button type="button" class="source-tab active" data-type="still">Stills</button>
+        <button type="button" class="source-tab" data-type="onesheet">One-sheets</button>
+        <button type="button" class="source-tab" data-type="scene">Scenes</button>
+      </div>
+
+      <div class="filter-row">
+        <label>
+          Search
+          <input type="search" id="asset-search" placeholder="id or title…">
+        </label>
+        <label id="review-filter-wrap" hidden>
+          Needs review
+          <select id="review-filter">
+            <option value="">All</option>
+            <option value="true">Needs review</option>
+            <option value="false">Reviewed</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-secondary" id="refresh-assets">Refresh</button>
+      </div>
+
+      <div class="ops-grid catalog-grid">
+        <article class="card">
+          <h2>Assets</h2>
+          <ul id="asset-list" class="bundle-list"></ul>
+          <div class="pager-row">
+            <button type="button" class="btn btn-ghost" id="page-prev" disabled>←</button>
+            <span id="page-label">—</span>
+            <button type="button" class="btn btn-ghost" id="page-next" disabled>→</button>
+          </div>
+        </article>
+
+        <article class="card catalog-detail" id="asset-detail">
+          <h2>Asset editor</h2>
+          <p class="placeholder" id="no-asset">Select an asset to edit pins, spoiler, and metadata.</p>
+          <form id="asset-form" hidden>
+            <div class="metric-row"><span>ID</span><code id="detail-asset-id"></code></div>
+            <div class="thumb-preview" id="thumb-preview"></div>
+
+            <label class="field-label">
+              Title
+              <input type="text" id="field-title" name="title">
+            </label>
+
+            <label class="field-label checkbox-inline">
+              <input type="checkbox" id="field-spoiler" name="is_spoiler">
+              Mark as spoiler
+            </label>
+
+            <div id="scene-fields" hidden>
+              <label class="field-label">
+                Start TC
+                <input type="text" id="field-start-tc" placeholder="00:00:06">
+              </label>
+              <label class="field-label">
+                End TC
+                <input type="text" id="field-end-tc" placeholder="00:00:11">
+              </label>
+            </div>
+
+            <h3 class="subhead">Ops pins</h3>
+            <div class="pin-grid" id="pin-grid"></div>
+
+            <label class="field-label">
+              Sort order
+              <input type="number" id="field-sort-order" min="0" step="1">
+            </label>
+
+            <label class="field-label checkbox-inline">
+              <input type="checkbox" id="field-needs-review" name="needs_review">
+              Needs review
+            </label>
+
+            <h3 class="subhead">Metadata</h3>
+            <label class="field-label">
+              Marketing blurb
+              <textarea id="field-marketing" rows="2"></textarea>
+            </label>
+            <label class="field-label">
+              Decode blurb
+              <textarea id="field-decode" rows="2"></textarea>
+            </label>
+            <label class="field-label">
+              Characters (comma-separated)
+              <input type="text" id="field-characters">
+            </label>
+            <label class="field-label">
+              Cast (comma-separated)
+              <input type="text" id="field-cast">
+            </label>
+            <label class="field-label">
+              Director
+              <input type="text" id="field-director">
+            </label>
+
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary" id="save-asset">Save &amp; publish</button>
+            </div>
+            <p class="placeholder" id="detail-updated"></p>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section class="catalog-panel" id="integrations-panel" hidden>
+      <article class="card">
+        <h2>Generative adapters (BYOK)</h2>
+        <p class="placeholder">Store API keys in Secrets Manager via this UI or <code>scripts/sync-gen-secrets.ps1</code>. Keys are never shown after save.</p>
+        <p class="placeholder">Mode: <strong id="gen-mode">—</strong> · Fallback: <span id="gen-fallback">—</span></p>
+        <div id="integration-list" class="integration-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="ops-footer">
+    ops.montgomerymarkland.com · staff only · catalog writes publish to S3 <code>fan/catalog.json</code>
+  </footer>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/catalog.js"></script>
+</body>
+</html>

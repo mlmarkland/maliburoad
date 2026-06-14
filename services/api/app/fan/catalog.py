@@ -5,6 +5,8 @@ from typing import Any
 
 from app.config import settings
 
+_OVERLAY_PATH = Path("/tmp/fan-catalog.json")
+
 
 def _data_dir() -> Path:
     base = Path(settings.fan_data_dir)
@@ -41,7 +43,14 @@ def get_template(template_id: str) -> dict[str, Any] | None:
     return None
 
 
+def invalidate_fan_catalog_cache() -> None:
+    _load_json.cache_clear()
+
+
 def load_fan_catalog() -> dict[str, Any]:
+    if _OVERLAY_PATH.exists():
+        with _OVERLAY_PATH.open(encoding="utf-8") as handle:
+            return json.load(handle)
     return _load_json("fan-catalog.json")
 
 

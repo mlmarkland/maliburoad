@@ -1,0 +1,393 @@
+(function () {
+  const cfg = window.MALIBUROAD_OPS_CONFIG || {};
+  const API = cfg.apiBase || "";
+  const PAGE_SIZE = 40;
+
+  const $ = (id) => document.getElementById(id);
+
+  let assetType = "still";
+  let assets = [];
+  let total = 0;
+  let offset = 0;
+  let selectedId = null;
+  let selectedDetail = null;
+  let searchTimer = null;
+
+  function showError(msg) {
+    const el = $("error-banner");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    setTimeout(() => { el.style.display = "none"; }, 7000);
+  }
+
+  function showSuccess(msg) {
+    const el = $("success-banner");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    setTimeout(() => { el.style.display = "none"; }, 4000);
+  }
+
+  async function api(path, options = {}) {
+    const res = await fetch(`${API}${path}`, {
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      ...options,
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `Request failed (${res.status})`);
+    }
+    return res.json();
+  }
+
+  function splitCsv(value) {
+    return (value || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function joinCsv(list) {
+    return (list || []).join(", ");
+  }
+
+  async function loadSummary() {
+    const data = await api("/ops/catalog");
+    const el = $("catalog-summary");
+    if (!el) return;
+    el.innerHTML = `
+      <h2>Catalog manifest</h2>
+      <div class="metric-row"><span>Version</span><strong>${data.version || "—"}</strong></div>
+      <div class="metric-row"><span>Updated</span><span>${data.updatedAt || "—"}</span></div>
+      <div class="metric-row"><span>Stills</span><strong>${data.counts?.stills ?? 0}</strong></div>
+      <div class="metric-row"><span>One-sheets</span><strong>${data.counts?.onesheets ?? 0}</strong></div>
+      <div class="metric-row"><span>Scenes</span><strong>${data.counts?.scenes ?? 0}</strong></div>
+      <div class="metric-row"><span>Scenes need review</span><strong>${data.scenes_needs_review ?? 0}</strong></div>
+      <div class="metric-row"><span>Film duration</span><span>${data.film?.duration_sec ? Math.round(data.film.duration_sec / 60) + " min" : "—"}</span></div>
+    `;
+  }
+
+  function reviewFilter() {
+    const val = $("review-filter")?.value;
+    if (val === "true") return true;
+    if (val === "false") return false;
+    return null;
+  }
+
+  async function loadAssets() {
+    const q = $("asset-search")?.value?.trim() || "";
+    const params = new URLSearchParams({
+      type: assetType,
+      limit: String(PAGE_SIZE),
+      offset: String(offset),
+    });
+    if (q) params.set("q", q);
+    const needsReview = reviewFilter();
+    if (needsReview !== null) params.set("needs_review", String(needsReview));
+
+    const data = await api(`/ops/catalog/assets?${params}`);
+    assets = data.assets || [];
+    total = data.total || 0;
+    renderAssetList();
+    updatePager();
+  }
+
+  function renderAssetList() {
+    const list = $("asset-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!assets.length) {
+      list.innerHTML = '<li class="placeholder">No assets match this filter.</li>';
+      return;
+    }
+    for (const asset of assets) {
+      const li = document.createElement("li");
+      li.className = `bundle-item${asset.id === selectedId ? " selected" : ""}`;
+      const pins = [];
+      const ops = asset.ops || {};
+      if (ops.pinned_as_preset_still) pins.push("still");
+      if (ops.pinned_as_preset_onesheet) pins.push("onesheet");
+      if (ops.pinned_as_preset_scene) pins.push("scene");
+      const pinLabel = pins.length ? ` · pin:${pins.join("+")}` : "";
+      const dur = asset.duration_sec ? ` · ${Math.round(asset.duration_sec)}s` : "";
+      const spoiler = asset.is_spoiler ? '<span class="status-pill rejected">spoiler</span> ' : "";
+      const review = ops.needs_review ? '<span class="status-pill pending">review</span> ' : "";
+      li.innerHTML = `
+        <button type="button" data-id="${asset.id}">
+          ${spoiler}${review}<code>${asset.id}</code>
+          <span class="bundle-meta">${asset.title || "Untitled"}${dur}${pinLabel}</span>
+        </button>`;
+      li.querySelector("button").addEventListener("click", () => selectAsset(asset.id));
+      list.appendChild(li);
+    }
+  }
+
+  function updatePager() {
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const page = Math.floor(offset / PAGE_SIZE) + 1;
+    const label = $("page-label");
+    if (label) label.textContent = `${page} / ${pages} (${total} total)`;
+    const prev = $("page-prev");
+    const next = $("page-next");
+    if (prev) prev.disabled = offset <= 0;
+    if (next) next.disabled = offset + PAGE_SIZE >= total;
+  }
+
+  function renderPinGrid(asset) {
+    const grid = $("pin-grid");
+    if (!grid) return;
+    const ops = asset.ops || {};
+    const type = asset.source_type || assetType;
+    const pins = [
+      { key: "pinned_as_preset_still", label: "Pin as default still", show: type === "still" },
+      { key: "pinned_as_preset_onesheet", label: "Pin as default one-sheet", show: type === "onesheet" },
+      { key: "pinned_as_preset_scene", label: "Pin as Quick Create scene", show: type === "scene" },
+    ];
+    grid.innerHTML = "";
+    for (const pin of pins) {
+      if (!pin.show) continue;
+      const label = document.createElement("label");
+      label.className = "channel-chip";
+      label.innerHTML = `<input type="checkbox" data-pin="${pin.key}" ${ops[pin.key] ? "checked" : ""}> ${pin.label}`;
+      grid.appendChild(label);
+    }
+  }
+
+  async function loadThumb(assetId) {
+    const wrap = $("thumb-preview");
+    if (!wrap) return;
+    wrap.innerHTML = '<span class="placeholder">Loading thumb…</span>';
+    try {
+      const data = await api(`/fan/assets/${assetId}/thumb`);
+      wrap.innerHTML = `<img src="${data.url}" alt="" class="catalog-thumb">`;
+    } catch {
+      wrap.innerHTML = '<span class="placeholder">No thumb available</span>';
+    }
+  }
+
+  async function selectAsset(assetId) {
+    selectedId = assetId;
+    renderAssetList();
+    const data = await api(`/ops/catalog/assets/${assetId}`);
+    selectedDetail = data.asset;
+    const form = $("asset-form");
+    const empty = $("no-asset");
+    if (empty) empty.hidden = true;
+    if (form) form.hidden = false;
+
+    $("detail-asset-id").textContent = selectedDetail.id;
+    $("field-title").value = selectedDetail.title || "";
+    $("field-spoiler").checked = !!selectedDetail.is_spoiler;
+
+    const sceneFields = $("scene-fields");
+    const isScene = selectedDetail.source_type === "scene" || data.collection === "scenes";
+    if (sceneFields) sceneFields.hidden = !isScene;
+    if (isScene) {
+      $("field-start-tc").value = selectedDetail.start_tc || "";
+      $("field-end-tc").value = selectedDetail.end_tc || "";
+    }
+
+    const ops = selectedDetail.ops || {};
+    $("field-sort-order").value = ops.sort_order ?? "";
+    $("field-needs-review").checked = !!ops.needs_review;
+    renderPinGrid(selectedDetail);
+
+    const meta = selectedDetail.metadata || {};
+    $("field-marketing").value = meta.marketing_blurb || "";
+    $("field-decode").value = meta.decode_blurb || "";
+    $("field-characters").value = joinCsv(meta.characters);
+    $("field-cast").value = joinCsv(meta.cast);
+    $("field-director").value = meta.director || "";
+
+    await loadThumb(assetId);
+  }
+
+  function collectPatch() {
+    const patch = {
+      title: $("field-title").value.trim(),
+      is_spoiler: $("field-spoiler").checked,
+      ops: {
+        sort_order: $("field-sort-order").value === "" ? null : Number($("field-sort-order").value),
+        needs_review: $("field-needs-review").checked,
+      },
+      metadata: {
+        marketing_blurb: $("field-marketing").value.trim() || null,
+        decode_blurb: $("field-decode").value.trim() || null,
+        characters: splitCsv($("field-characters").value),
+        cast: splitCsv($("field-cast").value),
+        director: $("field-director").value.trim() || null,
+      },
+    };
+
+    document.querySelectorAll("[data-pin]").forEach((input) => {
+      patch.ops[input.dataset.pin] = input.checked;
+    });
+
+    if ($("scene-fields") && !$("scene-fields").hidden) {
+      patch.start_tc = $("field-start-tc").value.trim();
+      patch.end_tc = $("field-end-tc").value.trim();
+    }
+    return patch;
+  }
+
+  async function saveAsset(event) {
+    event.preventDefault();
+    if (!selectedId) return;
+    try {
+      const result = await api(`/ops/catalog/assets/${selectedId}`, {
+        method: "PATCH",
+        body: JSON.stringify(collectPatch()),
+      });
+      showSuccess(`Published catalog update for ${selectedId}`);
+      $("detail-updated").textContent = `Last publish: ${result.updatedAt || "now"}`;
+      await loadSummary();
+      await loadAssets();
+      await selectAsset(selectedId);
+    } catch (error) {
+      showError(error.message);
+    }
+  }
+
+  function setAssetType(type) {
+    assetType = type;
+    offset = 0;
+    selectedId = null;
+    selectedDetail = null;
+    $("asset-form").hidden = true;
+    $("no-asset").hidden = false;
+
+    document.querySelectorAll(".source-tab").forEach((tab) => {
+      const active = tab.dataset.type === type;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+
+    const reviewWrap = $("review-filter-wrap");
+    if (reviewWrap) reviewWrap.hidden = type !== "scene";
+
+    loadAssets().catch((e) => showError(e.message));
+  }
+
+  function setMode(mode) {
+    const isAssets = mode === "assets";
+    $("tab-assets").classList.toggle("active", isAssets);
+    $("tab-integrations").classList.toggle("active", !isAssets);
+    $("assets-panel").hidden = !isAssets;
+    $("integrations-panel").hidden = isAssets;
+    if (!isAssets) loadIntegrations().catch((e) => showError(e.message));
+  }
+
+  function integrationRow(adapter) {
+    const configured = adapter.configured
+      ? '<span class="status-pill placed">configured</span>'
+      : '<span class="status-pill pending">missing key</span>';
+    const audio = adapter.audio_retain === "partial" ? "partial" : adapter.audio_retain ? "yes" : "no";
+    return `
+      <div class="integration-card" data-adapter="${adapter.id}">
+        <div class="integration-head">
+          <strong>${adapter.label}</strong> ${configured}
+          <span class="bundle-meta">${adapter.provider} · audio retain: ${audio} · webhook <code>${adapter.webhook_path}</code></span>
+        </div>
+        <label class="field-label">
+          API key
+          <input type="password" class="integration-key" placeholder="Paste key (min 8 chars)" autocomplete="off">
+        </label>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary save-key">Save key</button>
+          <button type="button" class="btn btn-danger clear-key">Clear key</button>
+        </div>
+      </div>`;
+  }
+
+  async function loadIntegrations() {
+    const data = await api("/ops/integrations");
+    $("gen-mode").textContent = data.gen_mode || "stub";
+    $("gen-fallback").textContent = (data.fallback_chain || []).join(" → ") || "—";
+    const list = $("integration-list");
+    list.innerHTML = data.adapters.map(integrationRow).join("");
+
+    list.querySelectorAll(".save-key").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const card = btn.closest(".integration-card");
+        const adapterId = card.dataset.adapter;
+        const keyInput = card.querySelector(".integration-key");
+        try {
+          await api(`/ops/integrations/${adapterId}`, {
+            method: "PUT",
+            body: JSON.stringify({ api_key: keyInput.value }),
+          });
+          keyInput.value = "";
+          showSuccess(`Saved ${adapterId} key`);
+          await loadIntegrations();
+        } catch (error) {
+          showError(error.message);
+        }
+      });
+    });
+
+    list.querySelectorAll(".clear-key").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const card = btn.closest(".integration-card");
+        const adapterId = card.dataset.adapter;
+        try {
+          await api(`/ops/integrations/${adapterId}`, { method: "DELETE" });
+          showSuccess(`Cleared ${adapterId} key`);
+          await loadIntegrations();
+        } catch (error) {
+          showError(error.message);
+        }
+      });
+    });
+  }
+
+  function bindEvents() {
+    $("tab-assets")?.addEventListener("click", () => setMode("assets"));
+    $("tab-integrations")?.addEventListener("click", () => setMode("integrations"));
+
+    document.querySelectorAll(".source-tab").forEach((tab) => {
+      tab.addEventListener("click", () => setAssetType(tab.dataset.type));
+    });
+
+    $("refresh-assets")?.addEventListener("click", () => {
+      loadAssets().catch((e) => showError(e.message));
+    });
+
+    $("asset-search")?.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        offset = 0;
+        loadAssets().catch((e) => showError(e.message));
+      }, 300);
+    });
+
+    $("review-filter")?.addEventListener("change", () => {
+      offset = 0;
+      loadAssets().catch((e) => showError(e.message));
+    });
+
+    $("page-prev")?.addEventListener("click", () => {
+      offset = Math.max(0, offset - PAGE_SIZE);
+      loadAssets().catch((e) => showError(e.message));
+    });
+
+    $("page-next")?.addEventListener("click", () => {
+      if (offset + PAGE_SIZE < total) {
+        offset += PAGE_SIZE;
+        loadAssets().catch((e) => showError(e.message));
+      }
+    });
+
+    $("asset-form")?.addEventListener("submit", saveAsset);
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    bindEvents();
+    try {
+      await loadSummary();
+      setAssetType("still");
+    } catch (error) {
+      showError(error.message || "Could not load catalog ops");
+    }
+  });
+})();

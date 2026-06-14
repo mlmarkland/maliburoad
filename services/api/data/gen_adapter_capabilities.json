@@ -1,0 +1,42 @@
+{
+  "gen_mode": "stub",
+  "fallback_chain": ["grok_imagine", "runway", "luma"],
+  "adapters": {
+    "grok_imagine": {
+      "label": "Grok Imagine",
+      "provider": "xAI",
+      "audio_retain": false,
+      "max_duration_sec": 8
+    },
+    "runway": {
+      "label": "Runway Gen-4",
+      "provider": "Runway",
+      "audio_retain": "partial",
+      "max_duration_sec": 10
+    },
+    "luma": {
+      "label": "Luma Dream Machine",
+      "provider": "Luma",
+      "audio_retain": "partial",
+      "max_duration_sec": 10
+    },
+    "kling": {
+      "label": "Kling",
+      "provider": "Kling",
+      "audio_retain": "partial",
+      "max_duration_sec": 30
+    },
+    "pika": {
+      "label": "Pika",
+      "provider": "Pika",
+      "audio_retain": "partial",
+      "max_duration_sec": 15
+    },
+    "midjourney": {
+      "label": "Midjourney",
+      "provider": "Midjourney",
+      "audio_retain": false,
+      "max_duration_sec": 0
+    }
+  }
+}
