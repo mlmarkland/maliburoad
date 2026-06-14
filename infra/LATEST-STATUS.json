@@ -1,6 +1,6 @@
 {
   "project": "maliburoad",
-  "version": "1.0.0-pr11a-ingest",
+  "version": "1.0.0-pr11b-scene-detect",
   "updatedAt": "2026-06-14",
   "phase": "phase1",
   "canonicalDomain": "montgomerymarkland.com",
@@ -34,11 +34,11 @@
       "pr4-live-adapters",
       "pr9-seo-optimization",
       "pr10-fan-studio",
-      "pr11a-mezzanine-ingest"
+      "pr11a-mezzanine-ingest",
+      "pr11b-scene-detect-aggressive"
     ],
-    "next": "pr11b-scene-detect-aggressive",
+    "next": "pr11c-catalog-api",
     "planned": [
-      "pr11b-scene-detect-aggressive",
       "pr11c-catalog-api",
       "pr11d-studio-dual-workflow",
       "pr11e-timeline-slice-ui",
@@ -76,5 +76,13 @@
     "s3Prefix": "fan/",
     "catalogKey": "fan/catalog.json"
   },
-  "nextStep": "pr11b-scene-detect-aggressive"
+  "pr11bSceneDetect": {
+    "mode": "aggressive",
+    "threshold": 15.0,
+    "scenes": 30,
+    "scenesKey": "fan/film/scenes.json",
+    "thumbPrefix": "fan/thumbs/scene-",
+    "needsOpsReview": true
+  },
+  "nextStep": "pr11c-catalog-api"
 }

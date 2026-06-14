@@ -123,6 +123,46 @@ def make_thumb(src: Path, thumb_dir: Path, asset_id: str) -> Path:
     return out
 
 
+def load_detected_scenes(root: Path) -> list[dict] | None:
+    scenes_path = root / "film" / "scenes.json"
+    if not scenes_path.exists():
+        return None
+    data = json.loads(scenes_path.read_text(encoding="utf-8"))
+    catalog_path = root / "_build" / "catalog-scenes.json"
+    if catalog_path.exists():
+        return json.loads(catalog_path.read_text(encoding="utf-8"))
+    return [
+        {
+            "id": scene["id"],
+            "title": scene.get("title", scene["id"]),
+            "source_type": "scene",
+            "slice_mode": scene.get("slice_mode", "mezzanine"),
+            "start_tc": scene["start_tc"],
+            "end_tc": scene["end_tc"],
+            "duration_sec": scene.get("duration_sec"),
+            "spoiler_tier": scene.get("spoiler_tier", 0),
+            "is_spoiler": scene.get("is_spoiler", False),
+            "thumb_key": scene.get("thumb_key"),
+            "mezzanine_playlist": scene.get("mezzanine_playlist", MEZZANINE_PLAYLIST),
+            "metadata": {
+                "suggested_title": scene.get("title", scene["id"]),
+                "marketing_blurb": None,
+                "decode_blurb": None,
+                "characters": [],
+                "cast": [],
+                "director": DIRECTOR,
+                "start_tc": scene["start_tc"],
+                "end_tc": scene["end_tc"],
+                "duration_sec": scene.get("duration_sec"),
+                "tags": ["scene", "auto-detect"],
+                "enrichment_pass": 2,
+            },
+            "ops": {"pinned_as_preset_scene": False, "sort_order": None, "needs_review": True},
+        }
+        for scene in data.get("scenes", [])
+    ]
+
+
 def stub_scenes(duration_sec: float) -> list[dict]:
     if duration_sec <= 0:
         return []
@@ -371,7 +411,19 @@ def main() -> int:
             rel = f"fan/film/mezzanine/{f.name}"
             uploads.append((f, rel, mime_for(f.suffix.lower())))
 
-    scenes = stub_scenes(duration_sec)
+    detected = load_detected_scenes(root)
+    scenes = detected if detected is not None else stub_scenes(duration_sec)
+
+    scenes_path = root / "film" / "scenes.json"
+    if scenes_path.exists():
+        uploads.append((scenes_path, "fan/film/scenes.json", "application/json"))
+    scene_manifest = root / "_build" / "scene-upload-manifest.json"
+    if scene_manifest.exists():
+        for entry in json.loads(scene_manifest.read_text(encoding="utf-8")):
+            key = entry["key"]
+            if key == "fan/film/scenes.json":
+                continue
+            uploads.append((Path(entry["file"]), key, entry.get("content_type", "image/webp")))
 
     catalog = {
         "version": "1",

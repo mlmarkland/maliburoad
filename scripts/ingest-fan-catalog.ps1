@@ -1,9 +1,10 @@
-# Batch ingest fan catalog assets to creatives-source (PR-11a).
+# Batch ingest fan catalog assets to creatives-source (PR-11a/11b).
 param(
     [string]$SourceDir = "fan-ingest",
     [string]$ApiUrl = "https://api.montgomerymarkland.com",
     [switch]$RebuildCatalog,
     [switch]$BuildMezzanine,
+    [switch]$DetectScenes,
     [switch]$SkipUpload,
     [switch]$ForceMezzanine
 )
@@ -59,6 +60,20 @@ if ($BuildMezzanine -or (-not $hasMezzanine)) {
     }
     & (Join-Path $PSScriptRoot "build-mezzanine.ps1") @buildArgs
     $hasMezzanine = Test-Path (Join-Path $mezzanineDir "master.m3u8")
+}
+
+if ($DetectScenes -and -not (Test-Path (Join-Path $SourcePath "film\scenes.json"))) {
+    Write-Host "Running aggressive scene detect (PR-11b)..."
+    python (Join-Path $PSScriptRoot "detect_fan_scenes.py") --source-dir $SourcePath
+    $scenesDoc = Get-Content (Join-Path $SourcePath "film\scenes.json") -Raw | ConvertFrom-Json
+    $apiScenes = @{ scenes = $scenesDoc.scenes } | ConvertTo-Json -Depth 10
+    foreach ($target in @(
+        (Join-Path $RepoRoot "services\api\data\fan-scenes.json"),
+        (Join-Path $RepoRoot "hub\data\fan-scenes.json")
+    )) {
+        Set-Content -Path $target -Value $apiScenes -Encoding utf8
+        Write-Host "Synced fan-scenes -> $target"
+    }
 }
 
 $ffprobe = Resolve-Ffprobe

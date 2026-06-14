@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updatedAt": "2026-06-14T13:38:00Z",
+  "updatedAt": "2026-06-14T13:57:06Z",
   "assets": {
     "stills": [
       {
@@ -16,7 +16,7 @@
           "poster_style"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 42030,
           "content_hash": "8b667733a26c72c177d75f5e146e712ff09119b3b36618ca3469c99cfcd6ed6e",
@@ -59,7 +59,7 @@
           "poster_style"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 2138432,
           "content_hash": "f4f3088f5e34fbae668d43cd6f1c3536057be7cfb9e66418ae3c01be07ae97b3",
@@ -102,7 +102,7 @@
           "poster_style"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 68912,
           "content_hash": "784b52795e4314a7d27fdc7fbf5d6214203ee95f87d1351b2769711d1a10b400",
@@ -145,7 +145,7 @@
           "poster_style"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 2228866,
           "content_hash": "a6fea83c0c7d73fb783e7e56029ff4b52861e9b894120072fabdf503268ac547",
@@ -188,7 +188,7 @@
           "poster_style"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 355192,
           "content_hash": "9f46aa3e664e3fc06e15bfe6f99df0a1e925bccc48519f480c21479bff9fa396",
@@ -231,7 +231,7 @@
           "poster_style"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 13797,
           "content_hash": "909c4cee6b72deb78bb7dab73f47057191eaabbb39319b23faa05e54e00088e2",
@@ -275,7 +275,7 @@
           "meme_card"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 4545506,
           "content_hash": "6df6c4b0a00805fdc26eea0ad0866697615380a9d4d65709cd75be1b618201e5",
@@ -317,7 +317,7 @@
           "meme_card"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:19:02Z",
           "file_size": 2491081,
           "content_hash": "7a444b3ab97ec7d4fed01174b9f2f4b29e703704f06ead840b1f7f668d174c34",
@@ -359,7 +359,7 @@
           "meme_card"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 1844093,
           "content_hash": "71c431d72b9ff28883fd86ced255c74cfc34cf43a5491986fcfb8f54941bb120",
@@ -401,7 +401,7 @@
           "meme_card"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 12487630,
           "content_hash": "8d50d879f32df336705e80d4d93624e1c5a9accef5d20b03e0e4b14804aba72c",
@@ -443,7 +443,7 @@
           "meme_card"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 5675004,
           "content_hash": "7c45be2828177b1a28777c6510141892aa2ebbf0a32973e0eff5accf941e1929",
@@ -486,7 +486,7 @@
           "meme_card"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:17:10Z",
           "file_size": 3485930,
           "content_hash": "102019cb043d0fcb1cf2d22fd2fd71e905ae9abb0d584022b522704901c85c66",
@@ -529,7 +529,7 @@
           "trailer_recut"
         ],
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
           "created_at": "2026-06-14T13:18:00Z",
           "file_size": 173015420,
           "content_hash": "c0e298eafeec1cef3506071c91723171ce635d54146942612cd870d6a974b2cc",
@@ -565,183 +565,1173 @@
     ],
     "scenes": [
       {
-        "id": "trailer-scene-01",
-        "title": "Trailer Beat 1",
+        "id": "scene-001",
+        "title": "Scene 001",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:00:00",
-        "end_tc": "00:00:20",
-        "duration_sec": 20,
+        "end_tc": "00:00:06",
+        "duration_sec": 6.506,
         "spoiler_tier": 0,
         "is_spoiler": false,
-        "thumb_key": "fan/thumbs/scene-trailer-scene-01.webp",
+        "thumb_key": "fan/thumbs/scene-001.webp",
         "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
         "metadata": {
-          "suggested_title": "Trailer Beat 1",
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 001",
           "marketing_blurb": null,
           "decode_blurb": null,
           "characters": [],
           "cast": [],
           "director": "Montgomery Markland",
+          "start_tc": "00:00:00",
+          "end_tc": "00:00:06",
+          "duration_sec": 6.506,
           "tags": [
-            "trailer",
-            "scene"
+            "scene",
+            "auto-detect",
+            "aggressive"
           ],
-          "enrichment_pass": 2
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
         },
         "ops": {
           "pinned_as_preset_scene": true,
-          "sort_order": 1
+          "sort_order": 1,
+          "needs_review": true
         }
       },
       {
-        "id": "trailer-scene-02",
-        "title": "Trailer Beat 2",
+        "id": "scene-002",
+        "title": "Scene 002",
         "source_type": "scene",
         "slice_mode": "mezzanine",
-        "start_tc": "00:00:20",
-        "end_tc": "00:00:40",
-        "duration_sec": 20,
+        "start_tc": "00:00:06",
+        "end_tc": "00:00:10",
+        "duration_sec": 4.004,
         "spoiler_tier": 0,
         "is_spoiler": false,
-        "thumb_key": "fan/thumbs/scene-trailer-scene-02.webp",
+        "thumb_key": "fan/thumbs/scene-002.webp",
         "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
         "metadata": {
-          "suggested_title": "Trailer Beat 2",
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 002",
           "marketing_blurb": null,
           "decode_blurb": null,
           "characters": [],
           "cast": [],
           "director": "Montgomery Markland",
+          "start_tc": "00:00:06",
+          "end_tc": "00:00:10",
+          "duration_sec": 4.004,
           "tags": [
-            "trailer",
-            "scene"
+            "scene",
+            "auto-detect",
+            "aggressive"
           ],
-          "enrichment_pass": 2
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 2
+          "sort_order": 2,
+          "needs_review": true
         }
       },
       {
-        "id": "trailer-scene-03",
-        "title": "Trailer Beat 3",
+        "id": "scene-003",
+        "title": "Scene 003",
         "source_type": "scene",
         "slice_mode": "mezzanine",
-        "start_tc": "00:00:40",
-        "end_tc": "00:01:00",
-        "duration_sec": 20,
+        "start_tc": "00:00:10",
+        "end_tc": "00:00:14",
+        "duration_sec": 4.087,
         "spoiler_tier": 0,
         "is_spoiler": false,
-        "thumb_key": "fan/thumbs/scene-trailer-scene-03.webp",
+        "thumb_key": "fan/thumbs/scene-003.webp",
         "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
         "metadata": {
-          "suggested_title": "Trailer Beat 3",
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 003",
           "marketing_blurb": null,
           "decode_blurb": null,
           "characters": [],
           "cast": [],
           "director": "Montgomery Markland",
+          "start_tc": "00:00:10",
+          "end_tc": "00:00:14",
+          "duration_sec": 4.087,
           "tags": [
-            "trailer",
-            "scene"
+            "scene",
+            "auto-detect",
+            "aggressive"
           ],
-          "enrichment_pass": 2
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 3
+          "sort_order": 3,
+          "needs_review": true
         }
       },
       {
-        "id": "trailer-scene-04",
-        "title": "Trailer Beat 4",
+        "id": "scene-004",
+        "title": "Scene 004",
         "source_type": "scene",
         "slice_mode": "mezzanine",
-        "start_tc": "00:01:00",
-        "end_tc": "00:01:20",
-        "duration_sec": 20,
+        "start_tc": "00:00:14",
+        "end_tc": "00:00:18",
+        "duration_sec": 3.504,
         "spoiler_tier": 0,
         "is_spoiler": false,
-        "thumb_key": "fan/thumbs/scene-trailer-scene-04.webp",
+        "thumb_key": "fan/thumbs/scene-004.webp",
         "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
         "metadata": {
-          "suggested_title": "Trailer Beat 4",
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 004",
           "marketing_blurb": null,
           "decode_blurb": null,
           "characters": [],
           "cast": [],
           "director": "Montgomery Markland",
+          "start_tc": "00:00:14",
+          "end_tc": "00:00:18",
+          "duration_sec": 3.504,
           "tags": [
-            "trailer",
-            "scene"
+            "scene",
+            "auto-detect",
+            "aggressive"
           ],
-          "enrichment_pass": 2
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 4
+          "sort_order": 4,
+          "needs_review": true
         }
       },
       {
-        "id": "trailer-scene-05",
-        "title": "Trailer Beat 5",
+        "id": "scene-005",
+        "title": "Scene 005",
         "source_type": "scene",
         "slice_mode": "mezzanine",
-        "start_tc": "00:01:20",
+        "start_tc": "00:00:18",
+        "end_tc": "00:00:23",
+        "duration_sec": 5.672,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-005.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 005",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:18",
+          "end_tc": "00:00:23",
+          "duration_sec": 5.672,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 5,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-006",
+        "title": "Scene 006",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:23",
+        "end_tc": "00:00:28",
+        "duration_sec": 4.463,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-006.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 006",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:23",
+          "end_tc": "00:00:28",
+          "duration_sec": 4.463,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 6,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-007",
+        "title": "Scene 007",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:28",
+        "end_tc": "00:00:32",
+        "duration_sec": 4.046,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-007.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 007",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:28",
+          "end_tc": "00:00:32",
+          "duration_sec": 4.046,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 7,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-008",
+        "title": "Scene 008",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:32",
+        "end_tc": "00:00:36",
+        "duration_sec": 3.879,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-008.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 008",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:32",
+          "end_tc": "00:00:36",
+          "duration_sec": 3.879,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 8,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-009",
+        "title": "Scene 009",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:36",
+        "end_tc": "00:00:39",
+        "duration_sec": 3.67,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-009.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 009",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:36",
+          "end_tc": "00:00:39",
+          "duration_sec": 3.67,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 9,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-010",
+        "title": "Scene 010",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:39",
+        "end_tc": "00:00:43",
+        "duration_sec": 3.629,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-010.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 010",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:39",
+          "end_tc": "00:00:43",
+          "duration_sec": 3.629,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 10,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-011",
+        "title": "Scene 011",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:43",
+        "end_tc": "00:00:46",
+        "duration_sec": 3.504,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-011.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 011",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:43",
+          "end_tc": "00:00:46",
+          "duration_sec": 3.504,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 11,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-012",
+        "title": "Scene 012",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:46",
+        "end_tc": "00:00:50",
+        "duration_sec": 3.086,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-012.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 012",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:46",
+          "end_tc": "00:00:50",
+          "duration_sec": 3.086,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 12,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-013",
+        "title": "Scene 013",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:50",
+        "end_tc": "00:00:59",
+        "duration_sec": 9.092,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-013.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 013",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:50",
+          "end_tc": "00:00:59",
+          "duration_sec": 9.092,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 13,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-014",
+        "title": "Scene 014",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:59",
+        "end_tc": "00:01:07",
+        "duration_sec": 8.217,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-014.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 014",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:00:59",
+          "end_tc": "00:01:07",
+          "duration_sec": 8.217,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 14,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-015",
+        "title": "Scene 015",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:07",
+        "end_tc": "00:01:10",
+        "duration_sec": 3.086,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-015.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 015",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:07",
+          "end_tc": "00:01:10",
+          "duration_sec": 3.086,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 15,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-016",
+        "title": "Scene 016",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:10",
+        "end_tc": "00:01:13",
+        "duration_sec": 3.462,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-016.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 016",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:10",
+          "end_tc": "00:01:13",
+          "duration_sec": 3.462,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 16,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-017",
+        "title": "Scene 017",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:13",
+        "end_tc": "00:01:17",
+        "duration_sec": 3.754,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-017.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 017",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:13",
+          "end_tc": "00:01:17",
+          "duration_sec": 3.754,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 17,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-018",
+        "title": "Scene 018",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:17",
+        "end_tc": "00:01:22",
+        "duration_sec": 4.463,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-018.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 018",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:17",
+          "end_tc": "00:01:22",
+          "duration_sec": 4.463,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 18,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-019",
+        "title": "Scene 019",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:22",
+        "end_tc": "00:01:25",
+        "duration_sec": 3.754,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-019.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 019",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:22",
+          "end_tc": "00:01:25",
+          "duration_sec": 3.754,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 19,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-020",
+        "title": "Scene 020",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:25",
+        "end_tc": "00:01:29",
+        "duration_sec": 3.212,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-020.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 020",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:25",
+          "end_tc": "00:01:29",
+          "duration_sec": 3.212,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 20,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-021",
+        "title": "Scene 021",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:29",
+        "end_tc": "00:01:32",
+        "duration_sec": 3.587,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-021.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 021",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:29",
+          "end_tc": "00:01:32",
+          "duration_sec": 3.587,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 21,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-022",
+        "title": "Scene 022",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:32",
+        "end_tc": "00:01:37",
+        "duration_sec": 5.172,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-022.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 022",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:32",
+          "end_tc": "00:01:37",
+          "duration_sec": 5.172,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 22,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-023",
+        "title": "Scene 023",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:37",
         "end_tc": "00:01:40",
-        "duration_sec": 20,
+        "duration_sec": 3.086,
         "spoiler_tier": 0,
         "is_spoiler": false,
-        "thumb_key": "fan/thumbs/scene-trailer-scene-05.webp",
+        "thumb_key": "fan/thumbs/scene-023.webp",
         "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
         "metadata": {
-          "suggested_title": "Trailer Beat 5",
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 023",
           "marketing_blurb": null,
           "decode_blurb": null,
           "characters": [],
           "cast": [],
           "director": "Montgomery Markland",
+          "start_tc": "00:01:37",
+          "end_tc": "00:01:40",
+          "duration_sec": 3.086,
           "tags": [
-            "trailer",
-            "scene"
+            "scene",
+            "auto-detect",
+            "aggressive"
           ],
-          "enrichment_pass": 2
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 5
+          "sort_order": 23,
+          "needs_review": true
         }
       },
       {
-        "id": "trailer-scene-06",
-        "title": "Trailer Beat 6",
+        "id": "scene-024",
+        "title": "Scene 024",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:01:40",
-        "end_tc": "00:02:00",
-        "duration_sec": 20,
+        "end_tc": "00:01:46",
+        "duration_sec": 5.631,
         "spoiler_tier": 0,
         "is_spoiler": false,
-        "thumb_key": "fan/thumbs/scene-trailer-scene-06.webp",
+        "thumb_key": "fan/thumbs/scene-024.webp",
         "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
         "metadata": {
-          "suggested_title": "Trailer Beat 6",
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 024",
           "marketing_blurb": null,
           "decode_blurb": null,
           "characters": [],
           "cast": [],
           "director": "Montgomery Markland",
+          "start_tc": "00:01:40",
+          "end_tc": "00:01:46",
+          "duration_sec": 5.631,
           "tags": [
-            "trailer",
-            "scene"
+            "scene",
+            "auto-detect",
+            "aggressive"
           ],
-          "enrichment_pass": 2
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 6
+          "sort_order": 24,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-025",
+        "title": "Scene 025",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:46",
+        "end_tc": "00:01:49",
+        "duration_sec": 3.086,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-025.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 025",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:46",
+          "end_tc": "00:01:49",
+          "duration_sec": 3.086,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 25,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-026",
+        "title": "Scene 026",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:49",
+        "end_tc": "00:01:53",
+        "duration_sec": 4.171,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-026.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 026",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:49",
+          "end_tc": "00:01:53",
+          "duration_sec": 4.171,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 26,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-027",
+        "title": "Scene 027",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:53",
+        "end_tc": "00:01:56",
+        "duration_sec": 3.045,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-027.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 027",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:53",
+          "end_tc": "00:01:56",
+          "duration_sec": 3.045,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 27,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-028",
+        "title": "Scene 028",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:56",
+        "end_tc": "00:02:00",
+        "duration_sec": 3.17,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-028.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 028",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:01:56",
+          "end_tc": "00:02:00",
+          "duration_sec": 3.17,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 28,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-029",
+        "title": "Scene 029",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:02:00",
+        "end_tc": "00:02:08",
+        "duration_sec": 8.175,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-029.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 029",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:02:00",
+          "end_tc": "00:02:08",
+          "duration_sec": 8.175,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 29,
+          "needs_review": true
+        }
+      },
+      {
+        "id": "scene-030",
+        "title": "Scene 030",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:02:08",
+        "end_tc": "00:02:14",
+        "duration_sec": 6.757,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-030.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:52:20Z",
+          "created_at": "2026-06-14T13:52:20Z",
+          "suggested_title": "Scene 030",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": "00:02:08",
+          "end_tc": "00:02:14",
+          "duration_sec": 6.757,
+          "tags": [
+            "scene",
+            "auto-detect",
+            "aggressive"
+          ],
+          "enrichment_pass": 2,
+          "detect_mode": "aggressive",
+          "detect_threshold": 15.0
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 30,
+          "needs_review": true
         }
       }
     ],
@@ -754,8 +1744,8 @@
         "fps": 24,
         "resolution": "1080p",
         "metadata": {
-          "ingested_at": "2026-06-14T13:38:00Z",
-          "created_at": "2026-06-14T13:38:00Z",
+          "ingested_at": "2026-06-14T13:57:06Z",
+          "created_at": "2026-06-14T13:57:06Z",
           "enrichment_pass": 1,
           "director": "Montgomery Markland"
         }
@@ -790,13 +1780,13 @@
     },
     {
       "id": "preset-scene-raw-9x16",
-      "label": "Trailer Beat 1 \u00b7 raw clip",
+      "label": "Scene 001 \u00b7 raw clip",
       "description": "Scene slice \u2192 raw 9:16 clip",
       "template_id": "scene_clip",
       "style_id": "raw",
       "aspect": "9:16",
       "source_type": "scene",
-      "asset_id": "trailer-scene-01",
+      "asset_id": "scene-001",
       "featured": true,
       "sort": 3
     }
