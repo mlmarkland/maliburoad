@@ -2,6 +2,10 @@
   "defaultId": "Q8elsnf8J04",
   "playlistId": "PLKNXt0lzCyOK3S2PAmqfXTvmxrNc8RhAr",
   "playlistUrl": "https://youtube.com/playlist?list=PLKNXt0lzCyOK3S2PAmqfXTvmxrNc8RhAr",
+  "secondaryPlaylistId": "PLKNXt0lzCyOKMKw58hyiU1gF-8wF3ajlI",
+  "secondaryPlaylistUrl": "https://youtube.com/playlist?list=PLKNXt0lzCyOKMKw58hyiU1gF-8wF3ajlI",
+  "missingLanguages": ["es", "zh", "ru", "ar", "tl"],
+  "missingLanguagesNote": "Spanish, Chinese, Russian, Arabic, Tagalog — future AI caption/dub lane (see plans doc)",
   "channelUrl": "https://www.youtube.com/@Maliburoadmovie",
   "channelId": "UCFoobPQaICUZbaWBNVnb8EA",
   "trailers": [

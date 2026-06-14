@@ -202,3 +202,4 @@ See main spec §12 updated for DNS cutover steps.
 | PR-5 | Bedrock image_transform worker |
 | PR-6 | Meta (IG) + TikTok adapters |
 | PR-7 | SMS + WhatsApp adapters |
+| PR-8 | AI caption/translation lane (VTT overlay + optional YT locale uploads) — see `plans/2026-06-14-ai-caption-translation-lane.md` |
