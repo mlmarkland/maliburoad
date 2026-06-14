@@ -35,14 +35,37 @@
       "pr9-seo-optimization",
       "pr10-fan-studio"
     ],
-    "next": "pr10d-scene-clip-ffmpeg-or-pr10f-turnstile",
-    "deferredEnd": ["pr5-ai-caption-translation-lane"]
+    "next": "pr11-fan-catalog-mezzanine-studio",
+    "planned": [
+      "pr11a-mezzanine-ingest",
+      "pr11b-scene-detect-aggressive",
+      "pr11c-catalog-api",
+      "pr11d-studio-dual-workflow",
+      "pr11e-timeline-slice-ui",
+      "pr11f-ops-catalog",
+      "pr11g-decoder-ux",
+      "pr11h-gen-adapters",
+      "pr10d-ffmpeg-scene-extract",
+      "pr10f-turnstile-moderation"
+    ],
+    "deferredEnd": [
+      "pr5-ai-caption-translation-lane",
+      "pr-stub-account"
+    ]
+  },
+  "pr11Design": {
+    "spec": "docs/superpowers/specs/2026-06-14-fan-catalog-ingest-studio-workflows-design.md",
+    "plan": "docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md",
+    "mezzanine": { "resolution": "1080p", "fps": 24, "format": "HLS", "preSlices": false },
+    "sceneDetect": "aggressive",
+    "genAdapters": ["grok_imagine", "runway", "luma", "kling", "pika", "midjourney"],
+    "decoderDwellSec": 60,
+    "audioRetainLabel": "Retain Original Audio if Supported"
   },
   "fanStudio": {
     "hubPage": "/studio.html",
-    "templates": ["poster_style", "meme_card", "quote_card", "scene_clip", "trailer_recut"],
-    "rateLimitPerHour": 5,
-    "shareApiBase": "https://api.montgomerymarkland.com"
+    "shareApiBase": "https://api.montgomerymarkland.com",
+    "rateLimitPerHour": 5
   },
-  "nextStep": "pr10d-scene-clip-ffmpeg-or-pr10f-turnstile"
+  "nextStep": "pr11a-mezzanine-ingest"
 }
