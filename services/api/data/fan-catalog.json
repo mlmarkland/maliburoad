@@ -1,0 +1,804 @@
+{
+  "version": "1",
+  "updatedAt": "2026-06-14T13:38:00Z",
+  "assets": {
+    "stills": [
+      {
+        "id": "313f4e9a-6e2d-44d6-a1e3-7b547d2223d2",
+        "title": "313F4E9A 6E2D 44D6 A1E3 7B547D2223D2",
+        "source_type": "still",
+        "source_key": "fan/stills/313f4e9a-6e2d-44d6-a1e3-7b547d2223d2.jpeg",
+        "thumb_key": "fan/thumbs/313f4e9a-6e2d-44d6-a1e3-7b547d2223d2.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "meme_card",
+          "quote_card",
+          "poster_style"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 42030,
+          "content_hash": "8b667733a26c72c177d75f5e146e712ff09119b3b36618ca3469c99cfcd6ed6e",
+          "mime": "image/jpeg",
+          "suggested_title": "313F4E9A 6E2D 44D6 A1E3 7B547D2223D2",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "still",
+            "frame"
+          ],
+          "enrichment_pass": 2,
+          "width": 1920,
+          "height": 810,
+          "aspect": "64:27"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "34fe5805-5f07-40ef-b41f-d913663459a1",
+        "title": "34Fe5805 5F07 40Ef B41F D913663459A1",
+        "source_type": "still",
+        "source_key": "fan/stills/34fe5805-5f07-40ef-b41f-d913663459a1.png",
+        "thumb_key": "fan/thumbs/34fe5805-5f07-40ef-b41f-d913663459a1.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "meme_card",
+          "quote_card",
+          "poster_style"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 2138432,
+          "content_hash": "f4f3088f5e34fbae668d43cd6f1c3536057be7cfb9e66418ae3c01be07ae97b3",
+          "mime": "image/png",
+          "suggested_title": "34Fe5805 5F07 40Ef B41F D913663459A1",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "still",
+            "frame"
+          ],
+          "enrichment_pass": 2,
+          "width": 1944,
+          "height": 810,
+          "aspect": "12:5"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "71a872a2-f482-499d-a963-140f47c324f9",
+        "title": "71A872A2 F482 499D A963 140F47C324F9",
+        "source_type": "still",
+        "source_key": "fan/stills/71a872a2-f482-499d-a963-140f47c324f9.jpeg",
+        "thumb_key": "fan/thumbs/71a872a2-f482-499d-a963-140f47c324f9.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "meme_card",
+          "quote_card",
+          "poster_style"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 68912,
+          "content_hash": "784b52795e4314a7d27fdc7fbf5d6214203ee95f87d1351b2769711d1a10b400",
+          "mime": "image/jpeg",
+          "suggested_title": "71A872A2 F482 499D A963 140F47C324F9",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "still",
+            "frame"
+          ],
+          "enrichment_pass": 2,
+          "width": 1024,
+          "height": 432,
+          "aspect": "64:27"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "89ee5291-fdc2-4103-9c1b-6bb9314d8c75",
+        "title": "89Ee5291 Fdc2 4103 9C1B 6Bb9314D8C75",
+        "source_type": "still",
+        "source_key": "fan/stills/89ee5291-fdc2-4103-9c1b-6bb9314d8c75.webp",
+        "thumb_key": "fan/thumbs/89ee5291-fdc2-4103-9c1b-6bb9314d8c75.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "meme_card",
+          "quote_card",
+          "poster_style"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 2228866,
+          "content_hash": "a6fea83c0c7d73fb783e7e56029ff4b52861e9b894120072fabdf503268ac547",
+          "mime": "image/webp",
+          "suggested_title": "89Ee5291 Fdc2 4103 9C1B 6Bb9314D8C75",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "still",
+            "frame"
+          ],
+          "enrichment_pass": 2,
+          "width": 1904,
+          "height": 810,
+          "aspect": "952:405"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "bcba4464-8a9c-4c7e-9655-51779dc50140",
+        "title": "Bcba4464 8A9C 4C7E 9655 51779Dc50140",
+        "source_type": "still",
+        "source_key": "fan/stills/bcba4464-8a9c-4c7e-9655-51779dc50140.jpeg",
+        "thumb_key": "fan/thumbs/bcba4464-8a9c-4c7e-9655-51779dc50140.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "meme_card",
+          "quote_card",
+          "poster_style"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 355192,
+          "content_hash": "9f46aa3e664e3fc06e15bfe6f99df0a1e925bccc48519f480c21479bff9fa396",
+          "mime": "image/jpeg",
+          "suggested_title": "Bcba4464 8A9C 4C7E 9655 51779Dc50140",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "still",
+            "frame"
+          ],
+          "enrichment_pass": 2,
+          "width": 750,
+          "height": 846,
+          "aspect": "125:141"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "hugo-sally-kissing-maliburoad-1",
+        "title": "Hugo Sally Kissing Maliburoad 1",
+        "source_type": "still",
+        "source_key": "fan/stills/hugo-sally-kissing-maliburoad-1.jpeg",
+        "thumb_key": "fan/thumbs/hugo-sally-kissing-maliburoad-1.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "meme_card",
+          "quote_card",
+          "poster_style"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 13797,
+          "content_hash": "909c4cee6b72deb78bb7dab73f47057191eaabbb39319b23faa05e54e00088e2",
+          "mime": "image/jpeg",
+          "suggested_title": "Hugo Sally Kissing Maliburoad 1",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "still",
+            "frame"
+          ],
+          "enrichment_pass": 2,
+          "width": 300,
+          "height": 168,
+          "aspect": "25:14"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      }
+    ],
+    "onesheets": [
+      {
+        "id": "malibu-road-filmhub-4x3",
+        "title": "Malibu Road Filmhub 4X3",
+        "source_type": "onesheet",
+        "source_key": "fan/onesheets/malibu-road-filmhub-4x3.png",
+        "thumb_key": "fan/thumbs/malibu-road-filmhub-4x3.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "poster_style",
+          "meme_card"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 4545506,
+          "content_hash": "6df6c4b0a00805fdc26eea0ad0866697615380a9d4d65709cd75be1b618201e5",
+          "mime": "image/png",
+          "suggested_title": "Malibu Road Filmhub 4X3",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "onesheet",
+            "poster"
+          ],
+          "enrichment_pass": 2,
+          "width": 2557,
+          "height": 1918,
+          "aspect": "2557:1918"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "malibu-road-portrait-filmhub-16x6",
+        "title": "Malibu Road Portrait Filmhub 16X6",
+        "source_type": "onesheet",
+        "source_key": "fan/onesheets/malibu-road-portrait-filmhub-16x6.png",
+        "thumb_key": "fan/thumbs/malibu-road-portrait-filmhub-16x6.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "poster_style",
+          "meme_card"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:19:02Z",
+          "file_size": 2491081,
+          "content_hash": "7a444b3ab97ec7d4fed01174b9f2f4b29e703704f06ead840b1f7f668d174c34",
+          "mime": "image/png",
+          "suggested_title": "Malibu Road Portrait Filmhub 16X6",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "onesheet",
+            "poster"
+          ],
+          "enrichment_pass": 2,
+          "width": 2566,
+          "height": 962,
+          "aspect": "1283:481"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "malibu-road-portrait-filmhub-2x1",
+        "title": "Malibu Road Portrait Filmhub 2X1",
+        "source_type": "onesheet",
+        "source_key": "fan/onesheets/malibu-road-portrait-filmhub-2x1.png",
+        "thumb_key": "fan/thumbs/malibu-road-portrait-filmhub-2x1.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "poster_style",
+          "meme_card"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 1844093,
+          "content_hash": "71c431d72b9ff28883fd86ced255c74cfc34cf43a5491986fcfb8f54941bb120",
+          "mime": "image/png",
+          "suggested_title": "Malibu Road Portrait Filmhub 2X1",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "onesheet",
+            "poster"
+          ],
+          "enrichment_pass": 2,
+          "width": 1920,
+          "height": 960,
+          "aspect": "2:1"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "malibu-road-portrait-filmhub-3x4",
+        "title": "Malibu Road Portrait Filmhub 3X4",
+        "source_type": "onesheet",
+        "source_key": "fan/onesheets/malibu-road-portrait-filmhub-3x4.png",
+        "thumb_key": "fan/thumbs/malibu-road-portrait-filmhub-3x4.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "poster_style",
+          "meme_card"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 12487630,
+          "content_hash": "8d50d879f32df336705e80d4d93624e1c5a9accef5d20b03e0e4b14804aba72c",
+          "mime": "image/png",
+          "suggested_title": "Malibu Road Portrait Filmhub 3X4",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "onesheet",
+            "poster"
+          ],
+          "enrichment_pass": 2,
+          "width": 3273,
+          "height": 4364,
+          "aspect": "3:4"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "malibu-road-quad-filmhub-16x9",
+        "title": "Malibu Road Quad Filmhub 16X9",
+        "source_type": "onesheet",
+        "source_key": "fan/onesheets/malibu-road-quad-filmhub-16x9.png",
+        "thumb_key": "fan/thumbs/malibu-road-quad-filmhub-16x9.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "poster_style",
+          "meme_card"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 5675004,
+          "content_hash": "7c45be2828177b1a28777c6510141892aa2ebbf0a32973e0eff5accf941e1929",
+          "mime": "image/png",
+          "suggested_title": "Malibu Road Quad Filmhub 16X9",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "onesheet",
+            "poster",
+            "16x9"
+          ],
+          "enrichment_pass": 2,
+          "width": 3200,
+          "height": 1800,
+          "aspect": "16:9"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      },
+      {
+        "id": "malibu-road-quad-filmhub-16x9v2",
+        "title": "Malibu Road Quad Filmhub 16X9V2",
+        "source_type": "onesheet",
+        "source_key": "fan/onesheets/malibu-road-quad-filmhub-16x9v2.png",
+        "thumb_key": "fan/thumbs/malibu-road-quad-filmhub-16x9v2.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "poster_style",
+          "meme_card"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:17:10Z",
+          "file_size": 3485930,
+          "content_hash": "102019cb043d0fcb1cf2d22fd2fd71e905ae9abb0d584022b522704901c85c66",
+          "mime": "image/png",
+          "suggested_title": "Malibu Road Quad Filmhub 16X9V2",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": null,
+          "tags": [
+            "malibu-road",
+            "onesheet",
+            "poster"
+          ],
+          "enrichment_pass": 2,
+          "width": 2568,
+          "height": 1445,
+          "aspect": "2568:1445"
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      }
+    ],
+    "trailers": [
+      {
+        "id": "maliburoadtrailer",
+        "title": "Maliburoadtrailer",
+        "source_type": "trailer",
+        "source_key": "fan/trailers/maliburoadtrailer.mp4",
+        "thumb_key": "fan/thumbs/maliburoadtrailer.webp",
+        "is_spoiler": false,
+        "allowedTemplates": [
+          "trailer_recut"
+        ],
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:18:00Z",
+          "file_size": 173015420,
+          "content_hash": "c0e298eafeec1cef3506071c91723171ce635d54146942612cd870d6a974b2cc",
+          "mime": "video/mp4",
+          "suggested_title": "Maliburoadtrailer",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "start_tc": null,
+          "end_tc": null,
+          "duration_sec": 134.968,
+          "tags": [
+            "malibu-road",
+            "trailer",
+            "16x9"
+          ],
+          "enrichment_pass": 2,
+          "width": 1920,
+          "height": 1080,
+          "aspect": "16:9",
+          "codec": "h264",
+          "fps": 23.976,
+          "has_audio": true
+        },
+        "ops": {
+          "pinned_as_preset_still": false,
+          "pinned_as_preset_onesheet": false,
+          "sort_order": null
+        }
+      }
+    ],
+    "scenes": [
+      {
+        "id": "trailer-scene-01",
+        "title": "Trailer Beat 1",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:00",
+        "end_tc": "00:00:20",
+        "duration_sec": 20,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-trailer-scene-01.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "suggested_title": "Trailer Beat 1",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "tags": [
+            "trailer",
+            "scene"
+          ],
+          "enrichment_pass": 2
+        },
+        "ops": {
+          "pinned_as_preset_scene": true,
+          "sort_order": 1
+        }
+      },
+      {
+        "id": "trailer-scene-02",
+        "title": "Trailer Beat 2",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:20",
+        "end_tc": "00:00:40",
+        "duration_sec": 20,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-trailer-scene-02.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "suggested_title": "Trailer Beat 2",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "tags": [
+            "trailer",
+            "scene"
+          ],
+          "enrichment_pass": 2
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 2
+        }
+      },
+      {
+        "id": "trailer-scene-03",
+        "title": "Trailer Beat 3",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:00:40",
+        "end_tc": "00:01:00",
+        "duration_sec": 20,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-trailer-scene-03.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "suggested_title": "Trailer Beat 3",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "tags": [
+            "trailer",
+            "scene"
+          ],
+          "enrichment_pass": 2
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 3
+        }
+      },
+      {
+        "id": "trailer-scene-04",
+        "title": "Trailer Beat 4",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:00",
+        "end_tc": "00:01:20",
+        "duration_sec": 20,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-trailer-scene-04.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "suggested_title": "Trailer Beat 4",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "tags": [
+            "trailer",
+            "scene"
+          ],
+          "enrichment_pass": 2
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 4
+        }
+      },
+      {
+        "id": "trailer-scene-05",
+        "title": "Trailer Beat 5",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:20",
+        "end_tc": "00:01:40",
+        "duration_sec": 20,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-trailer-scene-05.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "suggested_title": "Trailer Beat 5",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "tags": [
+            "trailer",
+            "scene"
+          ],
+          "enrichment_pass": 2
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 5
+        }
+      },
+      {
+        "id": "trailer-scene-06",
+        "title": "Trailer Beat 6",
+        "source_type": "scene",
+        "slice_mode": "mezzanine",
+        "start_tc": "00:01:40",
+        "end_tc": "00:02:00",
+        "duration_sec": 20,
+        "spoiler_tier": 0,
+        "is_spoiler": false,
+        "thumb_key": "fan/thumbs/scene-trailer-scene-06.webp",
+        "mezzanine_playlist": "fan/film/mezzanine/master.m3u8",
+        "metadata": {
+          "suggested_title": "Trailer Beat 6",
+          "marketing_blurb": null,
+          "decode_blurb": null,
+          "characters": [],
+          "cast": [],
+          "director": "Montgomery Markland",
+          "tags": [
+            "trailer",
+            "scene"
+          ],
+          "enrichment_pass": 2
+        },
+        "ops": {
+          "pinned_as_preset_scene": false,
+          "sort_order": 6
+        }
+      }
+    ],
+    "film": {
+      "mezzanine": {
+        "id": "mezzanine-trailer-v1",
+        "source_type": "film_mezzanine",
+        "playlist_key": "fan/film/mezzanine/master.m3u8",
+        "duration_sec": 134.958,
+        "fps": 24,
+        "resolution": "1080p",
+        "metadata": {
+          "ingested_at": "2026-06-14T13:38:00Z",
+          "created_at": "2026-06-14T13:38:00Z",
+          "enrichment_pass": 1,
+          "director": "Montgomery Markland"
+        }
+      },
+      "full": null
+    }
+  },
+  "presets": [
+    {
+      "id": "preset-still-meme-classic",
+      "label": "313F4E9A 6E2D 44D6 A1E3 7B547D2223D2 \u00b7 meme",
+      "description": "Still \u2192 classic meme card",
+      "template_id": "meme_card",
+      "style_id": "classic",
+      "aspect": "1:1",
+      "source_type": "still",
+      "asset_id": "313f4e9a-6e2d-44d6-a1e3-7b547d2223d2",
+      "featured": true,
+      "sort": 1
+    },
+    {
+      "id": "preset-onesheet-neo-noir-9x16",
+      "label": "Malibu Road Filmhub 4X3 \u00b7 neo-noir",
+      "description": "One-sheet \u2192 neo-noir vertical poster",
+      "template_id": "poster_style",
+      "style_id": "neo_noir",
+      "aspect": "9:16",
+      "source_type": "onesheet",
+      "asset_id": "malibu-road-filmhub-4x3",
+      "featured": true,
+      "sort": 2
+    },
+    {
+      "id": "preset-scene-raw-9x16",
+      "label": "Trailer Beat 1 \u00b7 raw clip",
+      "description": "Scene slice \u2192 raw 9:16 clip",
+      "template_id": "scene_clip",
+      "style_id": "raw",
+      "aspect": "9:16",
+      "source_type": "scene",
+      "asset_id": "trailer-scene-01",
+      "featured": true,
+      "sort": 3
+    }
+  ]
+}

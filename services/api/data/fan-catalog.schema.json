@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.montgomerymarkland.com/schemas/fan-catalog.json",
+  "title": "Malibu Road Fan Catalog",
+  "type": "object",
+  "required": ["version", "updatedAt", "assets", "presets"],
+  "properties": {
+    "version": { "type": "string" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "assets": {
+      "type": "object",
+      "required": ["stills", "onesheets", "trailers", "scenes", "film"],
+      "properties": {
+        "stills": { "type": "array", "items": { "$ref": "#/$defs/imageAsset" } },
+        "onesheets": { "type": "array", "items": { "$ref": "#/$defs/imageAsset" } },
+        "trailers": { "type": "array", "items": { "$ref": "#/$defs/videoAsset" } },
+        "scenes": { "type": "array", "items": { "$ref": "#/$defs/sceneAsset" } },
+        "film": {
+          "type": "object",
+          "properties": {
+            "mezzanine": { "$ref": "#/$defs/mezzanineAsset" },
+            "full": { "oneOf": [{ "$ref": "#/$defs/mezzanineAsset" }, { "type": "null" }] }
+          }
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/preset" }
+    }
+  },
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "ingested_at": { "type": "string" },
+        "created_at": { "type": "string" },
+        "file_size": { "type": "integer" },
+        "content_hash": { "type": "string" },
+        "mime": { "type": "string" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "aspect": { "type": "string" },
+        "duration_sec": { "type": ["number", "null"] },
+        "codec": { "type": ["string", "null"] },
+        "fps": { "type": ["number", "null"] },
+        "suggested_title": { "type": "string" },
+        "marketing_blurb": { "type": ["string", "null"] },
+        "decode_blurb": { "type": ["string", "null"] },
+        "characters": { "type": "array", "items": { "type": "string" } },
+        "cast": { "type": "array", "items": { "type": "string" } },
+        "director": { "type": "string" },
+        "start_tc": { "type": ["string", "null"] },
+        "end_tc": { "type": ["string", "null"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "enrichment_pass": { "type": "integer" }
+      }
+    },
+    "imageAsset": {
+      "type": "object",
+      "required": ["id", "title", "source_type", "source_key", "thumb_key", "metadata"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "source_type": { "enum": ["still", "onesheet"] },
+        "source_key": { "type": "string", "pattern": "^fan/" },
+        "thumb_key": { "type": "string", "pattern": "^fan/thumbs/" },
+        "is_spoiler": { "type": "boolean" },
+        "allowedTemplates": { "type": "array", "items": { "type": "string" } },
+        "metadata": { "$ref": "#/$defs/metadata" },
+        "ops": { "type": "object" }
+      }
+    },
+    "videoAsset": {
+      "type": "object",
+      "required": ["id", "title", "source_type", "source_key", "metadata"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "source_type": { "enum": ["trailer"] },
+        "source_key": { "type": "string", "pattern": "^fan/trailers/" },
+        "thumb_key": { "type": "string" },
+        "metadata": { "$ref": "#/$defs/metadata" }
+      }
+    },
+    "sceneAsset": {
+      "type": "object",
+      "required": ["id", "title", "start_tc", "end_tc", "mezzanine_playlist"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "source_type": { "const": "scene" },
+        "slice_mode": { "enum": ["mezzanine"] },
+        "start_tc": { "type": "string" },
+        "end_tc": { "type": "string" },
+        "duration_sec": { "type": "number" },
+        "spoiler_tier": { "type": "integer" },
+        "is_spoiler": { "type": "boolean" },
+        "thumb_key": { "type": "string" },
+        "mezzanine_playlist": { "type": "string", "pattern": "^fan/film/mezzanine/" },
+        "metadata": { "$ref": "#/$defs/metadata" },
+        "ops": { "type": "object" }
+      }
+    },
+    "mezzanineAsset": {
+      "type": "object",
+      "required": ["id", "playlist_key", "fps", "resolution"],
+      "properties": {
+        "id": { "type": "string" },
+        "source_type": { "const": "film_mezzanine" },
+        "playlist_key": { "type": "string", "pattern": "^fan/film/mezzanine/" },
+        "duration_sec": { "type": "number" },
+        "fps": { "type": "number" },
+        "resolution": { "type": "string" },
+        "metadata": { "$ref": "#/$defs/metadata" }
+      }
+    },
+    "preset": {
+      "type": "object",
+      "required": ["id", "label", "template_id", "style_id", "aspect", "source_type", "asset_id"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "template_id": { "type": "string" },
+        "style_id": { "type": "string" },
+        "aspect": { "type": "string" },
+        "source_type": { "enum": ["still", "onesheet", "scene", "trailer"] },
+        "asset_id": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "sort": { "type": "integer" }
+      }
+    }
+  }
+}

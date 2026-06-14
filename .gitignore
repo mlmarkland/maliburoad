@@ -23,3 +23,7 @@ fan-ingest/**
 !fan-ingest/**/
 !fan-ingest/**/.gitkeep
 !fan-ingest/INGEST.txt
+
+# Bundled FFmpeg for local mezzanine encode
+scripts/tools/ffmpeg/
+fan-ingest/_build/

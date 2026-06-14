@@ -1,6 +1,6 @@
 {
   "project": "maliburoad",
-  "version": "1.0.0-pr10-fan-studio",
+  "version": "1.0.0-pr11a-ingest",
   "updatedAt": "2026-06-14",
   "phase": "phase1",
   "canonicalDomain": "montgomerymarkland.com",
@@ -33,11 +33,11 @@
       "pr3-hitl-persistence",
       "pr4-live-adapters",
       "pr9-seo-optimization",
-      "pr10-fan-studio"
+      "pr10-fan-studio",
+      "pr11a-mezzanine-ingest"
     ],
-    "next": "pr11-fan-catalog-mezzanine-studio",
+    "next": "pr11b-scene-detect-aggressive",
     "planned": [
-      "pr11a-mezzanine-ingest",
       "pr11b-scene-detect-aggressive",
       "pr11c-catalog-api",
       "pr11d-studio-dual-workflow",
@@ -67,5 +67,14 @@
     "shareApiBase": "https://api.montgomerymarkland.com",
     "rateLimitPerHour": 5
   },
-  "nextStep": "pr11a-mezzanine-ingest"
+  "pr11aIngest": {
+    "stills": 6,
+    "onesheets": 6,
+    "trailers": 1,
+    "mezzanineDurationSec": 135,
+    "mezzanineSegments": 23,
+    "s3Prefix": "fan/",
+    "catalogKey": "fan/catalog.json"
+  },
+  "nextStep": "pr11b-scene-detect-aggressive"
 }
