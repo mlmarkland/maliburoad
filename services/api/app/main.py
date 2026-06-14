@@ -24,7 +24,14 @@ from app.place.hitl import (
     update_bundle,
 )
 from app.fan.catalog import list_scenes, list_templates
-from app.fan.catalog_api import asset_thumb_url, list_assets, list_catalog, list_presets
+from app.fan.catalog_api import (
+    asset_thumb_url,
+    asset_timeline,
+    batch_thumb_urls,
+    list_assets,
+    list_catalog,
+    list_presets,
+)
 from app.fan.jobs import FanJobIn, FanJobOut, enqueue_fan_job, get_fan_job
 from app.fan.share import share_landing_html
 from app.scorecard import compute_scorecard
@@ -320,10 +327,36 @@ def fan_assets(
     return list_assets(asset_type=type, decoder_unlocked=unlocked)
 
 
+@app.get("/fan/assets/thumbs")
+def fan_asset_thumbs_batch(ids: str = Query(..., min_length=1)):
+    asset_ids = [part.strip() for part in ids.split(",") if part.strip()]
+    if not asset_ids:
+        raise HTTPException(status_code=400, detail="ids query parameter is required")
+    if len(asset_ids) > 24:
+        raise HTTPException(status_code=400, detail="Maximum 24 asset ids per request")
+    return batch_thumb_urls(asset_ids)
+
+
 @app.get("/fan/assets/{asset_id}/thumb")
 def fan_asset_thumb(asset_id: str):
     try:
         return asset_thumb_url(asset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/fan/assets/{asset_id}/timeline")
+def fan_asset_timeline(asset_id: str, request: Request):
+    from app.fan.catalog_api import decoder_unlocked
+
+    unlocked = decoder_unlocked(
+        cookie_header=request.headers.get("cookie"),
+        decoder_header=request.headers.get("x-decoder"),
+    )
+    try:
+        return asset_timeline(asset_id, decoder_unlocked=unlocked)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

@@ -214,8 +214,13 @@ def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:
         _put_derived_object(output_key, body.getvalue(), "image/png")
         item["outputs"] = [output_key]
         item["output_type"] = "image"
+        slice_note = ""
+        if item.get("start_tc") and item.get("end_tc"):
+            dur = item.get("duration_sec")
+            dur_label = f" ({dur}s)" if dur else ""
+            slice_note = f" Slice {item['start_tc']}→{item['end_tc']}{dur_label}."
         item["message"] = (
-            "Scene clip preview ready. Full FFmpeg mezzanine extract ships in PR-10d."
+            f"Scene clip preview ready.{slice_note} Full FFmpeg mezzanine extract ships in PR-10d."
         )
         return item
 

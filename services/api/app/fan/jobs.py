@@ -39,9 +39,17 @@ class FanJobIn(BaseModel):
     output_mode: Literal["static", "animated", "short_video", "long_remix"] | None = "static"
     audio_mode: Literal["retain_if_supported", "generate"] | None = "retain_if_supported"
     gen_adapter: str | None = None
+    start_tc: str | None = None
+    end_tc: str | None = None
     utm_source: str | None = None
     utm_medium: str | None = None
     utm_campaign: str | None = None
+
+    @model_validator(mode="after")
+    def validate_slice_pair(self):
+        if (self.start_tc is None) ^ (self.end_tc is None):
+            raise ValueError("start_tc and end_tc must be provided together")
+        return self
 
     @model_validator(mode="after")
     def validate_job_mode(self):
@@ -74,6 +82,9 @@ class FanJobOut(BaseModel):
     workflow: str | None = None
     output_mode: str | None = None
     audio_mode: str | None = None
+    start_tc: str | None = None
+    end_tc: str | None = None
+    duration_sec: float | None = None
 
 
 def _dynamodb_table():
@@ -128,6 +139,8 @@ def _validate_request(
             output_mode=body.output_mode,
             audio_mode=body.audio_mode,
             gen_adapter=body.gen_adapter,
+            start_tc=body.start_tc,
+            end_tc=body.end_tc,
             decoder_unlocked=unlocked,
         )
         _validate_template_fields(fields["template_id"], fields["style_id"], fields["aspect"], user_text)
@@ -145,6 +158,8 @@ def _validate_request(
             output_mode=body.output_mode,
             audio_mode=body.audio_mode,
             gen_adapter=body.gen_adapter,
+            start_tc=body.start_tc,
+            end_tc=body.end_tc,
             decoder_unlocked=unlocked,
         )
         _validate_template_fields(fields["template_id"], fields["style_id"], fields["aspect"], user_text)
@@ -206,6 +221,9 @@ def _serialize(item: dict) -> dict:
         "output_mode": item.get("output_mode"),
         "audio_mode": item.get("audio_mode"),
         "gen_adapter": item.get("gen_adapter"),
+        "start_tc": item.get("start_tc"),
+        "end_tc": item.get("end_tc"),
+        "duration_sec": item.get("duration_sec"),
         "utm_source": item.get("utm_source"),
         "utm_medium": item.get("utm_medium"),
         "utm_campaign": item.get("utm_campaign"),
@@ -242,6 +260,9 @@ def _to_out(item: dict) -> FanJobOut:
         workflow=item.get("workflow"),
         output_mode=item.get("output_mode"),
         audio_mode=item.get("audio_mode"),
+        start_tc=item.get("start_tc"),
+        end_tc=item.get("end_tc"),
+        duration_sec=item.get("duration_sec"),
     )
 
 

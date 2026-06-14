@@ -201,6 +201,92 @@ def test_fan_job_scene_short_video(mock_load, mock_presign, mock_put):
         assert data["preview_url"]
 
 
+def test_fan_asset_timeline():
+    response = client.get("/fan/assets/scene-002/timeline")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["asset_id"] == "scene-002"
+    assert data["default"]["start_tc"] == "00:00:06"
+    assert data["default"]["end_tc"] == "00:00:11"
+    assert data["max_slice_sec"] == 60
+    assert "mezzanine_playlist" not in data
+
+
+@patch("app.fan.catalog_api.presigned_thumb_url", return_value="https://example.com/thumb.webp")
+def test_fan_asset_thumbs_batch(mock_thumb):
+    response = client.get("/fan/assets/thumbs?ids=scene-001,scene-002,missing-id")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data["thumbs"]) == 2
+    assert len(data["errors"]) == 1
+    assert data["errors"][0]["asset_id"] == "missing-id"
+
+
+@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker._load_source_bytes")
+def test_fan_job_custom_slice(mock_load, mock_presign, mock_put):
+    mock_load.return_value = _tiny_png()
+
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        created = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "scene",
+                "asset_id": "scene-002",
+                "template_id": "scene_clip",
+                "style_id": "raw",
+                "aspect": "9:16",
+                "start_tc": "00:00:07",
+                "end_tc": "00:00:10",
+            },
+        )
+        assert created.status_code == 200
+        job_id = created.json()["fan_job_id"]
+        fetched = client.get(f"/fan/jobs/{job_id}")
+        assert fetched.status_code == 200
+        data = fetched.json()
+        assert data["start_tc"] == "00:00:07"
+        assert data["end_tc"] == "00:00:10"
+        assert data["duration_sec"] == 3.0
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_job_slice_out_of_bounds(mock_count):
+    response = client.post(
+        "/fan/jobs",
+        json={
+            "workflow": "custom",
+            "source_type": "scene",
+            "asset_id": "scene-002",
+            "template_id": "scene_clip",
+            "style_id": "raw",
+            "aspect": "9:16",
+            "start_tc": "00:00:00",
+            "end_tc": "00:00:10",
+        },
+    )
+    assert response.status_code == 400
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_job_slice_pair_required(mock_count):
+    response = client.post(
+        "/fan/jobs",
+        json={
+            "workflow": "custom",
+            "source_type": "scene",
+            "asset_id": "scene-002",
+            "template_id": "scene_clip",
+            "style_id": "raw",
+            "aspect": "9:16",
+            "start_tc": "00:00:07",
+        },
+    )
+    assert response.status_code in {400, 422}
+
+
 def test_fan_job_preset_custom_exclusive():
     response = client.post(
         "/fan/jobs",

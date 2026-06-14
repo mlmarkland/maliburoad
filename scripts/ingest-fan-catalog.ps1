@@ -93,6 +93,12 @@ foreach ($target in $syncTargets) {
     Write-Host "Synced catalog -> $target"
 }
 
+Write-Host "Generating WebP thumbs (PR-11e)..."
+python (Join-Path $PSScriptRoot "generate_fan_thumbs.py") `
+    --catalog $catalogOut `
+    --source-dir $SourcePath `
+    --thumb-dir (Join-Path $SourcePath "thumbs")
+
 if ($SkipUpload) {
     Write-Host "SkipUpload set — catalog built locally only."
     exit 0

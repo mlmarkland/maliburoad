@@ -3,6 +3,8 @@
   const API = cfg.apiBase || "";
   const GALLERY_PAGE_SIZE = 9;
   const QUICK_SCENE_LIMIT = 7;
+  const MAX_SLICE_SEC = 60;
+  const MIN_SLICE_SEC = 1;
 
   const STYLE_PACKS = [
     {
@@ -88,6 +90,13 @@
     preview: document.getElementById("preview-frame"),
     shareSheet: document.getElementById("share-sheet"),
     shareGrid: document.getElementById("share-grid"),
+    timelinePanel: document.getElementById("timeline-panel"),
+    timelineMeta: document.getElementById("timeline-meta"),
+    timelineTrack: document.getElementById("timeline-track"),
+    timelineRange: document.getElementById("timeline-range"),
+    timelineFill: document.getElementById("timeline-fill"),
+    timelineHandleIn: document.getElementById("timeline-handle-in"),
+    timelineHandleOut: document.getElementById("timeline-handle-out"),
   };
 
   let templates = { templates: [] };
@@ -101,6 +110,10 @@
   let activeJobMeta = null;
   let catalogSource = "api";
   const thumbCache = new Map();
+  let timelineData = null;
+  let sliceInSec = 0;
+  let sliceOutSec = 0;
+  let timelineDrag = null;
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
@@ -344,6 +357,139 @@
     els.customPanel.hidden = isQuick;
   }
 
+  function parseTc(tc) {
+    const match = String(tc || "").trim().match(/^(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?$/);
+    if (!match) return 0;
+    const [, h, m, s, frac] = match;
+    let total = Number(h) * 3600 + Number(m) * 60 + Number(s);
+    if (frac) total += Number(String(frac).padEnd(3, "0").slice(0, 3)) / 1000;
+    return total;
+  }
+
+  function formatTc(seconds) {
+    const total = Math.max(0, Number(seconds) || 0);
+    const h = Math.floor(total / 3600);
+    const rem = total % 3600;
+    const m = Math.floor(rem / 60);
+    const s = rem % 60;
+    const whole = Math.floor(s);
+    const ms = Math.round((s - whole) * 1000);
+    if (ms > 0) {
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${String(ms).padStart(3, "0")}`;
+    }
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(whole).padStart(2, "0")}`;
+  }
+
+  function currentSlicePayload() {
+    if (!timelineData || customSourceType !== "scene") return {};
+    const defaultStart = parseTc(timelineData.default?.start_tc);
+    const defaultEnd = parseTc(timelineData.default?.end_tc);
+    if (Math.abs(sliceInSec - defaultStart) < 0.05 && Math.abs(sliceOutSec - defaultEnd) < 0.05) {
+      return {};
+    }
+    return { start_tc: formatTc(sliceInSec), end_tc: formatTc(sliceOutSec) };
+  }
+
+  function hideTimeline() {
+    if (els.timelinePanel) els.timelinePanel.hidden = true;
+    timelineData = null;
+  }
+
+  function updateTimelineMeta() {
+    if (!els.timelineMeta) return;
+    const dur = Math.max(0, sliceOutSec - sliceInSec);
+    els.timelineMeta.textContent = `${Math.round(dur * 10) / 10}s · ${formatTc(sliceInSec)} → ${formatTc(sliceOutSec)}`;
+  }
+
+  function renderTimelineRange() {
+    if (!timelineData || !els.timelineTrack || !els.timelineRange) return;
+    const boundsStart = parseTc(timelineData.bounds.start_tc);
+    const boundsEnd = parseTc(timelineData.bounds.end_tc);
+    const span = Math.max(MIN_SLICE_SEC, boundsEnd - boundsStart);
+    const leftPct = ((sliceInSec - boundsStart) / span) * 100;
+    const widthPct = ((sliceOutSec - sliceInSec) / span) * 100;
+    els.timelineRange.style.left = `${Math.max(0, leftPct)}%`;
+    els.timelineRange.style.width = `${Math.max(4, widthPct)}%`;
+    updateTimelineMeta();
+  }
+
+  function clampSlice(inSec, outSec) {
+    if (!timelineData) return { inSec, outSec };
+    const boundsStart = parseTc(timelineData.bounds.start_tc);
+    const boundsEnd = parseTc(timelineData.bounds.end_tc);
+    let start = Math.max(boundsStart, Math.min(inSec, boundsEnd - MIN_SLICE_SEC));
+    let end = Math.min(boundsEnd, Math.max(outSec, boundsStart + MIN_SLICE_SEC));
+    if (end - start > MAX_SLICE_SEC) {
+      if (timelineDrag === "in") end = start + MAX_SLICE_SEC;
+      else start = end - MAX_SLICE_SEC;
+    }
+    if (end <= start) end = Math.min(boundsEnd, start + MIN_SLICE_SEC);
+    return { inSec: start, outSec: end };
+  }
+
+  function pointerToSliceSec(clientX) {
+    const boundsStart = parseTc(timelineData.bounds.start_tc);
+    const boundsEnd = parseTc(timelineData.bounds.end_tc);
+    const rect = els.timelineTrack.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return boundsStart + ratio * (boundsEnd - boundsStart);
+  }
+
+  function bindTimelineDrag() {
+    if (!els.timelineHandleIn || !els.timelineHandleOut) return;
+
+    const onPointerDown = (handle) => (event) => {
+      if (!timelineData) return;
+      timelineDrag = handle;
+      event.preventDefault();
+      if (event.currentTarget.setPointerCapture) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+    };
+
+    const onPointerMove = (event) => {
+      if (!timelineDrag || !timelineData) return;
+      const sec = pointerToSliceSec(event.clientX);
+      if (timelineDrag === "in") {
+        const next = clampSlice(sec, sliceOutSec);
+        sliceInSec = next.inSec;
+        sliceOutSec = next.outSec;
+      } else {
+        const next = clampSlice(sliceInSec, sec);
+        sliceInSec = next.inSec;
+        sliceOutSec = next.outSec;
+      }
+      renderTimelineRange();
+    };
+
+    const onPointerUp = () => {
+      timelineDrag = null;
+    };
+
+    els.timelineHandleIn.addEventListener("pointerdown", onPointerDown("in"));
+    els.timelineHandleOut.addEventListener("pointerdown", onPointerDown("out"));
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+  }
+
+  async function loadTimeline(assetId) {
+    if (!els.timelinePanel || customSourceType !== "scene" || !API) {
+      hideTimeline();
+      return;
+    }
+    try {
+      const data = await apiGet(`/fan/assets/${assetId}/timeline`);
+      timelineData = data;
+      sliceInSec = parseTc(data.default.start_tc);
+      sliceOutSec = parseTc(data.default.end_tc);
+      els.timelinePanel.hidden = false;
+      renderTimelineRange();
+    } catch {
+      hideTimeline();
+    }
+  }
+
   async function thumbUrl(assetId) {
     if (thumbCache.has(assetId)) return thumbCache.get(assetId);
     if (catalogSource !== "api" || !API) return null;
@@ -484,6 +630,11 @@
       syncCustomTemplateFields();
     }
     updateOutputModes(els.customOutputMode, customSourceType, els.customAudioField);
+    if (customSourceType === "scene") {
+      loadTimeline(asset.id);
+    } else {
+      hideTimeline();
+    }
   }
 
   function syncCustomTemplateFields() {
@@ -709,6 +860,7 @@
         output_mode: els.customOutputMode.value,
         audio_mode: audioModeFromCheckbox(els.customRetainAudio.checked),
         user_text: els.customUserText.value.trim() || undefined,
+        ...currentSlicePayload(),
       },
       els.customStatus,
       els.customCreateBtn
@@ -718,6 +870,7 @@
   async function switchCustomTab(type) {
     customSourceType = type;
     galleryPage = 0;
+    if (type !== "scene") hideTimeline();
     els.sourceTabs.forEach((tab) => {
       const active = tab.dataset.type === type;
       tab.classList.toggle("active", active);
@@ -809,6 +962,7 @@
       populateQuickLanes();
       syncQuickForm();
       bindEvents();
+      bindTimelineDrag();
       if (catalogSource === "static" && API) {
         setStatus(
           els.quickStatus,
