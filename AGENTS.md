@@ -1,0 +1,60 @@
+# Malibu Road Swarm Platform — project rules (Grok / Cursor)
+
+Repo: `C:\dev\maliburoad` · GitHub: `mlmarkland/maliburoad`  
+Canonical domain: `maliburoad.film` (TBD) · Redirect: `maliburoadmovie.com`
+
+## Identity
+
+- **Film:** *Malibu Road* — independent psychedelic neo-noir thriller (2021, R, ~95 min)
+- **Director:** Montgomery Markland
+- **Platform job:** Convert trailer awareness → Tubi/Amazon watches + review advocacy via agentic swarm marketing
+
+## Hard isolation from RINX
+
+RINX PAC (`C:\dev\rinx`, `rinx.win`) is a **separate closed project**. Malibu Road work must:
+
+- **Never** modify, deploy, or read secrets from RINX infrastructure
+- **Never** import code from `rinx` packages or share databases/DNS/Terraform state
+- **May** read RINX patterns for inspiration and reimplement cleanly here
+
+## North star
+
+| System | Job |
+|--------|-----|
+| Public hub | WATCH — smart router to Tubi (60%) / Amazon (40%) |
+| Command center | SCORE — conversion scorecard + HITL |
+| Swarm plane | HUNT — scout, craft, place, measure by TAM segment |
+
+## Conversion scorecard
+
+Default weights: **60% Tubi** · **40% Amazon**. Review velocity (RT/Letterboxd/IMDb) = secondary track. Adjustable in command center.
+
+## Engineering focus
+
+Read at session start:
+- `docs/CONTEXT-PORT.md`
+- `docs/superpowers/specs/2026-06-14-maliburoad-swarm-platform-design.md`
+- `infra/LATEST-STATUS.json` (when it exists)
+
+**Current step:** Design spec written — Phase 0 hub MVP next (after sign-off).
+
+## AWS
+
+- Account: `100002491542` · Region: `us-east-1`
+- Prefix: `maliburoad-*` for all resources
+- New VPC, IAM, Secrets (`maliburoad/*`), Terraform state, ECS — no RINX overlap
+- Agent stack: Bedrock multi-agent + AgentCore + Step Functions + Strands SDK
+
+## Guardrails
+
+- **HITL required** before any public outreach (posts, ads, mass email)
+- **No voter/FEC/PAC** concepts in this codebase
+- **Run commands yourself** — do not tell the user what to run unless blocked on auth
+- **Domains TBD** — use `MALIBUROAD_CANONICAL_URL` env until DNS live
+
+## Deploy (when code exists)
+
+- Public hub: Cloudflare Pages (`maliburoad.film`)
+- API: ECS Fargate (`api.maliburoad.film`)
+- Ops: Cloudflare Access (`ops.maliburoad.film`)
+- Always full-bundle deploy; no partial uploads

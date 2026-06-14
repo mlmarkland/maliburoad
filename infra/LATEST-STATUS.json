@@ -1,0 +1,13 @@
+{
+  "project": "maliburoad",
+  "version": "0.1.0-design",
+  "updatedAt": "2026-06-14",
+  "phase": "design",
+  "canonicalDomain": "maliburoad.film",
+  "redirectDomain": "maliburoadmovie.com",
+  "conversionWeights": { "tubi": 0.6, "amazon": 0.4 },
+  "rinxIsolation": "enforced",
+  "awsAccount": "100002491542",
+  "awsRegion": "us-east-1",
+  "nextStep": "principal-sign-off-then-phase-0-plan"
+}
