@@ -28,14 +28,20 @@
     <h1>Malibu Road</h1>
     <p class="tagline">New Year's Eve 1960. LSD. CIA mind control. Identity unravels in a Malibu hotel — sex, drugs, murder in a loop.</p>
 
-    <div class="trailer-wrap">
-      <iframe
-        src="https://www.youtube.com/embed/VTrxcObOqhg?rel=0"
-        title="Malibu Road Official Trailer"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-        loading="lazy"
-      ></iframe>
+    <div class="trailer-block">
+      <div class="trailer-wrap">
+        <iframe
+          id="trailer-embed"
+          src="https://www.youtube.com/embed/Q8elsnf8J04?rel=0"
+          title="Malibu Road Official Trailer"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+      </div>
+      <div class="trailer-lang" id="trailer-lang" aria-label="Trailer language">
+        <span class="trailer-lang-label">Trailer</span>
+      </div>
     </div>
 
     <div class="cta-row">
@@ -73,5 +79,6 @@
   <script src="/js/config.js"></script>
   <script src="/js/analytics.js"></script>
   <script src="/js/router.js"></script>
+  <script src="/js/trailer.js"></script>
 </body>
 </html>

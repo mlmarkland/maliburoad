@@ -13,7 +13,7 @@ const canonicalUrl = process.env.MALIBUROAD_CANONICAL_URL || "https://montgomery
 rmSync(hubDist, { recursive: true, force: true });
 mkdirSync(hubDist, { recursive: true });
 
-for (const item of ["css", "js", "like", "platforms.json", "llms.txt"]) {
+for (const item of ["css", "js", "data", "like", "platforms.json", "llms.txt"]) {
   const src = join(hubSrc, item);
   const dest = join(hubDist, item);
   cpSync(src, dest, { recursive: true });

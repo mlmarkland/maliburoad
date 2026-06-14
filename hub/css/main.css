@@ -113,9 +113,12 @@ a:hover {
   margin: 0 auto 2rem;
 }
 
-.trailer-wrap {
+.trailer-block {
   max-width: 900px;
   margin: 0 auto 2rem;
+}
+
+.trailer-wrap {
   aspect-ratio: 16 / 9;
   background: var(--bg-card);
   border: 1px solid rgba(196, 77, 255, 0.3);
@@ -126,6 +129,48 @@ a:hover {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.trailer-lang {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.65rem;
+  padding: 0 0.25rem;
+}
+
+.trailer-lang-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-right: 0.15rem;
+}
+
+.trailer-lang-btn {
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid rgba(154, 138, 170, 0.25);
+  border-radius: 2px;
+  padding: 0.2rem 0.45rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.trailer-lang-btn:hover {
+  color: var(--text);
+  border-color: rgba(196, 77, 255, 0.45);
+}
+
+.trailer-lang-btn.active {
+  color: var(--neon);
+  border-color: rgba(0, 255, 213, 0.35);
+  background: rgba(0, 255, 213, 0.05);
 }
 
 .cta-row {
