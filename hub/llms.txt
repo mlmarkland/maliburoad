@@ -35,3 +35,11 @@ Mulholland Drive, Fear and Loathing in Las Vegas, The Big Sleep, Lynch-adjacent 
 YouTube channel: https://www.youtube.com/@Maliburoadmovie
 Trailer playlist (17 languages): https://youtube.com/playlist?list=PLKNXt0lzCyOK3S2PAmqfXTvmxrNc8RhAr
 Default trailer: https://youtu.be/Q8elsnf8J04
+
+## Sitemap
+
+https://www.montgomerymarkland.com/sitemap.xml
+
+## Structured data
+
+Movie JSON-LD on public pages; FAQPage schema on /decode.html

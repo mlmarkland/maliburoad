@@ -188,10 +188,17 @@ function Ensure-PrivateBucket {
 Ensure-PrivateBucket -BucketName $SourceBucket
 Ensure-PrivateBucket -BucketName $DerivedBucket
 
+$StatusPath = Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json"
+$ExistingStatus = @{}
+if (Test-Path $StatusPath) {
+    $ExistingStatus = Get-Content $StatusPath -Raw | ConvertFrom-Json
+}
+
 # --- Build & deploy hub to S3 ---
 $env:MALIBUROAD_API_URL = $ApiUrl
-$env:MALIBUROAD_CANONICAL_URL = "https://montgomerymarkland.com"
+$env:MALIBUROAD_CANONICAL_URL = "https://www.montgomerymarkland.com"
 npm run build:hub
+npm run verify:seo
 
 $BucketExists = aws s3api head-bucket --bucket $HubBucket 2>$null
 if (-not $BucketExists) {
@@ -222,9 +229,16 @@ if (-not $BucketExists) {
 
 $HubDist = Join-Path $PSScriptRoot ".." "hub" "dist"
 Write-Host "Syncing hub to s3://$HubBucket..."
-aws s3 sync $HubDist "s3://$HubBucket" --delete --region $Region
+aws s3 sync $HubDist "s3://$HubBucket" --delete --region $Region --cache-control "public,max-age=300"
 
-$HubUrl = "http://${HubBucket}.s3-website-${Region}.amazonaws.com"
+$HubCfId = $ExistingStatus.cloudFrontDistributionId
+if (-not $HubCfId) { $HubCfId = "E2NCP6GFMOAJZT" }
+if ($HubCfId) {
+    Write-Host "Invalidating CloudFront $HubCfId (SEO + hub pages)..."
+    aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/like/*" | Out-Null
+}
+
+$HubUrl = "https://www.montgomerymarkland.com"
 
 # --- Build & deploy ops command center ---
 $env:MALIBUROAD_OPS_URL = "https://$OpsDomain"
@@ -262,11 +276,6 @@ Write-Host "Syncing ops to s3://$OpsBucket..."
 aws s3 sync $OpsDist "s3://$OpsBucket" --delete --region $Region
 
 $OpsOrigin = "${OpsBucket}.s3-website-${Region}.amazonaws.com"
-$StatusPath = Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json"
-$ExistingStatus = @{}
-if (Test-Path $StatusPath) {
-    $ExistingStatus = Get-Content $StatusPath -Raw | ConvertFrom-Json
-}
 $CertArn = $ExistingStatus.acmCertificateArnOps
 if (-not $CertArn -or $CertArn -eq "None") {
     $CertArn = (aws acm list-certificates --region $Region --certificate-statuses ISSUED --query "CertificateSummaryList[?contains(SubjectAlternativeNameSummary, 'ops.montgomerymarkland.com')].CertificateArn | [0]" --output text).Trim()
@@ -342,7 +351,7 @@ $OpsUrl = "https://$OpsDomain"
 # --- Write deploy status ---
 $Status = @{
     project = "maliburoad"
-    version = "0.8.0-pr4-live-adapters"
+    version = "0.9.0-pr9-seo-optimization"
     updatedAt = (Get-Date -Format "yyyy-MM-dd")
     phase = "phase0"
     canonicalDomain = "montgomerymarkland.com"
@@ -361,7 +370,7 @@ $Status = @{
     creativesDerivedBucket = $DerivedBucket
     awsAccount = $Account
     awsRegion = $Region
-    nextStep = "configure-placement-secrets-sync-placement-secrets.ps1"
+    nextStep = "pr10-fan-studio-or-gsc-sitemap-submit"
 } | ConvertTo-Json -Depth 3
 
 $Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json") -Encoding utf8

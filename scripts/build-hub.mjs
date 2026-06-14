@@ -1,5 +1,13 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
-import { join, dirname } from "node:path";
+import {
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+  rmSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
+import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -8,20 +16,218 @@ const hubSrc = join(root, "hub");
 const hubDist = join(root, "hub", "dist");
 
 const apiBase = process.env.MALIBUROAD_API_URL || "http://localhost:8000";
-const canonicalUrl = process.env.MALIBUROAD_CANONICAL_URL || "https://montgomerymarkland.com";
+const canonicalUrl = (
+  process.env.MALIBUROAD_CANONICAL_URL || "https://www.montgomerymarkland.com"
+).replace(/\/$/, "");
+const buildDate = new Date().toISOString().slice(0, 10);
+
+const seo = JSON.parse(readFileSync(join(hubSrc, "data", "seo.json"), "utf8"));
+const trailers = JSON.parse(readFileSync(join(hubSrc, "data", "trailers.json"), "utf8"));
+
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function movieJsonLd(pageUrl) {
+  const m = seo.movie;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Movie",
+    name: m.name,
+    description: m.description,
+    datePublished: m.datePublished,
+    duration: m.duration,
+    contentRating: m.contentRating,
+    genre: m.genre,
+    url: pageUrl,
+    image: seo.ogImage,
+    director: { "@type": "Person", name: m.director },
+    trailer: {
+      "@type": "VideoObject",
+      name: `${m.name} Official Trailer`,
+      embedUrl: m.trailerEmbedUrl,
+      thumbnailUrl: seo.ogImage,
+    },
+    sameAs: m.sameAs,
+  };
+}
+
+function faqJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Is Malibu Road confusing on first watch?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Many viewers find it confusing but rewatchable — the film uses looped timelines and MK-Ultra subtext that rewards a second viewing.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Where can I watch Malibu Road?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Malibu Road is free on Tubi and available to rent on Amazon Prime Video in the US.",
+        },
+      },
+    ],
+  };
+}
+
+function hreflangTags() {
+  const langs = trailers.trailers.map((t) => t.lang);
+  const unique = ["en", ...langs.filter((l) => l !== "en")].slice(0, 6);
+  return unique
+    .map(
+      (lang) =>
+        `  <link rel="alternate" hreflang="${lang}" href="${canonicalUrl}/?lang=${lang}">`
+    )
+    .join("\n");
+}
+
+function buildSeoBlock(page, pageUrl, title, description) {
+  const ogType = page.ogType || "website";
+  const schemas = [];
+  if (page.schema === "faq") {
+    schemas.push(faqJsonLd());
+  } else {
+    schemas.push(movieJsonLd(pageUrl));
+  }
+
+  const jsonLd = schemas
+    .map((s) => `  <script type="application/ld+json">${JSON.stringify(s)}</script>`)
+    .join("\n");
+
+  const hreflang = page.file === "index.html" ? `${hreflangTags()}\n` : "";
+
+  return `${hreflang}  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="${pageUrl}">
+  <meta property="og:title" content="${escapeXml(title.replace(/&amp;/g, "&"))}">
+  <meta property="og:description" content="${escapeXml(description)}">
+  <meta property="og:type" content="${ogType}">
+  <meta property="og:url" content="${pageUrl}">
+  <meta property="og:image" content="${seo.ogImage}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="${seo.twitterSite}">
+  <meta name="twitter:title" content="${escapeXml(title.replace(/&amp;/g, "&"))}">
+  <meta name="twitter:description" content="${escapeXml(description)}">
+  <meta name="twitter:image" content="${seo.ogImage}">
+${jsonLd}`;
+}
+
+function extractMeta(html, name) {
+  const match = html.match(new RegExp(`<meta name="${name}" content="([^"]*)"`));
+  return match ? match[1] : "";
+}
+
+function extractTitle(html) {
+  const match = html.match(/<title>([^<]*)<\/title>/);
+  return match ? match[1] : "Malibu Road";
+}
+
+function injectSeo(html, page) {
+  const pageUrl = `${canonicalUrl}${page.path === "/" ? "/" : page.path}`;
+  const title = extractTitle(html);
+  const description = extractMeta(html, "description") || seo.movie.description;
+
+  let out = html;
+  out = out.replace(/<link rel="canonical"[^>]*>\n?/g, "");
+  out = out.replace(/<meta property="og:[^"]+"[^>]*>\n?/g, "");
+  out = out.replace(/<meta name="twitter:[^"]+"[^>]*>\n?/g, "");
+  out = out.replace(/<meta name="robots"[^>]*>\n?/g, "");
+  out = out.replace(/<link rel="alternate" hreflang="[^"]+"[^>]*>\n?/g, "");
+  out = out.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, "");
+
+  const block = buildSeoBlock(page, pageUrl, title, description);
+  return out.replace("</head>", `${block}\n</head>`);
+}
+
+function generateSitemap(pages) {
+  const urls = pages
+    .map((page) => {
+      const loc = `${canonicalUrl}${page.path === "/" ? "/" : page.path}`;
+      return `  <url>
+    <loc>${escapeXml(loc)}</loc>
+    <lastmod>${buildDate}</lastmod>
+    <changefreq>${page.changefreq}</changefreq>
+    <priority>${page.priority}</priority>
+  </url>`;
+    })
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+}
+
+function collectHtmlFiles(dir, base = dir) {
+  const files = [];
+  for (const entry of readdirSync(dir)) {
+    if (entry === "dist") continue;
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      files.push(...collectHtmlFiles(full, base));
+    } else if (entry.endsWith(".html")) {
+      files.push(relative(base, full).replace(/\\/g, "/"));
+    }
+  }
+  return files;
+}
 
 rmSync(hubDist, { recursive: true, force: true });
 mkdirSync(hubDist, { recursive: true });
 
-for (const item of ["css", "js", "data", "like", "platforms.json", "llms.txt"]) {
-  const src = join(hubSrc, item);
-  const dest = join(hubDist, item);
-  cpSync(src, dest, { recursive: true });
+for (const item of ["css", "js", "data", "platforms.json"]) {
+  cpSync(join(hubSrc, item), join(hubDist, item), { recursive: true });
 }
 
-for (const page of ["index.html", "watch.html", "about.html", "decode.html", "review.html"]) {
-  cpSync(join(hubSrc, page), join(hubDist, page));
+const pageMap = new Map(seo.pages.map((p) => [p.file, p]));
+const htmlFiles = collectHtmlFiles(hubSrc).filter((f) => !f.startsWith("dist/"));
+
+for (const file of htmlFiles) {
+  const srcPath = join(hubSrc, file);
+  const destPath = join(hubDist, file);
+  mkdirSync(dirname(destPath), { recursive: true });
+  let html = readFileSync(srcPath, "utf8");
+  const page = pageMap.get(file);
+  if (page) {
+    html = injectSeo(html, page);
+  }
+  writeFileSync(destPath, html);
 }
+
+const llms = readFileSync(join(hubSrc, "llms.txt"), "utf8");
+const llmsExtra = llms.includes("## Sitemap")
+  ? llms
+  : `${llms.trim()}
+
+## Sitemap
+
+${canonicalUrl}/sitemap.xml
+
+## Structured data
+
+Movie JSON-LD on public pages; FAQPage schema on /decode.html
+`;
+writeFileSync(join(hubDist, "llms.txt"), llmsExtra);
+writeFileSync(join(hubSrc, "llms.txt"), llmsExtra);
+
+const robots = readFileSync(join(hubSrc, "robots.txt"), "utf8").replace(
+  "__SITEMAP_URL__",
+  `${canonicalUrl}/sitemap.xml`
+);
+writeFileSync(join(hubDist, "robots.txt"), robots);
+
+writeFileSync(join(hubDist, "sitemap.xml"), generateSitemap(seo.pages));
 
 const configPath = join(hubDist, "js", "config.js");
 const config = readFileSync(configPath, "utf8");
@@ -33,3 +239,5 @@ writeFileSync(configPath, injected);
 console.log(`Hub built → hub/dist`);
 console.log(`  canonical: ${canonicalUrl}`);
 console.log(`  api:       ${apiBase}`);
+console.log(`  sitemap:   ${seo.pages.length} URLs`);
+console.log(`  seo:       robots.txt, llms.txt, JSON-LD injected`);

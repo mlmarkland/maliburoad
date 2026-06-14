@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Sitemap: __SITEMAP_URL__
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /

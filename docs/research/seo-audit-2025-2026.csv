@@ -1,0 +1,28 @@
+url,title,has_robots,has_sitemap,has_llms,canonical,og_image,json_ld_movie,gptbot_policy,notes
+https://movies.disney.com/zootopia-2,Zootopia 2 | Disney Movies,true,true,false,https://movies.disney.com/zootopia-2,true,true,block,
+https://www.avatar.com/,Avatar.com | The Official Avatar Website for Avatar News,true,true,false,https://www.avatar.com,true,false,block,
+https://movies.disney.com/lilo-stitch,Lilo &amp; Stitch | Disney Movies,true,true,false,https://movies.disney.com/lilo-stitch,true,true,block,
+https://www.warnerbros.com/movies/minecraft-movie,,true,true,false,https://www.warnerbros.com/movies/minecraft-movie,true,false,unknown,
+https://www.jurassicworld.com/,"Jurassic World Rebirth | Official Movie Site | Own it on Digital, 4K UDH and Blu-ray",true,true,false,https://www.jurassicworld.com/,true,true,unknown,
+https://www.demonslayer-anime.com/,Demon Slayer: Kimetsu No Yaiba Anime Official English Website,false,false,false,https://demonslayer-anime.com/,true,false,unknown,
+https://www.howtotrainyourdragonmovie.com/,,false,false,false,,false,false,unknown,fetch failed
+https://www.f1themovie.com/,F1® The Movie | Official Movie Site,false,false,false,https://www.f1themovie.com/,true,false,unknown,
+https://www.supermanmovie.com/,Superman | Official Movie Site,false,false,false,https://www.supermanmovie.com/,true,false,unknown,
+https://www.wickedmovie.com/,"Wicked: For Good - On Sale Now. Digital, 4K UHD &amp; Blu-ray. | Explore Oz",true,true,false,https://www.wickedmovie.com/,true,true,unknown,
+https://www.marvel.com/movies/captain-america-brave-new-world,,false,false,false,,false,false,unknown,HTTP 403
+https://www.marvel.com/movies/thunderbolts,,false,false,false,,false,false,unknown,HTTP 403
+https://www.marvel.com/movies/the-fantastic-four-first-steps,,false,false,false,,false,false,unknown,HTTP 403
+https://www.theconjuringmovie.com/,The Conjuring: Last Rites | Official Movie Site,false,false,false,https://www.theconjuringmovie.com/,true,false,unknown,
+https://movies.disney.com/snow-white-2025,Snow White (2025) | Disney Movies,true,true,false,https://movies.disney.com/snow-white-2025,true,true,block,
+https://www.missionimpossible.com/,
+            Watch Mission: Impossible - The Final Reckoning | DVD/Blu-ray or Streaming | Paramount Movies
+        ,true,false,true,https://www.paramountmovies.com/movies/mission-impossible-the-final-reckoning,true,false,unknown,
+https://www.sinnersmovie.com/,Sinners | Official Movie Site,false,false,false,https://www.sinnersmovie.com/,true,false,unknown,
+https://movies.disney.com/mufasa-the-lion-king,Mufasa: The Lion King | Disney Movies,true,true,false,https://movies.disney.com/mufasa-the-lion-king,true,true,block,
+https://www.americanriver.film/,American River &#8211; a film by Scott Morris,true,true,false,https://www.americanriver.film/,false,false,unknown,
+https://www.hope.film/trailer/,Trailers - defining HOPE,true,false,false,https://www.hope.film/trailer/,false,false,unknown,
+https://www.belowthebelt.film/trailer,Trailer &mdash; Below the Belt,true,true,false,https://www.belowthebelt.film/trailer,false,false,block,
+https://www.outthere.film/trailer,Trailer &mdash; Out There,true,true,false,https://www.outthere.film/trailer,false,false,block,
+https://www.thestoryofeverything.film/,The Story of Everything | Documentary Film on Cosmic Design in Theaters April 30th,true,true,false,https://www.thestoryofeverything.film,true,false,block,
+https://pavements.official.film/trailer,Pavements | Trailer | ,true,true,false,,true,false,unknown,
+https://movies.disney.com/moana-2,Moana 2 | Disney Movies,true,true,false,https://movies.disney.com/moana-2,true,true,block,

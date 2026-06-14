@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "build:hub": "node scripts/build-hub.mjs",
+    "verify:seo": "node scripts/verify-seo-build.mjs",
+    "seo:audit": "node scripts/seo-audit.mjs",
     "build:ops": "node scripts/build-ops.mjs",
     "dev:hub": "npm run build:hub && npx --yes serve hub/dist -l 3000",
     "dev:ops": "npm run build:ops && npx --yes serve ops/dist -l 3001",

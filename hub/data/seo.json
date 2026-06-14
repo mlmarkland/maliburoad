@@ -1,0 +1,29 @@
+{
+  "ogImage": "https://img.youtube.com/vi/Q8elsnf8J04/maxresdefault.jpg",
+  "twitterSite": "@maliburoadmovie",
+  "movie": {
+    "name": "Malibu Road",
+    "description": "UCLA psych professor and Hollywood starlet ingest LSD on New Year's Eve 1960. A CIA mind-control experiment turns deadly — identity, sex, drugs, murder in a loop.",
+    "datePublished": "2021",
+    "duration": "PT95M",
+    "contentRating": "R",
+    "genre": ["Thriller", "Neo-noir", "Psychedelic"],
+    "director": "Montgomery Markland",
+    "trailerEmbedUrl": "https://www.youtube.com/embed/Q8elsnf8J04",
+    "sameAs": [
+      "https://www.imdb.com/title/tt14053442/",
+      "https://letterboxd.com/film/malibu-road-2021/",
+      "https://tubitv.com/movies/703260/malibu-road",
+      "https://www.youtube.com/@Maliburoadmovie"
+    ]
+  },
+  "pages": [
+    { "file": "index.html", "path": "/", "priority": "1.0", "changefreq": "weekly", "ogType": "video.movie" },
+    { "file": "watch.html", "path": "/watch.html", "priority": "0.9", "changefreq": "weekly" },
+    { "file": "decode.html", "path": "/decode.html", "priority": "0.8", "changefreq": "monthly", "schema": "faq" },
+    { "file": "about.html", "path": "/about.html", "priority": "0.6", "changefreq": "yearly" },
+    { "file": "review.html", "path": "/review.html", "priority": "0.7", "changefreq": "monthly" },
+    { "file": "like/mulholland-drive.html", "path": "/like/mulholland-drive.html", "priority": "0.85", "changefreq": "monthly" },
+    { "file": "like/fear-and-loathing.html", "path": "/like/fear-and-loathing.html", "priority": "0.85", "changefreq": "monthly" }
+  ]
+}
