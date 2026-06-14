@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     api_public_url: str = ""
     fan_extract_mode: str = "auto"
     fan_extract_lambda: str = ""
+    mezzanine_source_key: str = "fan/film/source/MalibuRoad_MotionPicture.mp4"
 
 
 settings = Settings()

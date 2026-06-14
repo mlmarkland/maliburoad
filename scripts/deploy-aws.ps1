@@ -188,7 +188,6 @@ pip install -r (Join-Path $PSScriptRoot ".." "services" "api" "requirements-lamb
     --upgrade `
     --quiet
 Copy-Item -Recurse (Join-Path $PSScriptRoot ".." "services" "api" "app") $FanExtractBuild
-Copy-Item -Recurse (Join-Path $PSScriptRoot ".." "services" "api" "data") $FanExtractBuild
 Copy-Item (Join-Path $PSScriptRoot ".." "services" "lambda" "fan_mezzanine_extract" "handler.py") $FanExtractBuild
 
 $FfmpegLinuxDir = Join-Path $PSScriptRoot ".." "deploy" "ffmpeg-linux"
@@ -206,6 +205,11 @@ $FanExtractZip = Join-Path $PSScriptRoot ".." "deploy" "maliburoad-fan-extract.z
 if (Test-Path $FanExtractZip) { Remove-Item $FanExtractZip -Force }
 Compress-Archive -Path (Join-Path $FanExtractBuild "*") -DestinationPath $FanExtractZip -Force
 
+$FanExtractS3Key = "_deploy/maliburoad-fan-extract.zip"
+Write-Host "Uploading fan extract bundle to s3://$SourceBucket/$FanExtractS3Key..."
+aws s3 cp $FanExtractZip "s3://$SourceBucket/$FanExtractS3Key" --region $Region | Out-Null
+
+$FanExtractEnv = "FAN_EXTRACT_MODE=ffmpeg,CREATIVE_SOURCE_BUCKET=$SourceBucket,FAN_DERIVED_BUCKET=$FanDerivedBucket,MEZZANINE_SOURCE_KEY=fan/film/source/MalibuRoad_MotionPicture.mp4,FFMPEG_PATH=/var/task/bin/ffmpeg"
 $FanExtractExists = aws lambda get-function --function-name $FanExtractLambdaName --region $Region 2>$null
 if (-not $FanExtractExists) {
     Write-Host "Creating Lambda $FanExtractLambdaName..."
@@ -214,21 +218,21 @@ if (-not $FanExtractExists) {
         --runtime python3.12 `
         --role $RoleArn `
         --handler handler.handler `
-        --zip-file "fileb://$FanExtractZip" `
+        --code "S3Bucket=$SourceBucket,S3Key=$FanExtractS3Key" `
         --timeout 300 `
         --memory-size 2048 `
-        --environment "Variables={FAN_EXTRACT_MODE=ffmpeg,CREATIVE_SOURCE_BUCKET=$SourceBucket,FAN_DERIVED_BUCKET=$FanDerivedBucket,FAN_DATA_DIR=data,FFMPEG_PATH=/var/task/bin/ffmpeg}" `
+        --environment "Variables={$FanExtractEnv}" `
         --tags Project=maliburoad `
         --region $Region | Out-Null
 } else {
     Write-Host "Updating Lambda $FanExtractLambdaName..."
-    aws lambda update-function-code --function-name $FanExtractLambdaName --zip-file "fileb://$FanExtractZip" --region $Region | Out-Null
+    aws lambda update-function-code --function-name $FanExtractLambdaName --s3-bucket $SourceBucket --s3-key $FanExtractS3Key --region $Region | Out-Null
     Start-Sleep -Seconds 5
     aws lambda update-function-configuration `
         --function-name $FanExtractLambdaName `
         --timeout 300 `
         --memory-size 2048 `
-        --environment "Variables={FAN_EXTRACT_MODE=ffmpeg,CREATIVE_SOURCE_BUCKET=$SourceBucket,FAN_DERIVED_BUCKET=$FanDerivedBucket,FAN_DATA_DIR=data,FFMPEG_PATH=/var/task/bin/ffmpeg}" `
+        --environment "Variables={$FanExtractEnv}" `
         --region $Region | Out-Null
 }
 $FanExtractArn = (aws lambda get-function --function-name $FanExtractLambdaName --region $Region --query Configuration.FunctionArn --output text).Trim()

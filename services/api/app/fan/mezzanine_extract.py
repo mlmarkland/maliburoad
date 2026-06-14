@@ -57,6 +57,8 @@ def resolve_ffmpeg() -> str | None:
 
 
 def _mezzanine_source_key() -> str:
+    if settings.mezzanine_source_key:
+        return settings.mezzanine_source_key
     catalog = load_fan_catalog()
     mezzanine = (catalog.get("assets") or {}).get("film", {}).get("mezzanine") or {}
     source_key = mezzanine.get("source_key")
@@ -273,6 +275,7 @@ def _invoke_extract_lambda(item: dict[str, Any]) -> dict[str, Any]:
         "creative_source_bucket": settings.creative_source_bucket,
         "fan_derived_bucket": settings.fan_derived_bucket,
         "aws_region": settings.aws_region,
+        "mezzanine_source_key": settings.mezzanine_source_key,
     }
     response = client.invoke(
         FunctionName=settings.fan_extract_lambda,

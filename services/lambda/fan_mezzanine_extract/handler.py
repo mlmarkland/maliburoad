@@ -21,6 +21,8 @@ def handler(event, context):
         settings.fan_derived_bucket = event["fan_derived_bucket"]
     if event.get("aws_region"):
         settings.aws_region = event["aws_region"]
+    if event.get("mezzanine_source_key"):
+        settings.mezzanine_source_key = event["mezzanine_source_key"]
 
     os.environ.setdefault("FFMPEG_PATH", "/var/task/bin/ffmpeg")
 
