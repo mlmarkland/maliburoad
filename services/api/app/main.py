@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
@@ -96,6 +98,7 @@ handler = None
 try:
     from mangum import Mangum
 
-    handler = Mangum(app, lifespan="off")
+    stage = os.environ.get("API_GATEWAY_STAGE", "prod")
+    handler = Mangum(app, lifespan="off", api_gateway_base_path=f"/{stage}")
 except ImportError:
     pass

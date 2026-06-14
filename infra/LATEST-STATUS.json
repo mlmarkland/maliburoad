@@ -1,15 +1,15 @@
 {
+  "apiUrl": "https://7ymxg7ixel.execute-api.us-east-1.amazonaws.com/prod",
   "awsRegion": "us-east-1",
-  "phase": "phase0",
-  "nextStep": "register-domain-wire-dns",
   "hubBucket": "maliburoad-hub-static-100002491542",
   "version": "0.2.0-phase0",
-  "updatedAt": "2026-06-14",
-  "apiUrl": "https://7ymxg7ixel.execute-api.us-east-1.amazonaws.com/prod",
-  "project": "maliburoad",
+  "awsAccount": "100002491542",
   "domainRegistered": false,
+  "project": "maliburoad",
+  "phase": "phase0",
+  "updatedAt": "2026-06-14",
+  "nextStep": "register-domain-wire-dns",
   "hubUrl": "http://maliburoad-hub-static-100002491542.s3-website-us-east-1.amazonaws.com",
-  "canonicalDomain": "maliburoad.film",
   "eventsTable": "maliburoad-events",
-  "awsAccount": "100002491542"
+  "canonicalDomain": "maliburoad.film"
 }

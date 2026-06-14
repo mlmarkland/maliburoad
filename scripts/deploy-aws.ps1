@@ -55,7 +55,14 @@ $BuildDir = Join-Path $PSScriptRoot ".." "deploy" "lambda"
 if (Test-Path $BuildDir) { Remove-Item $BuildDir -Recurse -Force }
 New-Item -ItemType Directory -Path $BuildDir -Force | Out-Null
 
-pip install -r (Join-Path $PSScriptRoot ".." "services" "api" "requirements.txt") -t $BuildDir --quiet
+pip install -r (Join-Path $PSScriptRoot ".." "services" "api" "requirements-lambda.txt") `
+    -t $BuildDir `
+    --platform manylinux2014_x86_64 `
+    --implementation cp `
+    --python-version 3.12 `
+    --only-binary=:all: `
+    --upgrade `
+    --quiet
 Copy-Item -Recurse (Join-Path $PSScriptRoot ".." "services" "api" "app") $BuildDir
 Copy-Item (Join-Path $PSScriptRoot ".." "hub" "platforms.json") $BuildDir
 
@@ -65,7 +72,7 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 # --- Lambda function ---
 $LambdaExists = aws lambda get-function --function-name $LambdaName --region $Region 2>$null
-$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CANONICAL_URL=https://maliburoad.film,PLATFORMS_PATH=platforms.json"
+$EnvVars = "USE_DYNAMODB=true,EVENTS_TABLE=$EventsTable,CANONICAL_URL=https://maliburoad.film,PLATFORMS_PATH=platforms.json,API_GATEWAY_STAGE=prod"
 if (-not $LambdaExists) {
     Write-Host "Creating Lambda $LambdaName..."
     aws lambda create-function `
