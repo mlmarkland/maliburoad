@@ -8,8 +8,9 @@
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
   "grokTranscript": "C:\\Users\\19727\\.grok\\sessions\\C%3A%5Cdev%5Cmaliburoad\\019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b\\updates.jsonl",
-  "lastCommit": "8101fea",
-  "lastCommitMessage": "feat(pr-11h): webhooks, lite catalog, batch thumbs, studio speed",
+  "lastCommit": "df41301",
+  "lastCodeCommit": "8101fea",
+  "lastCommitMessage": "docs(ux): mid-roadmap reevaluation 1 — dual-track fan-weighted sequencing",
   "liveUrls": {
     "hub": "https://www.montgomerymarkland.com",
     "studio": "https://www.montgomerymarkland.com/studio.html",
