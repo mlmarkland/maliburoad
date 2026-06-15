@@ -561,9 +561,9 @@ def fan_share_page(share_id: str):
     return HTMLResponse(content=share_landing_html(share_id))
 
 
-@app.get("/s/{share_id}")
+@app.get("/s/{share_id}", response_class=HTMLResponse)
 def fan_short_link(share_id: str):
-    return RedirectResponse(url=f"/fan/share/{share_id}", status_code=302)
+    return HTMLResponse(content=share_landing_html(share_id))
 
 
 @app.post("/fan/events", response_model=EventOut)

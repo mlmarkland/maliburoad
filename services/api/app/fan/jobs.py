@@ -1,8 +1,13 @@
+import json
+import logging
+import os
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
 from typing import Literal
+
+logger = logging.getLogger(__name__)
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -15,6 +20,13 @@ from app.fan.catalog_api import (
 )
 from app.fan.rate_limit import check_rate_limit
 from app.fan.worker import presigned_preview_url, process_fan_job, validate_user_text
+from app.gen.adapters import _load_capabilities
+
+_EXTERNAL_GEN_OUTPUT_MODES = frozenset({"animated", "long_remix"})
+
+
+def _needs_external_gen(output_mode: str | None) -> bool:
+    return (output_mode or "static") in _EXTERNAL_GEN_OUTPUT_MODES
 
 _memory_jobs: dict[str, dict] = {}
 
@@ -29,7 +41,7 @@ class FanJobStatus(str, Enum):
 
 class FanJobIn(BaseModel):
     preset_id: str | None = None
-    workflow: Literal["custom"] | None = None
+    workflow: Literal["custom", "quick"] | None = None
     source_type: Literal["still", "onesheet", "scene", "trailer", "film"] | None = None
     asset_id: str | None = None
     template_id: str | None = None
@@ -41,6 +53,7 @@ class FanJobIn(BaseModel):
     output_mode: Literal["static", "animated", "short_video", "long_remix"] | None = "static"
     audio_mode: Literal["retain_if_supported", "generate"] | None = "retain_if_supported"
     gen_adapter: str | None = None
+    gen_resolution: Literal["720p", "480p"] | None = None
     start_tc: str | None = None
     end_tc: str | None = None
     utm_source: str | None = None
@@ -56,16 +69,16 @@ class FanJobIn(BaseModel):
     @model_validator(mode="after")
     def validate_job_mode(self):
         if self.preset_id:
-            if self.workflow == "custom":
-                raise ValueError("preset_id and custom workflow are mutually exclusive")
+            if self.workflow in {"custom", "quick"}:
+                raise ValueError("preset_id and custom/quick workflow are mutually exclusive")
             return self
-        if self.workflow == "custom":
+        if self.workflow in {"custom", "quick"}:
             if not self.source_type or not self.asset_id or not self.template_id or not self.style_id:
-                raise ValueError("custom workflow requires source_type, asset_id, template_id, style_id")
+                raise ValueError("custom/quick workflow requires source_type, asset_id, template_id, style_id")
             return self
         if self.template_id and self.style_id:
             return self
-        raise ValueError("Provide exactly one of: preset_id, workflow=custom, or template_id+style_id")
+        raise ValueError("Provide exactly one of: preset_id, workflow=custom|quick, or template_id+style_id")
 
 
 class FanJobOut(BaseModel):
@@ -87,8 +100,11 @@ class FanJobOut(BaseModel):
     start_tc: str | None = None
     end_tc: str | None = None
     duration_sec: float | None = None
+    aspect: str | None = None
     gen_adapter: str | None = None
     external_job_id: str | None = None
+    external_timeout_sec: int | None = None
+    external_deadline_at: str | None = None
 
 
 def _dynamodb_table():
@@ -98,17 +114,45 @@ def _dynamodb_table():
     return dynamodb.Table(settings.fan_jobs_table)
 
 
+def _public_site_base() -> str:
+    """Public fan-facing URLs use the hub domain, not the API host."""
+    return settings.canonical_url.rstrip("/")
+
+
 def _share_url(share_id: str) -> str:
-    base = settings.api_public_url or settings.canonical_url
-    return f"{base.rstrip('/')}/fan/share/{share_id}"
+    return f"{_public_site_base()}/s/{share_id}"
 
 
 def _short_url(share_id: str) -> str:
-    base = settings.api_public_url or settings.canonical_url
-    return f"{base.rstrip('/')}/s/{share_id}"
+    return _share_url(share_id)
 
 
-def _validate_template_fields(template_id: str, style_id: str, aspect: str, user_text: str | None) -> None:
+def _validate_gen_prompt(
+    user_text: str | None,
+    output_mode: str | None,
+    gen_adapter: str | None,
+) -> None:
+    if not user_text or not _needs_external_gen(output_mode):
+        return
+    if not gen_adapter:
+        return
+    info = _load_capabilities().get("adapters", {}).get(gen_adapter, {})
+    if not info.get("prompt_supported"):
+        return
+    max_len = int(info.get("prompt_max_length", 500))
+    if len(user_text) > max_len:
+        label = info.get("label", gen_adapter)
+        raise ValueError(f"prompt exceeds {max_len} characters for {label}")
+
+
+def _validate_template_fields(
+    template_id: str,
+    style_id: str,
+    aspect: str,
+    user_text: str | None,
+    *,
+    output_mode: str | None = None,
+) -> None:
     template = get_template(template_id)
     if not template:
         raise ValueError(f"Unknown template: {template_id}")
@@ -119,9 +163,14 @@ def _validate_template_fields(template_id: str, style_id: str, aspect: str, user
     if aspects and aspect not in aspects:
         raise ValueError(f"Invalid aspect. Allowed: {', '.join(sorted(aspects))}")
     user_text_cfg = template.get("userText")
-    if user_text_cfg and user_text_cfg.get("required") and not user_text:
+    if (
+        user_text_cfg
+        and user_text_cfg.get("required")
+        and not user_text
+        and not _needs_external_gen(output_mode)
+    ):
         raise ValueError("user_text is required for this template")
-    if user_text_cfg and user_text:
+    if user_text_cfg and user_text and not _needs_external_gen(output_mode):
         max_len = int(user_text_cfg.get("maxLength", 200))
         if len(user_text) > max_len:
             raise ValueError(f"user_text exceeds {max_len} characters")
@@ -147,11 +196,19 @@ def _validate_request(
             end_tc=body.end_tc,
             decoder_unlocked=unlocked,
         )
-        _validate_template_fields(fields["template_id"], fields["style_id"], fields["aspect"], user_text)
+        _validate_template_fields(
+            fields["template_id"],
+            fields["style_id"],
+            fields["aspect"],
+            user_text,
+            output_mode=fields.get("output_mode"),
+        )
+        _validate_gen_prompt(user_text, fields.get("output_mode"), fields.get("gen_adapter"))
         fields["user_text"] = user_text
+        fields["gen_resolution"] = body.gen_resolution
         return fields
 
-    if body.workflow == "custom":
+    if body.workflow in {"custom", "quick"}:
         fields = resolve_custom_job(
             source_type=body.source_type or "still",
             asset_id=body.asset_id or "",
@@ -165,14 +222,30 @@ def _validate_request(
             start_tc=body.start_tc,
             end_tc=body.end_tc,
             decoder_unlocked=unlocked,
+            workflow=body.workflow or "custom",
         )
-        _validate_template_fields(fields["template_id"], fields["style_id"], fields["aspect"], user_text)
+        _validate_template_fields(
+            fields["template_id"],
+            fields["style_id"],
+            fields["aspect"],
+            user_text,
+            output_mode=fields.get("output_mode"),
+        )
+        _validate_gen_prompt(user_text, fields.get("output_mode"), fields.get("gen_adapter"))
         fields["user_text"] = user_text
+        fields["gen_resolution"] = body.gen_resolution
         return fields
 
     template_id = body.template_id or ""
     style_id = body.style_id or ""
-    _validate_template_fields(template_id, style_id, body.aspect, user_text)
+    _validate_template_fields(
+        template_id,
+        style_id,
+        body.aspect,
+        user_text,
+        output_mode=body.output_mode,
+    )
+    _validate_gen_prompt(user_text, body.output_mode, body.gen_adapter)
 
     if get_template(template_id).get("requiresScene"):
         if not body.scene_id:
@@ -193,6 +266,7 @@ def _validate_request(
         "output_mode": body.output_mode or "static",
         "audio_mode": body.audio_mode or "retain_if_supported",
         "gen_adapter": body.gen_adapter,
+        "gen_resolution": body.gen_resolution,
         "utm_source": body.utm_source,
         "utm_medium": body.utm_medium,
         "utm_campaign": body.utm_campaign,
@@ -231,6 +305,7 @@ def _serialize(item: dict) -> dict:
         "output_mode": item.get("output_mode"),
         "audio_mode": item.get("audio_mode"),
         "gen_adapter": item.get("gen_adapter"),
+        "gen_resolution": item.get("gen_resolution"),
         "start_tc": item.get("start_tc"),
         "end_tc": item.get("end_tc"),
         "duration_sec": _dynamo_value(item.get("duration_sec")),
@@ -238,6 +313,9 @@ def _serialize(item: dict) -> dict:
         "utm_medium": item.get("utm_medium"),
         "utm_campaign": item.get("utm_campaign"),
         "external_job_id": item.get("external_job_id"),
+        "external_timeout_sec": item.get("external_timeout_sec"),
+        "external_started_at": item.get("external_started_at"),
+        "external_deadline_at": item.get("external_deadline_at"),
         "grok_chain": item.get("grok_chain"),
         "kling_chain": item.get("kling_chain"),
     }
@@ -260,6 +338,62 @@ def _save(item: dict) -> None:
         _memory_jobs[item["fan_job_id"]] = payload
 
 
+def _load_item(fan_job_id: str) -> dict | None:
+    if settings.use_dynamodb:
+        table = _dynamodb_table()
+        response = table.get_item(Key={"fan_job_id": fan_job_id})
+        item = response.get("Item")
+        return _deserialize(item) if item else None
+    raw = _memory_jobs.get(fan_job_id)
+    return _deserialize(raw) if raw else None
+
+
+def _schedule_fan_job_processing(fan_job_id: str) -> None:
+    if not settings.use_dynamodb:
+        return
+    function_name = os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "").strip()
+    if not function_name:
+        logger.warning("fan job %s queued but AWS_LAMBDA_FUNCTION_NAME is unset", fan_job_id)
+        return
+    try:
+        import boto3
+
+        client = boto3.client("lambda", region_name=settings.aws_region)
+        client.invoke(
+            FunctionName=function_name,
+            InvocationType="Event",
+            Payload=json.dumps(
+                {"maliburoad_action": "process_fan_job", "fan_job_id": fan_job_id}
+            ),
+        )
+    except Exception:
+        logger.exception("async fan job dispatch failed for %s", fan_job_id)
+
+
+def process_fan_job_by_id(fan_job_id: str) -> None:
+    item = _load_item(fan_job_id)
+    if not item:
+        logger.warning("process_fan_job_by_id: unknown job %s", fan_job_id)
+        return
+    if item["status"] not in {
+        FanJobStatus.QUEUED.value,
+        FanJobStatus.RUNNING.value,
+    }:
+        return
+    try:
+        _maybe_process(item)
+    except Exception as exc:
+        logger.exception("async fan job %s failed", fan_job_id)
+        item = _load_item(fan_job_id) or item
+        if item["status"] in {
+            FanJobStatus.QUEUED.value,
+            FanJobStatus.RUNNING.value,
+        }:
+            item["status"] = FanJobStatus.FAILED.value
+            item["message"] = str(exc)
+            _save(item)
+
+
 def _to_out(item: dict) -> FanJobOut:
     return FanJobOut(
         fan_job_id=item["fan_job_id"],
@@ -280,8 +414,11 @@ def _to_out(item: dict) -> FanJobOut:
         start_tc=item.get("start_tc"),
         end_tc=item.get("end_tc"),
         duration_sec=item.get("duration_sec"),
+        aspect=item.get("aspect"),
         gen_adapter=item.get("gen_adapter"),
         external_job_id=item.get("external_job_id"),
+        external_timeout_sec=item.get("external_timeout_sec"),
+        external_deadline_at=item.get("external_deadline_at"),
     )
 
 
@@ -289,14 +426,8 @@ def _maybe_process(item: dict) -> dict:
     if item["status"] not in {
         FanJobStatus.QUEUED.value,
         FanJobStatus.RUNNING.value,
-        FanJobStatus.QUEUED_EXTERNAL.value,
     }:
         return item
-
-    if item["status"] == FanJobStatus.QUEUED_EXTERNAL.value:
-        from app.gen.live_dispatch import maybe_poll_external_job
-
-        return maybe_poll_external_job(item)
 
     from app.fan.mezzanine_extract import needs_mezzanine_extract, process_mezzanine_extract_job
     from app.gen.router import dispatch_external_job, needs_external_gen
@@ -318,6 +449,7 @@ def _maybe_process(item: dict) -> dict:
     output_mode = item.get("output_mode", "static")
     if needs_external_gen(output_mode):
         item["status"] = FanJobStatus.RUNNING.value
+        item["message"] = "Preparing source media and submitting to gen adapter…"
         _save(item)
         try:
             item = dispatch_external_job(item)
@@ -375,25 +507,26 @@ def enqueue_fan_job(
         "utm_campaign": body.utm_campaign,
     }
     _save(item)
-    # Return immediately — studio polls GET /fan/jobs/{id} which runs _maybe_process.
-    # Avoids API Gateway timeouts on slow S3 + image/gen work during POST.
+    _schedule_fan_job_processing(fan_job_id)
+    # Return immediately — studio polls GET /fan/jobs/{id}.
+    # Heavy prep (mezzanine extract + adapter submit) runs in async Lambda invoke.
     return _to_out(item)
 
 
 def get_fan_job(fan_job_id: str, *, process: bool = True) -> FanJobOut | None:
-    if settings.use_dynamodb:
-        table = _dynamodb_table()
-        response = table.get_item(Key={"fan_job_id": fan_job_id})
-        item = response.get("Item")
-    else:
-        item = _memory_jobs.get(fan_job_id)
-
+    item = _load_item(fan_job_id)
     if not item:
         return None
-
-    item = _deserialize(item)
     if process:
-        item = _maybe_process(item)
+        if item["status"] == FanJobStatus.QUEUED_EXTERNAL.value:
+            from app.gen.live_dispatch import maybe_poll_external_job
+
+            item = maybe_poll_external_job(item)
+        elif not settings.use_dynamodb and item["status"] in {
+            FanJobStatus.QUEUED.value,
+            FanJobStatus.RUNNING.value,
+        }:
+            item = _maybe_process(item)
     return _to_out(item)
 
 

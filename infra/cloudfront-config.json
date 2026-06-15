@@ -3,7 +3,7 @@
   "Comment": "Malibu Road hub - montgomerymarkland.com",
   "DefaultRootObject": "index.html",
   "Origins": {
-    "Quantity": 1,
+    "Quantity": 2,
     "Items": [
       {
         "Id": "maliburoad-s3-website",
@@ -12,6 +12,21 @@
           "HTTPPort": 80,
           "HTTPSPort": 443,
           "OriginProtocolPolicy": "http-only",
+          "OriginSslProtocols": {
+            "Quantity": 1,
+            "Items": ["TLSv1.2"]
+          },
+          "OriginReadTimeout": 30,
+          "OriginKeepaliveTimeout": 5
+        }
+      },
+      {
+        "Id": "maliburoad-api",
+        "DomainName": "api.montgomerymarkland.com",
+        "CustomOriginConfig": {
+          "HTTPPort": 80,
+          "HTTPSPort": 443,
+          "OriginProtocolPolicy": "https-only",
           "OriginSslProtocols": {
             "Quantity": 1,
             "Items": ["TLSv1.2"]

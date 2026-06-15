@@ -10,6 +10,7 @@ def _watch_cta() -> str:
 
 
 def share_landing_html(share_id: str) -> str:
+    page_url = f"{settings.canonical_url.rstrip('/')}/s/{share_id}"
     item = get_fan_job_record(share_id)
     if not item or item.get("status") != FanJobStatus.COMPLETE.value:
         title = "Malibu Road — Fan Studio"
@@ -32,6 +33,7 @@ def share_landing_html(share_id: str) -> str:
 
     watch = escape(_watch_cta())
     canonical = escape(settings.canonical_url.rstrip("/"))
+    page = escape(page_url)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -43,6 +45,7 @@ def share_landing_html(share_id: str) -> str:
   <meta property="og:title" content="{escape(title)}">
   <meta property="og:description" content="{escape(description)}">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="{page}">
   <meta property="og:image" content="{escape(image)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{escape(title)}">

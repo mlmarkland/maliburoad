@@ -69,10 +69,37 @@ def test_fan_share_page():
     assert "Malibu Road" in response.text
 
 
-def test_fan_short_redirect():
-    response = client.get("/s/abc123", follow_redirects=False)
-    assert response.status_code == 302
-    assert response.headers["location"] == "/fan/share/abc123"
+def test_fan_short_link_serves_landing():
+    response = client.get("/s/abc123")
+    assert response.status_code == 200
+    assert "Malibu Road" in response.text
+    assert "/s/abc123" in response.text
+    assert "og:url" in response.text
+    assert "api.montgomerymarkland.com" not in response.text
+
+
+@patch("app.fan.worker._put_derived_object")
+@patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
+@patch("app.fan.worker._load_source_bytes")
+def test_share_url_uses_canonical_not_api(mock_load, mock_presign, mock_put):
+    mock_load.return_value = _tiny_png()
+
+    with patch.object(settings, "canonical_url", "https://www.montgomerymarkland.com"):
+        with patch.object(settings, "api_public_url", "https://api.montgomerymarkland.com"):
+            with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+                created = client.post(
+                    "/fan/jobs",
+                    json={
+                        "template_id": "poster_style",
+                        "style_id": "neo_noir",
+                        "source_id": "onesheet",
+                        "aspect": "1:1",
+                    },
+                )
+                assert created.status_code == 200
+                share_url = created.json()["share_url"]
+                assert share_url.startswith("https://www.montgomerymarkland.com/s/")
+                assert "api.montgomerymarkland.com" not in share_url
 
 
 def test_fan_event_logged():

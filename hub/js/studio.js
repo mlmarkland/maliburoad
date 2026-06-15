@@ -5,10 +5,29 @@
   if (LOCAL_API_RE.test(API) && !LOCAL_API_RE.test(window.location.origin)) {
     API = "https://api.montgomerymarkland.com";
   }
+  const PUBLIC_SITE =
+    (cfg.canonicalUrl || "https://www.montgomerymarkland.com").replace(/\/$/, "");
   const GALLERY_PAGE_SIZE = 9;
   const QUICK_SCENE_LIMIT = 7;
   const MAX_SLICE_SEC = 60;
   const MIN_SLICE_SEC = 1;
+
+  function normalizeShareUrl(job) {
+    if (!job) return null;
+    if (job.share_id) return `${PUBLIC_SITE}/s/${job.share_id}`;
+    const raw = job.share_url;
+    if (!raw) return null;
+    try {
+      const parsed = new URL(raw);
+      if (/^api\.montgomerymarkland\.com$/i.test(parsed.hostname)) {
+        const match = parsed.pathname.match(/\/(?:s|fan\/share)\/([a-z0-9]+)/i);
+        if (match) return `${PUBLIC_SITE}/s/${match[1]}`;
+      }
+      return raw;
+    } catch {
+      return raw;
+    }
+  }
 
   const STYLE_PACKS = [
     {
@@ -1479,9 +1498,10 @@
     els.shareSheet.classList.add("visible");
 
     const template = getTemplate(job.template_id);
-    if (window.MalibuShareSheet && job.share_url) {
+    const shareUrl = normalizeShareUrl(job);
+    if (window.MalibuShareSheet && shareUrl) {
       window.MalibuShareSheet.renderShareButtons(els.shareGrid, {
-        shareUrl: job.share_url,
+        shareUrl,
         previewUrl: url,
         templateName: template?.name,
         templateId: job.template_id,
