@@ -87,6 +87,13 @@ def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, An
             )
         return submit_runway_job(fan_job_id=fan_job_id, payload=live_payload)
 
+    if adapter_id == "pika":
+        raise ValueError(
+            "Pika live dispatch is not wired in v1 — use Grok Imagine, Kling, Luma, or Runway"
+        )
+    if adapter_id == "midjourney":
+        raise ValueError("Midjourney is image-only and not supported for fan video jobs")
+
     raise ValueError(
         f"Live dispatch is not implemented for {adapter_id} — configure Grok Imagine (maliburoad-imagine secret)"
     )

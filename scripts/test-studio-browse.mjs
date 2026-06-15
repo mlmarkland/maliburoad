@@ -8,11 +8,17 @@ const page = await browser.newPage();
 await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
 await page.click("#mode-custom");
 await page.click('.source-tab[data-type="scene"]');
-await page.waitForTimeout(3000);
+await page.waitForFunction(
+  () => (document.getElementById("movie-browse-count")?.textContent || "").includes("of 886"),
+  { timeout: 30000 }
+);
 
 const cell = await page.$('.movie-browse-matrix__cell[data-act="2"][data-segment="2"]');
 if (cell) await cell.click();
-await page.waitForTimeout(1500);
+await page.waitForFunction(
+  () => document.querySelectorAll("#asset-gallery .asset-card").length > 20,
+  { timeout: 30000 }
+);
 
 const result = await page.evaluate(() => ({
   label: document.getElementById("movie-browse-label")?.textContent || "",

@@ -354,13 +354,34 @@ def test_fan_gen_capabilities():
     assert response.status_code == 200
     data = response.json()
     assert "grok_imagine" in [a["id"] for a in data["adapters"]]
+    assert "midjourney" not in [a["id"] for a in data["adapters"]]
     assert "long_remix" in data["external_output_modes"]
     assert "short_video" not in data["external_output_modes"]
     grok = next(a for a in data["adapters"] if a["id"] == "grok_imagine")
     assert grok["prompt_supported"] is True
     assert grok["prompt_max_length"] == 500
+    assert "configured" in grok
+    assert "webhook_path" in grok
+    assert grok["webhook_path"] == "/gen/webhook/grok_imagine"
     kling = next(a for a in data["adapters"] if a["id"] == "kling")
     assert kling["prompt_supported"] is True
+
+
+def test_fan_catalog_lite_omits_scenes():
+    response = client.get("/fan/catalog?lite=1")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["assets"]["scenes"] == []
+    assert data["assets"]["scene_count"] >= 1
+    assert len(data["assets"]["stills"]) >= 1
+
+
+def test_fan_assets_quick_scenes():
+    response = client.get("/fan/assets?type=scene&quick=1")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data["assets"]) <= 7
+    assert all(not asset.get("is_spoiler") for asset in data["assets"])
 
 
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)

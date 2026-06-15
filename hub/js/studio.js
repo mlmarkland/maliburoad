@@ -9,6 +9,7 @@
     (cfg.canonicalUrl || "https://www.montgomerymarkland.com").replace(/\/$/, "");
   const GALLERY_PAGE_SIZE = 9;
   const QUICK_SCENE_LIMIT = 7;
+  const THUMB_BATCH_SIZE = 24;
   const MAX_SLICE_SEC = 60;
   const MIN_SLICE_SEC = 1;
 
@@ -166,6 +167,8 @@
   let resizeTimer = null;
   let catalogSource = "api";
   let studioReady = false;
+  let scenesCatalogLoaded = false;
+  let scenesCatalogLoading = null;
   const thumbCache = new Map();
   let timelineData = null;
   let sliceInSec = 0;
@@ -478,9 +481,15 @@
   function populateStudioModels() {
     const chain = genCapabilities.fallback_chain || [];
     const adapters = genCapabilities.adapters || [];
+    const withModes = adapters.filter((a) => modelOutputModes(a.id).length);
+    const configured =
+      genCapabilities.gen_mode === "stub"
+        ? withModes
+        : withModes.filter((a) => a.configured !== false);
+    const pool = configured.length ? configured : withModes;
     const ordered = [
-      ...chain.map((id) => adapters.find((a) => a.id === id)).filter(Boolean),
-      ...adapters.filter((a) => !chain.includes(a.id) && modelOutputModes(a.id).length),
+      ...chain.map((id) => pool.find((a) => a.id === id)).filter(Boolean),
+      ...pool.filter((a) => !chain.includes(a.id)),
     ];
     const previous = els.studioModel?.value;
     fillSelect(
@@ -503,6 +512,9 @@
     const adapter = adapterInfo(modelId);
     const mode = genCapabilities.gen_mode || "stub";
     let hint = `${adapter?.label || modelId} selected. `;
+    if (mode === "live" && adapter?.configured === false) {
+      hint += "API key not configured — job will fall back to the next adapter in chain. ";
+    }
     if (mode === "stub" && EXTERNAL_GEN_MODES.includes(outputMode)) {
       hint +=
         outputMode === "long_remix"
@@ -561,27 +573,62 @@
     }
   }
 
+  async function ensureSceneCatalog() {
+    if (scenesCatalogLoaded || catalogSource !== "api" || !API) return;
+    if (scenesCatalogLoading) {
+      await scenesCatalogLoading;
+      return;
+    }
+    scenesCatalogLoading = (async () => {
+      const data = await apiGet("/fan/assets?type=scene");
+      catalog.assets.scenes = data.assets || [];
+      scenesCatalogLoaded = true;
+    })();
+    try {
+      await scenesCatalogLoading;
+    } finally {
+      scenesCatalogLoading = null;
+    }
+  }
+
   async function loadData() {
     if (!API) {
       await loadStaticData();
+      scenesCatalogLoaded = true;
       return;
     }
     try {
-      const [catalogRes, templatesRes, genRes] = await Promise.all([
-        apiGet("/fan/catalog"),
-        apiGet("/fan/templates"),
-        apiGet("/fan/gen/capabilities").catch(() => ({ adapters: [], fallback_chain: [] })),
-      ]);
+      const [metaRes, templatesRes, genRes, stillsRes, onesheetsRes, quickScenesRes] =
+        await Promise.all([
+          apiGet("/fan/catalog?lite=1"),
+          apiGet("/fan/templates"),
+          apiGet("/fan/gen/capabilities").catch(() => ({ adapters: [], fallback_chain: [] })),
+          apiGet("/fan/assets?type=still"),
+          apiGet("/fan/assets?type=onesheet"),
+          apiGet("/fan/assets?type=scene&quick=1"),
+        ]);
       genCapabilities = genRes;
-      if (!catalogRes.assets) {
+      if (!metaRes.assets) {
         throw new Error("/fan/catalog missing assets");
       }
-      catalog = { assets: catalogRes.assets };
+      catalog = {
+        assets: {
+          stills: stillsRes.assets?.length ? stillsRes.assets : metaRes.assets.stills || [],
+          onesheets: onesheetsRes.assets?.length
+            ? onesheetsRes.assets
+            : metaRes.assets.onesheets || [],
+          scenes: quickScenesRes.assets || [],
+          trailers: metaRes.assets.trailers || [],
+          film: metaRes.assets.film,
+        },
+      };
       templates = templatesRes;
       catalogSource = "api";
+      scenesCatalogLoaded = false;
     } catch (apiError) {
       console.warn("Studio API catalog failed, using static copy:", apiError);
       await loadStaticData();
+      scenesCatalogLoaded = true;
     }
   }
 
@@ -1241,6 +1288,32 @@
     }
   }
 
+  async function prefetchThumbUrls(assetIds) {
+    const missing = assetIds.filter((id) => id && !thumbCache.has(id));
+    if (!missing.length || catalogSource !== "api" || !API) return;
+    for (let offset = 0; offset < missing.length; offset += THUMB_BATCH_SIZE) {
+      const chunk = missing.slice(offset, offset + THUMB_BATCH_SIZE);
+      try {
+        const data = await apiGet(`/fan/assets/thumbs?ids=${chunk.join(",")}`);
+        for (const thumb of data.thumbs || []) {
+          if (thumb.url) thumbCache.set(thumb.asset_id, thumb.url);
+        }
+      } catch {
+        await Promise.all(
+          chunk.map(async (id) => {
+            if (!thumbCache.has(id)) await thumbUrl(id);
+          })
+        );
+      }
+    }
+  }
+
+  async function thumbUrlsForAssets(assets) {
+    const ids = assets.filter((asset) => !asset.virtual).map((asset) => asset.id);
+    await prefetchThumbUrls(ids);
+    return assets.map((asset) => (asset.virtual ? null : thumbCache.get(asset.id) || null));
+  }
+
   async function thumbUrl(assetId) {
     if (thumbCache.has(assetId)) return thumbCache.get(assetId);
     if (catalogSource !== "api" || !API) return null;
@@ -1268,6 +1341,9 @@
   }
 
   async function loadCustomAssets(type) {
+    if (type === "scene") {
+      await ensureSceneCatalog();
+    }
     const local = collectionForType(type);
     if (catalog?.assets && (local.length || type !== "scene")) {
       customAssets = local;
@@ -1299,6 +1375,7 @@
       fetchOpts,
       decoderUnlocked,
       thumbUrl,
+      thumbUrlsForAssets,
       assetLabel,
       onSelectAsset: selectCustomAsset,
       els: {
@@ -1338,9 +1415,9 @@
     const pageItems = customAssets.slice(start, start + GALLERY_PAGE_SIZE);
     galleryLoading = true;
     syncCustomCreateState("Loading gallery…");
-    els.assetGallery.innerHTML = "";
 
     if (!pageItems.length) {
+      if (gen !== galleryRenderGen) return;
       els.assetGallery.innerHTML = '<p class="gallery-empty">No assets in this category yet.</p>';
       els.galleryNav.hidden = true;
       selectedCustomAsset = null;
@@ -1352,11 +1429,13 @@
     const isMobile = window.matchMedia("(max-width: 640px)").matches;
     els.assetGallery.classList.toggle("carousel", isMobile);
 
-    const thumbUrls = await Promise.all(
-      pageItems.map((asset) => (asset.virtual ? Promise.resolve(null) : thumbUrl(asset.id)))
-    );
-    if (gen !== galleryRenderGen) return;
+    const thumbUrls = await thumbUrlsForAssets(pageItems);
+    if (gen !== galleryRenderGen) {
+      galleryLoading = false;
+      return;
+    }
 
+    els.assetGallery.innerHTML = "";
     pageItems.forEach((asset, index) => {
       const btn = document.createElement("button");
       btn.type = "button";

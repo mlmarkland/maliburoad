@@ -51,6 +51,57 @@ def test_long_remix_live_queues_luma(
 
 
 @patch("app.gen.webhooks.complete_from_remote_url")
+def test_grok_webhook_completes(mock_complete):
+    mock_complete.return_value = {"fan_job_id": "job-grok", "status": "complete"}
+
+    with patch("app.gen.webhooks._get_job_record") as mock_get:
+        mock_get.return_value = {
+            "fan_job_id": "job-grok",
+            "status": "queued_external",
+            "gen_adapter": "grok_imagine",
+        }
+        response = client.post(
+            "/gen/webhook/grok_imagine?fan_job_id=job-grok",
+            json={
+                "status": "done",
+                "video": {"url": "https://example.com/grok.mp4", "duration": 6},
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "complete"
+    mock_complete.assert_called_once()
+
+
+@patch("app.gen.webhooks.complete_from_remote_url")
+def test_kling_webhook_completes(mock_complete):
+    mock_complete.return_value = {"fan_job_id": "job-kling", "status": "complete"}
+
+    with patch("app.gen.webhooks._get_job_record") as mock_get:
+        mock_get.return_value = {
+            "fan_job_id": "job-kling",
+            "status": "queued_external",
+            "gen_adapter": "kling",
+        }
+        response = client.post(
+            "/gen/webhook/kling?fan_job_id=job-kling",
+            json={
+                "task_status": "succeed",
+                "data": {
+                    "task_status": "succeed",
+                    "task_result": {
+                        "videos": [{"url": "https://example.com/kling.mp4", "duration": 5}],
+                    },
+                },
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "complete"
+    mock_complete.assert_called_once()
+
+
+@patch("app.gen.webhooks.complete_from_remote_url")
 def test_luma_webhook_completes(mock_complete):
     mock_complete.return_value = {"fan_job_id": "job-1", "status": "complete"}
 

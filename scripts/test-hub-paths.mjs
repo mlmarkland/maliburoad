@@ -28,6 +28,7 @@ const hubAssets = [
 
 const apiPaths = [
   "/fan/catalog",
+  "/fan/catalog?lite=1",
   "/fan/templates",
   "/fan/presets",
   "/fan/assets?type=still",

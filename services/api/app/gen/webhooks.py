@@ -130,6 +130,14 @@ def handle_webhook(adapter_id: str, body: dict[str, Any]) -> dict[str, Any]:
     if item.get("status") == fan_jobs.FanJobStatus.COMPLETE.value:
         return {"ok": True, "fan_job_id": fan_job_id, "status": "complete"}
 
+    if adapter_id == "grok_imagine" and body.get("status"):
+        return _handle_grok_callback(item, fan_job_id, body)
+
+    if adapter_id == "kling" and (
+        body.get("task_status") or (body.get("data") or {}).get("task_status")
+    ):
+        return _handle_kling_callback(item, fan_job_id, body)
+
     if adapter_id == "luma" and body.get("state"):
         return _handle_luma_callback(item, fan_job_id, body)
 
@@ -170,6 +178,60 @@ def handle_webhook(adapter_id: str, body: dict[str, Any]) -> dict[str, Any]:
         return {"ok": True, "fan_job_id": fan_job_id, "status": "complete"}
 
     raise ValueError("Webhook payload missing output")
+
+
+def _handle_grok_callback(item: dict[str, Any], fan_job_id: str, body: dict[str, Any]) -> dict[str, Any]:
+    from app.gen.clients.grok_imagine import parse_grok_video_result
+
+    status = (body.get("status") or "").lower()
+    if status == "pending":
+        return {"ok": True, "fan_job_id": fan_job_id, "status": "pending"}
+    if status in {"failed", "expired"}:
+        err = body.get("error") or {}
+        item["status"] = fan_jobs.FanJobStatus.FAILED.value
+        item["message"] = err.get("message") or f"Grok Imagine generation {status}"
+        fan_jobs._save(item)
+        return {"ok": True, "fan_job_id": fan_job_id, "status": "failed"}
+    if status == "done":
+        video_url, _duration = parse_grok_video_result(body)
+        if not video_url:
+            raise ValueError("Grok callback missing video.url")
+        complete_from_remote_url(
+            item,
+            video_url,
+            content_type="video/mp4",
+            ext="mp4",
+            output_type="video",
+        )
+        return {"ok": True, "fan_job_id": fan_job_id, "status": "complete"}
+    return {"ok": True, "fan_job_id": fan_job_id, "status": status or "pending"}
+
+
+def _handle_kling_callback(item: dict[str, Any], fan_job_id: str, body: dict[str, Any]) -> dict[str, Any]:
+    from app.gen.clients.kling import parse_kling_video_result, task_status as kling_task_status
+
+    data = body.get("data") or body
+    status = kling_task_status(data)
+    if status in {"submitted", "processing"}:
+        return {"ok": True, "fan_job_id": fan_job_id, "status": "pending"}
+    if status == "failed":
+        item["status"] = fan_jobs.FanJobStatus.FAILED.value
+        item["message"] = data.get("task_status_msg") or "Kling generation failed"
+        fan_jobs._save(item)
+        return {"ok": True, "fan_job_id": fan_job_id, "status": "failed"}
+    if status == "succeed":
+        video_url, _video_id, _duration = parse_kling_video_result(data)
+        if not video_url:
+            raise ValueError("Kling callback missing video URL")
+        complete_from_remote_url(
+            item,
+            video_url,
+            content_type="video/mp4",
+            ext="mp4",
+            output_type="video",
+        )
+        return {"ok": True, "fan_job_id": fan_job_id, "status": "complete"}
+    return {"ok": True, "fan_job_id": fan_job_id, "status": status or "pending"}
 
 
 def _handle_luma_callback(item: dict[str, Any], fan_job_id: str, body: dict[str, Any]) -> dict[str, Any]:

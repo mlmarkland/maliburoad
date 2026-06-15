@@ -431,8 +431,8 @@ def fan_templates():
 
 
 @app.get("/fan/catalog")
-def fan_catalog():
-    return list_catalog()
+def fan_catalog(lite: bool = Query(False)):
+    return list_catalog(lite=lite)
 
 
 @app.get("/fan/presets")
@@ -455,6 +455,7 @@ def fan_browse_summary(request: Request):
 def fan_assets(
     request: Request,
     type: str | None = Query(None, alias="type", pattern="^(still|onesheet|scene|trailer)$"),
+    quick: bool = Query(False),
 ):
     from app.fan.catalog_api import decoder_unlocked
 
@@ -462,7 +463,7 @@ def fan_assets(
         cookie_header=request.headers.get("cookie"),
         decoder_header=request.headers.get("x-decoder"),
     )
-    return list_assets(asset_type=type, decoder_unlocked=unlocked)
+    return list_assets(asset_type=type, decoder_unlocked=unlocked, quick=quick)
 
 
 @app.get("/fan/assets/thumbs")

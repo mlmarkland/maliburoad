@@ -79,14 +79,35 @@ def _catalog_with_browse() -> dict[str, Any]:
     return enrich_catalog_browse(deepcopy(load_fan_catalog()))
 
 
-def list_catalog() -> dict[str, Any]:
+QUICK_SCENE_LIMIT = 7
+
+
+def _quick_scene_list(scenes: list[dict[str, Any]], *, decoder_unlocked: bool) -> list[dict[str, Any]]:
+    visible = [s for s in scenes if decoder_unlocked or not s.get("is_spoiler", False)]
+    sorted_scenes = _sort_scenes(visible)
+
+    def pinned_key(scene: dict[str, Any]) -> tuple[int, int, str]:
+        ops = scene.get("ops") or {}
+        pinned = 0 if ops.get("pinned_as_preset_scene") else 1
+        order = ops.get("sort_order")
+        order_key = order if order is not None else 9999
+        created = (scene.get("metadata") or {}).get("created_at") or ""
+        return (pinned, order_key, created)
+
+    ranked = sorted(sorted_scenes, key=pinned_key)
+    return ranked[:QUICK_SCENE_LIMIT]
+
+
+def list_catalog(*, lite: bool = False) -> dict[str, Any]:
     catalog = _catalog_with_browse()
     assets = catalog.get("assets", {})
+    all_scenes = assets.get("scenes", [])
     public = {
         "stills": [_public_asset(a) for a in assets.get("stills", [])],
         "onesheets": [_public_asset(a) for a in assets.get("onesheets", [])],
         "trailers": [_public_asset(a) for a in assets.get("trailers", [])],
-        "scenes": [_public_asset(a) for a in _sort_scenes(assets.get("scenes", []))],
+        "scenes": [] if lite else [_public_asset(a) for a in _sort_scenes(all_scenes)],
+        "scene_count": len(all_scenes),
     }
     film = assets.get("film") or {}
     if film.get("mezzanine"):
@@ -132,11 +153,19 @@ def browse_summary(*, decoder_unlocked: bool = False) -> dict[str, Any]:
     return {"acts_mode": acts_mode, "counts": counts, "total": len(scenes)}
 
 
-def list_assets(*, asset_type: AssetType | None = None, decoder_unlocked: bool = False) -> dict[str, Any]:
+def list_assets(
+    *,
+    asset_type: AssetType | None = None,
+    decoder_unlocked: bool = False,
+    quick: bool = False,
+) -> dict[str, Any]:
     assets = _catalog_with_browse().get("assets", {})
 
     def scenes(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         visible = [s for s in items if decoder_unlocked or not s.get("is_spoiler", False)]
+        if quick:
+            picked = _quick_scene_list(visible, decoder_unlocked=decoder_unlocked)
+            return [_public_asset(s) for s in picked]
         return [_public_asset(s) for s in _sort_scenes(visible)]
 
     if asset_type:

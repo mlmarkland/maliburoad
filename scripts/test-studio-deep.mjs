@@ -67,7 +67,7 @@ for (const model of ["runway", "kling", "pika", "luma"].filter((id) => modelIds.
 // Custom Movie tab
 await page.click("#mode-custom");
 await page.click('.source-tab[data-type="scene"]');
-await page.waitForTimeout(5000);
+await page.waitForTimeout(8000);
 results.push(await state("custom-movie-grok"));
 
 if (modelIds.includes("runway")) {

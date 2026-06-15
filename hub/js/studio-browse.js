@@ -190,7 +190,7 @@
     }
   }
 
-  function updateContext(filtered, total) {
+  function updateContext(count, total) {
     const key = actSegmentKey(state.act, state.segment);
     const era = ERA_LABELS[state.act];
     const seg = SEGMENT_LABELS[state.segment];
@@ -201,8 +201,8 @@
     }
     if (ctx.els.count) {
       ctx.els.count.textContent = state.query
-        ? `Showing ${filtered.length} matches`
-        : `Showing ${filtered.length} of ${total}`;
+        ? `Showing ${count} matches`
+        : `Showing ${count} of ${total}`;
     }
   }
 
@@ -220,10 +220,10 @@
     const list = filteredScenes();
     const gallery = ctx.els.assetGallery;
     if (!gallery) return;
-    gallery.innerHTML = "";
     const total = scenes.filter((s) => !s.virtual).length;
 
     if (!list.length) {
+      if (gen !== renderGen) return;
       const msg = state.query
         ? `No scenes match "${state.query}".`
         : state.filters.pinned || state.filters.durationShort
@@ -234,12 +234,15 @@
       return;
     }
 
-    updateContext(list.length, total);
-    const thumbUrls = await Promise.all(
-      list.map((asset) => (asset.virtual ? Promise.resolve(null) : ctx.thumbUrl(asset.id)))
-    );
+    const thumbUrls = ctx.thumbUrlsForAssets
+      ? await ctx.thumbUrlsForAssets(list)
+      : await Promise.all(
+          list.map((asset) => (asset.virtual ? Promise.resolve(null) : ctx.thumbUrl(asset.id)))
+        );
     if (gen !== renderGen) return;
 
+    gallery.innerHTML = "";
+    updateContext(list.length, total);
     list.forEach((asset, index) => {
       const btn = document.createElement("button");
       btn.type = "button";

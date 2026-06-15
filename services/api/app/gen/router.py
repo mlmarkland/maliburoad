@@ -118,10 +118,13 @@ def stub_completion_message(output_mode: str, adapter_id: str) -> str:
 
 def public_capabilities() -> dict[str, Any]:
     caps = _load_capabilities()
+    mode = gen_mode()
     adapters = []
     for adapter_id in ADAPTER_IDS:
         info = caps.get("adapters", {}).get(adapter_id, {})
         retain = info.get("audio_retain", False)
+        output_modes = info.get("output_modes", ["animated", "long_remix"])
+        configured = mode == "stub" or secret_configured(adapter_id)
         adapters.append(
             {
                 "id": adapter_id,
@@ -134,14 +137,17 @@ def public_capabilities() -> dict[str, Any]:
                 "prompt_max_length": info.get("prompt_max_length", 500),
                 "resolutions": info.get("resolutions", []),
                 "generations_aspect_note": info.get("generations_aspect_note"),
-                "output_modes": info.get("output_modes", ["animated", "long_remix"]),
+                "output_modes": output_modes,
                 "aspects": info.get("aspects", ["9:16", "16:9", "1:1", "4:5"]),
+                "configured": configured,
+                "webhook_path": f"/gen/webhook/{adapter_id}",
             }
         )
+    usable = [a for a in adapters if a["output_modes"]]
     return {
-        "gen_mode": gen_mode(),
+        "gen_mode": mode,
         "fallback_chain": caps.get("fallback_chain", []),
-        "adapters": adapters,
+        "adapters": usable,
         "external_output_modes": sorted(EXTERNAL_OUTPUT_MODES),
     }
 
