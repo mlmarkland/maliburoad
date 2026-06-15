@@ -28,6 +28,14 @@
     <p class="decoder-toast-copy">Spoiler scenes and the full feature are available in Custom Movie.</p>
   </div>
 
+  <div id="studio-failure-backdrop" class="studio-failure-backdrop" hidden aria-hidden="true"></div>
+  <div id="studio-failure-toast" class="studio-failure-toast" role="alert" aria-live="assertive" hidden>
+    <button type="button" class="studio-failure-dismiss" id="studio-failure-dismiss" aria-label="Dismiss notice">×</button>
+    <p class="studio-failure-title" id="studio-failure-title">Generation didn't finish</p>
+    <p class="studio-failure-copy" id="studio-failure-copy"></p>
+    <ul class="studio-failure-hints" id="studio-failure-hints"></ul>
+  </div>
+
   <section class="studio-hero">
     <h1>Fan Studio</h1>
     <p>Create branded fan art, memes, and scene clips — then share to X, WhatsApp, SMS, and more from your own accounts.</p>
@@ -112,8 +120,8 @@
           <label for="output-mode">Output mode</label>
           <select id="output-mode" name="output_mode">
             <option value="static">Static image</option>
-            <option value="animated">Animated photo</option>
-            <option value="short_video">Short video</option>
+            <option value="animated">Grok short video</option>
+            <option value="short_video">Mezzanine clip</option>
             <option value="long_remix">Long remix</option>
           </select>
         </div>
@@ -125,9 +133,19 @@
           </label>
         </div>
 
+        <div class="studio-field" id="quick-gen-advanced" hidden>
+          <label for="quick-resolution">Resolution (Grok generations)</label>
+          <select id="quick-resolution" name="gen_resolution">
+            <option value="720p" selected>720p · HD</option>
+            <option value="480p">480p · faster</option>
+          </select>
+          <p class="studio-hint" id="quick-gen-advanced-hint">Cinemascope (2.39:1) maps to Grok <code>16:9</code> on short video — widest landscape Grok supports. Long remix inherits slice aspect from mezzanine.</p>
+        </div>
+
         <div class="studio-field" id="quick-text-field" hidden>
-          <label for="quick-user-text">Your text</label>
+          <label for="quick-user-text" id="quick-text-label">Your text</label>
           <textarea id="quick-user-text" name="user_text" maxlength="180" placeholder="Your hook or quote…"></textarea>
+          <p class="studio-hint" id="quick-text-hint" hidden></p>
         </div>
 
         <div class="studio-actions">
@@ -141,6 +159,34 @@
           <button type="button" class="source-tab active" data-type="still" role="tab" aria-selected="true">Stills</button>
           <button type="button" class="source-tab" data-type="onesheet" role="tab" aria-selected="false">One-sheets</button>
           <button type="button" class="source-tab" data-type="scene" role="tab" aria-selected="false">Movie</button>
+        </div>
+
+        <div id="movie-browse" class="movie-browse" hidden>
+          <div id="movie-browse-matrix" class="movie-browse-matrix" aria-label="Act and segment"></div>
+          <div id="movie-browse-mobile" class="movie-browse-mobile" hidden>
+            <div class="movie-browse-act-tabs" role="tablist" aria-label="Act era">
+              <button type="button" class="movie-browse-act-tab" data-act="1">1960</button>
+              <button type="button" class="movie-browse-act-tab" data-act="2">1972</button>
+              <button type="button" class="movie-browse-act-tab" data-act="3">Present Day</button>
+            </div>
+            <div class="movie-browse-segment-chips" role="group" aria-label="Segment">
+              <button type="button" class="movie-browse-seg-chip" data-segment="1">Prelude</button>
+              <button type="button" class="movie-browse-seg-chip" data-segment="2">Noir</button>
+              <button type="button" class="movie-browse-seg-chip" data-segment="3">Climax</button>
+            </div>
+          </div>
+          <div class="movie-browse-context">
+            <p id="movie-browse-label" class="movie-browse-label">1960 · Prelude · A1.1</p>
+            <p id="movie-browse-count" class="movie-browse-count">Showing 0 of 0</p>
+          </div>
+          <div class="movie-browse-search-row">
+            <label class="sr-only" for="movie-browse-search">Search scenes</label>
+            <input type="search" id="movie-browse-search" placeholder="Search scenes…" autocomplete="off" />
+          </div>
+          <div class="movie-browse-chips" id="movie-browse-chips">
+            <button type="button" class="movie-browse-chip" data-filter="pinned">Pinned</button>
+            <button type="button" class="movie-browse-chip" data-filter="duration-short">&lt;15s</button>
+          </div>
         </div>
 
         <div class="asset-gallery-wrap">
@@ -196,9 +242,18 @@
               Retain Original Audio if Supported
             </label>
           </div>
+          <div class="studio-field" id="custom-gen-advanced" hidden>
+            <label for="custom-resolution">Resolution (Grok generations)</label>
+            <select id="custom-resolution" name="gen_resolution">
+              <option value="720p" selected>720p · HD</option>
+              <option value="480p">480p · faster</option>
+            </select>
+            <p class="studio-hint" id="custom-gen-advanced-hint">Cinemascope (2.39:1) maps to Grok <code>16:9</code> on short video — widest landscape Grok supports. Long remix inherits slice aspect from mezzanine.</p>
+          </div>
           <div class="studio-field" id="custom-text-field" hidden>
-            <label for="custom-user-text">Your text</label>
+            <label for="custom-user-text" id="custom-text-label">Your text</label>
             <textarea id="custom-user-text" name="user_text" maxlength="180" placeholder="Your hook or quote…"></textarea>
+            <p class="studio-hint" id="custom-text-hint" hidden></p>
           </div>
           <div class="studio-actions">
             <button type="submit" class="btn btn-primary" id="custom-create-btn">Create</button>
@@ -210,7 +265,8 @@
 
     <aside class="studio-preview-panel">
       <h2>Preview &amp; share</h2>
-      <div class="preview-frame" id="preview-frame">
+      <p class="preview-aspect-label" id="preview-aspect-label" aria-live="polite">Aspect preview · 1:1</p>
+      <div class="preview-frame" id="preview-frame" data-aspect="1:1">
         <div class="preview-placeholder">Your creation appears here</div>
       </div>
       <div class="share-sheet" id="share-sheet">
@@ -227,6 +283,7 @@
   <script src="/js/config.js"></script>
   <script src="/js/analytics.js"></script>
   <script src="/js/share-sheet.js"></script>
+  <script src="/js/studio-browse.js"></script>
   <script src="/js/studio.js"></script>
 </body>
 </html>

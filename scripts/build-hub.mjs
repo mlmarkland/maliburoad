@@ -15,7 +15,8 @@ const root = join(__dirname, "..");
 const hubSrc = join(root, "hub");
 const hubDist = join(root, "hub", "dist");
 
-const apiBase = process.env.MALIBUROAD_API_URL || "http://localhost:8000";
+const apiBase =
+  process.env.MALIBUROAD_API_URL || "https://api.montgomerymarkland.com";
 const canonicalUrl = (
   process.env.MALIBUROAD_CANONICAL_URL || "https://www.montgomerymarkland.com"
 ).replace(/\/$/, "");

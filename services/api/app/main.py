@@ -28,6 +28,7 @@ from app.fan.catalog_api import (
     asset_thumb_url,
     asset_timeline,
     batch_thumb_urls,
+    browse_summary,
     list_assets,
     list_catalog,
     list_presets,
@@ -439,6 +440,17 @@ def fan_presets():
     return list_presets()
 
 
+@app.get("/fan/browse/summary")
+def fan_browse_summary(request: Request):
+    from app.fan.catalog_api import decoder_unlocked
+
+    unlocked = decoder_unlocked(
+        cookie_header=request.headers.get("cookie"),
+        decoder_header=request.headers.get("x-decoder"),
+    )
+    return browse_summary(decoder_unlocked=unlocked)
+
+
 @app.get("/fan/assets")
 def fan_assets(
     request: Request,
@@ -574,11 +586,22 @@ def fan_event(body: FanEventIn):
     )
 
 
-handler = None
+_mangum_handler = None
 try:
     from mangum import Mangum
 
     stage = os.environ.get("API_GATEWAY_STAGE", "prod")
-    handler = Mangum(app, lifespan="off", api_gateway_base_path=f"/{stage}")
+    _mangum_handler = Mangum(app, lifespan="off", api_gateway_base_path=f"/{stage}")
 except ImportError:
     pass
+
+
+def handler(event, context):
+    if isinstance(event, dict) and event.get("maliburoad_action") == "process_fan_job":
+        from app.fan.jobs import process_fan_job_by_id
+
+        process_fan_job_by_id(str(event.get("fan_job_id", "")))
+        return {"ok": True}
+    if _mangum_handler is None:
+        raise RuntimeError("Mangum handler is not available")
+    return _mangum_handler(event, context)

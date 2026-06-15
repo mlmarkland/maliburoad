@@ -94,6 +94,20 @@ def test_fan_catalog():
     scene = data["assets"]["scenes"][0]
     assert "source_key" not in scene
     assert "mezzanine_playlist" not in scene
+    assert "browse" in scene
+    film = data["assets"]["film"]
+    assert film["acts_mode"] == "placeholder_thirds"
+    assert len(film["acts"]) == 3
+    assert film["acts"][0]["era_label"] == "1960"
+
+
+def test_browse_summary_counts_nine_cells():
+    response = client.get("/fan/browse/summary")
+    assert response.status_code == 200
+    data = response.json()
+    assert "counts" in data
+    assert "A1.1" in data["counts"]
+    assert sum(data["counts"].values()) > 0
 
 
 def test_fan_presets():
@@ -315,6 +329,48 @@ def test_fan_gen_capabilities():
     assert "grok_imagine" in [a["id"] for a in data["adapters"]]
     assert "long_remix" in data["external_output_modes"]
     assert "short_video" not in data["external_output_modes"]
+    grok = next(a for a in data["adapters"] if a["id"] == "grok_imagine")
+    assert grok["prompt_supported"] is True
+    assert grok["prompt_max_length"] == 500
+    kling = next(a for a in data["adapters"] if a["id"] == "kling")
+    assert kling["prompt_supported"] is True
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_job_gen_prompt_optional_for_scene_clip(mock_count):
+    response = client.post(
+        "/fan/jobs",
+        json={
+            "workflow": "custom",
+            "source_type": "scene",
+            "asset_id": "scene-002",
+            "template_id": "scene_clip",
+            "style_id": "raw",
+            "aspect": "2.39:1",
+            "output_mode": "animated",
+            "gen_adapter": "grok_imagine",
+        },
+    )
+    assert response.status_code == 200
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_job_gen_prompt_max_length(mock_count):
+    response = client.post(
+        "/fan/jobs",
+        json={
+            "workflow": "custom",
+            "source_type": "scene",
+            "asset_id": "scene-002",
+            "template_id": "scene_clip",
+            "style_id": "raw",
+            "aspect": "2.39:1",
+            "output_mode": "long_remix",
+            "gen_adapter": "grok_imagine",
+            "user_text": "x" * 501,
+        },
+    )
+    assert response.status_code == 400
 
 
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
@@ -488,6 +544,104 @@ def test_fan_job_preset_custom_exclusive():
         },
     )
     assert response.status_code in {400, 422}
+
+
+@patch("app.fan.jobs._schedule_fan_job_processing")
+@patch("app.fan.jobs._save")
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_enqueue_schedules_async_processing(mock_count, mock_save, mock_schedule):
+    with patch.object(settings, "use_dynamodb", True):
+        created = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "scene",
+                "asset_id": "scene-002",
+                "template_id": "scene_clip",
+                "style_id": "raw",
+                "aspect": "9:16",
+                "output_mode": "long_remix",
+                "gen_adapter": "grok_imagine",
+            },
+        )
+    assert created.status_code == 200
+    assert created.json()["status"] == "queued"
+    mock_schedule.assert_called_once_with(created.json()["fan_job_id"])
+
+
+@patch("app.fan.jobs._maybe_process")
+@patch("app.fan.jobs._load_item")
+@patch("app.fan.jobs._schedule_fan_job_processing")
+@patch("app.fan.jobs._save")
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_get_queued_skips_heavy_process_when_dynamodb(
+    mock_count, mock_save, mock_schedule, mock_load, mock_maybe
+):
+    mock_load.return_value = {
+        "fan_job_id": "job-queued-1",
+        "template_id": "poster_style",
+        "style_id": "neo_noir",
+        "status": "queued",
+        "created_at": "2026-06-15T00:00:00Z",
+        "outputs": [],
+    }
+    with patch.object(settings, "use_dynamodb", True):
+        fetched = client.get("/fan/jobs/job-queued-1")
+    assert fetched.status_code == 200
+    assert fetched.json()["status"] == "queued"
+    mock_maybe.assert_not_called()
+
+
+def test_lambda_handler_process_fan_job_event():
+    from app.fan import jobs as fan_jobs
+    from app.main import handler
+
+    fan_jobs._memory_jobs.clear()
+    fan_jobs._save(
+        {
+            "fan_job_id": "job-async-1",
+            "share_id": "share1",
+            "share_url": "https://example.com/s/1",
+            "template_id": "poster_style",
+            "style_id": "neo_noir",
+            "status": "queued",
+            "created_at": "2026-06-15T00:00:00Z",
+            "source_type": "still",
+            "catalog_asset_id": "malibu-road-filmhub-4x3",
+            "source_key": "fan/onesheets/test.jpg",
+            "source_id": "malibu-road-filmhub-4x3",
+            "aspect": "9:16",
+            "output_mode": "static",
+            "audio_mode": "retain_if_supported",
+            "outputs": [],
+        }
+    )
+    with patch.object(fan_jobs, "_maybe_process", side_effect=lambda item: item) as mock_process:
+        result = handler({"maliburoad_action": "process_fan_job", "fan_job_id": "job-async-1"}, None)
+    assert result == {"ok": True}
+    mock_process.assert_called_once()
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_job_quick_workflow(mock_count):
+    created = client.post(
+        "/fan/jobs",
+        json={
+            "workflow": "quick",
+            "source_type": "scene",
+            "asset_id": "scene-002",
+            "template_id": "scene_clip",
+            "style_id": "raw",
+            "aspect": "2.39:1",
+            "output_mode": "animated",
+            "gen_adapter": "grok_imagine",
+            "gen_resolution": "720p",
+            "user_text": "slow drift",
+        },
+    )
+    assert created.status_code == 200
+    data = created.json()
+    assert data["status"] == "queued"
 
 
 def _tiny_png() -> bytes:

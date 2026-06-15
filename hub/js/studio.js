@@ -1,6 +1,10 @@
 (function () {
   const cfg = window.MALIBUROAD_CONFIG || {};
-  const API = cfg.apiBase || "";
+  const LOCAL_API_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i;
+  let API = cfg.apiBase || "";
+  if (LOCAL_API_RE.test(API) && !LOCAL_API_RE.test(window.location.origin)) {
+    API = "https://api.montgomerymarkland.com";
+  }
   const GALLERY_PAGE_SIZE = 9;
   const QUICK_SCENE_LIMIT = 7;
   const MAX_SLICE_SEC = 60;
@@ -69,7 +73,12 @@
     studioModelHint: document.getElementById("studio-model-hint"),
     audioField: document.getElementById("audio-field"),
     retainAudio: document.getElementById("retain-audio"),
+    quickGenAdvanced: document.getElementById("quick-gen-advanced"),
+    quickResolution: document.getElementById("quick-resolution"),
+    quickGenAdvancedHint: document.getElementById("quick-gen-advanced-hint"),
     quickTextField: document.getElementById("quick-text-field"),
+    quickTextLabel: document.getElementById("quick-text-label"),
+    quickTextHint: document.getElementById("quick-text-hint"),
     quickUserText: document.getElementById("quick-user-text"),
     quickCreateBtn: document.getElementById("quick-create-btn"),
     quickStatus: document.getElementById("quick-status"),
@@ -78,6 +87,15 @@
     galleryNav: document.getElementById("gallery-nav"),
     galleryPrev: document.getElementById("gallery-prev"),
     galleryNext: document.getElementById("gallery-next"),
+    movieBrowse: document.getElementById("movie-browse"),
+    movieBrowseMatrix: document.getElementById("movie-browse-matrix"),
+    movieBrowseMobile: document.getElementById("movie-browse-mobile"),
+    movieBrowseLabel: document.getElementById("movie-browse-label"),
+    movieBrowseCount: document.getElementById("movie-browse-count"),
+    movieBrowseSearch: document.getElementById("movie-browse-search"),
+    movieBrowseChips: document.querySelectorAll("#movie-browse-chips .movie-browse-chip"),
+    movieBrowseActTabs: document.querySelectorAll(".movie-browse-act-tab"),
+    movieBrowseSegChips: document.querySelectorAll(".movie-browse-seg-chip"),
     galleryPageLabel: document.getElementById("gallery-page-label"),
     customForm: document.getElementById("custom-form"),
     customTemplate: document.getElementById("custom-template"),
@@ -86,11 +104,23 @@
     customOutputMode: document.getElementById("custom-output-mode"),
     customAudioField: document.getElementById("custom-audio-field"),
     customRetainAudio: document.getElementById("custom-retain-audio"),
+    customGenAdvanced: document.getElementById("custom-gen-advanced"),
+    customResolution: document.getElementById("custom-resolution"),
+    customGenAdvancedHint: document.getElementById("custom-gen-advanced-hint"),
     customTextField: document.getElementById("custom-text-field"),
+    customTextLabel: document.getElementById("custom-text-label"),
+    customTextHint: document.getElementById("custom-text-hint"),
     customUserText: document.getElementById("custom-user-text"),
     customCreateBtn: document.getElementById("custom-create-btn"),
     customStatus: document.getElementById("custom-status"),
     preview: document.getElementById("preview-frame"),
+    previewAspectLabel: document.getElementById("preview-aspect-label"),
+    failureBackdrop: document.getElementById("studio-failure-backdrop"),
+    failureToast: document.getElementById("studio-failure-toast"),
+    failureTitle: document.getElementById("studio-failure-title"),
+    failureCopy: document.getElementById("studio-failure-copy"),
+    failureHints: document.getElementById("studio-failure-hints"),
+    failureDismiss: document.getElementById("studio-failure-dismiss"),
     shareSheet: document.getElementById("share-sheet"),
     shareGrid: document.getElementById("share-grid"),
     timelinePanel: document.getElementById("timeline-panel"),
@@ -110,7 +140,9 @@
   let selectedCustomAsset = null;
   let galleryPage = 0;
   let pollTimer = null;
+  let activePollJobId = null;
   let activeJobMeta = null;
+  let galleryLoading = false;
   let catalogSource = "api";
   const thumbCache = new Map();
   let timelineData = null;
@@ -121,21 +153,49 @@
   const EXTERNAL_GEN_MODES = ["animated", "long_remix"];
   const VIDEO_OUTPUT_MODES = ["animated", "short_video", "long_remix"];
   const ASPECT_LABELS = {
-    "2.39:1": "2.39:1 · Cinemascope (native film)",
+    "2.39:1": "2.39:1 · Cinemascope (Grok: 16:9)",
     "9:16": "9:16 · Stories / Reels / TikTok",
     "16:9": "16:9 · Landscape / YouTube",
     "1:1": "1:1 · Square feed",
     "4:5": "4:5 · Instagram feed",
   };
+  const PREVIEW_ASPECT_CSS = {
+    "1:1": "1",
+    "4:5": "4 / 5",
+    "9:16": "9 / 16",
+    "16:9": "16 / 9",
+    "2.39:1": "239 / 100",
+  };
   const DEFAULT_MODEL_ID = "grok_imagine";
+  const KNOWN_GEN_ADAPTERS = {
+    grok_imagine: {
+      label: "Grok Imagine",
+      prompt_supported: true,
+      prompt_max_length: 500,
+      output_modes: ["animated", "long_remix"],
+      resolutions: ["720p", "480p"],
+      max_duration_sec: 60,
+    },
+    kling: {
+      label: "Kling",
+      prompt_supported: true,
+      prompt_max_length: 500,
+      output_modes: ["animated", "long_remix"],
+      resolutions: [],
+      max_duration_sec: 60,
+    },
+  };
+  const POLL_NETWORK_RETRIES = 30;
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
     ["quickOnesheet", "quick-onesheet"],
     ["quickScene", "quick-scene"],
     ["stylePack", "style-pack"],
+    ["studioModel", "studio-gen-model"],
     ["assetGallery", "asset-gallery"],
     ["customTemplate", "custom-template"],
+    ["customCreateBtn", "custom-create-btn"],
   ];
 
   function utmParams() {
@@ -249,11 +309,122 @@
   }
 
   function adapterInfo(adapterId) {
-    return (genCapabilities.adapters || []).find((a) => a.id === adapterId) || null;
+    return (
+      (genCapabilities.adapters || []).find((a) => a.id === adapterId) ||
+      KNOWN_GEN_ADAPTERS[adapterId] ||
+      null
+    );
   }
 
   function adapterSupportsAudioRetain(adapterId) {
-    return adapterInfo(adapterId)?.audio_retain_supported ?? false;
+    const info = adapterInfo(adapterId);
+    if (!info) return false;
+    return (
+      info.audio_retain_supported ??
+      (info.audio_retain === true || info.audio_retain === "partial")
+    );
+  }
+
+  function adapterSupportsPrompt(adapterId) {
+    const info = adapterInfo(adapterId);
+    if (!info) return false;
+    return info.prompt_supported !== false;
+  }
+
+  function promptMaxLength(adapterId) {
+    return adapterInfo(adapterId)?.prompt_max_length || 500;
+  }
+
+  function isExternalGenOutput(outputMode) {
+    return EXTERNAL_GEN_MODES.includes(outputMode);
+  }
+
+  function usesGenPrompt(outputMode, modelId) {
+    return isExternalGenOutput(outputMode) && adapterSupportsPrompt(modelId);
+  }
+
+  function showsGrokResolution(outputMode, modelId) {
+    return modelId === "grok_imagine" && outputMode === "animated" && modelResolutions(modelId).length > 0;
+  }
+
+  function activeStudioContext() {
+    if (!els.customPanel.hidden) {
+      const lane =
+        selectedCustomAsset?.source_type === "film" ? "film" : customSourceType;
+      return {
+        panel: "custom",
+        lane,
+        outputMode: els.customOutputMode.value,
+        outputModeEl: els.customOutputMode,
+        aspectEl: els.customAspect,
+        audioFieldEl: els.customAudioField,
+        audioCheckboxEl: els.customRetainAudio,
+        genAdvancedEl: els.customGenAdvanced,
+        resolutionEl: els.customResolution,
+        genAdvancedHintEl: els.customGenAdvancedHint,
+        textFieldEl: els.customTextField,
+        textLabelEl: els.customTextLabel,
+        textHintEl: els.customTextHint,
+        userTextEl: els.customUserText,
+        statusEl: els.customStatus,
+        createBtn: els.customCreateBtn,
+      };
+    }
+    const lane = activeQuickLane();
+    return {
+      panel: "quick",
+      lane,
+      outputMode: els.outputMode.value,
+      outputModeEl: els.outputMode,
+      aspectEl: els.quickAspect,
+      audioFieldEl: els.audioField,
+      audioCheckboxEl: els.retainAudio,
+      genAdvancedEl: els.quickGenAdvanced,
+      resolutionEl: els.quickResolution,
+      genAdvancedHintEl: els.quickGenAdvancedHint,
+      textFieldEl: els.quickTextField,
+      textLabelEl: els.quickTextLabel,
+      textHintEl: els.quickTextHint,
+      userTextEl: els.quickUserText,
+      statusEl: els.quickStatus,
+      createBtn: els.quickCreateBtn,
+    };
+  }
+
+  function buildGenJobFields(outputMode, resolutionEl, userTextEl) {
+    const modelId = selectedModel();
+    return {
+      gen_adapter: isExternalGenOutput(outputMode) ? modelId : undefined,
+      gen_resolution: showsGrokResolution(outputMode, modelId) ? resolutionEl?.value : undefined,
+      user_text: userTextEl?.value?.trim() || undefined,
+    };
+  }
+
+  function modelResolutions(modelId) {
+    const resolutions = adapterInfo(modelId)?.resolutions;
+    return Array.isArray(resolutions) ? resolutions : [];
+  }
+
+  function syncGenAdvancedField(fieldEl, resolutionEl, hintEl, outputMode, modelId, aspect) {
+    const show = showsGrokResolution(outputMode, modelId);
+    if (fieldEl) fieldEl.hidden = !show;
+    if (!show || !resolutionEl) return;
+    const allowed = modelResolutions(modelId);
+    Array.from(resolutionEl.options).forEach((opt) => {
+      const ok = allowed.includes(opt.value);
+      opt.hidden = !ok;
+      opt.disabled = !ok;
+    });
+    if (!allowed.includes(resolutionEl.value)) {
+      resolutionEl.value = allowed[0] || "720p";
+    }
+    if (hintEl) {
+      const aspectNote =
+        aspect === "2.39:1"
+          ? " Cinemascope (2.39:1) sends aspect_ratio 16:9 to Grok — widest landscape Grok supports."
+          : "";
+      hintEl.textContent = `720p/480p applies to Grok short video (/videos/generations).${aspectNote} Long remix inherits aspect from your mezzanine slice. Mezzanine clip mode does not use Grok.`;
+    }
   }
 
   function modelOutputModes(modelId) {
@@ -303,12 +474,19 @@
       hint += "Video edit on your mezzanine slice, then chained extensions.";
     } else if (modelId === "kling" && outputMode === "long_remix") {
       hint += "Image-to-video from scene still, then Kling video extensions.";
-    } else if (EXTERNAL_GEN_MODES.includes(outputMode)) {
-      hint += "Queues async generative video from your source + prompt.";
+    } else if (outputMode === "animated") {
+      hint +=
+        modelId === "grok_imagine"
+          ? "Grok short video — prompt, aspect, and 720p/480p. Source image from still or scene thumb."
+          : "Gen short video — prompt and aspect apply. Source image from still or scene thumb.";
+    } else if (outputMode === "long_remix") {
+      hint += "Generative remix — prompt applies; resolution inherits from mezzanine slice.";
+    } else if (outputMode === "short_video") {
+      hint += "Mezzanine FFmpeg clip — retains original audio when supported. No Grok prompt or 720p.";
     } else {
-      hint += "Platform rendering for static and short video.";
+      hint += "Platform rendering for static images.";
     }
-    if (adapter?.max_duration_sec && EXTERNAL_GEN_MODES.includes(outputMode)) {
+    if (adapter?.max_duration_sec && isExternalGenOutput(outputMode)) {
       hint += ` Max ${adapter.max_duration_sec}s.`;
     }
     return hint;
@@ -397,6 +575,7 @@
   }
 
   function fillSelect(select, options, getValue, getLabel) {
+    if (!select) return;
     select.innerHTML = "";
     options.forEach((option) => {
       const node = document.createElement("option");
@@ -497,31 +676,72 @@
       return genModes.includes("long_remix") ? ["long_remix"] : [];
     }
     const allowed = ["static"];
-    if (lane === "scene") allowed.push("short_video");
-    if (genModes.includes("animated")) allowed.push("animated");
+    if (genModes.includes("animated")) {
+      allowed.push("animated");
+    }
     if ((lane === "scene" || lane === "film") && genModes.includes("long_remix")) {
       allowed.push("long_remix");
+    }
+    if (lane === "scene") {
+      allowed.push("short_video");
     }
     return allowed;
   }
 
-  function updateOutputModes(selectEl, lane, audioFieldEl, audioCheckboxEl, modelId) {
+  function outputModeOptionLabel(value, modelId) {
+    if (value === "animated") {
+      if (modelId === "grok_imagine") return "Grok short video (prompt · 720p/480p)";
+      if (modelOutputModes(modelId).includes("animated")) return "Gen short video (prompt)";
+      return "Animated photo";
+    }
+    if (value === "long_remix") {
+      if (modelId === "grok_imagine") return "Grok long remix (edit + extend)";
+      return "Long remix (prompt)";
+    }
+    if (value === "short_video") return "Mezzanine clip (original audio, no AI)";
+    return null;
+  }
+
+  function coerceGenFriendlyOutputMode(selectEl, lane, modelId) {
+    if (!selectEl || lane !== "scene") return;
+    const genModes = modelOutputModes(modelId);
+    if (genModes.includes("animated") && selectEl.value === "short_video") {
+      selectEl.value = "animated";
+    }
+  }
+
+  function defaultSceneOutputMode(selectEl, lane, modelId) {
+    if (!selectEl || lane !== "scene") return;
+    const allowed = outputModesForLane(lane, modelId);
+    if (allowed.includes("animated") && selectEl.value === "static") {
+      selectEl.value = "animated";
+    }
+  }
+
+  function updateOutputModes(selectEl, lane, audioFieldEl, audioCheckboxEl, modelId, { applyDefaults = false } = {}) {
     const allowed = outputModesForLane(lane, modelId);
     Array.from(selectEl.options).forEach((opt) => {
       const show = allowed.includes(opt.value);
       opt.hidden = !show;
       opt.disabled = !show;
+      const customLabel = outputModeOptionLabel(opt.value, modelId);
+      if (customLabel) opt.textContent = customLabel;
     });
     if (!allowed.includes(selectEl.value)) {
-      selectEl.value = allowed[0] || "static";
+      selectEl.value = allowed.includes("animated") ? "animated" : allowed[0] || "static";
+    }
+    coerceGenFriendlyOutputMode(selectEl, lane, modelId);
+    if (applyDefaults) {
+      defaultSceneOutputMode(selectEl, lane, modelId);
     }
     if (audioFieldEl) {
       syncVideoGenControls(selectEl.value, audioFieldEl, audioCheckboxEl, modelId);
     }
   }
 
-  function syncModelDrivenUI() {
+  function syncModelDrivenUI({ applySceneDefaults = false } = {}) {
     const modelId = selectedModel();
+    const ctx = activeStudioContext();
     const quickLane = activeQuickLane();
     const customLane =
       selectedCustomAsset?.source_type === "film" ? "film" : customSourceType;
@@ -529,18 +749,19 @@
     const customTemplate = getTemplate(els.customTemplate.value);
 
     if (els.studioModelHint) {
-      const outputMode =
-        els.quickPanel.hidden === false ? els.outputMode.value : els.customOutputMode.value;
-      els.studioModelHint.textContent = modelHint(modelId, outputMode);
+      els.studioModelHint.textContent = modelHint(modelId, ctx.outputMode);
     }
 
-    updateOutputModes(els.outputMode, quickLane, els.audioField, els.retainAudio, modelId);
+    updateOutputModes(els.outputMode, quickLane, els.audioField, els.retainAudio, modelId, {
+      applyDefaults: applySceneDefaults && ctx.panel === "quick",
+    });
     updateOutputModes(
       els.customOutputMode,
       customLane,
       els.customAudioField,
       els.customRetainAudio,
-      modelId
+      modelId,
+      { applyDefaults: applySceneDefaults && ctx.panel === "custom" && customLane === "scene" }
     );
 
     syncAspectSelect(
@@ -561,28 +782,137 @@
         modelId
       );
     }
+
+    const quickAspect = els.quickAspect?.value;
+    const customAspect = els.customAspect?.value;
+    syncGenAdvancedField(
+      els.quickGenAdvanced,
+      els.quickResolution,
+      els.quickGenAdvancedHint,
+      els.outputMode.value,
+      modelId,
+      quickAspect
+    );
+    syncGenAdvancedField(
+      els.customGenAdvanced,
+      els.customResolution,
+      els.customGenAdvancedHint,
+      els.customOutputMode.value,
+      modelId,
+      customAspect
+    );
+    syncQuickTextField();
+    syncCustomTextField();
+    syncPreviewAspect();
   }
 
-  function updateTextField(fieldEl, textareaEl, template) {
+  function syncTextOrPromptField(fieldEl, textareaEl, labelEl, hintEl, template, outputMode, modelId) {
     const userTextCfg = template?.userText;
-    fieldEl.hidden = !userTextCfg;
-    if (!userTextCfg) {
+    const genPrompt = usesGenPrompt(outputMode, modelId);
+    const show = !!userTextCfg || genPrompt;
+    fieldEl.hidden = !show;
+    if (!show) {
       textareaEl.value = "";
       textareaEl.required = false;
+      if (hintEl) {
+        hintEl.hidden = true;
+        hintEl.textContent = "";
+      }
       return;
     }
-    textareaEl.maxLength = userTextCfg.maxLength || 180;
-    textareaEl.required = !!userTextCfg.required;
-    textareaEl.placeholder = userTextCfg.required
-      ? "Required hook or quote…"
-      : "Optional quote or hook…";
+
+    if (genPrompt && !userTextCfg) {
+      if (labelEl) labelEl.textContent = "Prompt (gen model)";
+      textareaEl.maxLength = promptMaxLength(modelId);
+      textareaEl.required = false;
+      if (outputMode === "long_remix") {
+        textareaEl.placeholder = "Describe remix mood, motion, or look for edit + extend…";
+      } else {
+        textareaEl.placeholder = "Describe motion, mood, or style for Grok short video…";
+      }
+      if (hintEl) {
+        hintEl.hidden = false;
+        const styleNote =
+          activeStudioContext().panel === "quick"
+            ? "Style pack shapes the default prompt when blank."
+            : "Template style shapes the default prompt when blank.";
+        hintEl.textContent = `Optional — ${styleNote} Mezzanine clip mode does not use this field.`;
+      }
+      return;
+    }
+
+    if (userTextCfg && !genPrompt) {
+      if (labelEl) labelEl.textContent = "Your text";
+      textareaEl.maxLength = userTextCfg.maxLength || 180;
+      textareaEl.required = !!userTextCfg.required;
+      textareaEl.placeholder = userTextCfg.required
+        ? "Required hook or quote…"
+        : "Optional quote or hook…";
+      if (hintEl) {
+        hintEl.hidden = true;
+        hintEl.textContent = "";
+      }
+      return;
+    }
+
+    if (genPrompt) {
+      if (labelEl) labelEl.textContent = "Prompt";
+      textareaEl.maxLength = Math.max(promptMaxLength(modelId), userTextCfg.maxLength || 180);
+      textareaEl.required = false;
+      textareaEl.placeholder =
+        "Describe motion, mood, or style — also used as overlay text when applicable.";
+      if (hintEl) {
+        hintEl.hidden = false;
+        hintEl.textContent =
+          "Sent to the generative model. Also used for captions on static and short-video outputs.";
+      }
+    } else {
+      if (labelEl) labelEl.textContent = "Your text";
+      textareaEl.maxLength = userTextCfg.maxLength || 180;
+      textareaEl.required = !!userTextCfg.required;
+      textareaEl.placeholder = userTextCfg.required
+        ? "Required hook or quote…"
+        : "Optional quote or hook…";
+      if (hintEl) {
+        hintEl.hidden = true;
+        hintEl.textContent = "";
+      }
+    }
   }
 
-  function syncQuickForm() {
+  function syncQuickTextField() {
     const lane = activeQuickLane();
     const resolved = resolveStylePack(lane);
     const template = getTemplate(resolved.template_id);
-    syncModelDrivenUI();
+    syncTextOrPromptField(
+      els.quickTextField,
+      els.quickUserText,
+      els.quickTextLabel,
+      els.quickTextHint,
+      template,
+      els.outputMode.value,
+      selectedModel()
+    );
+  }
+
+  function syncCustomTextField() {
+    const template = getTemplate(els.customTemplate.value);
+    syncTextOrPromptField(
+      els.customTextField,
+      els.customUserText,
+      els.customTextLabel,
+      els.customTextHint,
+      template,
+      els.customOutputMode.value,
+      selectedModel()
+    );
+  }
+
+  function syncQuickForm({ applySceneDefaults = false } = {}) {
+    const lane = activeQuickLane();
+    const resolved = resolveStylePack(lane);
+    const template = getTemplate(resolved.template_id);
+    syncModelDrivenUI({ applySceneDefaults });
     syncAspectSelect(
       els.quickAspect,
       template,
@@ -591,7 +921,7 @@
       lane,
       selectedModel()
     );
-    updateTextField(els.quickTextField, els.quickUserText, template);
+    syncQuickTextField();
   }
 
   function randomLaneAsset(lane) {
@@ -605,6 +935,128 @@
     target.textContent = message || "";
   }
 
+  function activeAspectId() {
+    if (!els.quickPanel.hidden) {
+      return els.quickAspect?.value || "1:1";
+    }
+    return els.customAspect?.value || "1:1";
+  }
+
+  function syncPreviewAspect() {
+    const aspectId = activeAspectId();
+    const css = PREVIEW_ASPECT_CSS[aspectId] || "1";
+    if (els.preview) {
+      els.preview.style.setProperty("--preview-aspect", css);
+      els.preview.dataset.aspect = aspectId;
+    }
+    if (els.previewAspectLabel) {
+      const label = ASPECT_LABELS[aspectId] || aspectId;
+      els.previewAspectLabel.textContent = `Aspect preview · ${label}`;
+    }
+  }
+
+  function hideFailureToast() {
+    if (els.failureBackdrop) {
+      els.failureBackdrop.hidden = true;
+      els.failureBackdrop.setAttribute("aria-hidden", "true");
+    }
+    if (els.failureToast) els.failureToast.hidden = true;
+    if (els.failureHints) els.failureHints.innerHTML = "";
+  }
+
+  function failureHintsForMessage(message, reason) {
+    const lower = (message || "").toLowerCase();
+    const hints = [];
+    if (reason === "network") {
+      hints.push("Long remix first prepares a mezzanine clip — this can take up to a minute on the server.");
+      hints.push("Wait 30–60s, then refresh Studio and check if the job completed before retrying.");
+    }
+    if (reason === "timeout" || lower.includes("timed out") || lower.includes("timeout")) {
+      hints.push("Try a shorter scene slice or a still instead of full-film remix.");
+      hints.push("Simplify your prompt — long or detailed prompts need more time.");
+      hints.push("For Grok Animated, try 480p resolution in advanced settings.");
+    }
+    if (lower.includes("prompt exceeds") || lower.includes("prompt")) {
+      hints.push("Shorten your prompt to fit the model limit.");
+    }
+    if (lower.includes("grok") || lower.includes("kling") || lower.includes("adapter")) {
+      hints.push("Confirm API keys are saved in ops Integrations.");
+    }
+    if (lower.includes("rate limit") || lower.includes("rate")) {
+      hints.push("Wait a bit — fan jobs are limited to 50 per hour per IP.");
+    }
+    if (!hints.length) {
+      hints.push("Try a simpler style pack, shorter clip, or different output mode.");
+    }
+    return hints;
+  }
+
+  function humanizeFailure(message, reason) {
+    const raw = message || "Generation failed.";
+    const lower = raw.toLowerCase();
+    let title = "Generation didn't finish";
+    if (reason === "network") {
+      title = "Connection interrupted";
+    } else if (reason === "timeout" || lower.includes("timed out")) {
+      title = "Request timed out";
+    } else if (lower.includes("too complex") || lower.includes("prompt exceeds")) {
+      title = "Request was too complex";
+    } else if (lower.includes("rate limit")) {
+      title = "Rate limit reached";
+    }
+    return {
+      title,
+      summary: raw,
+      hints: failureHintsForMessage(raw, reason),
+    };
+  }
+
+  function showFailureToast(title, message, hints) {
+    if (!els.failureToast) return;
+    if (els.failureTitle) els.failureTitle.textContent = title;
+    if (els.failureCopy) els.failureCopy.textContent = message;
+    if (els.failureHints) {
+      els.failureHints.innerHTML = "";
+      (hints || []).forEach((hint) => {
+        const li = document.createElement("li");
+        li.textContent = hint;
+        els.failureHints.appendChild(li);
+      });
+    }
+    if (els.failureBackdrop) {
+      els.failureBackdrop.hidden = false;
+      els.failureBackdrop.setAttribute("aria-hidden", "false");
+    }
+    els.failureToast.hidden = false;
+  }
+
+  function reportFailure(statusEl, message, reason = "failed") {
+    const friendly = humanizeFailure(message, reason);
+    setStatus(statusEl, friendly.summary);
+    showFailureToast(friendly.title, friendly.summary, friendly.hints);
+  }
+
+  function clearPollTimer() {
+    if (pollTimer) {
+      window.clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function customAssetCreateBlocked(asset = selectedCustomAsset) {
+    if (!asset) return true;
+    return asset.virtual && asset.source_type !== "film";
+  }
+
+  function syncCustomCreateState(message) {
+    if (!els.customCreateBtn) return;
+    const blocked = galleryLoading || customAssetCreateBlocked();
+    els.customCreateBtn.disabled = blocked;
+    if (message !== undefined && els.customStatus) {
+      setStatus(els.customStatus, message);
+    }
+  }
+
   function setMode(mode) {
     const isQuick = mode === "quick";
     els.modeQuick.classList.toggle("active", isQuick);
@@ -614,6 +1066,8 @@
     els.quickPanel.hidden = !isQuick;
     els.customPanel.hidden = isQuick;
     syncModelDrivenUI();
+    syncPreviewAspect();
+    if (!isQuick) syncCustomCreateState();
   }
 
   function parseTc(tc) {
@@ -792,26 +1246,68 @@
     return Math.max(1, Math.ceil(customAssets.length / GALLERY_PAGE_SIZE));
   }
 
+  function initMovieBrowse() {
+    if (!window.MalibuStudioBrowse || els._movieBrowseReady) return;
+    window.MalibuStudioBrowse.init({
+      apiBase: API,
+      fetchOpts,
+      decoderUnlocked,
+      thumbUrl,
+      assetLabel,
+      onSelectAsset: selectCustomAsset,
+      els: {
+        root: els.movieBrowse,
+        matrix: els.movieBrowseMatrix,
+        mobile: els.movieBrowseMobile,
+        label: els.movieBrowseLabel,
+        count: els.movieBrowseCount,
+        search: els.movieBrowseSearch,
+        filterChips: els.movieBrowseChips,
+        actTabs: els.movieBrowseActTabs,
+        segChips: els.movieBrowseSegChips,
+        assetGallery: els.assetGallery,
+        galleryNav: els.galleryNav,
+      },
+    });
+    els._movieBrowseReady = true;
+  }
+
   async function renderGallery() {
+    if (customSourceType === "scene" && window.MalibuStudioBrowse) {
+      initMovieBrowse();
+      window.MalibuStudioBrowse.show(true);
+      await window.MalibuStudioBrowse.refresh(customAssets);
+      return;
+    }
+    if (window.MalibuStudioBrowse) window.MalibuStudioBrowse.show(false);
+
     const totalPages = galleryPageCount();
     if (galleryPage >= totalPages) galleryPage = totalPages - 1;
     if (galleryPage < 0) galleryPage = 0;
 
     const start = galleryPage * GALLERY_PAGE_SIZE;
     const pageItems = customAssets.slice(start, start + GALLERY_PAGE_SIZE);
+    galleryLoading = true;
+    syncCustomCreateState("Loading gallery…");
     els.assetGallery.innerHTML = "";
 
     if (!pageItems.length) {
       els.assetGallery.innerHTML = '<p class="gallery-empty">No assets in this category yet.</p>';
       els.galleryNav.hidden = true;
       selectedCustomAsset = null;
+      galleryLoading = false;
+      syncCustomCreateState("No assets in this category yet.");
       return;
     }
 
     const isMobile = window.matchMedia("(max-width: 640px)").matches;
     els.assetGallery.classList.toggle("carousel", isMobile);
 
-    for (const asset of pageItems) {
+    const thumbUrls = await Promise.all(
+      pageItems.map((asset) => (asset.virtual ? Promise.resolve(null) : thumbUrl(asset.id)))
+    );
+
+    pageItems.forEach((asset, index) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "asset-card";
@@ -826,7 +1322,7 @@
         btn.classList.add("asset-card--film", "asset-card--text");
         img.classList.add("asset-thumb--placeholder");
       } else {
-        const url = await thumbUrl(asset.id);
+        const url = thumbUrls[index];
         if (url) {
           img.src = url;
         } else {
@@ -852,12 +1348,17 @@
       btn.appendChild(caption);
       btn.addEventListener("click", () => selectCustomAsset(asset, btn));
       els.assetGallery.appendChild(btn);
-    }
+    });
+
+    galleryLoading = false;
 
     const keepSelection = pageItems.find((a) => a.id === selectedCustomAsset?.id);
     if (keepSelection) {
       const card = els.assetGallery.querySelector(`[data-asset-id="${keepSelection.id}"]`);
-      if (card) card.classList.add("active");
+      if (card) {
+        card.classList.add("active");
+        syncCustomCreateState("");
+      }
     } else {
       const firstCard = els.assetGallery.querySelector(".asset-card");
       if (firstCard) firstCard.click();
@@ -898,9 +1399,7 @@
     if (asset.virtual && asset.source_type === "film") {
       els.customOutputMode.value = "long_remix";
       syncModelDrivenUI();
-      els.customCreateBtn.disabled = false;
-      setStatus(
-        els.customStatus,
+      syncCustomCreateState(
         "Long remix queues async via gen adapter — pick your slice on the timeline."
       );
       const compatible = templatesForAsset(asset);
@@ -914,12 +1413,10 @@
     }
     if (asset.virtual) {
       hideTimeline();
-      els.customCreateBtn.disabled = true;
-      setStatus(els.customStatus, "This asset is not available for creation yet.");
+      syncCustomCreateState("This asset is not available for creation yet.");
       return;
     }
-    els.customCreateBtn.disabled = false;
-    setStatus(els.customStatus, "");
+    syncCustomCreateState("");
 
     const compatible = templatesForAsset(asset);
     fillSelect(els.customTemplate, compatible, (t) => t.id, (t) => t.name);
@@ -953,7 +1450,7 @@
       selectedCustomAsset?.source_type === "film" ? "film" : customSourceType,
       selectedModel()
     );
-    updateTextField(els.customTextField, els.customUserText, template);
+    syncCustomTextField();
   }
 
   function previewIsVideo(url, job) {
@@ -962,6 +1459,19 @@
   }
 
   function showPreview(url, job) {
+    hideFailureToast();
+    const aspectId = job.aspect || activeAspectId();
+    if (job.aspect && els.preview) {
+      const css = PREVIEW_ASPECT_CSS[aspectId] || "1";
+      els.preview.style.setProperty("--preview-aspect", css);
+      els.preview.dataset.aspect = aspectId;
+      if (els.previewAspectLabel) {
+        const label = ASPECT_LABELS[aspectId] || aspectId;
+        els.previewAspectLabel.textContent = `Aspect preview · ${label}`;
+      }
+    } else {
+      syncPreviewAspect();
+    }
     const isVideo = previewIsVideo(url, job);
     els.preview.innerHTML = isVideo
       ? `<video src="${url}" controls playsinline></video>`
@@ -1004,17 +1514,37 @@
   function friendlyFetchError(error, responseDetail) {
     const msg = error?.message || "";
     if (msg === "Failed to fetch" || responseDetail === "Failed to fetch") {
-      return "Could not reach the API (network, CORS, or the request timed out while generating). Try again — the job may still complete if you refresh. Rate limit is 50 jobs per hour.";
+      return "Lost contact with the API while your job was preparing (mezzanine extract can take a minute). The job may still be running — wait 30s and click Create again or refresh. Rate limit is 50 jobs per hour.";
     }
     if (responseDetail && responseDetail !== "Failed to fetch") return responseDetail;
     return msg || "Request failed.";
   }
 
+  function pollStatusMessage(job) {
+    if (job.message) return job.message;
+    if (job.status === "queued") {
+      return "Queued — preparing mezzanine slice and submitting to the gen adapter…";
+    }
+    if (job.status === "running") {
+      return "Preparing your clip on the server…";
+    }
+    if (job.status === "queued_external") {
+      const adapterNote = job.gen_adapter ? ` (${job.gen_adapter})` : "";
+      const budgetNote = job.external_timeout_sec
+        ? ` · up to ${Math.round(job.external_timeout_sec / 60)} min`
+        : "";
+      return `Queued on gen adapter${adapterNote}${budgetNote}…`;
+    }
+    return "Generating your creation…";
+  }
+
   async function pollJob(jobId, statusEl, createBtn, attempt = 0) {
     if (!API) {
       setStatus(statusEl, "API not configured — run with deploy or dev:api.");
+      createBtn.disabled = false;
       return;
     }
+    if (activePollJobId !== jobId) return;
     try {
       const response = await fetch(`${API}/fan/jobs/${jobId}`, fetchOpts());
       let job;
@@ -1031,34 +1561,49 @@
         job.status === "running" ||
         job.status === "queued_external"
       ) {
-        const adapterNote = job.gen_adapter ? ` (${job.gen_adapter})` : "";
-        setStatus(
-          statusEl,
-          job.status === "queued_external"
-            ? `Queued on gen adapter${adapterNote}…`
-            : "Generating your creation…"
-        );
+        if (job.external_deadline_at && Date.now() >= Date.parse(job.external_deadline_at)) {
+          reportFailure(
+            statusEl,
+            job.message ||
+              "Generation timed out — the request was too complex or the adapter took too long.",
+            "timeout"
+          );
+          activePollJobId = null;
+          createBtn.disabled = false;
+          return;
+        }
+        setStatus(statusEl, pollStatusMessage(job));
+        clearPollTimer();
         pollTimer = window.setTimeout(() => pollJob(jobId, statusEl, createBtn, 0), 2000);
         return;
       }
       if (job.status === "failed") {
-        setStatus(statusEl, job.message || "Generation failed.");
+        const reason = (job.message || "").toLowerCase().includes("timed out") ? "timeout" : "failed";
+        reportFailure(statusEl, job.message || "Generation failed.", reason);
+        activePollJobId = null;
         createBtn.disabled = false;
         return;
       }
+      activePollJobId = null;
       setStatus(statusEl, job.message || "Ready to share.");
       createBtn.disabled = false;
       if (job.preview_url) showPreview(job.preview_url, job);
     } catch (error) {
-      if (attempt < 4) {
-        setStatus(statusEl, "Still working… retrying");
+      if (activePollJobId !== jobId) return;
+      if (attempt < POLL_NETWORK_RETRIES) {
+        setStatus(
+          statusEl,
+          `Server still preparing… reconnecting (${attempt + 1}/${POLL_NETWORK_RETRIES})`
+        );
+        clearPollTimer();
         pollTimer = window.setTimeout(
           () => pollJob(jobId, statusEl, createBtn, attempt + 1),
           3000
         );
         return;
       }
-      setStatus(statusEl, friendlyFetchError(error));
+      reportFailure(statusEl, friendlyFetchError(error), "network");
+      activePollJobId = null;
       createBtn.disabled = false;
     }
   }
@@ -1073,8 +1618,11 @@
       return;
     }
 
+    clearPollTimer();
+    activePollJobId = null;
     createBtn.disabled = true;
     setStatus(statusEl, "Starting fan job…");
+    hideFailureToast();
     els.shareSheet.classList.remove("visible");
     activeJobMeta = payload;
 
@@ -1100,7 +1648,13 @@
               : "Could not start fan job";
         throw new Error(detail);
       }
-      if (data.status === "queued_external") {
+      if (
+        data.status === "queued_external" ||
+        data.status === "queued" ||
+        data.status === "running"
+      ) {
+        activePollJobId = data.fan_job_id;
+        setStatus(statusEl, pollStatusMessage(data));
         pollJob(data.fan_job_id, statusEl, createBtn);
         return;
       }
@@ -1111,13 +1665,15 @@
         return;
       }
       if (data.status === "failed") {
-        setStatus(statusEl, data.message || "Generation failed.");
+        reportFailure(statusEl, data.message || "Generation failed.");
         createBtn.disabled = false;
         return;
       }
+      activePollJobId = data.fan_job_id;
+      setStatus(statusEl, pollStatusMessage(data));
       pollJob(data.fan_job_id, statusEl, createBtn);
     } catch (error) {
-      setStatus(statusEl, friendlyFetchError(error, error.message));
+      reportFailure(statusEl, friendlyFetchError(error, error.message), "network");
       createBtn.disabled = false;
     }
   }
@@ -1133,25 +1689,27 @@
 
     const resolved = resolveStylePack(lane);
     const template = getTemplate(resolved.template_id);
-    if (template?.userText?.required && !els.quickUserText.value.trim()) {
+    const outputMode = els.outputMode.value;
+    if (
+      template?.userText?.required &&
+      !isExternalGenOutput(outputMode) &&
+      !els.quickUserText.value.trim()
+    ) {
       setStatus(els.quickStatus, "Add your text for this style pack.");
       return;
     }
 
     startJob(
       {
-        workflow: "custom",
+        workflow: "quick",
         source_type: lane,
         asset_id: assetId,
         template_id: resolved.template_id,
         style_id: resolved.style_id,
         aspect: els.quickAspect.value || resolved.aspect,
-        output_mode: els.outputMode.value,
+        output_mode: outputMode,
         audio_mode: audioModeFromCheckbox(els.retainAudio.checked),
-        gen_adapter: EXTERNAL_GEN_MODES.includes(els.outputMode.value)
-          ? selectedModel()
-          : undefined,
-        user_text: els.quickUserText.value.trim() || undefined,
+        ...buildGenJobFields(outputMode, els.quickResolution, els.quickUserText),
       },
       els.quickStatus,
       els.quickCreateBtn
@@ -1160,11 +1718,15 @@
 
   function onCustomSubmit(event) {
     event.preventDefault();
+    if (galleryLoading) {
+      setStatus(els.customStatus, "Gallery is still loading — wait a moment.");
+      return;
+    }
     if (!selectedCustomAsset) {
       setStatus(els.customStatus, "Select an asset from the gallery.");
       return;
     }
-    if (selectedCustomAsset.virtual && selectedCustomAsset.source_type !== "film") {
+    if (customAssetCreateBlocked(selectedCustomAsset)) {
       setStatus(els.customStatus, "This asset is not available for creation yet.");
       return;
     }
@@ -1177,7 +1739,12 @@
     }
 
     const template = getTemplate(els.customTemplate.value);
-    if (template?.userText?.required && !els.customUserText.value.trim()) {
+    const outputMode = els.customOutputMode.value;
+    if (
+      template?.userText?.required &&
+      !isExternalGenOutput(outputMode) &&
+      !els.customUserText.value.trim()
+    ) {
       setStatus(els.customStatus, "Add your text for this template.");
       return;
     }
@@ -1193,12 +1760,9 @@
         template_id: els.customTemplate.value,
         style_id: els.customStyle.value,
         aspect: els.customAspect.value,
-        output_mode: els.customOutputMode.value,
+        output_mode: outputMode,
         audio_mode: audioModeFromCheckbox(els.customRetainAudio.checked),
-        gen_adapter: EXTERNAL_GEN_MODES.includes(els.customOutputMode.value)
-          ? selectedModel()
-          : undefined,
-        user_text: els.customUserText.value.trim() || undefined,
+        ...buildGenJobFields(outputMode, els.customResolution, els.customUserText),
         ...currentSlicePayload(),
       },
       els.customStatus,
@@ -1209,7 +1773,10 @@
   async function switchCustomTab(type) {
     customSourceType = type;
     galleryPage = 0;
-    if (type !== "scene") hideTimeline();
+    if (type !== "scene") {
+      hideTimeline();
+      if (window.MalibuStudioBrowse) window.MalibuStudioBrowse.show(false);
+    }
     els.sourceTabs.forEach((tab) => {
       const active = tab.dataset.type === type;
       tab.classList.toggle("active", active);
@@ -1218,9 +1785,14 @@
     try {
       await loadCustomAssets(type);
       await renderGallery();
-      syncModelDrivenUI();
+      syncModelDrivenUI({ applySceneDefaults: type === "scene" });
     } catch {
-      setStatus(els.customStatus, "Could not load assets.");
+      selectedCustomAsset = null;
+      galleryLoading = false;
+      customAssets = [];
+      els.assetGallery.innerHTML = '<p class="gallery-empty">Could not load assets.</p>';
+      els.galleryNav.hidden = true;
+      syncCustomCreateState("Could not load assets — try refreshing.");
     }
   }
 
@@ -1229,7 +1801,7 @@
     els.modeCustom.addEventListener("click", () => setMode("custom"));
 
     document.querySelectorAll('input[name="quick-lane"]').forEach((radio) => {
-      radio.addEventListener("change", syncQuickForm);
+      radio.addEventListener("change", () => syncQuickForm({ applySceneDefaults: true }));
     });
     els.stylePack.addEventListener("change", syncQuickForm);
     els.outputMode.addEventListener("change", syncModelDrivenUI);
@@ -1237,13 +1809,25 @@
       syncCustomTemplateFields();
       syncModelDrivenUI();
     });
-    els.studioModel.addEventListener("change", syncModelDrivenUI);
+    els.studioModel?.addEventListener("change", () => {
+      coerceGenFriendlyOutputMode(els.outputMode, activeQuickLane(), selectedModel());
+      coerceGenFriendlyOutputMode(
+        els.customOutputMode,
+        selectedCustomAsset?.source_type === "film" ? "film" : customSourceType,
+        selectedModel()
+      );
+      syncModelDrivenUI();
+    });
     els.quickAspect.addEventListener("change", () => {
       els.quickAspect.dataset.last = els.quickAspect.value;
+      syncPreviewAspect();
     });
     els.customAspect.addEventListener("change", () => {
       els.customAspect.dataset.last = els.customAspect.value;
+      syncPreviewAspect();
     });
+    els.failureDismiss?.addEventListener("click", hideFailureToast);
+    els.failureBackdrop?.addEventListener("click", hideFailureToast);
 
     document.querySelectorAll(".btn-random").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1304,8 +1888,9 @@
       populateStudioModels();
       populateStylePacks();
       populateQuickLanes();
-      syncQuickForm();
+      syncQuickForm({ applySceneDefaults: activeQuickLane() === "scene" });
       syncModelDrivenUI();
+      syncPreviewAspect();
       bindEvents();
       bindTimelineDrag();
       if (catalogSource === "static" && API) {
@@ -1333,6 +1918,6 @@
   });
 
   window.addEventListener("beforeunload", () => {
-    if (pollTimer) window.clearTimeout(pollTimer);
+    clearPollTimer();
   });
 })();

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from app.config import settings
@@ -13,24 +16,67 @@ def webhook_url(adapter_id: str, fan_job_id: str) -> str:
     return f"{base}/gen/webhook/{adapter_id}?fan_job_id={fan_job_id}"
 
 
+@lru_cache
+def _load_style_prompts() -> dict[str, str]:
+    path = Path(__file__).resolve().parents[3] / "data" / "gen_style_prompts.json"
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8") as handle:
+        data = json.load(handle)
+    styles = data.get("styles") or {}
+    return {str(key): str(value) for key, value in styles.items()}
+
+
+def style_prompt_fragment(style_id: str | None) -> str | None:
+    if not style_id:
+        return None
+    return _load_style_prompts().get(style_id)
+
+
 def build_prompt(payload: dict[str, Any]) -> str:
+    """Compose adapter prompt text. style_id is always woven in when known (not a Grok API field)."""
     user_text = (payload.get("user_text") or "").strip()
+    style_id = (payload.get("style_id") or "").strip()
+    style_frag = style_prompt_fragment(style_id)
+    output_mode = (payload.get("output_mode") or "static").replace("_", " ")
+
+    if user_text and style_frag:
+        return f"Malibu Road independent film — {style_frag}. {user_text}"
+    if user_text and style_id:
+        return f"Malibu Road · {style_id} style — {user_text}"
     if user_text:
         return user_text
-    style_id = payload.get("style_id") or ""
-    output_mode = (payload.get("output_mode") or "static").replace("_", " ")
-    return f"Malibu Road · {style_id} · {output_mode}"
+    if style_frag:
+        return f"Malibu Road · {style_frag} · {output_mode}"
+    if style_id:
+        return f"Malibu Road · {style_id} · {output_mode}"
+    return f"Malibu Road · {output_mode}"
+
+
+GROK_ASPECT_RATIOS = frozenset({"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"})
 
 
 def map_aspect(aspect: str) -> str:
-    allowed = {"1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "9:21", "4:5"}
-    if aspect in allowed:
+    """Map Studio aspect to xAI Grok /videos/generations aspect_ratio.
+
+    Grok accepts only 1:1, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3 — not 21:9 or 2.39:1.
+    Cinemascope (2.39:1) maps to 16:9 (widest supported landscape). Edits/extensions
+    inherit aspect from the input mezzanine slice.
+    """
+    if aspect in GROK_ASPECT_RATIOS:
         return aspect
-    if aspect in {"2.39:1", "2.35:1"}:
-        return "21:9"
+    if aspect in {"2.39:1", "2.35:1", "cinemascope", "21:9"}:
+        return "16:9"
     if aspect == "4:5":
         return "3:4"
     return "9:16"
+
+
+def map_grok_resolution(resolution: str | None) -> str:
+    allowed = {"720p", "480p"}
+    if resolution in allowed:
+        return resolution
+    return "720p"
 
 
 def map_kling_aspect(aspect: str) -> str:

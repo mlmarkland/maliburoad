@@ -27,3 +27,20 @@ fan-ingest/**
 # Bundled FFmpeg for local mezzanine encode
 scripts/tools/ffmpeg/
 fan-ingest/_build/
+
+# Lambda pip vendor debris (never commit)
+services/lambda/*/boto3/
+services/lambda/*/boto3-*/
+services/lambda/*/botocore/
+services/lambda/*/botocore-*/
+services/lambda/*/s3transfer/
+services/lambda/*/s3transfer-*/
+services/lambda/*/urllib3/
+services/lambda/*/urllib3-*/
+services/lambda/*/jmespath/
+services/lambda/*/jmespath-*/
+services/lambda/*/dateutil/
+services/lambda/*/python_dateutil-*/
+services/lambda/*/six.py
+services/lambda/*/six-*/
+services/lambda/*/bin/

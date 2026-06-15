@@ -1,4 +1,8 @@
-"""Patch fan/catalog.json on S3 after cloud mezzanine pipeline (PR-11i)."""
+"""Patch fan/catalog.json on S3 after cloud mezzanine pipeline (PR-11i).
+
+After refresh, run `node scripts/enrich-fan-catalog-browse.mjs` (PR-11e-browse)
+to stamp act/segment browse fields on scenes.
+"""
 
 from __future__ import annotations
 

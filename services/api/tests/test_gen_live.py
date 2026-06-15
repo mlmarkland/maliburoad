@@ -202,6 +202,37 @@ def test_submit_grok_imagine_image_to_video(mock_key):
     body = mock_client.post.call_args.kwargs["json"]
     assert body["model"] == "grok-imagine-video"
     assert body["image"]["url"] == "https://example.com/still.png"
+    assert body["aspect_ratio"] == "9:16"
+    assert body["resolution"] == "720p"
+
+
+@patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
+def test_submit_grok_cinemascope_maps_16_9(mock_key):
+    from app.gen.clients.grok_imagine import submit_grok_imagine_job
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"request_id": "xai-vid-req-2"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.grok_imagine.httpx.Client", return_value=mock_client):
+        submit_grok_imagine_job(
+            fan_job_id="fan-1",
+            payload={
+                "output_mode": "animated",
+                "input_image_url": "https://example.com/still.png",
+                "aspect": "2.39:1",
+                "gen_resolution": "480p",
+                "style_id": "neo_noir",
+            },
+        )
+
+    body = mock_client.post.call_args.kwargs["json"]
+    assert body["aspect_ratio"] == "16:9"
+    assert body["resolution"] == "480p"
+    assert "neo-noir" in body["prompt"] or "neo_noir" in body["prompt"]
 
 
 @patch("app.gen.live_dispatch.submit_live_job", return_value="xai-vid-req-99")

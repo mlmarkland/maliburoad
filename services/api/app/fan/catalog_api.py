@@ -6,6 +6,7 @@ from copy import deepcopy
 from typing import Any, Literal
 
 from app.config import settings
+from app.fan.browse import browse_summary_counts, build_placeholder_acts, enrich_catalog_browse
 from app.fan.catalog import get_template, load_fan_catalog
 from app.fan.timecode import (
     MAX_FAN_SLICE_SEC,
@@ -74,8 +75,12 @@ def get_preset(preset_id: str) -> dict[str, Any] | None:
     return None
 
 
+def _catalog_with_browse() -> dict[str, Any]:
+    return enrich_catalog_browse(deepcopy(load_fan_catalog()))
+
+
 def list_catalog() -> dict[str, Any]:
-    catalog = load_fan_catalog()
+    catalog = _catalog_with_browse()
     assets = catalog.get("assets", {})
     public = {
         "stills": [_public_asset(a) for a in assets.get("stills", [])],
@@ -92,6 +97,8 @@ def list_catalog() -> dict[str, Any]:
                 "fps": film["mezzanine"].get("fps"),
                 "resolution": film["mezzanine"].get("resolution"),
             },
+            "acts": film.get("acts", []),
+            "acts_mode": film.get("acts_mode", "placeholder_thirds"),
             "full": {"is_spoiler": True, "available_after_decoder": True},
         }
     return {
@@ -108,8 +115,25 @@ def list_presets() -> dict[str, Any]:
     return {"presets": presets}
 
 
+def browse_summary(*, decoder_unlocked: bool = False) -> dict[str, Any]:
+    catalog = _catalog_with_browse()
+    film = (catalog.get("assets") or {}).get("film") or {}
+    duration = float((film.get("mezzanine") or {}).get("duration_sec") or 5914.0)
+    acts_mode = film.get("acts_mode") or "placeholder_thirds"
+    acts, _ = build_placeholder_acts(
+        duration_sec=duration,
+        acts_mode=acts_mode,
+        director_acts=film.get("acts") if acts_mode == "director_cuts" else None,
+    )
+    scenes = catalog.get("assets", {}).get("scenes") or []
+    if not decoder_unlocked:
+        scenes = [s for s in scenes if not s.get("is_spoiler")]
+    counts = browse_summary_counts(scenes, acts=acts)
+    return {"acts_mode": acts_mode, "counts": counts, "total": len(scenes)}
+
+
 def list_assets(*, asset_type: AssetType | None = None, decoder_unlocked: bool = False) -> dict[str, Any]:
-    assets = load_fan_catalog().get("assets", {})
+    assets = _catalog_with_browse().get("assets", {})
 
     def scenes(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         visible = [s for s in items if decoder_unlocked or not s.get("is_spoiler", False)]
@@ -383,6 +407,7 @@ def resolve_custom_job(
     start_tc: str | None = None,
     end_tc: str | None = None,
     decoder_unlocked: bool = False,
+    workflow: str = "custom",
 ) -> dict[str, Any]:
     asset = _resolve_asset(source_type, asset_id, decoder_unlocked=decoder_unlocked)
     if source_type == "film" and (output_mode or "static") != "long_remix":
@@ -402,7 +427,7 @@ def resolve_custom_job(
         raise ValueError(f"Invalid aspect. Allowed: {', '.join(sorted(aspects))}")
 
     fields: dict[str, Any] = {
-        "workflow": "custom",
+        "workflow": workflow,
         "template_id": template_id,
         "style_id": style_id,
         "aspect": aspect,

@@ -19,7 +19,22 @@
           "type": "object",
           "properties": {
             "mezzanine": { "$ref": "#/$defs/mezzanineAsset" },
-            "full": { "oneOf": [{ "$ref": "#/$defs/mezzanineAsset" }, { "type": "null" }] }
+            "full": { "oneOf": [{ "$ref": "#/$defs/mezzanineAsset" }, { "type": "null" }] },
+            "acts_mode": { "enum": ["placeholder_thirds", "director_cuts"] },
+            "acts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "key", "era_label", "start_tc", "end_tc"],
+                "properties": {
+                  "id": { "type": "integer" },
+                  "key": { "type": "string" },
+                  "era_label": { "type": "string" },
+                  "start_tc": { "type": "string" },
+                  "end_tc": { "type": "string" }
+                }
+              }
+            }
           }
         }
       }
@@ -53,6 +68,9 @@
         "start_tc": { "type": ["string", "null"] },
         "end_tc": { "type": ["string", "null"] },
         "tags": { "type": "array", "items": { "type": "string" } },
+        "mood_tags": { "type": "array", "items": { "type": "string" } },
+        "locations": { "type": "array", "items": { "type": "string" } },
+        "scene_type": { "type": "string" },
         "enrichment_pass": { "type": "integer" }
       }
     },
@@ -98,6 +116,16 @@
         "is_spoiler": { "type": "boolean" },
         "thumb_key": { "type": "string" },
         "mezzanine_playlist": { "type": "string", "pattern": "^fan/film/mezzanine/" },
+        "browse": {
+          "type": "object",
+          "properties": {
+            "act": { "type": "integer" },
+            "segment": { "type": "integer" },
+            "act_segment": { "type": "string" },
+            "era_label": { "type": "string" },
+            "segment_label": { "type": "string" }
+          }
+        },
         "metadata": { "$ref": "#/$defs/metadata" },
         "ops": { "type": "object" }
       }

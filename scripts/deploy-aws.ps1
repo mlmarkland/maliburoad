@@ -119,7 +119,10 @@ $InlinePolicy = @"
     {
       "Effect": "Allow",
       "Action": ["lambda:InvokeFunction"],
-      "Resource": "arn:aws:lambda:${Region}:${Account}:function:${Prefix}-fan-extract"
+      "Resource": [
+        "arn:aws:lambda:${Region}:${Account}:function:${Prefix}-fan-extract",
+        "arn:aws:lambda:${Region}:${Account}:function:${Prefix}-api"
+      ]
     },
     {
       "Effect": "Allow",
@@ -176,7 +179,7 @@ if (-not $LambdaExists) {
         --role $RoleArn `
         --handler app.main.handler `
         --zip-file "fileb://$ZipPath" `
-        --timeout 60 `
+        --timeout 300 `
         --memory-size 512 `
         --environment "Variables={$EnvVars}" `
         --tags Project=maliburoad `
@@ -342,6 +345,7 @@ if (Test-Path $StatusPath) {
 # --- Build & deploy hub to S3 ---
 $env:MALIBUROAD_API_URL = $ApiUrl
 $env:MALIBUROAD_CANONICAL_URL = "https://www.montgomerymarkland.com"
+node scripts/enrich-fan-catalog-browse.mjs
 npm run build:hub
 npm run verify:seo
 
@@ -380,7 +384,7 @@ $HubCfId = $ExistingStatus.cloudFrontDistributionId
 if (-not $HubCfId) { $HubCfId = "E2NCP6GFMOAJZT" }
 if ($HubCfId) {
     Write-Host "Invalidating CloudFront $HubCfId (SEO + hub pages)..."
-    aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/studio.html" "/css/studio.css" "/js/studio.js" "/js/share-sheet.js" "/data/fan-*.json" "/like/*" | Out-Null
+    aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/studio.html" "/css/studio.css" "/js/config.js" "/js/studio.js" "/js/share-sheet.js" "/data/fan-*.json" "/like/*" | Out-Null
 }
 
 $HubUrl = "https://www.montgomerymarkland.com"
