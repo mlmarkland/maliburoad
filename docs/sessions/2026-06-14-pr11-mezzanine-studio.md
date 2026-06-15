@@ -69,6 +69,31 @@
 | `146e3da` | Fix catalog refresh when MediaConvert skipped |
 | `ec0d2f8` | Sync full-feature fan catalog: 886 scenes, 98min mezzanine |
 | `6d6face` | PR-11d: Studio Quick/Custom dual workflow UI |
+| `b002a80` | PR-11e: Studio scene browse — 9-cell act×segment navigator |
+| `7852cd0` | fix(studio): share links on hub domain, not API |
+| `c5b30a7` | feat(gen): external poll GC, style prompts, Grok resolution |
+
+---
+
+## Completed 2026-06-15 (this session)
+
+| Item | Notes |
+|------|-------|
+| **PR-11e scene browse** | 3×3 matrix / mobile tabs; 886 scenes in placeholder act-thirds; spec + plan shipped |
+| **Share link hardening** | `www.montgomerymarkland.com/s/{id}`; CloudFront proxies `/s/*` to API |
+| **PR-11h gen GC** | `app/gen/gc.py` — external poll timeouts by ingest/slice/prompt/remix chain |
+| **Style prompts** | `gen_style_prompts.json` woven into `build_prompt()` for all adapters |
+| **Studio stability** | Poll cancellation, failure backdrop, gallery loading state |
+
+---
+
+## Backlog (logged 2026-06-14+)
+
+| ID | Task |
+|----|------|
+| **PR-11d-follow-up** | Studio **Download** button — fetch presigned `preview_url` → blob → standard browser save dialog |
+| **PR-11-advanced-studio** | Reference/video upload + use-last-generation as reference |
+| **PR-11e-browse-c** | Mood/location/character facet chips when ops enrichment ≥ 1 |
 
 ---
 
@@ -76,11 +101,9 @@
 
 | PR | Task |
 |----|------|
-| **PR-11e** | Thumb generator polish + timeline slice UI |
-| **PR-11f** | `ops/catalog.html` — pins, spoiler, metadata, BYOK integrations |
+| **PR-11f** | `ops/catalog.html` — pins, spoiler, metadata, director act cuts, BYOK integrations |
 | **PR-11g** | `decode.html` ritual — 60s dwell, checklist, cookie unlock |
-| **PR-11h** | Gen adapters (Grok Imagine + 5) + webhooks |
-| **PR-10d** | FFmpeg scene extract worker on mezzanine |
+| **PR-11e-browse-c** | Facet chips + real act boundaries from ops |
 
 ---
 

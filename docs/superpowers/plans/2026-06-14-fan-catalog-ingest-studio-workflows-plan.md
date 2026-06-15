@@ -69,6 +69,95 @@ PR-11a (mezzanine 1080p24 HLS ingest + catalog schema)
 - Quick scene dropdown: **7 non-spoiler only**
 - Audio checkbox: **Retain Original Audio if Supported**
 
+### PR-11d-follow-up — Native download button (backlog)
+
+**Logged:** 2026-06-14 — user request after Studio preview/share UX review.
+
+**Problem:** Studio has no labeled Download control. Users save via right-click on `<video>` or the **Share…** Web Share path (`hub/js/share-sheet.js`), which fetches a presigned S3 `preview_url` into memory and does not trigger the familiar OS/browser **Save as** dialog. Share also hard-codes filename `malibu-road-fan.png` even for MP4 output.
+
+**Target UX:** Explicit **Download** button in the preview share sheet → standard browser download (user sees default Downloads folder / save picker they expect everywhere else).
+
+**Implementation sketch:**
+
+- Add **Download** to `renderShareButtons()` in `hub/js/share-sheet.js` (beside Share… / Copy link).
+- `fetch(previewUrl)` → blob (required: cross-origin S3 ignores bare `<a download href>`).
+- `URL.createObjectURL(blob)` → programmatic `<a download="malibu-road-{jobId}.{mp4|png}">` click → revoke object URL.
+- Extension from `job.output_type` or URL (`.mp4` / `.png` / `.webp`).
+- Track `fan_download_click` via existing `/fan/events` pattern.
+- Optional: show brief status (“Downloading…”) on large generative videos.
+
+**Files:** `hub/js/share-sheet.js`, `hub/js/studio.js` (pass `jobId`, `output_type` into share sheet), `hub/css/studio.css` if needed.
+
+**Depends on:** nothing — can ship as small polish before or alongside PR-11e.
+
+### PR-11-advanced-studio — Uploads + reference chaining (backlog)
+
+**Logged:** 2026-06-14 — Grok Imagine parameter review + user request.
+
+**Scope:**
+
+- **Reference image upload** — Studio file picker → S3 staging → Grok `reference_images` on `/videos/generations` (reference-to-video mode). Prompt uses `<IMAGE_1>` tokens per xAI docs.
+- **Video upload** — User-supplied source MP4 for edit/extend (alternative to mezzanine slice).
+- **Use last generation** — Buttons on preview share sheet: “Use as reference image” / “Use as edit source” from completed `preview_url` (presigned fan-derived output).
+- **Expandable style prompts** — `services/api/data/gen_style_prompts.json` (add keys freely); optional ops UI to edit style → prompt fragments.
+
+**Not in scope (clarified):** `style_id` is **not** a native Grok API field — it is woven into the `prompt` string for all Grok modes (generations, edits, extensions). `aspect_ratio` / `resolution` apply only to `/videos/generations` (Animated); long remix edit/extend inherit mezzanine slice geometry.
+
+**Depends on:** PR-11d-follow-up download (helpful for local re-upload fallback).
+
+### PR-11h-gc — External gen poll timeouts (implemented)
+
+`app/gen/gc.py` sets `external_timeout_sec` / `external_deadline_at` when a job enters `queued_external`. Budget scales by:
+
+| Factor | Effect |
+|--------|--------|
+| Ingest | `still` (7m) < `scene` (12m) < `film` (30m) base |
+| Output mode | `long_remix` 2× multiplier + per-extension hop bonus |
+| Slice `duration_sec` | +4s budget per second of trim (cap 15m) |
+| Prompt length | +1s per 2 chars (cap 4m) via `build_prompt()` |
+| Cap | 5m min · 2h max — then `fail_external_job_gc()` stops polling (chains cleared) |
+
+Studio reads `external_deadline_at` and stops client polling when expired.
+
+### PR-11e-preview-aspect — Live preview frame matches aspect ratio (done)
+
+**Shipped:** 2026-06-15 — preview panel follows aspect dropdown.
+
+**Problem:** `#preview-frame` is hard-coded `aspect-ratio: 1` in `hub/css/studio.css`. Changing Quick/Custom aspect dropdown does not reshape the preview/playback window — Cinemascope jobs still preview in a square.
+
+**Target UX:** Selected aspect (2.39:1, 9:16, 16:9, etc.) drives preview panel `aspect-ratio` + `object-fit: contain` before and after generation. Consider moving aspect control nearer preview column in layout rearrange.
+
+**Files:** `hub/css/studio.css`, `hub/js/studio.js` (`syncPreviewAspect()` on aspect/model change), optional `hub/studio.html` layout.
+
+### PR-11e-failure-toast — Graceful timeout / complexity failures (done)
+
+**Shipped:** 2026-06-15 — prominent dismissible failure modal + hints.
+
+**Problem:** GC and adapter failures only update the small `#quick-status` / `#custom-status` line. Timeouts (“too complex”, slice too long, prompt too rich) are easy to miss.
+
+**Target UX:** Prominent dismissible banner or modal (reuse/extend `#decoder-toast` pattern): title, human reason, actionable hints (shorter slice, simpler prompt, try 480p, pick still vs film). Trigger on `status: failed` and client-side deadline expiry.
+
+**Files:** `hub/studio.html`, `hub/css/studio.css`, `hub/js/studio.js`, optionally map `error.code` from Grok into friendlier copy in API `message`.
+
+### PR-11e-scene-browse — Mezzanine slice discovery (done)
+
+**Shipped:** 2026-06-15 — see `docs/superpowers/specs/2026-06-15-studio-scene-browse-design.md` and commit `b002a80`.
+
+**Was backlog:**
+
+**Logged:** 2026-06-14 — future PR; 886 scenes ≈ 99 gallery pages at 9/page.
+
+**Problem:** Custom Movie tab is paginated arrows only — no search, sort, or content-type filters.
+
+**Target UX (minimum):**
+
+- Text search (title, characters, decode_blurb from catalog metadata)
+- Sort: `created_at`, duration, pinned, spoiler-safe first
+- Filters: non-spoiler default, duration band, pinned/featured, optional character/tag (when ops metadata filled)
+- Jump-to-page or virtualized scroll instead of linear arrow paging
+
+**Depends on:** PR-11f ops metadata richness; may share API query params on `GET /fan/catalog` or client-side filter of loaded catalog.
+
 ---
 
 ## PR-11f — Ops catalog + BYOK
