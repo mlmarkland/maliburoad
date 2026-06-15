@@ -162,7 +162,10 @@
   let activePollJobId = null;
   let activeJobMeta = null;
   let galleryLoading = false;
+  let galleryRenderGen = 0;
+  let resizeTimer = null;
   let catalogSource = "api";
+  let studioReady = false;
   const thumbCache = new Map();
   let timelineData = null;
   let sliceInSec = 0;
@@ -459,6 +462,19 @@
     return aspects;
   }
 
+  function seedStudioModels() {
+    if (!els.studioModel) return;
+    fillSelect(
+      els.studioModel,
+      [{ id: DEFAULT_MODEL_ID, label: "Grok Imagine" }],
+      (a) => a.id,
+      (a) => a.label
+    );
+    els.studioModel.value = DEFAULT_MODEL_ID;
+    els.studioModel.disabled = true;
+    els.studioModel.setAttribute("aria-busy", "true");
+  }
+
   function populateStudioModels() {
     const chain = genCapabilities.fallback_chain || [];
     const adapters = genCapabilities.adapters || [];
@@ -466,6 +482,7 @@
       ...chain.map((id) => adapters.find((a) => a.id === id)).filter(Boolean),
       ...adapters.filter((a) => !chain.includes(a.id) && modelOutputModes(a.id).length),
     ];
+    const previous = els.studioModel?.value;
     fillSelect(
       els.studioModel,
       ordered.length ? ordered : [{ id: DEFAULT_MODEL_ID, label: "Grok Imagine" }],
@@ -475,9 +492,11 @@
         return `${a.label || a.id}${max}`;
       }
     );
-    if (!els.studioModel.value) {
-      els.studioModel.value = preferredAdapter();
-    }
+    const pick =
+      (previous && ordered.some((a) => a.id === previous) && previous) || preferredAdapter();
+    if (pick) els.studioModel.value = pick;
+    els.studioModel.disabled = false;
+    els.studioModel.removeAttribute("aria-busy");
   }
 
   function modelHint(modelId, outputMode) {
@@ -1249,11 +1268,19 @@
   }
 
   async function loadCustomAssets(type) {
-    if (catalogSource === "api" && API) {
-      const data = await apiGet(`/fan/assets?type=${type}`);
-      customAssets = data.assets || [];
+    const local = collectionForType(type);
+    if (catalog?.assets && (local.length || type !== "scene")) {
+      customAssets = local;
+    } else if (API) {
+      try {
+        const data = await apiGet(`/fan/assets?type=${type}`);
+        customAssets = data.assets?.length ? data.assets : local;
+      } catch (err) {
+        console.warn(`Studio assets fallback for ${type}:`, err);
+        customAssets = local;
+      }
     } else {
-      customAssets = collectionForType(type);
+      customAssets = local;
     }
     if (type === "scene") {
       const full = filmFullCard();
@@ -1292,13 +1319,16 @@
   }
 
   async function renderGallery() {
+    const gen = ++galleryRenderGen;
     if (customSourceType === "scene" && window.MalibuStudioBrowse) {
       initMovieBrowse();
       window.MalibuStudioBrowse.show(true);
       await window.MalibuStudioBrowse.refresh(customAssets);
       return;
     }
-    if (window.MalibuStudioBrowse) window.MalibuStudioBrowse.show(false);
+    if (els._movieBrowseReady && window.MalibuStudioBrowse) {
+      window.MalibuStudioBrowse.show(false);
+    }
 
     const totalPages = galleryPageCount();
     if (galleryPage >= totalPages) galleryPage = totalPages - 1;
@@ -1325,6 +1355,7 @@
     const thumbUrls = await Promise.all(
       pageItems.map((asset) => (asset.virtual ? Promise.resolve(null) : thumbUrl(asset.id)))
     );
+    if (gen !== galleryRenderGen) return;
 
     pageItems.forEach((asset, index) => {
       const btn = document.createElement("button");
@@ -1378,9 +1409,9 @@
         card.classList.add("active");
         syncCustomCreateState("");
       }
-    } else {
+    } else if (pageItems[0]) {
       const firstCard = els.assetGallery.querySelector(".asset-card");
-      if (firstCard) firstCard.click();
+      selectCustomAsset(pageItems[0], firstCard);
     }
 
     els.galleryNav.hidden = totalPages <= 1;
@@ -1795,7 +1826,9 @@
     galleryPage = 0;
     if (type !== "scene") {
       hideTimeline();
-      if (window.MalibuStudioBrowse) window.MalibuStudioBrowse.show(false);
+      if (els._movieBrowseReady && window.MalibuStudioBrowse) {
+        window.MalibuStudioBrowse.show(false);
+      }
     }
     els.sourceTabs.forEach((tab) => {
       const active = tab.dataset.type === type;
@@ -1884,7 +1917,15 @@
     });
 
     window.addEventListener("resize", () => {
-      if (!els.customPanel.hidden) renderGallery();
+      if (els.customPanel.hidden) return;
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        if (customSourceType === "scene" && window.MalibuStudioBrowse) {
+          window.MalibuStudioBrowse.refresh(customAssets);
+        } else {
+          renderGallery();
+        }
+      }, 150);
     });
   }
 
@@ -1904,15 +1945,18 @@
 
     try {
       assertDom();
+      seedStudioModels();
+      bindEvents();
       await loadData();
       populateStudioModels();
       populateStylePacks();
       populateQuickLanes();
+      initMovieBrowse();
       syncQuickForm({ applySceneDefaults: activeQuickLane() === "scene" });
       syncModelDrivenUI();
       syncPreviewAspect();
-      bindEvents();
       bindTimelineDrag();
+      studioReady = true;
       if (catalogSource === "static" && API) {
         setStatus(
           els.quickStatus,

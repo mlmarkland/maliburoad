@@ -29,6 +29,8 @@
 }
 
 .studio-model-bar {
+  position: relative;
+  z-index: 10;
   max-width: 1100px;
   margin: 0 auto;
   padding: 0 1.5rem 0.75rem;
@@ -36,6 +38,10 @@
 
 .studio-field--model select {
   font-size: 1.05rem;
+  min-height: 2.75rem;
+  width: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .studio-mode {
@@ -840,6 +846,39 @@
 }
 
 @media (max-width: 640px) {
+  .studio-model-bar,
+  .studio-mode,
+  .studio-workspace {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .studio-field--model select,
+  .studio-field select,
+  .lane-controls select,
+  .movie-browse-search-row input {
+    font-size: 16px;
+    min-height: 2.75rem;
+  }
+
+  .mode-tab {
+    min-height: 2.75rem;
+    padding: 0.75rem 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .movie-browse-matrix__cell,
+  .movie-browse-act-tab,
+  .movie-browse-seg-chip,
+  .movie-browse-chip {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .asset-card {
+    min-height: 2.75rem;
+  }
+
   .lane-controls {
     padding-left: 0;
     flex-direction: column;
@@ -848,5 +887,12 @@
 
   .asset-gallery:not(.carousel) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .decoder-toast {
+    top: auto;
+    bottom: 1rem;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 2rem);
   }
 }

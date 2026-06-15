@@ -9,6 +9,8 @@
   let counts = {};
   let scenes = [];
   let searchTimer = null;
+  let renderGen = 0;
+  let refreshGen = 0;
 
   function defaultState() {
     return {
@@ -80,6 +82,26 @@
     return true;
   }
 
+  function scenesForCell(act, segment) {
+    const key = actSegmentKey(act, segment);
+    return scenes.filter((s) => !s.virtual && (s.browse?.act_segment || "") === key);
+  }
+
+  function ensureReachableCell() {
+    if (state.query.trim() || state.filters.pinned || state.filters.durationShort) return;
+    if (scenesForCell(state.act, state.segment).length) return;
+    for (let act = 1; act <= 3; act += 1) {
+      for (let segment = 1; segment <= 3; segment += 1) {
+        if (scenesForCell(act, segment).length) {
+          state.act = act;
+          state.segment = segment;
+          saveBrowseState();
+          return;
+        }
+      }
+    }
+  }
+
   function filteredScenes() {
     const q = state.query.trim();
     let list = scenes.filter((s) => !s.virtual);
@@ -91,7 +113,7 @@
     }
     list = list.filter(passesFilters);
     const film = scenes.find((s) => s.virtual && s.source_type === "film");
-    if (film && ctx.decoderUnlocked()) {
+    if (film && ctx?.decoderUnlocked?.()) {
       return [film, ...list];
     }
     return list;
@@ -184,7 +206,17 @@
     }
   }
 
+  function selectFirstInGallery(gallery, list) {
+    const firstAsset = list[0];
+    const firstCard = gallery.querySelector(".asset-card");
+    if (firstAsset && firstCard) {
+      ctx.onSelectAsset(firstAsset, firstCard);
+    }
+  }
+
   async function renderSceneGrid() {
+    if (!ctx) return;
+    const gen = ++renderGen;
     const list = filteredScenes();
     const gallery = ctx.els.assetGallery;
     if (!gallery) return;
@@ -206,6 +238,7 @@
     const thumbUrls = await Promise.all(
       list.map((asset) => (asset.virtual ? Promise.resolve(null) : ctx.thumbUrl(asset.id)))
     );
+    if (gen !== renderGen) return;
 
     list.forEach((asset, index) => {
       const btn = document.createElement("button");
@@ -253,11 +286,11 @@
       gallery.appendChild(btn);
     });
 
-    const first = gallery.querySelector(".asset-card");
-    if (first) first.click();
+    selectFirstInGallery(gallery, list);
   }
 
   function setCell(act, segment, { skipSave } = {}) {
+    if (!ctx) return;
     state.act = act;
     state.segment = segment;
     if (!skipSave) saveBrowseState();
@@ -304,13 +337,18 @@
   }
 
   function show(active) {
+    if (!ctx) return;
     if (ctx.els.root) ctx.els.root.hidden = !active;
     if (ctx.els.galleryNav) ctx.els.galleryNav.hidden = active;
   }
 
   async function refresh(sceneList) {
+    if (!ctx) return;
+    const gen = ++refreshGen;
     scenes = sceneList || [];
+    ensureReachableCell();
     await fetchCounts();
+    if (gen !== refreshGen) return;
     buildMatrix();
     syncMobileNav();
     if (ctx.els.search) ctx.els.search.value = state.query;
