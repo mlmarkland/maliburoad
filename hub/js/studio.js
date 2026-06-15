@@ -167,6 +167,8 @@
   let resizeTimer = null;
   let catalogSource = "api";
   let studioReady = false;
+  let customGalleryReady = false;
+  let customTabChain = Promise.resolve();
   let scenesCatalogLoaded = false;
   let scenesCatalogLoading = null;
   const thumbCache = new Map();
@@ -174,6 +176,7 @@
   let sliceInSec = 0;
   let sliceOutSec = 0;
   let timelineDrag = null;
+  let timelineLoadGen = 0;
   let genCapabilities = { adapters: [], fallback_chain: [], gen_mode: "stub" };
   const EXTERNAL_GEN_MODES = ["animated", "long_remix"];
   const VIDEO_OUTPUT_MODES = ["animated", "short_video", "long_remix"];
@@ -1142,6 +1145,19 @@
     }
   }
 
+  function ensureCustomGallery() {
+    if (customGalleryReady) return customTabChain;
+    return switchCustomTab(customSourceType || "still")
+      .then(() => {
+        customGalleryReady = true;
+      })
+      .catch((error) => {
+        console.error("Studio gallery init failed:", error);
+        setStatus(els.customStatus, "Gallery could not load — try refreshing the page.");
+        throw error;
+      });
+  }
+
   function setMode(mode) {
     const isQuick = mode === "quick";
     els.modeQuick.classList.toggle("active", isQuick);
@@ -1150,9 +1166,16 @@
     els.modeCustom.setAttribute("aria-selected", String(!isQuick));
     els.quickPanel.hidden = !isQuick;
     els.customPanel.hidden = isQuick;
+    if (isQuick) {
+      activePollJobId = null;
+      clearPollTimer();
+    }
     syncModelDrivenUI();
     syncPreviewAspect();
-    if (!isQuick) syncCustomCreateState();
+    if (!isQuick) {
+      ensureCustomGallery();
+      syncCustomCreateState();
+    }
   }
 
   function parseTc(tc) {
@@ -1276,14 +1299,17 @@
       hideTimeline();
       return;
     }
+    const gen = ++timelineLoadGen;
     try {
       const data = await apiGet(`/fan/assets/${assetId}/timeline`);
+      if (gen !== timelineLoadGen || selectedCustomAsset?.id !== assetId) return;
       timelineData = data;
       sliceInSec = parseTc(data.default.start_tc);
       sliceOutSec = parseTc(data.default.end_tc);
       els.timelinePanel.hidden = false;
       renderTimelineRange();
     } catch {
+      if (gen !== timelineLoadGen || selectedCustomAsset?.id !== assetId) return;
       hideTimeline();
     }
   }
@@ -1395,12 +1421,48 @@
     els._movieBrowseReady = true;
   }
 
+  function applyGalleryThumb(img, url) {
+    if (!img || !url) return;
+    img.addEventListener(
+      "error",
+      () => {
+        img.removeAttribute("src");
+        img.classList.add("asset-thumb--placeholder");
+        img.closest(".asset-card")?.classList.add("asset-card--text");
+      },
+      { once: true }
+    );
+    img.src = url;
+    img.classList.remove("asset-thumb--placeholder");
+    img.closest(".asset-card")?.classList.remove("asset-card--text");
+  }
+
+  function hydrateGalleryThumbs(pageItems, thumbUrls, gen) {
+    if (gen !== galleryRenderGen) return;
+    pageItems.forEach((asset, index) => {
+      if (asset.virtual) return;
+      const card = els.assetGallery.querySelector(`[data-asset-id="${asset.id}"] img`);
+      applyGalleryThumb(card, thumbUrls[index]);
+    });
+    galleryLoading = false;
+    syncCustomCreateState("");
+  }
+
   async function renderGallery() {
     const gen = ++galleryRenderGen;
     if (customSourceType === "scene" && window.MalibuStudioBrowse) {
+      galleryLoading = true;
+      syncCustomCreateState("Loading gallery…");
       initMovieBrowse();
       window.MalibuStudioBrowse.show(true);
-      await window.MalibuStudioBrowse.refresh(customAssets);
+      try {
+        await window.MalibuStudioBrowse.refresh(customAssets);
+      } finally {
+        if (gen === galleryRenderGen) {
+          galleryLoading = false;
+          syncCustomCreateState("");
+        }
+      }
       return;
     }
     if (els._movieBrowseReady && window.MalibuStudioBrowse) {
@@ -1429,14 +1491,8 @@
     const isMobile = window.matchMedia("(max-width: 640px)").matches;
     els.assetGallery.classList.toggle("carousel", isMobile);
 
-    const thumbUrls = await thumbUrlsForAssets(pageItems);
-    if (gen !== galleryRenderGen) {
-      galleryLoading = false;
-      return;
-    }
-
     els.assetGallery.innerHTML = "";
-    pageItems.forEach((asset, index) => {
+    pageItems.forEach((asset) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "asset-card";
@@ -1446,18 +1502,14 @@
       const img = document.createElement("img");
       img.alt = "";
       img.loading = "lazy";
+      img.decoding = "async";
       img.className = "asset-thumb";
       if (asset.virtual) {
         btn.classList.add("asset-card--film", "asset-card--text");
         img.classList.add("asset-thumb--placeholder");
       } else {
-        const url = thumbUrls[index];
-        if (url) {
-          img.src = url;
-        } else {
-          img.classList.add("asset-thumb--placeholder");
-          btn.classList.add("asset-card--text");
-        }
+        img.classList.add("asset-thumb--placeholder");
+        btn.classList.add("asset-card--text");
       }
 
       const caption = document.createElement("span");
@@ -1479,19 +1531,32 @@
       els.assetGallery.appendChild(btn);
     });
 
-    galleryLoading = false;
+    if (gen !== galleryRenderGen) {
+      galleryLoading = false;
+      return;
+    }
 
     const keepSelection = pageItems.find((a) => a.id === selectedCustomAsset?.id);
     if (keepSelection) {
       const card = els.assetGallery.querySelector(`[data-asset-id="${keepSelection.id}"]`);
-      if (card) {
-        card.classList.add("active");
-        syncCustomCreateState("");
-      }
+      if (card) selectCustomAsset(keepSelection, card);
     } else if (pageItems[0]) {
       const firstCard = els.assetGallery.querySelector(".asset-card");
       selectCustomAsset(pageItems[0], firstCard);
+    } else {
+      syncCustomCreateState("");
     }
+
+    thumbUrlsForAssets(pageItems)
+      .then((thumbUrls) => {
+        if (gen !== galleryRenderGen) return;
+        hydrateGalleryThumbs(pageItems, thumbUrls, gen);
+      })
+      .catch(() => {
+        if (gen !== galleryRenderGen) return;
+        galleryLoading = false;
+        syncCustomCreateState("");
+      });
 
     els.galleryNav.hidden = totalPages <= 1;
     els.galleryPageLabel.textContent = `${galleryPage + 1} / ${totalPages}`;
@@ -1587,6 +1652,46 @@
     return job.output_type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
   }
 
+  function isSafePreviewUrl(url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") return false;
+      const host = parsed.hostname.toLowerCase();
+      return (
+        host.endsWith(".amazonaws.com") ||
+        host === "montgomerymarkland.com" ||
+        host.endsWith(".montgomerymarkland.com")
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function renderPreviewMedia(url, job) {
+    if (!els.preview) return;
+    els.preview.replaceChildren();
+    if (!isSafePreviewUrl(url)) {
+      const note = document.createElement("p");
+      note.className = "gallery-empty";
+      note.textContent = "Preview URL blocked — refresh or try again.";
+      els.preview.appendChild(note);
+      return;
+    }
+    const isVideo = previewIsVideo(url, job);
+    if (isVideo) {
+      const video = document.createElement("video");
+      video.src = url;
+      video.controls = true;
+      video.playsInline = true;
+      els.preview.appendChild(video);
+      return;
+    }
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Fan creation preview";
+    els.preview.appendChild(img);
+  }
+
   function showPreview(url, job) {
     hideFailureToast();
     const aspectId = job.aspect || activeAspectId();
@@ -1601,10 +1706,7 @@
     } else {
       syncPreviewAspect();
     }
-    const isVideo = previewIsVideo(url, job);
-    els.preview.innerHTML = isVideo
-      ? `<video src="${url}" controls playsinline></video>`
-      : `<img src="${url}" alt="Fan creation preview" />`;
+    renderPreviewMedia(url, job);
     els.shareSheet.classList.add("visible");
 
     const template = getTemplate(job.template_id);
@@ -1900,32 +2002,38 @@
     );
   }
 
-  async function switchCustomTab(type) {
+  function switchCustomTab(type) {
     customSourceType = type;
-    galleryPage = 0;
-    if (type !== "scene") {
-      hideTimeline();
-      if (els._movieBrowseReady && window.MalibuStudioBrowse) {
-        window.MalibuStudioBrowse.show(false);
+    const run = async () => {
+      galleryPage = 0;
+      if (type !== "scene") {
+        hideTimeline();
+        if (els._movieBrowseReady && window.MalibuStudioBrowse) {
+          window.MalibuStudioBrowse.show(false);
+        }
       }
-    }
-    els.sourceTabs.forEach((tab) => {
-      const active = tab.dataset.type === type;
-      tab.classList.toggle("active", active);
-      tab.setAttribute("aria-selected", String(active));
-    });
-    try {
-      await loadCustomAssets(type);
-      await renderGallery();
-      syncModelDrivenUI({ applySceneDefaults: type === "scene" });
-    } catch {
-      selectedCustomAsset = null;
-      galleryLoading = false;
-      customAssets = [];
-      els.assetGallery.innerHTML = '<p class="gallery-empty">Could not load assets.</p>';
-      els.galleryNav.hidden = true;
-      syncCustomCreateState("Could not load assets — try refreshing.");
-    }
+      els.sourceTabs.forEach((tab) => {
+        const active = tab.dataset.type === type;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      try {
+        await loadCustomAssets(type);
+        await renderGallery();
+        customGalleryReady = true;
+        syncModelDrivenUI({ applySceneDefaults: type === "scene" });
+      } catch (err) {
+        console.warn(`Studio tab ${type} failed:`, err);
+        selectedCustomAsset = null;
+        galleryLoading = false;
+        customAssets = [];
+        els.assetGallery.innerHTML = '<p class="gallery-empty">Could not load assets.</p>';
+        els.galleryNav.hidden = true;
+        syncCustomCreateState("Could not load assets — try refreshing.");
+      }
+    };
+    customTabChain = customTabChain.then(run, run);
+    return customTabChain;
   }
 
   function bindEvents() {
@@ -1999,7 +2107,9 @@
       if (els.customPanel.hidden) return;
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        if (customSourceType === "scene" && window.MalibuStudioBrowse) {
+        if (customSourceType === "scene" && window.MalibuStudioBrowse?.onResize) {
+          window.MalibuStudioBrowse.onResize();
+        } else if (customSourceType === "scene" && window.MalibuStudioBrowse) {
           window.MalibuStudioBrowse.refresh(customAssets);
         } else {
           renderGallery();
@@ -2048,13 +2158,6 @@
       setStatus(els.quickStatus, `Could not load studio catalog (${detail}).`);
       setStatus(els.customStatus, `Could not load studio catalog (${detail}).`);
       return;
-    }
-
-    try {
-      await switchCustomTab("still");
-    } catch (error) {
-      console.error("Studio gallery init failed:", error);
-      setStatus(els.customStatus, "Gallery could not load — try refreshing the page.");
     }
 
     showDecoderToast();

@@ -385,7 +385,7 @@ if (-not $HubCfId) { $HubCfId = "E2NCP6GFMOAJZT" }
 if ($HubCfId) {
     & (Join-Path $PSScriptRoot "patch-hub-cloudfront-share.ps1") -DistributionId $HubCfId
     Write-Host "Invalidating CloudFront $HubCfId (SEO + hub pages)..."
-    aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/studio.html" "/css/studio.css" "/js/config.js" "/js/studio.js" "/js/share-sheet.js" "/data/fan-*.json" "/like/*" "/s/*" "/fan/share/*" | Out-Null
+    aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/studio.html" "/css/studio.css" "/js/config.js" "/js/studio.js" "/js/studio-browse.js" "/js/share-sheet.js" "/data/fan-*.json" "/like/*" "/s/*" "/fan/share/*" | Out-Null
 }
 
 $HubUrl = "https://www.montgomerymarkland.com"

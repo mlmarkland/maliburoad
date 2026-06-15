@@ -11,6 +11,8 @@
   let searchTimer = null;
   let renderGen = 0;
   let refreshGen = 0;
+  let countsCache = null;
+  let resizeTimer = null;
 
   function defaultState() {
     return {
@@ -120,12 +122,17 @@
   }
 
   async function fetchCounts() {
+    if (countsCache) {
+      counts = countsCache;
+      return;
+    }
     if (!ctx.apiBase) return;
     try {
       const res = await fetch(`${ctx.apiBase}/fan/browse/summary`, ctx.fetchOpts());
       if (!res.ok) return;
       const data = await res.json();
       counts = data.counts || {};
+      countsCache = counts;
     } catch {
       counts = {};
     }
@@ -209,9 +216,39 @@
   function selectFirstInGallery(gallery, list) {
     const firstAsset = list[0];
     const firstCard = gallery.querySelector(".asset-card");
-    if (firstAsset && firstCard) {
-      ctx.onSelectAsset(firstAsset, firstCard);
-    }
+    if (!firstAsset || !firstCard) return;
+    if (firstCard.classList.contains("active")) return;
+    ctx.onSelectAsset(firstAsset, firstCard);
+  }
+
+  function applyThumb(img, url) {
+    if (!img || !url) return;
+    img.addEventListener(
+      "error",
+      () => {
+        img.removeAttribute("src");
+        img.classList.add("asset-thumb--placeholder");
+        img.closest(".asset-card")?.classList.add("asset-card--text");
+      },
+      { once: true }
+    );
+    img.src = url;
+    img.classList.remove("asset-thumb--placeholder");
+    img.closest(".asset-card")?.classList.remove("asset-card--text");
+  }
+
+  async function hydrateThumbs(cardRows, gen) {
+    const list = cardRows.map((row) => row.asset);
+    const thumbUrls = ctx.thumbUrlsForAssets
+      ? await ctx.thumbUrlsForAssets(list)
+      : await Promise.all(
+          list.map((asset) => (asset.virtual ? Promise.resolve(null) : ctx.thumbUrl(asset.id)))
+        );
+    if (gen !== renderGen) return;
+    cardRows.forEach((row, index) => {
+      if (row.asset.virtual) return;
+      applyThumb(row.img, thumbUrls[index]);
+    });
   }
 
   async function renderSceneGrid() {
@@ -229,21 +266,19 @@
         : state.filters.pinned || state.filters.durationShort
           ? "No matches — clear filters."
           : "No scenes in this cell — try an adjacent segment or search.";
-      gallery.innerHTML = `<p class="gallery-empty">${msg}</p>`;
+      gallery.replaceChildren();
+      const empty = document.createElement("p");
+      empty.className = "gallery-empty";
+      empty.textContent = msg;
+      gallery.appendChild(empty);
       updateContext(0, total);
       return;
     }
 
-    const thumbUrls = ctx.thumbUrlsForAssets
-      ? await ctx.thumbUrlsForAssets(list)
-      : await Promise.all(
-          list.map((asset) => (asset.virtual ? Promise.resolve(null) : ctx.thumbUrl(asset.id)))
-        );
-    if (gen !== renderGen) return;
-
     gallery.innerHTML = "";
     updateContext(list.length, total);
-    list.forEach((asset, index) => {
+    const cardRows = [];
+    list.forEach((asset) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "asset-card";
@@ -253,17 +288,14 @@
       const img = document.createElement("img");
       img.alt = "";
       img.loading = "lazy";
+      img.decoding = "async";
       img.className = "asset-thumb";
       if (asset.virtual) {
         btn.classList.add("asset-card--film", "asset-card--text");
         img.classList.add("asset-thumb--placeholder");
       } else {
-        const url = thumbUrls[index];
-        if (url) img.src = url;
-        else {
-          img.classList.add("asset-thumb--placeholder");
-          btn.classList.add("asset-card--text");
-        }
+        img.classList.add("asset-thumb--placeholder");
+        btn.classList.add("asset-card--text");
       }
 
       const caption = document.createElement("span");
@@ -287,9 +319,11 @@
       btn.appendChild(caption);
       btn.addEventListener("click", () => ctx.onSelectAsset(asset, btn));
       gallery.appendChild(btn);
+      cardRows.push({ btn, img, asset });
     });
 
     selectFirstInGallery(gallery, list);
+    hydrateThumbs(cardRows, gen);
   }
 
   function setCell(act, segment, { skipSave } = {}) {
@@ -329,13 +363,17 @@
         const key = chip.dataset.filter;
         if (key === "pinned") state.filters.pinned = !state.filters.pinned;
         if (key === "duration-short") state.filters.durationShort = !state.filters.durationShort;
-        chip.classList.toggle("active");
+        const on =
+          (key === "pinned" && state.filters.pinned) ||
+          (key === "duration-short" && state.filters.durationShort);
+        chip.classList.toggle("active", on);
         saveBrowseState();
         renderSceneGrid();
       });
     });
     window.addEventListener("resize", () => {
-      syncMobileNav();
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(syncMobileNav, 150);
     });
   }
 
@@ -348,7 +386,9 @@
   async function refresh(sceneList) {
     if (!ctx) return;
     const gen = ++refreshGen;
-    scenes = sceneList || [];
+    const nextScenes = sceneList || [];
+    if (nextScenes.length !== scenes.length) countsCache = null;
+    scenes = nextScenes;
     ensureReachableCell();
     await fetchCounts();
     if (gen !== refreshGen) return;
@@ -365,5 +405,9 @@
     show(false);
   }
 
-  window.MalibuStudioBrowse = { init, refresh, show, setCell };
+  function onResize() {
+    syncMobileNav();
+  }
+
+  window.MalibuStudioBrowse = { init, refresh, show, setCell, onResize };
 })();

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 from typing import Any, Literal
 
@@ -136,8 +137,15 @@ def list_presets() -> dict[str, Any]:
     return {"presets": presets}
 
 
+_browse_summary_cache: dict[tuple[bool, str], dict[str, Any]] = {}
+
+
 def browse_summary(*, decoder_unlocked: bool = False) -> dict[str, Any]:
     catalog = _catalog_with_browse()
+    cache_key = (decoder_unlocked, str(catalog.get("version") or catalog.get("updatedAt") or ""))
+    cached = _browse_summary_cache.get(cache_key)
+    if cached is not None:
+        return deepcopy(cached)
     film = (catalog.get("assets") or {}).get("film") or {}
     duration = float((film.get("mezzanine") or {}).get("duration_sec") or 5914.0)
     acts_mode = film.get("acts_mode") or "placeholder_thirds"
@@ -150,7 +158,11 @@ def browse_summary(*, decoder_unlocked: bool = False) -> dict[str, Any]:
     if not decoder_unlocked:
         scenes = [s for s in scenes if not s.get("is_spoiler")]
     counts = browse_summary_counts(scenes, acts=acts)
-    return {"acts_mode": acts_mode, "counts": counts, "total": len(scenes)}
+    result = {"acts_mode": acts_mode, "counts": counts, "total": len(scenes)}
+    if len(_browse_summary_cache) > 4:
+        _browse_summary_cache.clear()
+    _browse_summary_cache[cache_key] = deepcopy(result)
+    return result
 
 
 def list_assets(
@@ -286,15 +298,26 @@ def asset_timeline(asset_id: str, *, decoder_unlocked: bool = False) -> dict[str
 def batch_thumb_urls(asset_ids: list[str]) -> dict[str, Any]:
     thumbs: list[dict[str, Any]] = []
     errors: list[dict[str, str]] = []
-    for asset_id in asset_ids:
+    for raw_id in asset_ids:
         try:
-            thumbs.append(asset_thumb_url(asset_id))
+            thumbs.append(asset_thumb_url(raw_id))
         except ValueError as exc:
-            errors.append({"asset_id": asset_id, "error": str(exc)})
+            errors.append({"asset_id": raw_id, "error": str(exc)})
     return {"thumbs": thumbs, "errors": errors}
 
 
+_ASSET_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$")
+
+
+def validate_asset_id(asset_id: str) -> str:
+    asset_id = (asset_id or "").strip()
+    if not asset_id or not _ASSET_ID_RE.fullmatch(asset_id):
+        raise ValueError(f"Invalid asset_id: {asset_id}")
+    return asset_id
+
+
 def asset_thumb_url(asset_id: str) -> dict[str, Any]:
+    asset_id = validate_asset_id(asset_id)
     asset = get_asset(asset_id, include_spoilers=True)
     if not asset:
         raise ValueError(f"Unknown asset_id: {asset_id}")
@@ -303,7 +326,6 @@ def asset_thumb_url(asset_id: str) -> dict[str, Any]:
         raise ValueError(f"Asset {asset_id} has no thumb_key")
     return {
         "asset_id": asset_id,
-        "thumb_key": thumb_key,
         "url": presigned_thumb_url(thumb_key),
         "expires_in": 3600,
     }
