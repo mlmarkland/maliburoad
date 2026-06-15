@@ -10,7 +10,7 @@ def test_parse_kling_secret_json():
 
 
 def test_map_cinemascope_aspect():
-    assert map_aspect("2.39:1") == "21:9"
+    assert map_aspect("2.39:1") == "16:9"
     assert map_kling_aspect("2.39:1") == "16:9"
 
 

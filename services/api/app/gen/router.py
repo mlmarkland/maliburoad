@@ -64,6 +64,7 @@ def build_external_job_payload(item: dict[str, Any], adapter_id: str) -> dict[st
         "style_id": item.get("style_id"),
         "aspect": item.get("aspect", "9:16"),
         "user_text": item.get("user_text"),
+        "gen_resolution": item.get("gen_resolution"),
         "source_type": item.get("source_type"),
         "catalog_asset_id": item.get("catalog_asset_id"),
         "scene_id": item.get("scene_id"),
@@ -129,6 +130,10 @@ def public_capabilities() -> dict[str, Any]:
                 "audio_retain_supported": audio_retain_supported(adapter_id),
                 "max_duration_sec": info.get("max_duration_sec"),
                 "auth": info.get("auth", "api_key"),
+                "prompt_supported": bool(info.get("prompt_supported")),
+                "prompt_max_length": info.get("prompt_max_length", 500),
+                "resolutions": info.get("resolutions", []),
+                "generations_aspect_note": info.get("generations_aspect_note"),
                 "output_modes": info.get("output_modes", ["animated", "long_remix"]),
                 "aspects": info.get("aspects", ["9:16", "16:9", "1:1", "4:5"]),
             }
@@ -173,8 +178,12 @@ def dispatch_external_job(item: dict[str, Any]) -> dict[str, Any]:
         provider_job_id = submit_live_job(item, adapter_id, item["external_payload"])
         item["external_job_id"] = provider_job_id
         item["status"] = FanJobStatus.QUEUED_EXTERNAL.value
+        from app.gen.gc import apply_external_gc_deadline
+
+        apply_external_gc_deadline(item)
+        timeout_sec = item.get("external_timeout_sec")
         item["message"] = (
-            f"Queued on {adapter_id} ({provider_job_id}) — webhook or poll will deliver output."
+            f"Queued on {adapter_id} ({provider_job_id}) — poll budget {timeout_sec}s."
         )
         if warning:
             item["message"] = f"{item['message']} {warning}"

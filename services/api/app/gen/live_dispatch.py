@@ -96,6 +96,11 @@ def maybe_poll_external_job(item: dict[str, Any]) -> dict[str, Any]:
     if item.get("status") != FanJobStatus.QUEUED_EXTERNAL.value:
         return item
 
+    from app.gen.gc import external_job_timed_out, fail_external_job_gc
+
+    if external_job_timed_out(item):
+        return fail_external_job_gc(item)
+
     adapter_id = item.get("gen_adapter")
     external_id = item.get("external_job_id")
     if not adapter_id or not external_id:

@@ -1,0 +1,14 @@
+{
+  "styles": {
+    "psychedelic": "psychedelic neo-noir, saturated neon color, surreal Malibu Road thriller mood",
+    "neo_noir": "cinematic neo-noir, crushed blacks, moody contrast, independent film noir",
+    "meme": "bold meme-ready framing, high readability, shareable social energy",
+    "classic": "classic internet meme card, clean caption space, punchy hook",
+    "noir": "noir caption treatment, dark elegant typography mood",
+    "neon": "neon glow quote card, electric highlights, night-city vibe",
+    "typewriter": "typewriter quote aesthetic, literary suspense, minimal ornament",
+    "raw": "raw film still, natural motion, documentary neo-noir realism",
+    "captioned": "caption-friendly scene moment, readable overlay space, dramatic beat",
+    "vertical": "vertical social trailer beat, mobile-first framing, punchy energy"
+  }
+}

@@ -8,8 +8,12 @@
       "auth": "api_key",
       "audio_retain": false,
       "max_duration_sec": 60,
+      "prompt_supported": true,
+      "prompt_max_length": 500,
       "output_modes": ["animated", "long_remix"],
-      "aspects": ["2.39:1", "9:16", "16:9", "1:1", "4:5"]
+      "aspects": ["2.39:1", "9:16", "16:9", "1:1", "4:5"],
+      "resolutions": ["720p", "480p"],
+      "generations_aspect_note": "Studio 2.39:1 Cinemascope maps to Grok aspect_ratio 16:9 (widest supported landscape)"
     },
     "kling": {
       "label": "Kling",
@@ -17,6 +21,8 @@
       "auth": "access_secret",
       "audio_retain": "partial",
       "max_duration_sec": 60,
+      "prompt_supported": true,
+      "prompt_max_length": 500,
       "output_modes": ["animated", "long_remix"],
       "aspects": ["2.39:1", "16:9", "9:16", "1:1"]
     },
@@ -26,6 +32,8 @@
       "auth": "api_key",
       "audio_retain": "partial",
       "max_duration_sec": 10,
+      "prompt_supported": true,
+      "prompt_max_length": 500,
       "output_modes": ["animated"],
       "aspects": ["9:16", "16:9", "1:1", "4:5"]
     },
@@ -35,6 +43,8 @@
       "auth": "api_key",
       "audio_retain": "partial",
       "max_duration_sec": 10,
+      "prompt_supported": true,
+      "prompt_max_length": 500,
       "output_modes": ["animated", "long_remix"],
       "aspects": ["9:16", "16:9", "1:1", "4:5"]
     },
@@ -44,6 +54,8 @@
       "auth": "api_key",
       "audio_retain": "partial",
       "max_duration_sec": 15,
+      "prompt_supported": true,
+      "prompt_max_length": 500,
       "output_modes": ["animated"],
       "aspects": ["9:16", "16:9", "1:1"]
     },
@@ -53,6 +65,8 @@
       "auth": "api_key",
       "audio_retain": false,
       "max_duration_sec": 0,
+      "prompt_supported": true,
+      "prompt_max_length": 1000,
       "output_modes": [],
       "aspects": ["1:1", "16:9", "9:16"]
     }

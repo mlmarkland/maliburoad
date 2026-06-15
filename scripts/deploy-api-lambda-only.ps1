@@ -26,4 +26,9 @@ Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Forc
 
 Write-Host "Updating maliburoad-api..."
 aws lambda update-function-code --function-name maliburoad-api --zip-file "fileb://$ZipPath" --region $Region | Out-Null
-Write-Host "API Lambda updated."
+aws lambda update-function-configuration `
+    --function-name maliburoad-api `
+    --handler app.main.handler `
+    --timeout 300 `
+    --region $Region | Out-Null
+Write-Host "API Lambda updated (timeout 300s)."

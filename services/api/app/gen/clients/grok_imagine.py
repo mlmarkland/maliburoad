@@ -7,7 +7,12 @@ from typing import Any
 import httpx
 
 from app.gen.adapters import get_api_key
-from app.gen.clients.common import build_prompt, clip_duration_sec, map_aspect
+from app.gen.clients.common import (
+    build_prompt,
+    clip_duration_sec,
+    map_aspect,
+    map_grok_resolution,
+)
 
 XAI_BASE = "https://api.x.ai/v1"
 VIDEO_MODEL = "grok-imagine-video"
@@ -113,7 +118,7 @@ def submit_grok_imagine_job(
             "image": {"url": image_url},
             "duration": duration,
             "aspect_ratio": map_aspect(payload.get("aspect", "9:16")),
-            "resolution": "720p",
+            "resolution": map_grok_resolution(payload.get("gen_resolution")),
         }
         return _post_video_endpoint(f"{XAI_BASE}/videos/generations", body)
 
@@ -122,7 +127,7 @@ def submit_grok_imagine_job(
         "prompt": prompt,
         "duration": clip_duration_sec(payload, default=5, cap=GROK_EXTEND_MAX_SEC),
         "aspect_ratio": map_aspect(payload.get("aspect", "9:16")),
-        "resolution": "720p",
+        "resolution": map_grok_resolution(payload.get("gen_resolution")),
     }
     return _post_video_endpoint(f"{XAI_BASE}/videos/generations", body)
 
