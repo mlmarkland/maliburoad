@@ -2,12 +2,14 @@
   "sessionId": "019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "pr-11-fan-catalog-design",
-  "updatedAt": "2026-06-15T04:00:00Z",
-  "title": "PR-11e scene browse + studio hardening + PR-11h gen GC",
-  "summaryFile": "docs/sessions/2026-06-14-pr11-mezzanine-studio.md",
+  "updatedAt": "2026-06-15T12:00:00Z",
+  "title": "Studio stability + PR-11h + UX mid-roadmap reevaluation 1",
+  "summaryFile": "docs/sessions/2026-06-15-studio-stability-pr11h-ux-reevaluation.md",
+  "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
+  "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
   "grokTranscript": "C:\\Users\\19727\\.grok\\sessions\\C%3A%5Cdev%5Cmaliburoad\\019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b\\updates.jsonl",
-  "lastCommit": "c5b30a7",
-  "lastCommitMessage": "feat(gen): external poll GC, style prompts, Grok resolution",
+  "lastCommit": "8101fea",
+  "lastCommitMessage": "feat(pr-11h): webhooks, lite catalog, batch thumbs, studio speed",
   "liveUrls": {
     "hub": "https://www.montgomerymarkland.com",
     "studio": "https://www.montgomerymarkland.com/studio.html",
@@ -15,34 +17,72 @@
     "ops": "https://ops.montgomerymarkland.com"
   },
   "completedThisSession": [
-    "pr-11e-scene-browse-matrix",
-    "studio-share-links-hub-domain",
-    "pr-11h-external-gen-gc-timeouts",
-    "grok-resolution-style-prompts",
-    "studio-poll-failure-hardening"
+    "studio-stability-gallery-init-browse-races",
+    "pr-11h-v1-webhooks-capabilities",
+    "studio-speed-lite-catalog-batch-thumbs",
+    "ux-proposal-mid-roadmap-reevaluation-1"
   ],
-  "nextStep": "pr-11f-ops-catalog",
+  "nextStep": "pr-11d2-download-button",
+  "roadmapMode": "dual-track-fan-weighted",
+  "personaDefault": "D",
+  "track1Fan": [
+    "pr-11d2-native-download",
+    "pr-11j-watch-cta-after-create",
+    "pr-11j-quick-simplify-hide-model-bar",
+    "pr-10d-ffmpeg-extract-worker"
+  ],
+  "track2OpsThin": [
+    "pr-11f-acts-director-cuts",
+    "pr-11f-hero-30-50-scenes",
+    "pr-11e-browse-c-facet-chips"
+  ],
+  "deferred": [
+    "pr-11f-full-886-review-ui",
+    "pr-11h-v2-pika-fps",
+    "pr-11-advanced-studio-uploads"
+  ],
   "backlog": [
     {
       "id": "pr-11d-native-download",
-      "title": "Studio: native OS/browser Download button for preview outputs",
-      "loggedAt": "2026-06-14",
-      "planRef": "docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md#pr-11d-follow-up--native-download-button-backlog",
-      "summary": "Replace implicit save (right-click video / Share… blob) with explicit Download using fetch→blob→objectURL→anchor download; correct .mp4/.png filename from job."
+      "title": "Studio: native Download button",
+      "priority": "P0",
+      "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#track-1--fan-completion-primary"
     },
     {
-      "id": "pr-11-advanced-studio",
-      "title": "Studio Advanced: reference/video upload + use-last-generation as reference",
-      "loggedAt": "2026-06-14",
-      "planRef": "docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md#pr-11-advanced-studio--uploads--reference-chaining-backlog",
-      "summary": "Reference-to-video uploads, user video upload for edit/extend, preview→reference buttons; style prompts expandable in gen_style_prompts.json."
+      "id": "pr-11j-watch-cta",
+      "title": "Post-create Watch on Tubi/Amazon CTA",
+      "priority": "P0",
+      "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#track-1--fan-completion-primary"
+    },
+    {
+      "id": "pr-11j-quick-simplify",
+      "title": "Quick Create: hide model bar, platform default adapter",
+      "priority": "P1",
+      "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#41-quick-vs-custom-split"
+    },
+    {
+      "id": "pr-11f-acts",
+      "title": "Ops: film structure tab (3 act end TCs)",
+      "priority": "P1",
+      "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#track-2--catalog-truth-thin-ops"
+    },
+    {
+      "id": "pr-11f-hero",
+      "title": "Ops: hero 30-50 scenes (title, blurb, mood/location)",
+      "priority": "P1",
+      "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#track-2--catalog-truth-thin-ops"
     },
     {
       "id": "pr-11e-browse-c",
-      "title": "Scene browse facet chips (mood/location/character)",
-      "loggedAt": "2026-06-15",
-      "planRef": "docs/superpowers/specs/2026-06-15-studio-scene-browse-design.md",
-      "summary": "Mood/location/character facet chips when catalog enrichment_pass >= 1; ops director act cuts in PR-11f."
+      "title": "Studio facet chips (after enrichment_pass >= 1)",
+      "priority": "P2",
+      "planRef": "docs/superpowers/specs/2026-06-15-studio-scene-browse-design.md"
+    },
+    {
+      "id": "pr-11-advanced-studio",
+      "title": "Upload reference / use-last-generation",
+      "priority": "P3",
+      "planRef": "docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md#pr-11-advanced-studio--uploads--reference-chaining-backlog"
     }
   ],
   "resumeCommands": [

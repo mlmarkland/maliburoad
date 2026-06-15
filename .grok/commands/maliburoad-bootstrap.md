@@ -1,6 +1,6 @@
 ---
 description: Bootstrap a new Malibu Road Grok session — load context, status, and latest session log
-argument-hint: [optional task, e.g. "continue PR-11e"]
+argument-hint: [optional task, e.g. "implement PR-11d2 Download"]
 allowed-tools: [Read, Glob, Grep, Bash, Write, Edit]
 ---
 
@@ -18,17 +18,20 @@ When `/maliburoad-bootstrap` is invoked:
    - `C:\dev\maliburoad\docs\CONTEXT-PORT.md`
    - `C:\dev\maliburoad\infra\LATEST-STATUS.json`
    - `C:\dev\maliburoad\docs\sessions\LATEST-SESSION.json`
+   - `C:\dev\maliburoad\docs\superpowers\specs\2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
 3. If `summaryFile` exists in LATEST-SESSION.json, read that session log too
-4. Run `git -C C:\dev\maliburoad status -sb` and `git -C C:\dev\maliburoad log --oneline -3` to confirm branch state
-5. Reply with a compact status block:
+4. If context was lost, also read `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
+5. Run `git -C C:\dev\maliburoad status -sb` and `git -C C:\dev\maliburoad log --oneline -3` to confirm branch state
+6. Reply with a compact status block:
    - Session ID (from LATEST-SESSION.json)
    - Branch + ahead/behind origin
    - Last commit SHA + message
-   - `nextStep` from LATEST-STATUS.json
+   - `nextStep` from LATEST-SESSION.json (fan track first)
+   - Roadmap mode: dual-track fan-weighted (persona D default)
    - Live URLs (hub, studio, API, ops)
    - What completed last session vs what is next
-6. If the user provided `$ARGUMENTS`, begin that task immediately
-7. Otherwise ask: "What should we tackle — PR-11e, PR-11f, or something else?"
+7. If the user provided `$ARGUMENTS`, begin that task immediately
+8. Otherwise ask: "What should we tackle — PR-11d2 Download, PR-11j Watch CTA, or ops thin (PR-11f-acts)?"
 
 ## Hard rules (never violate)
 

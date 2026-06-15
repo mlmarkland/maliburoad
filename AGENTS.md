@@ -34,12 +34,12 @@ Default weights: **60% Tubi** · **40% Amazon**. Review velocity (RT/Letterboxd/
 Read at session start:
 - `docs/CONTEXT-PORT.md`
 - `docs/sessions/LATEST-SESSION.json`
+- `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
 - `infra/LATEST-STATUS.json`
-- `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md`
 
-**Bootstrap:** `/maliburoad-bootstrap` or skill `.grok/skills/maliburoad/SKILL.md`
+**Bootstrap:** `/maliburoad-bootstrap` or `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 
-**Current step:** PR-11 fan catalog — PR-11d studio UI done; next PR-11e (thumbs/timeline) or PR-11f (ops catalog). Branch: `pr-11-fan-catalog-design`.
+**Current step (UX Reevaluation 1):** Fan track — PR-11d2 Download → PR-11j Watch CTA → Quick simplify. Ops thin — PR-11f-acts + hero scenes. Branch: `pr-11-fan-catalog-design`. Last: `8101fea`.
 
 ## AWS
 

@@ -1,7 +1,8 @@
 # Fan Catalog Ingest + Dual Studio Workflows — Implementation Plan (PR-11)
 
 **Design:** `docs/superpowers/specs/2026-06-14-fan-catalog-ingest-studio-workflows-design.md`  
-**Status:** Approved 2026-06-14 — locked decisions in spec §Locked decisions
+**Status:** Approved 2026-06-14 — locked decisions in spec §Locked decisions  
+**UX sequencing (2026-06-15):** `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md` — dual-track, fan-weighted default (persona D)
 
 ---
 
@@ -9,9 +10,10 @@
 
 | Phase | PRs |
 |-------|-----|
-| Done | PR-1–4, PR-9, PR-10 |
-| **Next** | **PR-11** (mezzanine-first fan catalog + studio UX) |
-| Planned | PR-11a–11h, PR-10d, PR-10f |
+| Done | PR-1–4, PR-9, PR-10, PR-11a–d, PR-11e browse, PR-11g, PR-11h v1, PR-11i mezzanine |
+| **Next (fan track)** | **PR-11d2** Download → **PR-11j** Watch CTA → Quick simplify → PR-10d FFmpeg |
+| **Next (ops thin)** | **PR-11f-acts** → **PR-11f-hero** (30–50 scenes) → PR-11e-browse-c facets |
+| Deferred | Full PR-11f 886 review UI, PR-11h v2 Pika/FPS, PR-11-advanced-studio uploads |
 | Deferred end | PR-5 (caption lane), PR-stub-account |
 
 ---
@@ -69,9 +71,9 @@ PR-11a (mezzanine 1080p24 HLS ingest + catalog schema)
 - Quick scene dropdown: **7 non-spoiler only**
 - Audio checkbox: **Retain Original Audio if Supported**
 
-### PR-11d-follow-up — Native download button (backlog)
+### PR-11d2 — Native download button (P0 — UX Reevaluation 1)
 
-**Logged:** 2026-06-14 — user request after Studio preview/share UX review.
+**Logged:** 2026-06-14 — promoted to **next fan slice** by UX Reevaluation 1 (2026-06-15).
 
 **Problem:** Studio has no labeled Download control. Users save via right-click on `<video>` or the **Share…** Web Share path (`hub/js/share-sheet.js`), which fetches a presigned S3 `preview_url` into memory and does not trigger the familiar OS/browser **Save as** dialog. Share also hard-codes filename `malibu-road-fan.png` even for MP4 output.
 
@@ -162,6 +164,8 @@ Studio reads `external_deadline_at` and stops client polling when expired.
 
 ## PR-11f — Ops catalog + BYOK
 
+**UX Reevaluation 1:** Ship thin slices first — **PR-11f-acts** (3 act TCs) and **PR-11f-hero** (30–50 scenes). Defer full 886 review UI, split/merge, bulk enrichment.
+
 - `ops/catalog.html` — pins, spoiler, metadata (characters, cast, director, decode_blurb, timecodes)
 - **Integrations** tab — API keys for 6 gen adapters
 - `scripts/sync-gen-secrets.ps1`
@@ -210,6 +214,9 @@ Studio reads `external_deadline_at` and stops client polling when expired.
 
 ## Deferred (roadmap end)
 
+- **PR-11f-full** — bulk 886 review, split/merge, LLM enrichment dashboard
+- **PR-11h v2** — Pika live, Midjourney video, FPS normalize
+- **PR-11-advanced-studio** — upload reference, use-last-generation
 - **PR-5** — AI caption translation lane
 - **PR-stub-account** — optional accounts linking decoder + jobs
 - **2K/4K mezzanine rungs** — when cool

@@ -9,16 +9,15 @@ description: Bootstrap and continue work on Malibu Road Swarm Platform — agent
 
 1. Read `C:\dev\maliburoad\AGENTS.md`
 2. Read `C:\dev\maliburoad\docs\CONTEXT-PORT.md`
-3. Read `C:\dev\maliburoad\infra\LATEST-STATUS.json`
-4. Read `C:\dev\maliburoad\docs\sessions\LATEST-SESSION.json`
-5. If resuming interrupted work, also read the `summaryFile` named in LATEST-SESSION.json
+3. Read `C:\dev\maliburoad\docs\sessions\LATEST-SESSION.json`
+4. Read `C:\dev\maliburoad\docs\superpowers\specs\2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
+5. If resuming interrupted work: `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md` + `summaryFile` in LATEST-SESSION.json
 
-Report briefly: branch, last commit, `nextStep`, live URLs. Ask what to do next unless the user already gave a task.
+Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = dual-track fan-weighted (persona D).
 
 ## Isolation
 
 - **Do not** open, edit, or deploy `C:\dev\rinx`
-- **Do not** use RINX domains, secrets, or IAM roles
 - AWS prefix: `maliburoad-*` only · account `100002491542` · `us-east-1`
 
 ## Live surfaces
@@ -28,16 +27,18 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Ask what to do next 
 | Hub | https://www.montgomerymarkland.com |
 | Fan Studio | https://www.montgomerymarkland.com/studio.html |
 | API | https://api.montgomerymarkland.com |
-| Ops | https://ops.montgomerymarkland.com |
+| Ops catalog | https://ops.montgomerymarkland.com/catalog.html |
 
-## Current roadmap (PR-11)
+## Roadmap (UX Reevaluation 1 — 2026-06-15)
 
-**Plan:** `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md`
+**Authority:** `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
 
-| Status | PR |
-|--------|-----|
-| Done | PR-11i mezzanine pipeline, PR-11c catalog API, PR-11d studio Quick/Custom UI |
-| Next | PR-11e thumbs/timeline · PR-11f ops catalog · PR-11g decoder · PR-11h gen adapters |
+| Track | Status | Next |
+|-------|--------|------|
+| **Done** | PR-11c API, PR-11d studio, PR-11e browse, PR-11g decoder, PR-11h v1, stability | `8101fea` live |
+| **Fan (P0)** | — | PR-11d2 Download · PR-11j Watch CTA · Quick simplify |
+| **Ops thin** | partial catalog.html | PR-11f-acts · PR-11f-hero 30–50 scenes |
+| **Defer** | — | Full 886 ops editor · PR-11h v2 · facet chips before enrichment |
 
 **Branch:** `pr-11-fan-catalog-design`
 
@@ -46,20 +47,21 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Ask what to do next 
 ```powershell
 cd C:\dev\maliburoad
 git checkout pr-11-fan-catalog-design
-npm run build:hub
+node scripts/test-studio-deep.mjs
+node scripts/test-studio-browse.mjs
 pwsh scripts/deploy-aws.ps1
-pwsh scripts/start-cloud-mezzanine.ps1 -SkipDriveIngest -SkipMediaConvert -NoWait
-cd services/api && python -m pytest tests/test_fan.py -q
+cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
 ```
 
 ## Conversion + guardrails
 
 - Scorecard default: **60% Tubi / 40% Amazon**
 - HITL before public outreach
-- Run commands yourself; full-bundle deploy only
-- Never commit `services/lambda/mezzanine_*/boto3*` pip debris
+- Full-bundle deploy only
+- Never commit lambda boto3 pip debris
 
 ## Recover crashed session
 
-- Session pointer: `docs/sessions/LATEST-SESSION.json`
-- Grok transcript path is in `grokTranscript` field (local, not in repo)
+- Bootstrap: `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
+- Pointer: `docs/sessions/LATEST-SESSION.json`
+- Grok transcript: `grokTranscript` field in LATEST-SESSION.json (local)
