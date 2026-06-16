@@ -287,7 +287,7 @@
 
       const img = document.createElement("img");
       img.alt = "";
-      img.loading = "lazy";
+      img.loading = "eager";
       img.decoding = "async";
       img.className = "asset-thumb";
       if (asset.virtual) {
@@ -323,7 +323,7 @@
     });
 
     selectFirstInGallery(gallery, list);
-    hydrateThumbs(cardRows, gen);
+    await hydrateThumbs(cardRows, gen);
   }
 
   function setCell(act, segment, { skipSave } = {}) {

@@ -1151,17 +1151,19 @@
     }
   }
 
-  function ensureCustomGallery() {
-    if (customGalleryReady) return customTabChain;
-    return switchCustomTab(customSourceType || "still")
-      .then(() => {
-        customGalleryReady = true;
-      })
-      .catch((error) => {
-        console.error("Studio gallery init failed:", error);
-        setStatus(els.customStatus, "Gallery could not load — try refreshing the page.");
-        throw error;
-      });
+  function ensureCustomGallery({ force = false } = {}) {
+    if (customGalleryReady && !force) return customTabChain;
+    if (force) customGalleryReady = false;
+    return switchCustomTab(customSourceType || "still").catch((error) => {
+      console.error("Studio gallery init failed:", error);
+      setStatus(els.customStatus, "Gallery could not load — try refreshing the page.");
+      throw error;
+    });
+  }
+
+  async function refreshCustomGalleryIfOpen() {
+    if (els.customPanel.hidden || !studioReady) return;
+    await ensureCustomGallery({ force: true });
   }
 
   function syncStudioModelBarVisibility() {
@@ -1328,7 +1330,7 @@
 
   async function prefetchThumbUrls(assetIds) {
     const missing = assetIds.filter((id) => id && !thumbCache.has(id));
-    if (!missing.length || catalogSource !== "api" || !API) return;
+    if (!missing.length || !API) return;
     for (let offset = 0; offset < missing.length; offset += THUMB_BATCH_SIZE) {
       const chunk = missing.slice(offset, offset + THUMB_BATCH_SIZE);
       try {
@@ -1354,7 +1356,7 @@
 
   async function thumbUrl(assetId) {
     if (thumbCache.has(assetId)) return thumbCache.get(assetId);
-    if (catalogSource !== "api" || !API) return null;
+    if (!API) return null;
     try {
       const data = await apiGet(`/fan/assets/${assetId}/thumb`);
       thumbCache.set(assetId, data.url);
@@ -1513,7 +1515,7 @@
 
       const img = document.createElement("img");
       img.alt = "";
-      img.loading = "lazy";
+      img.loading = "eager";
       img.decoding = "async";
       img.className = "asset-thumb";
       if (asset.virtual) {
@@ -1559,16 +1561,15 @@
       syncCustomCreateState("");
     }
 
-    thumbUrlsForAssets(pageItems)
-      .then((thumbUrls) => {
-        if (gen !== galleryRenderGen) return;
-        hydrateGalleryThumbs(pageItems, thumbUrls, gen);
-      })
-      .catch(() => {
-        if (gen !== galleryRenderGen) return;
-        galleryLoading = false;
-        syncCustomCreateState("");
-      });
+    try {
+      const thumbUrls = await thumbUrlsForAssets(pageItems);
+      if (gen !== galleryRenderGen) return;
+      hydrateGalleryThumbs(pageItems, thumbUrls, gen);
+    } catch {
+      if (gen !== galleryRenderGen) return;
+      galleryLoading = false;
+      syncCustomCreateState("");
+    }
 
     els.galleryNav.hidden = totalPages <= 1;
     els.galleryPageLabel.textContent = `${galleryPage + 1} / ${totalPages}`;
@@ -2068,8 +2069,14 @@
   }
 
   function bindEvents() {
-    els.modeQuick.addEventListener("click", () => setMode("quick"));
-    els.modeCustom.addEventListener("click", () => setMode("custom"));
+    els.modeQuick.addEventListener("click", () => {
+      if (!studioReady) return;
+      setMode("quick");
+    });
+    els.modeCustom.addEventListener("click", () => {
+      if (!studioReady) return;
+      setMode("custom");
+    });
 
     document.querySelectorAll('input[name="quick-lane"]').forEach((radio) => {
       radio.addEventListener("change", () => syncQuickForm({ applySceneDefaults: true }));
@@ -2118,7 +2125,10 @@
     els.customForm.addEventListener("submit", onCustomSubmit);
     els.customTemplate.addEventListener("change", syncCustomTemplateFields);
     els.sourceTabs.forEach((tab) => {
-      tab.addEventListener("click", () => switchCustomTab(tab.dataset.type));
+      tab.addEventListener("click", () => {
+        if (!studioReady) return;
+        switchCustomTab(tab.dataset.type);
+      });
     });
 
     els.galleryPrev.addEventListener("click", async () => {
@@ -2167,12 +2177,12 @@
       assertDom();
       syncStudioModelBarVisibility();
       seedStudioModels();
-      bindEvents();
       await loadData();
       populateStudioModels();
       populateStylePacks();
       populateQuickLanes();
       initMovieBrowse();
+      bindEvents();
       syncStudioModelBarVisibility();
       syncQuickForm({ applySceneDefaults: activeQuickLane() === "scene" });
       syncModelDrivenUI();
@@ -2180,6 +2190,8 @@
       bindTimelineDrag();
       studioReady = true;
       window.__studioReady = true;
+      window.__studioCatalogSource = catalogSource;
+      await refreshCustomGalleryIfOpen();
       if (catalogSource === "static" && API) {
         setStatus(
           els.quickStatus,

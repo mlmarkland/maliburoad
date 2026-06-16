@@ -150,6 +150,22 @@ if (!sceneLane.animatedLabel?.toLowerCase().includes("grok")) {
 }
 if (browse.cards === 0) failures.push({ type: "movieBrowseEmpty", browse });
 
-console.log(JSON.stringify({ url, findings, failures }, null, 2));
+// Thumbnail smoke on Advanced tabs after ready
+await page.waitForFunction(() => window.__studioReady === true, { timeout: 90000 });
+await page.click("#mode-custom");
+await page.waitForTimeout(800);
+const stillThumbs = await page.evaluate(() => {
+  const imgs = [...document.querySelectorAll("#asset-gallery .asset-thumb")];
+  return {
+    cards: imgs.length,
+    loaded: imgs.filter((img) => img.src && img.naturalWidth > 0).length,
+    empty: document.querySelector("#asset-gallery .gallery-empty")?.textContent || null,
+  };
+});
+if (!stillThumbs.cards || !stillThumbs.loaded || stillThumbs.empty) {
+  failures.push({ type: "stillThumbsMissing", stillThumbs });
+}
+
+console.log(JSON.stringify({ url, findings, failures, stillThumbs }, null, 2));
 await browser.close();
 process.exitCode = failures.length ? 1 : 0;
