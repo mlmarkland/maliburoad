@@ -111,6 +111,24 @@ def test_fan_event_logged():
     assert response.json()["event_type"] == "fan_studio_visit"
 
 
+@patch("app.fan.jobs.stream_derived_download")
+@patch("app.fan.jobs._load_item")
+def test_fan_job_download(mock_load, mock_stream):
+    mock_load.return_value = {
+        "fan_job_id": "job-dl-1",
+        "status": "complete",
+        "outputs": ["fan/jobs/job-dl-1/out.png"],
+        "output_type": "image",
+    }
+    mock_stream.return_value = (lambda: iter([b"png-bytes"]), "image/png", "malibu-road-job-dl-1.png")
+
+    response = client.get("/fan/jobs/job-dl-1/download")
+    assert response.status_code == 200
+    assert response.content == b"png-bytes"
+    assert "attachment" in response.headers.get("content-disposition", "").lower()
+    assert "malibu-road-job-dl-1.png" in response.headers.get("content-disposition", "")
+
+
 def test_fan_download_event_logged():
     response = client.post(
         "/fan/events",

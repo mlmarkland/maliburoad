@@ -335,6 +335,25 @@ $FanLifecyclePath = Join-Path $PSScriptRoot ".." "deploy" "fan-derived-lifecycle
 }
 '@ | Set-Content $FanLifecyclePath -Encoding utf8
 aws s3api put-bucket-lifecycle-configuration --bucket $FanDerivedBucket --lifecycle-configuration file://$FanLifecyclePath --region $Region 2>$null
+$FanCorsPath = Join-Path $PSScriptRoot ".." "deploy" "fan-derived-cors.json"
+@'
+{
+  "CORSRules": [{
+    "AllowedOrigins": [
+      "https://www.montgomerymarkland.com",
+      "https://montgomerymarkland.com",
+      "http://localhost:3000",
+      "http://localhost:3456",
+      "http://localhost:3457"
+    ],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["Content-Length", "Content-Type", "ETag"],
+    "MaxAgeSeconds": 3600
+  }]
+}
+'@ | Set-Content $FanCorsPath -Encoding utf8
+aws s3api put-bucket-cors --bucket $FanDerivedBucket --cors-configuration file://$FanCorsPath --region $Region 2>$null
 
 $StatusPath = Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json"
 $ExistingStatus = @{}

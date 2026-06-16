@@ -1,11 +1,12 @@
 import json
 import logging
 import os
+import re
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
-from typing import Literal
+from typing import Callable, Iterator, Literal
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +20,12 @@ from app.fan.catalog_api import (
     resolve_preset_job,
 )
 from app.fan.rate_limit import check_rate_limit
-from app.fan.worker import presigned_preview_url, process_fan_job, validate_user_text
+from app.fan.worker import (
+    presigned_preview_url,
+    process_fan_job,
+    stream_derived_download,
+    validate_user_text,
+)
 from app.gen.adapters import _load_capabilities
 
 _EXTERNAL_GEN_OUTPUT_MODES = frozenset({"animated", "long_remix"})
@@ -511,6 +517,28 @@ def enqueue_fan_job(
     # Return immediately — studio polls GET /fan/jobs/{id}.
     # Heavy prep (mezzanine extract + adapter submit) runs in async Lambda invoke.
     return _to_out(item)
+
+
+_JOB_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$")
+
+
+def prepare_fan_job_download(
+    fan_job_id: str,
+) -> tuple[Callable[[], Iterator[bytes]], str, str]:
+    job_id = (fan_job_id or "").strip()
+    if not _JOB_ID_RE.fullmatch(job_id):
+        raise ValueError("Invalid fan job id")
+    item = _load_item(job_id)
+    if not item or item.get("status") != FanJobStatus.COMPLETE.value:
+        raise ValueError("Fan job not found or not complete")
+    outputs = item.get("outputs") or []
+    if not outputs or not isinstance(outputs[0], str):
+        raise ValueError("Fan job has no output file")
+    return stream_derived_download(
+        outputs[0],
+        job_id=job_id,
+        output_type=item.get("output_type"),
+    )
 
 
 def get_fan_job(fan_job_id: str, *, process: bool = True) -> FanJobOut | None:

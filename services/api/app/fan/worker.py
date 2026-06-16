@@ -1,6 +1,7 @@
 import io
 import re
-from typing import Any
+from pathlib import PurePosixPath
+from typing import Any, Callable, Iterator
 
 import httpx
 
@@ -184,6 +185,50 @@ def presigned_preview_url(key: str, *, expires_in: int = 3600) -> str:
         Params={"Bucket": settings.fan_derived_bucket, "Key": key},
         ExpiresIn=expires_in,
     )
+
+
+def _guess_content_type(key: str, output_type: str | None) -> str:
+    ext = PurePosixPath(key).suffix.lower()
+    if ext in {".mp4", ".m4v"}:
+        return "video/mp4"
+    if ext in {".webm"}:
+        return "video/webm"
+    if ext in {".png"}:
+        return "image/png"
+    if ext in {".jpg", ".jpeg"}:
+        return "image/jpeg"
+    if ext in {".webp"}:
+        return "image/webp"
+    if output_type == "video":
+        return "video/mp4"
+    return "image/png"
+
+
+def stream_derived_download(
+    key: str, *, job_id: str, output_type: str | None = None
+) -> tuple[Callable[[], Iterator[bytes]], str, str]:
+    if not settings.fan_derived_bucket:
+        raise ValueError("Fan derived bucket is not configured")
+    if ".." in key or key.startswith("/"):
+        raise ValueError("Invalid output key")
+    client = _s3_client()
+    response = client.get_object(Bucket=settings.fan_derived_bucket, Key=key)
+    body = response["Body"]
+    content_type = response.get("ContentType") or _guess_content_type(key, output_type)
+    ext = PurePosixPath(key).suffix
+    if not ext:
+        ext = ".mp4" if output_type == "video" else ".png"
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", job_id) or "fan"
+    filename = f"malibu-road-{safe_id}{ext}"
+
+    def iter_chunks(chunk_size: int = 256 * 1024) -> Iterator[bytes]:
+        while True:
+            chunk = body.read(chunk_size)
+            if not chunk:
+                break
+            yield chunk
+
+    return iter_chunks, content_type, filename
 
 
 def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:

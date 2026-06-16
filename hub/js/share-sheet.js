@@ -34,6 +34,23 @@
     }
   }
 
+  function apiDownloadUrl(jobId) {
+    if (!API || !jobId) return null;
+    return `${API.replace(/\/$/, "")}/fan/jobs/${encodeURIComponent(jobId)}/download`;
+  }
+
+  function isSafeDownloadUrl(url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") return false;
+      const host = parsed.hostname.toLowerCase();
+      if (host === "api.montgomerymarkland.com") return true;
+      return isSafePreviewUrl(url);
+    } catch {
+      return false;
+    }
+  }
+
   function downloadExtension(previewUrl, outputType) {
     const match = String(previewUrl || "").match(/\.(mp4|webm|mov|png|jpe?g|webp|gif)(\?|$)/i);
     if (match) {
@@ -125,17 +142,20 @@
   }
 
   async function downloadPreview(previewUrl, { jobId, outputType, extra }) {
-    if (!previewUrl || !isSafePreviewUrl(previewUrl)) {
+    const url = apiDownloadUrl(jobId) || previewUrl;
+    if (!url || !isSafeDownloadUrl(url)) {
       setShareStatus("Download unavailable for this preview.");
       return "Download unavailable";
     }
     trackDownload(extra);
     setShareStatus("Downloading…");
     try {
-      const response = await fetch(previewUrl);
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const blob = await response.blob();
-      const filename = downloadFilename(jobId, previewUrl, outputType);
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const match = disposition.match(/filename="([^"]+)"/i);
+      const filename = match?.[1] || downloadFilename(jobId, previewUrl || url, outputType);
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = objectUrl;

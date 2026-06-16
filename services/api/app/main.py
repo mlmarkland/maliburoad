@@ -2,7 +2,7 @@ import os
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.config import settings
@@ -33,7 +33,7 @@ from app.fan.catalog_api import (
     list_catalog,
     list_presets,
 )
-from app.fan.jobs import FanJobIn, FanJobOut, enqueue_fan_job, get_fan_job
+from app.fan.jobs import FanJobIn, FanJobOut, enqueue_fan_job, get_fan_job, prepare_fan_job_download
 from app.fan.share import share_landing_html
 from app.scorecard import compute_scorecard
 from app.router import build_redirect
@@ -558,6 +558,22 @@ def fan_job(fan_job_id: str):
     if not job:
         raise HTTPException(status_code=404, detail="Fan job not found")
     return job
+
+
+@app.get("/fan/jobs/{fan_job_id}/download")
+def fan_job_download(fan_job_id: str):
+    try:
+        stream_factory, content_type, filename = prepare_fan_job_download(fan_job_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return StreamingResponse(
+        stream_factory(),
+        media_type=content_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 @app.get("/fan/share/{share_id}", response_class=HTMLResponse)
