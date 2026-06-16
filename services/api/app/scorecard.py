@@ -23,6 +23,7 @@ FAN_EVENTS = {
     "fan_job_complete",
     "fan_share_click",
     "fan_download_click",
+    "fan_studio_watch_click",
 }
 
 

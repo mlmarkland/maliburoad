@@ -129,6 +129,20 @@ def test_fan_job_download(mock_load, mock_stream):
     assert "malibu-road-job-dl-1.png" in response.headers.get("content-disposition", "")
 
 
+def test_fan_studio_watch_event_logged():
+    response = client.post(
+        "/fan/events",
+        json={
+            "event_type": "fan_studio_watch_click",
+            "channel": "tubi",
+            "template_id": "meme_card",
+            "fan_job_id": "job-test-watch",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["event_type"] == "fan_studio_watch_click"
+
+
 def test_fan_download_event_logged():
     response = client.post(
         "/fan/events",

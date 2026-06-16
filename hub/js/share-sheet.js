@@ -84,6 +84,55 @@
     }).catch(() => {});
   }
 
+  function studioUtm(jobId, templateId) {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      utm_source: params.get("utm_source") || "fan_studio",
+      utm_medium: params.get("utm_medium") || "post_create",
+      utm_campaign: params.get("utm_campaign") || jobId || "",
+      utm_content: params.get("utm_content") || templateId || "",
+    };
+  }
+
+  function buildWatchUrl(platform, { jobId, templateId } = {}) {
+    if (!API) return null;
+    const utm = studioUtm(jobId, templateId);
+    const qs = new URLSearchParams({ platform, ...utm });
+    return `${API.replace(/\/$/, "")}/r/watch?${qs.toString()}`;
+  }
+
+  function trackWatch(platform, extra) {
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_studio_watch_click", { platform, segment: "fan_studio", ...extra });
+      window.maliburoadTrack(
+        platform === "amazon" ? "platform_click_amazon" : "platform_click_tubi",
+        { platform, segment: "fan_studio", ...extra }
+      );
+    }
+    if (!API) return;
+    fetch(`${API}/fan/events`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event_type: "fan_studio_watch_click",
+        channel: platform,
+        ...extra,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
+  function openWatch(platform, { jobId, templateId, extra }) {
+    const url = buildWatchUrl(platform, { jobId, templateId });
+    if (!url) {
+      setShareStatus("Watch links need the API — try /watch.html");
+      return "Watch unavailable";
+    }
+    trackWatch(platform, extra);
+    window.location.href = url;
+    return null;
+  }
+
   function trackDownload(extra) {
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_download_click", extra);
@@ -219,6 +268,26 @@
       });
     }
 
+    buttons.push({
+      label: "Watch on Tubi",
+      watch: true,
+      action: () =>
+        openWatch("tubi", {
+          jobId,
+          templateId,
+          extra,
+        }),
+    });
+    buttons.push({
+      label: "Rent on Amazon",
+      action: () =>
+        openWatch("amazon", {
+          jobId,
+          templateId,
+          extra,
+        }),
+    });
+
     if (shareUrl) {
       buttons.push({
         label: "Share…",
@@ -250,7 +319,13 @@
     buttons.forEach((btn) => {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = btn.primary ? "share-btn share-btn--primary" : "share-btn";
+      el.className = [
+        "share-btn",
+        btn.primary ? "share-btn--primary" : "",
+        btn.watch ? "share-btn--watch" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
       el.textContent = btn.label;
       el.addEventListener("click", async () => {
         const result = await btn.action();

@@ -110,7 +110,15 @@ await checkUrl(`${hubBase}/studio.html`, {
 
 await checkUrl(`${hubBase}/js/share-sheet.js`, {
   label: "share sheet download button",
-  mustInclude: ["downloadPreview", "fan_download_click", "apiDownloadUrl", "share-btn--primary"],
+  mustInclude: [
+    "downloadPreview",
+    "fan_download_click",
+    "fan_studio_watch_click",
+    "Watch on Tubi",
+    "apiDownloadUrl",
+    "share-btn--primary",
+    "share-btn--watch",
+  ],
 });
 
 const catalog = await checkUrl(`${apiBase}/fan/catalog`, {

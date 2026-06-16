@@ -418,7 +418,7 @@ def _client_ip(request: Request) -> str:
 class FanEventIn(BaseModel):
     event_type: str = Field(
         ...,
-        pattern="^(fan_share_click|fan_download_click|fan_job_complete|fan_studio_visit)$",
+        pattern="^(fan_share_click|fan_download_click|fan_studio_watch_click|fan_job_complete|fan_studio_visit)$",
     )
     fan_job_id: str | None = None
     channel: str | None = None

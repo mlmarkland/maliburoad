@@ -603,6 +603,19 @@
   background: rgba(0, 255, 213, 0.2);
 }
 
+.share-btn--watch {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(212, 168, 75, 0.1);
+  font-weight: 500;
+}
+
+.share-btn--watch:hover {
+  border-color: var(--gold);
+  background: rgba(212, 168, 75, 0.18);
+  color: var(--text);
+}
+
 .timeline-panel {
   margin: 1rem 0 1.25rem;
   padding: 1rem;
