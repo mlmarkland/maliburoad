@@ -90,6 +90,7 @@
     quickAspect: document.getElementById("quick-aspect"),
     outputMode: document.getElementById("output-mode"),
     studioModel: document.getElementById("studio-gen-model"),
+    studioModelBar: document.querySelector(".studio-model-bar"),
     studioModelHint: document.getElementById("studio-model-hint"),
     audioField: document.getElementById("audio-field"),
     retainAudio: document.getElementById("retain-audio"),
@@ -195,6 +196,7 @@
     "2.39:1": "239 / 100",
   };
   const DEFAULT_MODEL_ID = "grok_imagine";
+  const QUICK_MODEL_ID = "grok_imagine";
   const KNOWN_GEN_ADAPTERS = {
     grok_imagine: {
       label: "Grok Imagine",
@@ -336,6 +338,10 @@
     return els.studioModel?.value || preferredAdapter();
   }
 
+  function quickModel() {
+    return QUICK_MODEL_ID;
+  }
+
   function adapterInfo(adapterId) {
     return (
       (genCapabilities.adapters || []).find((a) => a.id === adapterId) ||
@@ -419,8 +425,7 @@
     };
   }
 
-  function buildGenJobFields(outputMode, resolutionEl, userTextEl) {
-    const modelId = selectedModel();
+  function buildGenJobFields(outputMode, resolutionEl, userTextEl, modelId = selectedModel()) {
     return {
       gen_adapter: isExternalGenOutput(outputMode) ? modelId : undefined,
       gen_resolution: showsGrokResolution(outputMode, modelId) ? resolutionEl?.value : undefined,
@@ -828,7 +833,8 @@
   }
 
   function syncModelDrivenUI({ applySceneDefaults = false } = {}) {
-    const modelId = selectedModel();
+    const quickModelId = quickModel();
+    const customModelId = selectedModel();
     const ctx = activeStudioContext();
     const quickLane = activeQuickLane();
     const customLane =
@@ -836,11 +842,11 @@
     const quickTemplate = getTemplate(resolveStylePack(quickLane).template_id);
     const customTemplate = getTemplate(els.customTemplate.value);
 
-    if (els.studioModelHint) {
-      els.studioModelHint.textContent = modelHint(modelId, ctx.outputMode);
+    if (els.studioModelHint && els.customPanel && !els.customPanel.hidden) {
+      els.studioModelHint.textContent = modelHint(customModelId, els.customOutputMode.value);
     }
 
-    updateOutputModes(els.outputMode, quickLane, els.audioField, els.retainAudio, modelId, {
+    updateOutputModes(els.outputMode, quickLane, els.audioField, els.retainAudio, quickModelId, {
       applyDefaults: applySceneDefaults && ctx.panel === "quick",
     });
     updateOutputModes(
@@ -848,7 +854,7 @@
       customLane,
       els.customAudioField,
       els.customRetainAudio,
-      modelId,
+      customModelId,
       { applyDefaults: applySceneDefaults && ctx.panel === "custom" && customLane === "scene" }
     );
 
@@ -858,7 +864,7 @@
       els.outputMode.value,
       resolveStylePack(quickLane).aspect,
       quickLane,
-      modelId
+      quickModelId
     );
     if (customTemplate) {
       syncAspectSelect(
@@ -867,7 +873,7 @@
         els.customOutputMode.value,
         els.customAspect.value,
         customLane,
-        modelId
+        customModelId
       );
     }
 
@@ -878,7 +884,7 @@
       els.quickResolution,
       els.quickGenAdvancedHint,
       els.outputMode.value,
-      modelId,
+      quickModelId,
       quickAspect
     );
     syncGenAdvancedField(
@@ -886,7 +892,7 @@
       els.customResolution,
       els.customGenAdvancedHint,
       els.customOutputMode.value,
-      modelId,
+      customModelId,
       customAspect
     );
     syncQuickTextField();
@@ -979,7 +985,7 @@
       els.quickTextHint,
       template,
       els.outputMode.value,
-      selectedModel()
+      quickModel()
     );
   }
 
@@ -1007,7 +1013,7 @@
       els.outputMode.value,
       resolved.aspect,
       lane,
-      selectedModel()
+      quickModel()
     );
     syncQuickTextField();
   }
@@ -1158,6 +1164,14 @@
       });
   }
 
+  function syncStudioModelBarVisibility() {
+    const bar = els.studioModelBar;
+    if (!bar) return;
+    const isQuick = !els.quickPanel.hidden;
+    bar.hidden = isQuick;
+    bar.setAttribute("aria-hidden", String(isQuick));
+  }
+
   function setMode(mode) {
     const isQuick = mode === "quick";
     els.modeQuick.classList.toggle("active", isQuick);
@@ -1166,6 +1180,7 @@
     els.modeCustom.setAttribute("aria-selected", String(!isQuick));
     els.quickPanel.hidden = !isQuick;
     els.customPanel.hidden = isQuick;
+    syncStudioModelBarVisibility();
     if (isQuick) {
       activePollJobId = null;
       clearPollTimer();
@@ -1942,7 +1957,7 @@
         aspect: els.quickAspect.value || resolved.aspect,
         output_mode: outputMode,
         audio_mode: audioModeFromCheckbox(els.retainAudio.checked),
-        ...buildGenJobFields(outputMode, els.quickResolution, els.quickUserText),
+        ...buildGenJobFields(outputMode, els.quickResolution, els.quickUserText, quickModel()),
       },
       els.quickStatus,
       els.quickCreateBtn
@@ -2051,7 +2066,7 @@
       syncModelDrivenUI();
     });
     els.studioModel?.addEventListener("change", () => {
-      coerceGenFriendlyOutputMode(els.outputMode, activeQuickLane(), selectedModel());
+      coerceGenFriendlyOutputMode(els.outputMode, activeQuickLane(), quickModel());
       coerceGenFriendlyOutputMode(
         els.customOutputMode,
         selectedCustomAsset?.source_type === "film" ? "film" : customSourceType,
@@ -2142,6 +2157,7 @@
       populateStylePacks();
       populateQuickLanes();
       initMovieBrowse();
+      syncStudioModelBarVisibility();
       syncQuickForm({ applySceneDefaults: activeQuickLane() === "scene" });
       syncModelDrivenUI();
       syncPreviewAspect();

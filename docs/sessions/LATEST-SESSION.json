@@ -23,9 +23,10 @@
     "studio-speed-lite-catalog-batch-thumbs",
     "ux-proposal-mid-roadmap-reevaluation-1",
     "pr-11d2-native-download",
-    "pr-11j-watch-cta"
+    "pr-11j-watch-cta",
+    "pr-11j-quick-simplify"
   ],
-  "nextStep": "pr-11j-quick-simplify",
+  "nextStep": "pr-10d-ffmpeg-extract-worker",
   "lastCommit": "10f1b2b",
   "roadmapMode": "dual-track-fan-weighted",
   "personaDefault": "D",

@@ -14,6 +14,7 @@ await page.waitForTimeout(2500);
 async function state(label) {
   return page.evaluate((label) => {
     const model = document.getElementById("studio-gen-model");
+    const modelBar = document.querySelector(".studio-model-bar");
     const outQuick = document.getElementById("output-mode");
     const outCustom = document.getElementById("custom-output-mode");
     const promptQuick = document.getElementById("quick-text-field");
@@ -30,6 +31,7 @@ async function state(label) {
       label,
       model: model?.value,
       modelCount: model?.options?.length || 0,
+      modelBarHidden: modelBar?.hidden,
       quickPanel: !document.getElementById("quick-panel")?.hidden,
       customPanel: !document.getElementById("custom-panel")?.hidden,
       quickOut: visibleOpts(outQuick),
@@ -50,34 +52,38 @@ async function state(label) {
 const results = [];
 results.push(await state("initial-quick"));
 
-// Switch models on quick scene lane
+// Quick scene lane — output modes stay Grok regardless of Advanced model picker
 await page.click('input[name="quick-lane"][value="scene"]');
 await page.waitForTimeout(500);
 results.push(await state("quick-scene-grok"));
 
-const modelIds = await page.evaluate(() =>
-  Array.from(document.getElementById("studio-gen-model")?.options || []).map((o) => o.value)
-);
-for (const model of ["runway", "kling", "pika", "luma"].filter((id) => modelIds.includes(id))) {
-  await page.selectOption("#studio-gen-model", model);
-  await page.waitForTimeout(400);
-  results.push(await state(`quick-scene-${model}`));
-}
-
-// Custom Movie tab
+// Advanced tab exposes model bar; model changes affect Custom only
 await page.click("#mode-custom");
+await page.waitForTimeout(400);
+results.push(await state("custom-model-bar-visible"));
+
 await page.click('.source-tab[data-type="scene"]');
 await page.waitForTimeout(15000);
 results.push(await state("custom-movie-grok"));
 
+const modelIds = await page.evaluate(() =>
+  Array.from(document.getElementById("studio-gen-model")?.options || []).map((o) => o.value)
+);
 if (modelIds.includes("runway")) {
   await page.selectOption("#studio-gen-model", "runway");
   await page.waitForTimeout(400);
   results.push(await state("custom-movie-runway"));
 }
 
+// Back to Quick — model bar hidden; Quick output still Grok
+await page.click("#mode-quick");
+await page.waitForTimeout(400);
+results.push(await state("quick-after-custom-runway"));
+
 // Check if create works on scene
 let sceneClick = null;
+await page.click("#mode-custom");
+await page.waitForTimeout(300);
 try {
   await page.click("#custom-create-btn", { timeout: 3000 });
   await page.waitForTimeout(300);
@@ -93,9 +99,21 @@ console.log(JSON.stringify({ url, results, sceneClick, pageErrors }, null, 2));
 await browser.close();
 
 const initial = results.find((r) => r.label === "initial-quick");
+const quickScene = results.find((r) => r.label === "quick-scene-grok");
+const quickAfter = results.find((r) => r.label === "quick-after-custom-runway");
+const customBar = results.find((r) => r.label === "custom-model-bar-visible");
+const grokAnimatedLabel = (opts) =>
+  (opts || []).some((o) => o.v === "animated" && /grok/i.test(o.t));
+
 const bad =
   pageErrors.length ||
   results.some((r) => r.modelCount === 0) ||
+  !initial?.modelBarHidden ||
+  !quickScene?.modelBarHidden ||
+  !quickAfter?.modelBarHidden ||
+  customBar?.modelBarHidden ||
+  !grokAnimatedLabel(quickScene?.quickOut) ||
+  !grokAnimatedLabel(quickAfter?.quickOut) ||
   (initial?.customStatus || "").includes("Gallery could not load") ||
   (initial?.customStatus || "").includes("Could not load assets") ||
   results.some((r) => r.label.startsWith("custom-movie") && r.sceneCount === 0) ||
