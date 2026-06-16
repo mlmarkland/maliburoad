@@ -105,7 +105,14 @@ await checkUrl(`${hubBase}/js/config.js`, {
 
 await checkUrl(`${hubBase}/studio.html`, {
   label: "studio quick/custom markup",
-  mustInclude: ["quick-panel", "custom-template", "gallery-prev", "Quick Create"],
+  mustInclude: [
+    "quick-panel",
+    "custom-template",
+    "gallery-prev",
+    "Quick Create",
+    'data-studio-mode="quick"',
+    'class="studio-model-bar" hidden',
+  ],
 });
 
 await checkUrl(`${hubBase}/js/share-sheet.js`, {

@@ -36,7 +36,8 @@
   padding: 0 1.5rem 0.75rem;
 }
 
-.studio-model-bar[hidden] {
+.studio-model-bar[hidden],
+html[data-studio-mode="quick"] .studio-model-bar {
   display: none;
 }
 

@@ -1166,8 +1166,9 @@
 
   function syncStudioModelBarVisibility() {
     const bar = els.studioModelBar;
-    if (!bar) return;
     const isQuick = !els.quickPanel.hidden;
+    document.documentElement.dataset.studioMode = isQuick ? "quick" : "advanced";
+    if (!bar) return;
     bar.hidden = isQuick;
     bar.setAttribute("aria-hidden", String(isQuick));
   }
@@ -1181,10 +1182,6 @@
     els.quickPanel.hidden = !isQuick;
     els.customPanel.hidden = isQuick;
     syncStudioModelBarVisibility();
-    if (isQuick) {
-      activePollJobId = null;
-      clearPollTimer();
-    }
     syncModelDrivenUI();
     syncPreviewAspect();
     if (!isQuick) {
@@ -1707,6 +1704,15 @@
     els.preview.appendChild(img);
   }
 
+  function clearPreview() {
+    if (!els.preview) return;
+    els.preview.replaceChildren();
+    const placeholder = document.createElement("div");
+    placeholder.className = "preview-placeholder";
+    placeholder.textContent = "Your creation appears here";
+    els.preview.appendChild(placeholder);
+  }
+
   function showPreview(url, job) {
     hideFailureToast();
     const aspectId = job.aspect || activeAspectId();
@@ -1762,7 +1768,10 @@
   function friendlyFetchError(error, responseDetail) {
     const msg = error?.message || "";
     if (msg === "Failed to fetch" || responseDetail === "Failed to fetch") {
-      return "Lost contact with the API while your job was preparing (mezzanine extract can take a minute). The job may still be running — wait 30s and click Create again or refresh. Rate limit is 50 jobs per hour.";
+      if (activeJobMeta?.output_mode === "short_video") {
+        return "Lost contact with the API while your clip was preparing (mezzanine extract can take up to a minute). The job may still be running — wait 30s and click Create again or refresh. Rate limit is 50 jobs per hour.";
+      }
+      return "Lost contact with the API. Your job may still be running — wait a moment and try again, or refresh the page.";
     }
     if (responseDetail && responseDetail !== "Failed to fetch") return responseDetail;
     return msg || "Request failed.";
@@ -1770,11 +1779,16 @@
 
   function pollStatusMessage(job) {
     if (job.message) return job.message;
+    const outputMode = job.output_mode || activeJobMeta?.output_mode;
+    if (outputMode === "short_video") {
+      if (job.status === "queued") return "Queued — extracting scene clip from mezzanine…";
+      if (job.status === "running") return "Extracting scene clip from mezzanine…";
+    }
     if (job.status === "queued") {
-      return "Queued — preparing mezzanine slice and submitting to the gen adapter…";
+      return "Queued — preparing your creation on the server…";
     }
     if (job.status === "running") {
-      return "Preparing your clip on the server…";
+      return "Preparing your creation on the server…";
     }
     if (job.status === "queued_external") {
       const adapterNote = job.gen_adapter ? ` (${job.gen_adapter})` : "";
@@ -1872,6 +1886,7 @@
     setStatus(statusEl, "Starting fan job…");
     hideFailureToast();
     els.shareSheet.classList.remove("visible");
+    clearPreview();
     activeJobMeta = payload;
 
     try {
@@ -2150,6 +2165,7 @@
 
     try {
       assertDom();
+      syncStudioModelBarVisibility();
       seedStudioModels();
       bindEvents();
       await loadData();
@@ -2163,6 +2179,7 @@
       syncPreviewAspect();
       bindTimelineDrag();
       studioReady = true;
+      window.__studioReady = true;
       if (catalogSource === "static" && API) {
         setStatus(
           els.quickStatus,
