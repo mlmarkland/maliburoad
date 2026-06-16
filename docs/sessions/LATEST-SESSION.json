@@ -24,9 +24,11 @@
     "ux-proposal-mid-roadmap-reevaluation-1",
     "pr-11d2-native-download",
     "pr-11j-watch-cta",
-    "pr-11j-quick-simplify"
+    "pr-11j-quick-simplify",
+    "no-watermark-content-artifact-policy",
+    "pr-10d-ffmpeg-extract-worker"
   ],
-  "nextStep": "pr-10d-ffmpeg-extract-worker",
+  "nextStep": "pr-11f-acts-director-cuts",
   "lastCommit": "10f1b2b",
   "roadmapMode": "dual-track-fan-weighted",
   "personaDefault": "D",

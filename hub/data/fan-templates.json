@@ -67,7 +67,7 @@
     {
       "id": "scene_clip",
       "name": "Scene Clip",
-      "description": "15–60s licensed scene cut — watermarked, share-ready.",
+      "description": "15–60s scene cut from the mezzanine — share-ready, remix-friendly.",
       "outputType": "video",
       "maxDurationSec": 60,
       "sources": [],

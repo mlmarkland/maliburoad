@@ -1,8 +1,8 @@
 {
-  "awsAccount": "100002491542",
-  "canonicalUrl": "https://www.montgomerymarkland.com",
-  "canonicalDomain": "montgomerymarkland.com",
+  "nextStep": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
+  "fanJobsTable": "maliburoad-fan-jobs",
   "fanStudio": {
+    "rateLimitPerHour": 5,
     "templates": [
       "poster_style",
       "meme_card",
@@ -10,27 +10,30 @@
       "scene_clip",
       "trailer_recut"
     ],
-    "hubPage": "/studio.html",
-    "rateLimitPerHour": 5
+    "hubPage": "/studio.html"
   },
-  "fanJobsTable": "maliburoad-fan-jobs",
-  "creativesDerivedBucket": "maliburoad-creatives-derived-100002491542",
-  "creativeJobsTable": "maliburoad-creative-jobs",
-  "opsCloudFrontDistributionId": "EFX2BJDHBD15I",
-  "version": "1.0.0-pr10-fan-studio",
-  "opsBucket": "maliburoad-ops-static-100002491542",
-  "opsUrl": "https://ops.montgomerymarkland.com",
+  "updatedAt": "2026-06-16",
   "apiUrl": "https://api.montgomerymarkland.com",
-  "nextStep": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
-  "phase": "phase1",
-  "placementBundlesTable": "maliburoad-placement-bundles",
+  "opsBucket": "maliburoad-ops-static-100002491542",
+  "hubBucket": "maliburoad-hub-static-100002491542",
+  "domainRegistered": true,
+  "creativeJobsTable": "maliburoad-creative-jobs",
+  "fanDerivedBucket": "maliburoad-fan-derived-100002491542",
   "awsRegion": "us-east-1",
   "eventsTable": "maliburoad-events",
-  "updatedAt": "2026-06-16",
-  "hubUrl": "https://www.montgomerymarkland.com",
-  "fanDerivedBucket": "maliburoad-fan-derived-100002491542",
+  "opsUrl": "https://ops.montgomerymarkland.com",
+  "creativesDerivedBucket": "maliburoad-creatives-derived-100002491542",
+  "placementBundlesTable": "maliburoad-placement-bundles",
+  "awsAccount": "100002491542",
+  "canonicalUrl": "https://www.montgomerymarkland.com",
+  "version": "1.0.0-pr10-fan-studio",
+  "canonicalDomain": "montgomerymarkland.com",
+  "project": "maliburoad",
   "opsCloudFrontDomain": null,
-  "hubBucket": "maliburoad-hub-static-100002491542",
+  "opsCloudFrontDistributionId": "EFX2BJDHBD15I",
+  "creativesSourceBucket": "maliburoad-creatives-source-100002491542",
+  "phase": "phase1",
+  "hubUrl": "https://www.montgomerymarkland.com",
   "roadmap": {
     "next": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
     "completed": [
@@ -44,8 +47,5 @@
     "deferredEnd": [
       "pr5-ai-caption-translation-lane"
     ]
-  },
-  "domainRegistered": true,
-  "project": "maliburoad",
-  "creativesSourceBucket": "maliburoad-creatives-source-100002491542"
+  }
 }

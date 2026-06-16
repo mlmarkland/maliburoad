@@ -1,4 +1,4 @@
-"""FFmpeg mezzanine scene extract + watermark (PR-10d)."""
+"""FFmpeg mezzanine scene extract (PR-10d) — clean clips, no burn-in branding."""
 
 from __future__ import annotations
 
@@ -16,11 +16,9 @@ from app.fan.catalog import catalog_source_for_job, get_scene, load_fan_catalog
 from app.fan.catalog_api import FILM_FULL_ID
 from app.fan.timecode import parse_tc
 from app.fan.worker import (
-    _draw_watermark,
     _fit_aspect,
     _load_source_bytes,
     _put_derived_object,
-    validate_user_text,
 )
 
 MEZZANINE_EXTRACT_MODES = frozenset({"short_video"})
@@ -154,20 +152,6 @@ def _aspect_filter(aspect: str) -> str:
     return "scale=1080:-2,setsar=1"
 
 
-def _write_watermark_png(path: Path, *, width: int = 1080) -> None:
-    from PIL import Image, ImageDraw, ImageFont
-
-    bar_h = 56
-    img = Image.new("RGBA", (width, bar_h), (10, 6, 18, 200))
-    draw = ImageDraw.Draw(img)
-    try:
-        font = ImageFont.truetype("arial.ttf", 22)
-    except OSError:
-        font = ImageFont.load_default()
-    draw.text((16, 14), "montgomerymarkland.com", fill=(0, 255, 213, 255), font=font)
-    img.save(path)
-
-
 def run_ffmpeg_extract(
     *,
     input_url: str,
@@ -177,12 +161,8 @@ def run_ffmpeg_extract(
     retain_audio: bool,
     output_path: Path,
     ffmpeg_bin: str,
-    watermark_path: Path,
 ) -> None:
-    filter_complex = (
-        f"[0:v]{_aspect_filter(aspect)}[v];"
-        f"[v][1:v]overlay=0:H-h:format=auto,format=yuv420p[outv]"
-    )
+    vf = f"{_aspect_filter(aspect)},format=yuv420p"
     cmd = [
         ffmpeg_bin,
         "-hide_banner",
@@ -192,14 +172,12 @@ def run_ffmpeg_extract(
         f"{start_sec:.3f}",
         "-i",
         input_url,
-        "-i",
-        str(watermark_path),
         "-t",
         f"{duration_sec:.3f}",
-        "-filter_complex",
-        filter_complex,
+        "-vf",
+        vf,
         "-map",
-        "[outv]",
+        "0:v",
         "-c:v",
         "libx264",
         "-preset",
@@ -244,8 +222,6 @@ def _extract_with_ffmpeg(item: dict[str, Any], ffmpeg_bin: str) -> dict[str, Any
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         out_path = tmp_dir / "clip.mp4"
-        wm_path = tmp_dir / "watermark.png"
-        _write_watermark_png(wm_path)
         run_ffmpeg_extract(
             input_url=input_url,
             start_sec=start_sec,
@@ -254,7 +230,6 @@ def _extract_with_ffmpeg(item: dict[str, Any], ffmpeg_bin: str) -> dict[str, Any
             retain_audio=retain_audio,
             output_path=out_path,
             ffmpeg_bin=ffmpeg_bin,
-            watermark_path=wm_path,
         )
         mp4_bytes = out_path.read_bytes()
 
@@ -265,7 +240,7 @@ def _extract_with_ffmpeg(item: dict[str, Any], ffmpeg_bin: str) -> dict[str, Any
     item["output_type"] = "video"
     audio_note = "with original audio" if retain_audio else "without audio"
     item["message"] = (
-        f"Scene clip ready — {duration_sec:.0f}s watermarked MP4 {audio_note} "
+        f"Scene clip ready — {duration_sec:.0f}s MP4 {audio_note} "
         f"({source['start_tc']}→{source['end_tc']})."
     )
     return item
@@ -284,10 +259,8 @@ def _extract_stub_thumb(item: dict[str, Any]) -> dict[str, Any]:
         }
     preview_bytes = _load_source_bytes(preview_source)
     aspect = item.get("aspect", "9:16")
-    caption = validate_user_text(item.get("user_text")) or (scene or {}).get("title", "Malibu Road")
     image = Image.open(io.BytesIO(preview_bytes)).convert("RGB")
     image = _fit_aspect(image, aspect)
-    image = _draw_watermark(image, caption=caption)
     buffer = io.BytesIO()
     image.save(buffer, format="PNG", optimize=True)
 
@@ -331,7 +304,7 @@ def _invoke_extract_lambda(item: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(result["error"])
     item["outputs"] = [result["output_key"]]
     item["output_type"] = result.get("output_type", "video")
-    item["message"] = result.get("message", "Scene clip ready — watermarked MP4.")
+    item["message"] = result.get("message", "Scene clip ready — MP4.")
     return item
 
 

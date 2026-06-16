@@ -102,6 +102,12 @@ Track 2 (ops):  PR-11f-acts → PR-11f-hero → PR-11e-browse-c facets
 DEFER:          full PR-11f, PR-11h v2, advanced upload/reference
 ```
 
+### Fan output policy (locked 2026-06-16)
+
+Fan-derived outputs are **content artifacts**, not billboards. **No burn-in branding** on any output (mezzanine clips, gen video, static renders). User-authored text on meme/quote templates is content overlay, not marketing.
+
+Conversion lives in the **share sheet** (Watch on Tubi/Amazon), short links, and the authoritative full feature — not defacing pixels. Outputs must stay clean for re-ingest into Studio and recursive generative chains.
+
 ---
 
 ## Key commands

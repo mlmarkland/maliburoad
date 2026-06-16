@@ -106,14 +106,14 @@ def stub_completion_message(output_mode: str, adapter_id: str) -> str:
     label = caps.get("adapters", {}).get(adapter_id, {}).get("label", adapter_id)
     if output_mode == "long_remix":
         return (
-            f"Stub preview (watermarked still from {label}) — not the final remix. "
+            f"Stub preview from {label} — not the final remix. "
             "Set GEN_MODE=live and add API keys in ops Integrations for full generative video."
         )
     if output_mode == "animated":
         return (
             f"Stub preview from {label} — live adapter + webhook delivers animated video."
         )
-    return "Fan output ready — watermarked and shareable."
+    return "Fan output ready — shareable."
 
 
 def public_capabilities() -> dict[str, Any]:

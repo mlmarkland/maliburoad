@@ -44,7 +44,6 @@ def test_resolve_extract_source_scene():
 @patch.object(settings, "fan_extract_mode", "ffmpeg")
 def test_process_mezzanine_extract_ffmpeg(mock_ff, mock_put, mock_url, mock_run):
     def _write_mp4(**kwargs):
-        assert kwargs["watermark_path"].exists()
         kwargs["output_path"].write_bytes(b"\x00\x00\x00\x20ftypmp42")
 
     mock_run.side_effect = _write_mp4
@@ -62,7 +61,7 @@ def test_process_mezzanine_extract_ffmpeg(mock_ff, mock_put, mock_url, mock_run)
     result = process_mezzanine_extract_job(item)
     assert result["output_type"] == "video"
     assert result["outputs"][0].endswith(".mp4")
-    assert "watermarked MP4" in result["message"]
+    assert "MP4" in result["message"]
     mock_run.assert_called_once()
     call_kwargs = mock_run.call_args.kwargs
     assert call_kwargs["retain_audio"] is True
@@ -76,7 +75,6 @@ def test_run_ffmpeg_extract_maps_filtered_video_and_audio(mock_ff, mock_url, moc
 
     mock_run.return_value.returncode = 0
     output_path = __import__("pathlib").Path("/tmp/out.mp4")
-    wm_path = __import__("pathlib").Path("/tmp/wm.png")
 
     run_ffmpeg_extract(
         input_url="https://example.com/source.mp4",
@@ -86,14 +84,13 @@ def test_run_ffmpeg_extract_maps_filtered_video_and_audio(mock_ff, mock_url, moc
         retain_audio=True,
         output_path=output_path,
         ffmpeg_bin="/usr/bin/ffmpeg",
-        watermark_path=wm_path,
     )
 
     cmd = mock_run.call_args.args[0]
-    filter_graph = cmd[cmd.index("-filter_complex") + 1]
-    assert filter_graph.endswith("[outv]")
-    map_outv_idx = cmd.index("-map") + 1
-    assert cmd[map_outv_idx] == "[outv]"
+    vf = cmd[cmd.index("-vf") + 1]
+    assert "format=yuv420p" in vf
+    map_v_idx = cmd.index("0:v")
+    assert cmd[map_v_idx - 1] == "-map"
     audio_map_idx = cmd.index("0:a?")
     assert cmd[audio_map_idx - 1] == "-map"
     assert "-an" not in cmd

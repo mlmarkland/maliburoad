@@ -112,30 +112,21 @@ def _fit_aspect(image, aspect: str):
     return image
 
 
-def _draw_watermark(image, *, caption: str | None = None):
+def _overlay_user_text(image, text: str | None):
+    """Render user-authored overlay text on meme/quote outputs (content, not branding)."""
+    if not text:
+        return image
     from PIL import ImageDraw, ImageFont
 
     if image.mode != "RGB":
         image = image.convert("RGB")
     draw = ImageDraw.Draw(image)
-    width, height = image.size
-    bar_height = max(48, height // 12)
-    draw.rectangle(
-        (0, height - bar_height, width, height),
-        fill=(10, 6, 18),
-    )
-    brand = "montgomerymarkland.com"
     try:
-        font = ImageFont.truetype("arial.ttf", max(18, bar_height // 3))
-        caption_font = ImageFont.truetype("arial.ttf", max(16, bar_height // 4))
+        font = ImageFont.truetype("arial.ttf", max(16, image.size[1] // 24))
     except OSError:
         font = ImageFont.load_default()
-        caption_font = font
-
-    draw.text((16, height - bar_height + 8), brand, fill=(0, 255, 213), font=font)
-    if caption:
-        wrapped = caption if len(caption) <= 60 else caption[:57] + "..."
-        draw.text((16, 16), wrapped, fill=(232, 224, 240), font=caption_font)
+    wrapped = text if len(text) <= 60 else text[:57] + "..."
+    draw.text((16, 16), wrapped, fill=(232, 224, 240), font=font)
     return image
 
 
@@ -158,7 +149,8 @@ def render_image_output(
     if not caption and template_id == "quote_card":
         caption = source.get("default_quote", "")
 
-    image = _draw_watermark(image, caption=caption if template_id != "poster_style" else None)
+    if caption and template_id in {"quote_card", "meme_card"}:
+        image = _overlay_user_text(image, caption)
 
     buffer = io.BytesIO()
     image.save(buffer, format="PNG", optimize=True)
@@ -264,7 +256,6 @@ def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:
 
         image = Image.open(io.BytesIO(preview_bytes)).convert("RGB")
         image = _fit_aspect(image, aspect or "9:16")
-        image = _draw_watermark(image, caption=scene.get("title"))
         body = io.BytesIO()
         image.save(body, format="PNG", optimize=True)
         _put_derived_object(output_key, body.getvalue(), "image/png")
@@ -288,13 +279,12 @@ def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:
 
         image = Image.open(io.BytesIO(preview_bytes)).convert("RGB")
         image = _fit_aspect(image, aspect or "9:16")
-        image = _draw_watermark(image, caption="Malibu Road — Watch free on Tubi")
         body = io.BytesIO()
         image.save(body, format="PNG", optimize=True)
         _put_derived_object(output_key, body.getvalue(), "image/png")
         item["outputs"] = [output_key]
         item["output_type"] = "image"
-        item["message"] = "Video recut stub — watermarked preview image ready to share."
+        item["message"] = "Video recut stub — preview image ready to share."
         return item
 
     source = catalog_source_for_job(item)
@@ -314,5 +304,5 @@ def process_fan_job(item: dict[str, Any]) -> dict[str, Any]:
     _put_derived_object(output_key, png_bytes, "image/png")
     item["outputs"] = [output_key]
     item["output_type"] = "image"
-    item["message"] = "Fan output ready — watermarked and shareable."
+    item["message"] = "Fan output ready — shareable."
     return item

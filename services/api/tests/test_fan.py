@@ -476,7 +476,7 @@ def test_fan_job_short_video_mezzanine_extract(mock_extract, mock_presign, mock_
                 "outputs": [f"fan/{item['fan_job_id']}/clip-scene-002.mp4"],
                 "output_type": "video",
                 "preview_url": "https://example.com/clip.mp4",
-                "message": "Scene clip ready — 5s watermarked MP4 with original audio.",
+                "message": "Scene clip ready — 5s MP4 with original audio.",
             }
         )
         return item

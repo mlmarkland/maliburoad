@@ -440,6 +440,7 @@ def _maybe_process(item: dict) -> dict:
 
     if needs_mezzanine_extract(item):
         item["status"] = FanJobStatus.RUNNING.value
+        item["message"] = "Extracting scene clip from mezzanine…"
         _save(item)
         try:
             item = process_mezzanine_extract_job(item)

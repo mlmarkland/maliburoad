@@ -53,7 +53,6 @@ def build_stub_output(
             raw = fan_worker._load_source_bytes(source)
             image = Image.open(io.BytesIO(raw)).convert("RGB")
             image = fan_worker._fit_aspect(image, aspect)
-            image = fan_worker._draw_watermark(image, caption=caption)
             buffer = io.BytesIO()
             image.save(buffer, format="PNG", optimize=True)
             return buffer.getvalue(), "image/png", "png", "video"
@@ -110,7 +109,7 @@ def complete_external_job(
     item["preview_url"] = fan_worker.presigned_preview_url(output_key)
     item["status"] = fan_jobs.FanJobStatus.COMPLETE.value
     if not item.get("message"):
-        item["message"] = "Fan output ready — watermarked and shareable."
+        item["message"] = "Fan output ready — shareable."
     fan_jobs._save(item)
     return item
 
