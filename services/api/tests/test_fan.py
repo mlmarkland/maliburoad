@@ -111,6 +111,19 @@ def test_fan_event_logged():
     assert response.json()["event_type"] == "fan_studio_visit"
 
 
+def test_fan_download_event_logged():
+    response = client.post(
+        "/fan/events",
+        json={
+            "event_type": "fan_download_click",
+            "template_id": "meme_card",
+            "fan_job_id": "job-test-download",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["event_type"] == "fan_download_click"
+
+
 def test_fan_catalog():
     response = client.get("/fan/catalog")
     assert response.status_code == 200

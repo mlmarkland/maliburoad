@@ -20,6 +20,7 @@ const hubPages = [
 const hubAssets = [
   "/js/config.js",
   "/js/studio.js",
+  "/js/share-sheet.js",
   "/css/studio.css",
   "/data/fan-catalog.json",
   "/data/fan-templates.json",
@@ -105,6 +106,11 @@ await checkUrl(`${hubBase}/js/config.js`, {
 await checkUrl(`${hubBase}/studio.html`, {
   label: "studio quick/custom markup",
   mustInclude: ["quick-panel", "custom-template", "gallery-prev", "Quick Create"],
+});
+
+await checkUrl(`${hubBase}/js/share-sheet.js`, {
+  label: "share sheet download button",
+  mustInclude: ["downloadPreview", "fan_download_click", "share-btn--primary"],
 });
 
 const catalog = await checkUrl(`${apiBase}/fan/catalog`, {

@@ -1711,13 +1711,14 @@
 
     const template = getTemplate(job.template_id);
     const shareUrl = normalizeShareUrl(job);
-    if (window.MalibuShareSheet && shareUrl) {
+    if (window.MalibuShareSheet && url) {
       window.MalibuShareSheet.renderShareButtons(els.shareGrid, {
-        shareUrl,
+        shareUrl: shareUrl || "",
         previewUrl: url,
         templateName: template?.name,
         templateId: job.template_id,
         jobId: job.fan_job_id,
+        outputType: job.output_type,
       });
     }
     if (typeof window.maliburoadTrack === "function") {

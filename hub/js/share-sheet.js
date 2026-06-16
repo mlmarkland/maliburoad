@@ -6,6 +6,50 @@
     return `I made this ${templateName || "fan art"} for Malibu Road — psychedelic neo-noir. Watch free on Tubi.`;
   }
 
+  function shareStatusEl() {
+    const customPanel = document.getElementById("custom-panel");
+    const custom = document.getElementById("custom-status");
+    const quick = document.getElementById("quick-status");
+    if (customPanel && !customPanel.hidden && custom) return custom;
+    return quick || custom || null;
+  }
+
+  function setShareStatus(message) {
+    const el = shareStatusEl();
+    if (el) el.textContent = message;
+  }
+
+  function isSafePreviewUrl(url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:") return false;
+      const host = parsed.hostname.toLowerCase();
+      return (
+        host.endsWith(".amazonaws.com") ||
+        host === "montgomerymarkland.com" ||
+        host.endsWith(".montgomerymarkland.com")
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function downloadExtension(previewUrl, outputType) {
+    const match = String(previewUrl || "").match(/\.(mp4|webm|mov|png|jpe?g|webp|gif)(\?|$)/i);
+    if (match) {
+      const ext = match[1].toLowerCase();
+      return ext === "jpeg" ? "jpg" : ext;
+    }
+    if (outputType === "video") return "mp4";
+    return "png";
+  }
+
+  function downloadFilename(jobId, previewUrl, outputType) {
+    const ext = downloadExtension(previewUrl, outputType);
+    const slug = jobId ? String(jobId).replace(/[^a-zA-Z0-9_-]/g, "") : "fan";
+    return `malibu-road-${slug || "fan"}.${ext}`;
+  }
+
   function trackShare(channel, extra) {
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_share_click", { segment: channel, ...extra });
@@ -17,6 +61,22 @@
       body: JSON.stringify({
         event_type: "fan_share_click",
         channel,
+        ...extra,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
+  function trackDownload(extra) {
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_download_click", extra);
+    }
+    if (!API) return;
+    fetch(`${API}/fan/events`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event_type: "fan_download_click",
         ...extra,
       }),
       keepalive: true,
@@ -64,14 +124,44 @@
     }
   }
 
-  async function nativeShare({ title, text, url, fileUrl, extra }) {
+  async function downloadPreview(previewUrl, { jobId, outputType, extra }) {
+    if (!previewUrl || !isSafePreviewUrl(previewUrl)) {
+      setShareStatus("Download unavailable for this preview.");
+      return "Download unavailable";
+    }
+    trackDownload(extra);
+    setShareStatus("Downloading…");
+    try {
+      const response = await fetch(previewUrl);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      const filename = downloadFilename(jobId, previewUrl, outputType);
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = filename;
+      anchor.rel = "noopener";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+      setShareStatus("Saved — check your Downloads folder.");
+      return "Saved";
+    } catch {
+      setShareStatus("Download failed — try right-click Save on the preview.");
+      return "Download failed";
+    }
+  }
+
+  async function nativeShare({ title, text, url, fileUrl, extra, jobId, outputType }) {
     trackShare("native", extra);
     const payload = { title, text, url };
-    if (navigator.canShare && fileUrl) {
+    if (navigator.canShare && fileUrl && isSafePreviewUrl(fileUrl)) {
       try {
         const response = await fetch(fileUrl);
         const blob = await response.blob();
-        const file = new File([blob], "malibu-road-fan.png", { type: blob.type || "image/png" });
+        const filename = downloadFilename(jobId, fileUrl, outputType);
+        const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
         if (navigator.canShare({ files: [file] })) {
           payload.files = [file];
         }
@@ -86,13 +176,31 @@
     return false;
   }
 
-  function renderShareButtons(container, { shareUrl, previewUrl, templateName, templateId, jobId }) {
+  function renderShareButtons(
+    container,
+    { shareUrl, previewUrl, templateName, templateId, jobId, outputType }
+  ) {
     const text = shareText(templateName);
     const extra = { template_id: templateId, fan_job_id: jobId };
-    container.innerHTML = "";
+    container.replaceChildren();
 
-    const buttons = [
-      {
+    const buttons = [];
+
+    if (previewUrl) {
+      buttons.push({
+        label: "Download",
+        primary: true,
+        action: () =>
+          downloadPreview(previewUrl, {
+            jobId,
+            outputType,
+            extra,
+          }),
+      });
+    }
+
+    if (shareUrl) {
+      buttons.push({
         label: "Share…",
         action: () =>
           nativeShare({
@@ -101,32 +209,33 @@
             url: shareUrl,
             fileUrl: previewUrl,
             extra,
+            jobId,
+            outputType,
           }),
-      },
-      { label: "X", action: () => shareToX(text, shareUrl, extra) },
-      { label: "WhatsApp", action: () => shareToWhatsApp(text, shareUrl, extra) },
-      { label: "Telegram", action: () => shareToTelegram(text, shareUrl, extra) },
-      { label: "Facebook", action: () => shareToFacebook(shareUrl, extra) },
-      { label: "SMS", action: () => shareSms(text, shareUrl, extra) },
-      {
+      });
+      buttons.push({ label: "X", action: () => shareToX(text, shareUrl, extra) });
+      buttons.push({ label: "WhatsApp", action: () => shareToWhatsApp(text, shareUrl, extra) });
+      buttons.push({ label: "Telegram", action: () => shareToTelegram(text, shareUrl, extra) });
+      buttons.push({ label: "Facebook", action: () => shareToFacebook(shareUrl, extra) });
+      buttons.push({ label: "SMS", action: () => shareSms(text, shareUrl, extra) });
+      buttons.push({
         label: "Copy link",
         action: async () => {
           const ok = await copyLink(shareUrl, extra);
           return ok ? "Link copied" : "Copy failed";
         },
-      },
-    ];
+      });
+    }
 
     buttons.forEach((btn) => {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = "share-btn";
+      el.className = btn.primary ? "share-btn share-btn--primary" : "share-btn";
       el.textContent = btn.label;
       el.addEventListener("click", async () => {
         const result = await btn.action();
         if (typeof result === "string") {
-          const status = document.getElementById("studio-status");
-          if (status) status.textContent = result;
+          setShareStatus(result);
         }
       });
       container.appendChild(el);
@@ -135,6 +244,7 @@
 
   window.MalibuShareSheet = {
     renderShareButtons,
+    downloadPreview,
     shareToX,
     shareToWhatsApp,
     shareSms,

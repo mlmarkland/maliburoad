@@ -592,6 +592,17 @@
   background: rgba(0, 255, 213, 0.08);
 }
 
+.share-btn--primary {
+  border-color: var(--neon);
+  color: var(--text);
+  background: rgba(0, 255, 213, 0.12);
+  font-weight: 500;
+}
+
+.share-btn--primary:hover {
+  background: rgba(0, 255, 213, 0.2);
+}
+
 .timeline-panel {
   margin: 1rem 0 1.25rem;
   padding: 1rem;
