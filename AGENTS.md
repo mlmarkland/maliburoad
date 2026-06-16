@@ -37,9 +37,11 @@ Read at session start:
 - `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
 - `infra/LATEST-STATUS.json`
 
-**Bootstrap:** `/maliburoad-bootstrap` or `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
+**Bootstrap command:** `/maliburoad-bootstrap`  
+**Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
+**Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step (UX Reevaluation 1):** Fan track — PR-11d2 Download → PR-11j Watch CTA → Quick simplify. Ops thin — PR-11f-acts + hero scenes. Branch: `pr-11-fan-catalog-design`. Last: `8101fea`.
+**Current step (UX Reevaluation 1):** Fan track **complete**. Ops thin — PR-11f-acts + hero scenes. Branch: `pr-11-fan-catalog-design`. Last: `19c9c17` (gallery thumbnail hard-refresh fix live).
 
 ## AWS
 

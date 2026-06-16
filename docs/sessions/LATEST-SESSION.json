@@ -2,15 +2,15 @@
   "sessionId": "019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "pr-11-fan-catalog-design",
-  "updatedAt": "2026-06-15T12:00:00Z",
-  "title": "Studio stability + PR-11h + UX mid-roadmap reevaluation 1",
-  "summaryFile": "docs/sessions/2026-06-15-studio-stability-pr11h-ux-reevaluation.md",
+  "updatedAt": "2026-06-16T14:00:00Z",
+  "title": "Studio QA + fan-track completion + gallery thumbnail hard-refresh fix",
+  "summaryFile": "docs/sessions/2026-06-16-studio-qa-thumbnail-fix.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
   "grokTranscript": "C:\\Users\\19727\\.grok\\sessions\\C%3A%5Cdev%5Cmaliburoad\\019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b\\updates.jsonl",
-  "lastCommit": "df41301",
-  "lastCodeCommit": "8101fea",
-  "lastCommitMessage": "docs(ux): mid-roadmap reevaluation 1 — dual-track fan-weighted sequencing",
+  "lastCommit": "19c9c17",
+  "lastCodeCommit": "19c9c17",
+  "lastCommitMessage": "fix(studio): restore gallery thumbnails after hard refresh",
   "liveUrls": {
     "hub": "https://www.montgomerymarkland.com",
     "studio": "https://www.montgomerymarkland.com/studio.html",
@@ -18,18 +18,16 @@
     "ops": "https://ops.montgomerymarkland.com"
   },
   "completedThisSession": [
-    "studio-stability-gallery-init-browse-races",
-    "pr-11h-v1-webhooks-capabilities",
-    "studio-speed-lite-catalog-batch-thumbs",
-    "ux-proposal-mid-roadmap-reevaluation-1",
-    "pr-11d2-native-download",
     "pr-11j-watch-cta",
-    "pr-11j-quick-simplify",
+    "pr-11j-quick-simplify-hide-model-bar",
     "no-watermark-content-artifact-policy",
-    "pr-10d-ffmpeg-extract-worker"
+    "pr-10d-ffmpeg-extract-worker",
+    "studio-qa-model-bar-flash-fix",
+    "studio-gallery-thumbnail-hard-refresh-fix",
+    "studio-thumb-regression-tests",
+    "deploy-live-2026-06-16"
   ],
   "nextStep": "pr-11f-acts-director-cuts",
-  "lastCommit": "10f1b2b",
   "roadmapMode": "dual-track-fan-weighted",
   "personaDefault": "D",
   "track1Fan": [
@@ -38,6 +36,7 @@
     "pr-11j-quick-simplify-hide-model-bar",
     "pr-10d-ffmpeg-extract-worker"
   ],
+  "track1FanStatus": "complete",
   "track2OpsThin": [
     "pr-11f-acts-director-cuts",
     "pr-11f-hero-30-50-scenes",
@@ -50,27 +49,9 @@
   ],
   "backlog": [
     {
-      "id": "pr-11d-native-download",
-      "title": "Studio: native Download button",
-      "priority": "P0",
-      "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#track-1--fan-completion-primary"
-    },
-    {
-      "id": "pr-11j-watch-cta",
-      "title": "Post-create Watch on Tubi/Amazon CTA",
-      "priority": "P0",
-      "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#track-1--fan-completion-primary"
-    },
-    {
-      "id": "pr-11j-quick-simplify",
-      "title": "Quick Create: hide model bar, platform default adapter",
-      "priority": "P1",
-      "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#41-quick-vs-custom-split"
-    },
-    {
       "id": "pr-11f-acts",
       "title": "Ops: film structure tab (3 act end TCs)",
-      "priority": "P1",
+      "priority": "P0",
       "planRef": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md#track-2--catalog-truth-thin-ops"
     },
     {
@@ -94,6 +75,9 @@
   ],
   "resumeCommands": [
     "git checkout pr-11-fan-catalog-design",
+    "node scripts/test-studio-thumb-race.mjs",
+    "node scripts/test-studio-thumbs.mjs",
     "pwsh scripts/deploy-aws.ps1"
-  ]
+  ],
+  "bootstrapCommand": "/maliburoad-bootstrap"
 }

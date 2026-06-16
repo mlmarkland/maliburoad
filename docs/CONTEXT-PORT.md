@@ -1,12 +1,14 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-06-15  
+**Updated:** 2026-06-16  
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
 **Branch:** `pr-11-fan-catalog-design`  
-**Latest session:** `019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b` — see `docs/sessions/LATEST-SESSION.json`
+**Latest session:** `019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b` — see `docs/sessions/LATEST-SESSION.json`  
+**Session summary:** `docs/sessions/2026-06-16-studio-qa-thumbnail-fix.md`
 
-**Bootstrap:** `/maliburoad-bootstrap` or `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
+**Bootstrap command:** `/maliburoad-bootstrap`  
+**Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 
 ---
 
@@ -30,9 +32,9 @@ Hard rules:
 - Conversion scorecard: 60% Tubi / 40% Amazon.
 - HITL before public outreach. Run commands yourself. Full-bundle deploy only.
 
-Current step (UX Reevaluation 1): PR-11d2 Download → PR-11j Watch CTA → Quick simplify.
-Thin ops in parallel: PR-11f-acts + PR-11f-hero (not full 886 review UI first).
-Last code: 8101fea. Studio live and stable.
+Fan track (Track 1) complete: PR-11d2 Download, PR-11j Watch CTA, Quick simplify, PR-10d FFmpeg, no-watermark policy.
+Current step: ops thin — PR-11f-acts → PR-11f-hero (not full 886 review UI first).
+Last code: 19c9c17. Studio live; gallery thumbnails fixed after hard refresh.
 
 Say: "Continue Malibu Road — [task]"
 ```
@@ -43,10 +45,10 @@ Say: "Continue Malibu Road — [task]"
 
 ```
 /maliburoad-bootstrap
-Branch: pr-11-fan-catalog-design · commit 8101fea
-Read: LATEST-SESSION.json → UX spec 2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md
-Next: PR-11d2 Download, PR-11j Watch CTA, Quick simplify (fan track)
-Ops thin: act cuts + 30-50 hero scenes (not full 886 editor)
+Branch: pr-11-fan-catalog-design · commit 19c9c17
+Read: LATEST-SESSION.json → 2026-06-16-studio-qa-thumbnail-fix.md → UX spec 2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md
+Fan track: DONE (Download, Watch CTA, Quick simplify, PR-10d, no-watermark)
+Next: PR-11f-acts director cuts → PR-11f-hero 30-50 scenes (ops thin)
 Studio: https://www.montgomerymarkland.com/studio.html
 ```
 
@@ -62,7 +64,7 @@ Studio: https://www.montgomerymarkland.com/studio.html
 
 ---
 
-## Where we are (2026-06-15)
+## Where we are (2026-06-16)
 
 | Item | Status |
 |------|--------|
@@ -74,7 +76,8 @@ Studio: https://www.montgomerymarkland.com/studio.html
 | Decoder (PR-11g) | **Complete** |
 | Gen adapters v1 (PR-11h) | **Complete** — Grok/Kling/Luma/Runway poll + webhooks |
 | UX mid-roadmap reevaluation | **Approved** — dual-track, fan-weighted default |
-| **Next (fan track)** | PR-11d2 Download · PR-11j Watch CTA · Quick simplify |
+| Fan track (Track 1) | **Complete** — Download, Watch CTA, Quick simplify, PR-10d, no-watermark |
+| Studio gallery thumbnails | **Fixed** (`19c9c17`) — hard-refresh race + thumb hydration |
 | **Next (ops thin)** | PR-11f-acts · PR-11f-hero scenes |
 | **Deferred** | Full 886 ops editor · PR-11h v2 Pika · facet chips before enrichment |
 
@@ -96,8 +99,9 @@ Studio: https://www.montgomerymarkland.com/studio.html
 
 ```
 DONE: PR-11a–d, PR-11e browse, PR-11g decoder, PR-11h v1, PR-11i mezzanine, studio stability
+DONE (fan): PR-11d2 Download, PR-11j Watch CTA, Quick simplify, PR-10d FFmpeg, no-watermark policy
+DONE (fix): gallery thumbnail hard-refresh (19c9c17)
 
-Track 1 (fan):  PR-11d2 Download → PR-11j Watch CTA → Quick simplify → PR-10d FFmpeg
 Track 2 (ops):  PR-11f-acts → PR-11f-hero → PR-11e-browse-c facets
 DEFER:          full PR-11f, PR-11h v2, advanced upload/reference
 ```
@@ -115,8 +119,11 @@ Conversion lives in the **share sheet** (Watch on Tubi/Amazon), short links, and
 ```powershell
 cd C:\dev\maliburoad
 git checkout pr-11-fan-catalog-design
+node scripts/test-studio-thumb-race.mjs
+node scripts/test-studio-thumbs.mjs
 node scripts/test-studio-deep.mjs
 node scripts/test-studio-browse.mjs
+npm run build:hub
 pwsh scripts/deploy-aws.ps1
 cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
 ```
@@ -128,7 +135,7 @@ cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
 1. `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 2. `docs/sessions/LATEST-SESSION.json`
 3. Grok transcript (local): path in `grokTranscript` field of LATEST-SESSION.json
-4. Session summary: `docs/sessions/2026-06-15-studio-stability-pr11h-ux-reevaluation.md`
+4. Session summary: `docs/sessions/2026-06-16-studio-qa-thumbnail-fix.md`
 
 ---
 

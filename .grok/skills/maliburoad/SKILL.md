@@ -35,20 +35,24 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = du
 
 | Track | Status | Next |
 |-------|--------|------|
-| **Done** | PR-11c API, PR-11d studio, PR-11e browse, PR-11g decoder, PR-11h v1, stability | `8101fea` live |
-| **Fan (P0)** | — | PR-11d2 Download · PR-11j Watch CTA · Quick simplify |
+| **Done** | PR-11c–h, studio stability, fan track, thumb hard-refresh fix | `19c9c17` live |
+| **Fan (P0)** | **Complete** | Download · Watch CTA · Quick simplify · PR-10d · no-watermark |
 | **Ops thin** | partial catalog.html | PR-11f-acts · PR-11f-hero 30–50 scenes |
 | **Defer** | — | Full 886 ops editor · PR-11h v2 · facet chips before enrichment |
 
-**Branch:** `pr-11-fan-catalog-design`
+**Branch:** `pr-11-fan-catalog-design`  
+**Bootstrap:** `/maliburoad-bootstrap`
 
 ## Key commands
 
 ```powershell
 cd C:\dev\maliburoad
 git checkout pr-11-fan-catalog-design
+node scripts/test-studio-thumb-race.mjs
+node scripts/test-studio-thumbs.mjs
 node scripts/test-studio-deep.mjs
 node scripts/test-studio-browse.mjs
+npm run build:hub
 pwsh scripts/deploy-aws.ps1
 cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
 ```
