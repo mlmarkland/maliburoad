@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-06-18T13:16:37Z",
-  "last_green_deploy": "2026-06-18T13:16:37Z",
+  "updated_at": "2026-06-18T13:33:01Z",
+  "last_green_deploy": "2026-06-18T13:33:01Z",
   "phase": "corporate_aws_phase2_parallel_stack",
   "blue_account": "100002491542",
   "green_account": "371397508650",
@@ -9,15 +9,15 @@
   "green_ops_url": "https://ops.montgomerymarkland.com",
   "green_api_url": "https://vxxd0sswab.execute-api.us-east-1.amazonaws.com/prod",
   "blue_cloudfront": {
-    "hub": "E2NCP6GFMOAJZT",
-    "ops": "EFX2BJDHBD15I"
+    "ops": "EFX2BJDHBD15I",
+    "hub": "E2NCP6GFMOAJZT"
   },
   "green_cloudfront_deploy": {
-    "hub_domain": "d7xmkk88iczxs.cloudfront.net",
-    "ops": "EO64S7W2IBGA4",
-    "ops_domain": "d3meic45hjky21.cloudfront.net",
-    "hub": "E2JZN043P1Q3GO",
-    "note": "Non-aliased smoke CF from green deploy"
+    "note": "Non-aliased smoke CF from green deploy",
+    "hub": "E3DDQ8WZ3MALC",
+    "ops": "E238F5FWGRBJKJ",
+    "hub_domain": "d2o0o0agmfc1o5.cloudfront.net",
+    "ops_domain": "d14oo76uru1rl7.cloudfront.net"
   },
   "next_steps": [
     "Phase 1b placement live — X/SES/Telegram (HITL on public sends)",

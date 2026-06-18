@@ -54,11 +54,12 @@
   "opsCloudFrontDomain": "d3us2s3uyuqzx2.cloudfront.net",
   "nextStep": "phase-1b-placement-live",
   "updatedAt": "2026-06-18",
+  "lastGreenDeploy": "2026-06-18T13:33:01Z",
   "creativesDerivedBucket": "maliburoad-creatives-derived-371397508650",
   "deployCloudFront": {
-    "hub": "E2JZN043P1Q3GO",
-    "hubDomain": "d7xmkk88iczxs.cloudfront.net",
-    "ops": "EO64S7W2IBGA4",
-    "opsDomain": "d3meic45hjky21.cloudfront.net"
+    "hub": "E3DDQ8WZ3MALC",
+    "hubDomain": "d2o0o0agmfc1o5.cloudfront.net",
+    "ops": "E238F5FWGRBJKJ",
+    "opsDomain": "d14oo76uru1rl7.cloudfront.net"
   }
 }
