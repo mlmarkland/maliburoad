@@ -75,9 +75,19 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 | PR-11e-browse-c | Live — facet chips (stub until hero reviewed) |
 | PR-11f-full | Live — Enrichment tab, 886 queue |
 
+## Connectivity live (2026-06-18)
+
+| Item | Value |
+|------|-------|
+| Spaceship secret | `markland/corporate/spaceship-dns-marklandmakato` (Secrets Manager) |
+| SES cross-account | `arn:aws:iam::100002491542:role/maliburoad-ses-sender` |
+| EventBridge | `markland-corporate-events` / `markland-pointer-changed-eps` |
+| Corporate mirror | `s3://markland-corporate-ops-100002491542/ops/architecture/connectivity/LATEST-CONNECTIVITY.json` |
+
 ## Current priority
 
-1. **Phase 1b** — X + SES + Telegram placement live (HITL on public sends)
+1. **Dual SES exit** — HITL test `ses:sent:` + Harness `eps_weekly.ps1 -Send`
+2. **Phase 1b** — X + Telegram after SES (HITL on public sends)
 2. Principal review — Hero queue + act cuts (optional quality pass)
 3. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
 

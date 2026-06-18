@@ -2,19 +2,21 @@
   "sessionId": "019edabd-379b-7301-ace4-4945178060f4",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "pr-11-fan-catalog-design",
-  "updatedAt": "2026-06-18T14:00:00Z",
-  "title": "Hero/facets/enrichment live + full-throttle skill + Phase 1b/swarm design",
+  "updatedAt": "2026-06-18T14:45:00Z",
+  "title": "Connectivity live — SES cross-account, EventBridge, Spaceship secret, green deploy",
   "summaryFile": "docs/sessions/2026-06-18-hero-facets-ops-thin.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
-  "lastCommit": "48ab33a",
+  "lastCommit": "4692999",
   "liveUrls": {
     "hub": "https://www.montgomerymarkland.com",
     "studio": "https://www.montgomerymarkland.com/studio.html",
     "api": "https://api.montgomerymarkland.com",
     "ops": "https://ops.montgomerymarkland.com/catalog.html"
   },
-  "nextStep": "pr-week-ses-production-gate",
+  "nextStep": "pr-week-ses-dual-exit",
+  "connectivityLive": true,
+  "lastGreenDeploy": "2026-06-18T14:38:36Z",
   "roadmapMode": "dual-track-fan-weighted",
   "track2OpsThinStatus": "hero-facets-enrichment-live",
   "completedThisSession": [
@@ -25,7 +27,13 @@
     "green-deploy-2026-06-18",
     "phase-1b-pr-plan",
     "swarm-phase1-design",
-    "aws-inventory-json"
+    "aws-inventory-json",
+    "spaceship-secret-sm",
+    "ses-cross-account-role-live",
+    "eventbridge-bus-rule-live",
+    "lambda-env-synced",
+    "green-deploy-connectivity",
+    "corporate-s3-mirror"
   ],
   "deferredUntilSesLive": [
     "phase-1b-x-telegram-live",

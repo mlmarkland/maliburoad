@@ -58,6 +58,10 @@ $assumePolicy = @{
 $assumeFile = New-TemporaryFile
 Set-Content -Path $assumeFile -Value $assumePolicy -Encoding utf8
 
+# Green member changes require markland-deploy (root cannot assume member roles).
+$greenProfile = "markland-deploy"
+$prevProfile = $env:AWS_PROFILE
+$env:AWS_PROFILE = $greenProfile
 $greenRoleArn = "arn:aws:iam::${GreenAccount}:role/OrganizationAccountAccessRole"
 $gc = aws sts assume-role --role-arn $greenRoleArn --role-session-name "ses-green-policy" --output json | ConvertFrom-Json
 $env:AWS_ACCESS_KEY_ID = $gc.Credentials.AccessKeyId
@@ -69,4 +73,5 @@ if ($LASTEXITCODE -eq 0) { Write-Host "Green Lambda role $GreenLambdaRole can as
 
 Write-Host "Set Lambda env: SES_CROSS_ACCOUNT_ROLE_ARN=$arn"
 Write-Host "SES verified domain marklandmakato.one remains in god account $GodAccount"
-Write-Host "Note: god-account role creation requires root/IAM admin if markland-deploy lacks iam:PutRolePolicy"
+if ($prevProfile) { $env:AWS_PROFILE = $prevProfile } else { Remove-Item Env:AWS_PROFILE -ErrorAction SilentlyContinue }
+Write-Host "God role policy: use -Profile default (root) if markland-deploy lacks iam:PutRolePolicy"

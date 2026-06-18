@@ -8,7 +8,8 @@
 **Session summary:** `docs/sessions/2026-06-18-hero-facets-ops-thin.md`  
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
-**EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers
+**EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
+**Connectivity:** `infra/connectivity/LATEST-CONNECTIVITY.json` · corporate mirror `s3://markland-corporate-ops-100002491542/ops/architecture/connectivity/`
 
 **Bootstrap command:** `/maliburoad-bootstrap`  
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
@@ -37,7 +38,7 @@ Hard rules:
 - HITL before public outreach. Run commands yourself. Full-bundle deploy only.
 
 Fan track complete. Ops thin live: PR-11f-acts, PR-11f-hero (40 auto), PR-11e-browse-c facets, PR-11f-full enrichment tab.
-Phase 2f DNS on green. Next: Phase 1b placement live (X/SES/Telegram).
+Phase 2f DNS on green. Connectivity live (SES cross-account, EventBridge). Next: dual SES exit gate.
 
 Say: "Continue Malibu Road — [task]"
 ```
@@ -76,7 +77,8 @@ Studio: https://www.montgomerymarkland.com/studio.html
 | Fan track (Track 1) | **Complete** — Download, Watch CTA, Quick simplify, PR-10d, no-watermark |
 | Ops thin (Track 2) | **Live** — PR-11f-acts, hero 40 auto, facet stubs, enrichment tab |
 | Phase 2 parallel stack | **2f_complete** — `infra/green/LATEST-PHASE2.json` |
-| **Next** | Phase 1b placement live (X/SES/Telegram) |
+| Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge, email configured |
+| **Next** | Dual SES exit (HITL test + EPS weekly send) → Phase 1b X/Telegram |
 | **Deferred** | PR-11h v2 Pika · advanced studio uploads · blue teardown (HITL) |
 | **EPS (corporate)** | Makato Harness ingests `LATEST-SESSION.json` + green pointers → weekly SEE/READ/TACTILE brief |
 

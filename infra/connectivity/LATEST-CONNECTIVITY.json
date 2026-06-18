@@ -1,0 +1,37 @@
+{
+  "updatedAt": "2026-06-18T14:45:00Z",
+  "godAccount": "100002491542",
+  "greenAccount": "371397508650",
+  "secrets": {
+    "spaceship_dns": "markland/corporate/spaceship-dns-marklandmakato",
+    "note": "API key stored in Secrets Manager — never commit to git"
+  },
+  "ses": {
+    "domain": "marklandmakato.one",
+    "verifiedAccount": "100002491542",
+    "crossAccountRole": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
+    "greenLambdaAssumePolicy": "maliburoad-assume-ses-sender",
+    "lambdaEnv": "SES_CROSS_ACCOUNT_ROLE_ARN"
+  },
+  "eventBridge": {
+    "bus": "markland-corporate-events",
+    "busArn": "arn:aws:events:us-east-1:100002491542:event-bus/markland-corporate-events",
+    "rule": "markland-pointer-changed-eps",
+    "ruleArn": "arn:aws:events:us-east-1:100002491542:rule/markland-corporate-events/markland-pointer-changed-eps",
+    "logGroup": "/markland/corporate/pointer-events"
+  },
+  "eps": {
+    "harnessRepo": "C:\\dev\\markland-makato-harness",
+    "corporateOpsBucket": "markland-corporate-ops-100002491542",
+    "opsPrefix": "ops/architecture/eps/",
+    "truthLagSlaHours": 24
+  },
+  "dualSesExit": {
+    "malibu": "placement_results.email starts with ses:sent:",
+    "harness": "eps_weekly.ps1 -Send success"
+  },
+  "placementMode": "stub",
+  "emailConfigured": true,
+  "lambdaEnvSynced": "2026-06-18T14:39:55Z",
+  "nextStep": "HITL test bundle with placement_mode=live"
+}

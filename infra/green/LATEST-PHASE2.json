@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-06-18T13:33:01Z",
-  "last_green_deploy": "2026-06-18T13:33:01Z",
+  "updated_at": "2026-06-18T14:38:36Z",
+  "last_green_deploy": "2026-06-18T14:38:36Z",
   "phase": "corporate_aws_phase2_parallel_stack",
   "blue_account": "100002491542",
   "green_account": "371397508650",
@@ -14,21 +14,15 @@
   },
   "green_cloudfront_deploy": {
     "note": "Non-aliased smoke CF from green deploy",
-    "hub": "E3DDQ8WZ3MALC",
-    "ops": "E238F5FWGRBJKJ",
-    "hub_domain": "d2o0o0agmfc1o5.cloudfront.net",
-    "ops_domain": "d14oo76uru1rl7.cloudfront.net"
+    "ops": "E20SO1UN16YHT2",
+    "hub": "E1KOI7D6NP1HCE",
+    "hub_domain": "d3rq7w986xkf81.cloudfront.net",
+    "ops_domain": "d2t84pfkays9ft.cloudfront.net"
   },
   "next_steps": [
-    "PR-week: SES production live on green (gate for X/Telegram/swarm/EPS email)",
+    "Dual SES exit: HITL test bundle ses:sent + Harness eps_weekly -Send",
     "Principal: optional Hero queue + act cuts review in ops catalog",
     "Blue stack teardown — Principal HITL"
-  ],
-  "ops_thin_status": "hero-facets-enrichment-live",
-  "eps_feed": [
-    "docs/sessions/LATEST-SESSION.json",
-    "infra/green/LATEST-PHASE2.json",
-    "infra/green/LATEST-STATUS.json"
   ],
   "hitl_gates": "blue_stack_teardown",
   "green_cloudfront": {
@@ -48,5 +42,16 @@
   "green_api_cert_arn": "arn:aws:acm:us-east-1:371397508650:certificate/5cde438a-500f-4e14-b91b-c269c9864c63",
   "cutover_2e": "infra/green/LATEST-CUTOVER-2e.json",
   "cutover_2f": "infra/green/LATEST-CUTOVER-2f.json",
-  "smoke_2d": "infra/green/LATEST-SMOKE-2d.json"
+  "smoke_2d": "infra/green/LATEST-SMOKE-2d.json",
+  "connectivity": {
+    "live": true,
+    "updated_at": "2026-06-18T14:45:00Z",
+    "spaceship_secret": "markland/corporate/spaceship-dns-marklandmakato",
+    "ses_cross_account_role": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
+    "event_bus": "markland-corporate-events",
+    "event_rule": "markland-pointer-changed-eps",
+    "placement_mode": "stub",
+    "email_configured": true,
+    "pointer": "infra/connectivity/LATEST-CONNECTIVITY.json"
+  }
 }

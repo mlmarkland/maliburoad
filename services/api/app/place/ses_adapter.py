@@ -12,7 +12,11 @@ class SesEmailAdapter:
     channel_id = "email"
 
     def is_configured(self) -> bool:
-        return bool(settings.ses_from_email and settings.ses_recipients)
+        return bool(
+            settings.ses_from_email
+            and settings.ses_recipients
+            and settings.ses_cross_account_role_arn
+        )
 
     def place(self, bundle: PlacementBundleOut, caption: str | None) -> str:
         body = resolve_caption(caption, fallback=default_share_text("email"))

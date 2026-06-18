@@ -1,32 +1,52 @@
 {
-  "eventsTable": "maliburoad-events",
+  "project": "maliburoad",
+  "version": "1.0.0-connectivity-ses-eventbridge",
+  "updatedAt": "2026-06-18T14:45:00Z",
+  "phase": "green_stack_live",
+  "awsAccount": "371397508650",
+  "awsRegion": "us-east-1",
+  "canonicalDomain": "montgomerymarkland.com",
+  "canonicalUrl": "https://www.montgomerymarkland.com",
+  "hubUrl": "https://www.montgomerymarkland.com",
+  "apiUrl": "https://api.montgomerymarkland.com",
+  "opsUrl": "https://ops.montgomerymarkland.com",
+  "domainRegistered": true,
+  "hubBucket": "maliburoad-hub-static-371397508650",
+  "opsBucket": "maliburoad-ops-static-371397508650",
+  "hubCloudFrontDistributionId": "E1CEMD37AH0RFZ",
+  "hubCloudFrontDomain": "d3s5q07v6wjxjm.cloudfront.net",
   "opsCloudFrontDistributionId": "E3ISMOC7JSJG7C",
+  "opsCloudFrontDomain": "d3us2s3uyuqzx2.cloudfront.net",
+  "deployCloudFront": {
+    "hub": "E1KOI7D6NP1HCE",
+    "hubDomain": "d3rq7w986xkf81.cloudfront.net",
+    "ops": "E20SO1UN16YHT2",
+    "opsDomain": "d2t84pfkays9ft.cloudfront.net"
+  },
+  "eventsTable": "maliburoad-events",
+  "creativeJobsTable": "maliburoad-creative-jobs",
+  "creativesSourceBucket": "maliburoad-creatives-source-371397508650",
+  "creativesDerivedBucket": "maliburoad-creatives-derived-371397508650",
+  "fanJobsTable": "maliburoad-fan-jobs",
+  "fanDerivedBucket": "maliburoad-fan-derived-371397508650",
+  "placementBundlesTable": "maliburoad-placement-bundles",
   "fanStudio": {
     "hubPage": "/studio.html",
-    "rateLimitPerHour": 5,
-    "templates": [
-      "poster_style",
-      "meme_card",
-      "quote_card",
-      "scene_clip",
-      "trailer_recut"
-    ]
+    "templates": ["poster_style", "meme_card", "quote_card", "scene_clip", "trailer_recut"],
+    "rateLimitPerHour": 5
   },
-  "hubCloudFrontDomain": "d3s5q07v6wjxjm.cloudfront.net",
-  "project": "maliburoad",
-  "phase": "green_stack_live",
-  "hubBucket": "maliburoad-hub-static-371397508650",
-  "version": "1.0.0-pr11f-enrichment",
-  "domainRegistered": true,
-  "canonicalUrl": "https://www.montgomerymarkland.com",
-  "placementBundlesTable": "maliburoad-placement-bundles",
-  "hubCloudFrontDistributionId": "E1CEMD37AH0RFZ",
-  "awsRegion": "us-east-1",
+  "connectivity": {
+    "live": true,
+    "spaceshipSecret": "markland/corporate/spaceship-dns-marklandmakato",
+    "sesCrossAccountRole": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
+    "eventBus": "markland-corporate-events",
+    "eventRule": "markland-pointer-changed-eps",
+    "placementMode": "stub",
+    "emailConfigured": true,
+    "pointer": "infra/connectivity/LATEST-CONNECTIVITY.json"
+  },
+  "nextStep": "pr-week-ses-dual-exit",
   "roadmap": {
-    "deferredEnd": [
-      "pr5-ai-caption-translation-lane",
-      "pr11h-v2-pika"
-    ],
     "completed": [
       "pr1-creative-plane",
       "pr2-ops-command-center",
@@ -34,32 +54,10 @@
       "pr4-live-adapters",
       "pr9-seo-optimization",
       "pr10-fan-studio",
-      "pr11f-acts",
-      "pr11f-hero",
-      "pr11e-browse-c",
-      "pr11f-full-enrichment"
+      "pr-11f-hero-facets-enrichment",
+      "connectivity-ses-eventbridge"
     ],
-    "next": "phase-1b-placement-live"
-  },
-  "creativeJobsTable": "maliburoad-creative-jobs",
-  "opsBucket": "maliburoad-ops-static-371397508650",
-  "apiUrl": "https://api.montgomerymarkland.com",
-  "hubUrl": "https://www.montgomerymarkland.com",
-  "canonicalDomain": "montgomerymarkland.com",
-  "fanDerivedBucket": "maliburoad-fan-derived-371397508650",
-  "awsAccount": "371397508650",
-  "creativesSourceBucket": "maliburoad-creatives-source-371397508650",
-  "fanJobsTable": "maliburoad-fan-jobs",
-  "opsUrl": "https://ops.montgomerymarkland.com",
-  "opsCloudFrontDomain": "d3us2s3uyuqzx2.cloudfront.net",
-  "nextStep": "phase-1b-placement-live",
-  "updatedAt": "2026-06-18",
-  "lastGreenDeploy": "2026-06-18T13:33:01Z",
-  "creativesDerivedBucket": "maliburoad-creatives-derived-371397508650",
-  "deployCloudFront": {
-    "hub": "E3DDQ8WZ3MALC",
-    "hubDomain": "d2o0o0agmfc1o5.cloudfront.net",
-    "ops": "E238F5FWGRBJKJ",
-    "opsDomain": "d14oo76uru1rl7.cloudfront.net"
+    "next": "pr-week-ses-dual-exit",
+    "deferredEnd": ["pr5-ai-caption-translation-lane", "phase-1b-x-telegram-live"]
   }
 }
