@@ -1,7 +1,7 @@
 {
   "project": "maliburoad",
-  "version": "1.0.0-connectivity-ses-eventbridge",
-  "updatedAt": "2026-06-18T14:45:00Z",
+  "version": "1.0.0-ses-dual-exit-complete",
+  "updatedAt": "2026-06-18T21:46:00Z",
   "phase": "green_stack_live",
   "awsAccount": "371397508650",
   "awsRegion": "us-east-1",
@@ -41,11 +41,12 @@
     "sesCrossAccountRole": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
     "eventBus": "markland-corporate-events",
     "eventRule": "markland-pointer-changed-eps",
-    "placementMode": "stub",
+    "placementMode": "live",
     "emailConfigured": true,
+    "dualSesExit": "complete",
     "pointer": "infra/connectivity/LATEST-CONNECTIVITY.json"
   },
-  "nextStep": "pr-week-ses-dual-exit",
+  "nextStep": "phase-1b-x-telegram-live",
   "roadmap": {
     "completed": [
       "pr1-creative-plane",
@@ -55,9 +56,10 @@
       "pr9-seo-optimization",
       "pr10-fan-studio",
       "pr-11f-hero-facets-enrichment",
-      "connectivity-ses-eventbridge"
+      "connectivity-ses-eventbridge",
+      "pr-week-ses-dual-exit"
     ],
-    "next": "pr-week-ses-dual-exit",
+    "next": "phase-1b-x-telegram-live",
     "deferredEnd": ["pr5-ai-caption-translation-lane", "phase-1b-x-telegram-live"]
   }
 }

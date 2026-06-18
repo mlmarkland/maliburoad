@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-06-18T14:45:00Z",
+  "updatedAt": "2026-06-18T21:46:00Z",
   "godAccount": "100002491542",
   "greenAccount": "371397508650",
   "secrets": {
@@ -27,11 +27,22 @@
     "truthLagSlaHours": 24
   },
   "dualSesExit": {
-    "malibu": "placement_results.email starts with ses:sent:",
-    "harness": "eps_weekly.ps1 -Send success"
+    "status": "complete",
+    "completedAt": "2026-06-18T21:46:00Z",
+    "malibu": {
+      "criterion": "placement_results.email starts with ses:sent:",
+      "bundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
+      "result": "ses:sent:0100019edcb14135-2a893c72-7e47-418f-8bb0-a39d83dad797-000000"
+    },
+    "harness": {
+      "criterion": "eps_weekly.ps1 -Send success",
+      "briefId": "eps-20260618",
+      "from": "eps@marklandmakato.one",
+      "to": "montgomery@marklandmakato.one"
+    }
   },
-  "placementMode": "stub",
+  "placementMode": "live",
   "emailConfigured": true,
-  "lambdaEnvSynced": "2026-06-18T14:39:55Z",
-  "nextStep": "HITL test bundle with placement_mode=live"
+  "lambdaEnvSynced": "2026-06-18T21:43:57Z",
+  "nextStep": "phase-1b-x-telegram-live"
 }

@@ -84,10 +84,16 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 | EventBridge | `markland-corporate-events` / `markland-pointer-changed-eps` |
 | Corporate mirror | `s3://markland-corporate-ops-100002491542/ops/architecture/connectivity/LATEST-CONNECTIVITY.json` |
 
+## Dual SES exit (complete 2026-06-18)
+
+| Exit | Result |
+|------|--------|
+| Malibu HITL | Bundle `90413d7f-6744-4efa-a0e2-ff607f69e9d7` → `ses:sent:0100019edcb14135-...` |
+| Harness EPS | `eps-20260618` sent `eps@marklandmakato.one` → `montgomery@marklandmakato.one` |
+
 ## Current priority
 
-1. **Dual SES exit** — HITL test `ses:sent:` + Harness `eps_weekly.ps1 -Send`
-2. **Phase 1b** — X + Telegram after SES (HITL on public sends)
+1. **Phase 1b** — X + Telegram placement live (HITL test bundles only)
 2. Principal review — Hero queue + act cuts (optional quality pass)
 3. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
 

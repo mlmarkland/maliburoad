@@ -2,8 +2,8 @@
   "sessionId": "019edabd-379b-7301-ace4-4945178060f4",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "pr-11-fan-catalog-design",
-  "updatedAt": "2026-06-18T14:45:00Z",
-  "title": "Connectivity live — SES cross-account, EventBridge, Spaceship secret, green deploy",
+  "updatedAt": "2026-06-18T21:46:00Z",
+  "title": "Dual SES exit complete — Malibu HITL + Harness EPS weekly live",
   "summaryFile": "docs/sessions/2026-06-18-hero-facets-ops-thin.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
@@ -14,8 +14,10 @@
     "api": "https://api.montgomerymarkland.com",
     "ops": "https://ops.montgomerymarkland.com/catalog.html"
   },
-  "nextStep": "pr-week-ses-dual-exit",
+  "nextStep": "phase-1b-x-telegram-live",
   "connectivityLive": true,
+  "dualSesExitComplete": true,
+  "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
   "lastGreenDeploy": "2026-06-18T14:38:36Z",
   "roadmapMode": "dual-track-fan-weighted",
   "track2OpsThinStatus": "hero-facets-enrichment-live",
@@ -33,14 +35,11 @@
     "eventbridge-bus-rule-live",
     "lambda-env-synced",
     "green-deploy-connectivity",
-    "corporate-s3-mirror"
+    "corporate-s3-mirror",
+    "dual-ses-exit-malibu-hitl",
+    "dual-ses-exit-harness-eps"
   ],
-  "deferredUntilSesLive": [
-    "phase-1b-x-telegram-live",
-    "agentic-swarm-phase1-deploy",
-    "harness-eps-weekly-ses-send",
-    "placement-campaign-mode"
-  ],
+  "deferredUntilSesLive": [],
   "deferred": [
     "pr-11h-v2-pika-fps",
     "pr-11-advanced-studio-uploads",

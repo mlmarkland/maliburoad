@@ -38,7 +38,7 @@ Hard rules:
 - HITL before public outreach. Run commands yourself. Full-bundle deploy only.
 
 Fan track complete. Ops thin live: PR-11f-acts, PR-11f-hero (40 auto), PR-11e-browse-c facets, PR-11f-full enrichment tab.
-Phase 2f DNS on green. Connectivity live (SES cross-account, EventBridge). Next: dual SES exit gate.
+Phase 2f DNS on green. Dual SES exit complete. Next: Phase 1b X/Telegram placement live.
 
 Say: "Continue Malibu Road — [task]"
 ```
@@ -77,8 +77,9 @@ Studio: https://www.montgomerymarkland.com/studio.html
 | Fan track (Track 1) | **Complete** — Download, Watch CTA, Quick simplify, PR-10d, no-watermark |
 | Ops thin (Track 2) | **Live** — PR-11f-acts, hero 40 auto, facet stubs, enrichment tab |
 | Phase 2 parallel stack | **2f_complete** — `infra/green/LATEST-PHASE2.json` |
-| Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge, email configured |
-| **Next** | Dual SES exit (HITL test + EPS weekly send) → Phase 1b X/Telegram |
+| Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge |
+| Dual SES exit | **Complete** — Malibu `ses:sent:*` + Harness EPS weekly send |
+| **Next** | Phase 1b X/Telegram placement live (HITL test bundles) |
 | **Deferred** | PR-11h v2 Pika · advanced studio uploads · blue teardown (HITL) |
 | **EPS (corporate)** | Makato Harness ingests `LATEST-SESSION.json` + green pointers → weekly SEE/READ/TACTILE brief |
 

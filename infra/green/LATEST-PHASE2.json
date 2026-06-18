@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-06-18T14:38:36Z",
+  "updated_at": "2026-06-18T21:46:00Z",
   "last_green_deploy": "2026-06-18T14:38:36Z",
   "phase": "corporate_aws_phase2_parallel_stack",
   "blue_account": "100002491542",
@@ -20,7 +20,7 @@
     "ops_domain": "d2t84pfkays9ft.cloudfront.net"
   },
   "next_steps": [
-    "Dual SES exit: HITL test bundle ses:sent + Harness eps_weekly -Send",
+    "Phase 1b: X + Telegram placement live (HITL test bundles)",
     "Principal: optional Hero queue + act cuts review in ops catalog",
     "Blue stack teardown — Principal HITL"
   ],
@@ -50,8 +50,9 @@
     "ses_cross_account_role": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
     "event_bus": "markland-corporate-events",
     "event_rule": "markland-pointer-changed-eps",
-    "placement_mode": "stub",
+    "placement_mode": "live",
     "email_configured": true,
+    "dual_ses_exit": "complete",
     "pointer": "infra/connectivity/LATEST-CONNECTIVITY.json"
   }
 }
