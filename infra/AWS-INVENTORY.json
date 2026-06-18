@@ -1,21 +1,137 @@
 {
-  "updatedAt": "2026-06-18",
+  "updatedAt": "2026-06-18T18:00:00Z",
+  "queriedBy": "markland-deploy + OrganizationAccountAccessRole",
   "region": "us-east-1",
-  "production_account": "371397508650",
-  "blue_account": "100002491542",
-  "production_urls": {
-    "hub": "https://www.montgomerymarkland.com",
-    "ops": "https://ops.montgomerymarkland.com",
-    "api": "https://api.montgomerymarkland.com"
+  "organization": {
+    "id": "o-rsuobvqy9w",
+    "featureSet": "ALL",
+    "scpStatus": "FullAWSAccess only — custom SCPs not attached to OUs yet",
+    "rootOuId": "r-tv5e"
   },
-  "green_deploy_smoke": {
-    "hub": "https://d7xmkk88iczxs.cloudfront.net",
-    "ops": "https://d3meic45hjky21.cloudfront.net"
+  "managementAccount": {
+    "id": "100002491542",
+    "name": "MONTGOMERY L MARKLAND",
+    "email": "montgomery@marklandmakato.one",
+    "role": "god_root_blue_legacy",
+    "workloads": [
+      "maliburoad blue stack (parallel until HITL teardown)",
+      "rinx satellite (aurora, ecs, secrets — pre-migration)",
+      "corporate terraform state",
+      "corporate ops S3",
+      "SES domain marklandmakato.one (verified)"
+    ],
+    "corporateOpsBucket": "markland-corporate-ops-100002491542",
+    "terraformStateBucket": "markland-terraform-state-100002491542"
   },
-  "phase2_status": "2f_complete",
+  "organizationalUnits": [
+    {
+      "name": "Makato",
+      "ouId": "ou-tv5e-6nioy8w3",
+      "memberAccountId": "725652782233"
+    },
+    {
+      "name": "Malibu Road",
+      "ouId": "ou-tv5e-mjmlvme7",
+      "memberAccountId": "371397508650"
+    },
+    {
+      "name": "RINX PAC",
+      "ouId": "ou-tv5e-rr82vgkh",
+      "memberAccountId": "234617061633"
+    }
+  ],
+  "memberAccounts": {
+    "makato_harness_nonprod": {
+      "id": "725652782233",
+      "name": "makato-harness-nonprod",
+      "email": "aws-makato-harness@marklandmakato.one",
+      "ou": "Makato",
+      "status": "ACTIVE",
+      "migrationPhase": "phase_0_live",
+      "liveResources": {
+        "api": "https://u7ekvrgx9j.execute-api.us-east-1.amazonaws.com",
+        "stepFunctions": "makato-harness-mission-dag",
+        "dynamodb": ["makato-harness-missions"],
+        "sqs": ["makato-harness-missions", "makato-harness-missions-dlq"],
+        "sns": ["makato-harness-hitl-notifications"],
+        "s3": ["makato-harness-mission-bundles-725652782233"],
+        "lambdas": 9
+      }
+    },
+    "malibu_road_prod": {
+      "id": "371397508650",
+      "name": "malibu-road-prod",
+      "email": "aws-malibu-road@marklandmakato.one",
+      "ou": "Malibu Road",
+      "status": "ACTIVE",
+      "migrationPhase": "2f_complete",
+      "productionUrls": {
+        "hub": "https://www.montgomerymarkland.com",
+        "ops": "https://ops.montgomerymarkland.com",
+        "api": "https://api.montgomerymarkland.com"
+      },
+      "liveResources": {
+        "lambdas": ["maliburoad-api", "maliburoad-fan-extract"],
+        "dynamodb": [
+          "maliburoad-creative-jobs",
+          "maliburoad-events",
+          "maliburoad-fan-jobs",
+          "maliburoad-placement-bundles"
+        ],
+        "s3": [
+          "maliburoad-hub-static-371397508650",
+          "maliburoad-ops-static-371397508650",
+          "maliburoad-creatives-source-371397508650",
+          "maliburoad-creatives-derived-371397508650",
+          "maliburoad-fan-derived-371397508650"
+        ],
+        "cloudfrontProduction": {
+          "hub": "E1CEMD37AH0RFZ",
+          "ops": "E3ISMOC7JSJG7C"
+        },
+        "cloudfrontSmokeCount": 6,
+        "apiGateway": "vxxd0sswab",
+        "sesIdentities": []
+      },
+      "note": "SES not in member account — verified domain lives in god account 100002491542"
+    },
+    "rinx_pac_aws": {
+      "id": "234617061633",
+      "name": "rinx-pac-aws",
+      "email": "aws-rinx-pac@marklandmakato.one",
+      "ou": "RINX PAC",
+      "status": "ACTIVE",
+      "migrationPhase": "empty_shell",
+      "liveResources": {
+        "lambdas": 0,
+        "s3": 0,
+        "note": "Satellite workloads still in god account — Phase 3 not started"
+      }
+    }
+  },
+  "ses": {
+    "account": "100002491542",
+    "region": "us-east-1",
+    "domainVerified": "marklandmakato.one",
+    "dkim": "SUCCESS",
+    "mailFrom": "mail.marklandmakato.one",
+    "sendingEnabled": true,
+    "verifiedEmails": ["mlmarkland1@gmail.com", "mlmarkland@proton.me"],
+    "gap": "Malibu green Lambda calls ses in 371397508650 — zero identities; cross-account or identity replication required"
+  },
+  "edgeLeaningStatus": {
+    "epsSnapshot": "stale — corporate JSON still 2a_started; Malibu 2f live",
+    "harness": "green — smoke passing",
+    "malibu": "green prod DNS live; blue parallel in god",
+    "rinx": "amber — member empty, satellite in god",
+    "scps": "not hardened — FullAWSAccess only",
+    "connectivity": "pointer-based; no event bus"
+  },
   "hitl_gates": ["blue_stack_teardown"],
   "related_repos": {
     "makato_harness": "C:\\dev\\markland-makato-harness",
-    "makato_account": "725652782233"
-  }
+    "maliburoad": "C:\\dev\\maliburoad",
+    "rinx": "C:\\dev\\rinx"
+  },
+  "canonicalCorporatePointer": "C:\\dev\\markland-makato-harness\\docs\\handoff\\LATEST-CORPORATE-AWS.json"
 }
