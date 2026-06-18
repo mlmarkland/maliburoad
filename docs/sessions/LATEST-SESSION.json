@@ -14,7 +14,7 @@
     "api": "https://api.montgomerymarkland.com",
     "ops": "https://ops.montgomerymarkland.com/catalog.html"
   },
-  "nextStep": "phase-1b-placement-live",
+  "nextStep": "pr-week-ses-production-gate",
   "roadmapMode": "dual-track-fan-weighted",
   "track2OpsThinStatus": "hero-facets-enrichment-live",
   "completedThisSession": [
@@ -27,11 +27,18 @@
     "swarm-phase1-design",
     "aws-inventory-json"
   ],
+  "deferredUntilSesLive": [
+    "phase-1b-x-telegram-live",
+    "agentic-swarm-phase1-deploy",
+    "harness-eps-weekly-ses-send",
+    "placement-campaign-mode"
+  ],
   "deferred": [
     "pr-11h-v2-pika-fps",
     "pr-11-advanced-studio-uploads",
     "blue-stack-teardown"
   ],
+  "weekPr": "docs/superpowers/plans/2026-06-18-week-pr-ses-production-gate.md",
   "resumeCommands": [
     "pwsh scripts/git-workspace-status.ps1",
     "pwsh scripts/deploy-aws-green.ps1",

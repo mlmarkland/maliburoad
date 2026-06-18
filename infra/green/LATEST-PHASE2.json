@@ -20,7 +20,7 @@
     "ops_domain": "d14oo76uru1rl7.cloudfront.net"
   },
   "next_steps": [
-    "Phase 1b placement live — X/SES/Telegram (HITL on public sends)",
+    "PR-week: SES production live on green (gate for X/Telegram/swarm/EPS email)",
     "Principal: optional Hero queue + act cuts review in ops catalog",
     "Blue stack teardown — Principal HITL"
   ],
