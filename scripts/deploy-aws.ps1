@@ -630,23 +630,54 @@ $Status = @{
 if ($GreenStack) {
     $GreenDir = Join-Path $RepoRoot "infra" "green"
     New-Item -ItemType Directory -Path $GreenDir -Force | Out-Null
-    $Phase2 = @{
-        updated_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+    $Phase2Path = Join-Path $GreenDir "LATEST-PHASE2.json"
+    $ExistingPhase2 = @{}
+    if (Test-Path $Phase2Path) {
+        $ExistingPhase2 = Get-Content $Phase2Path -Raw | ConvertFrom-Json
+    }
+    $CutoverComplete = $ExistingPhase2.status -in @("2e_complete", "2f_complete", "2e_cutover_complete", "2f_cutover_complete")
+    $DeployStamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+    $Phase2Obj = [ordered]@{
+        updated_at = $DeployStamp
+        last_green_deploy = $DeployStamp
         phase = "corporate_aws_phase2_parallel_stack"
         blue_account = "100002491542"
         green_account = $Account
-        status = "2b_2c_deployed"
-        green_hub_url = $HubUrl
-        green_ops_url = $OpsUrl
-        green_api_url = $ApiUrl
+        status = if ($CutoverComplete) { $ExistingPhase2.status } else { "2b_2c_deployed" }
+        green_hub_url = if ($CutoverComplete -and $ExistingPhase2.production_urls.hub) { $ExistingPhase2.production_urls.hub } else { $HubUrl }
+        green_ops_url = if ($CutoverComplete -and $ExistingPhase2.production_urls.ops) { $ExistingPhase2.production_urls.ops } else { $OpsUrl }
+        green_api_url = if ($CutoverComplete -and $ExistingPhase2.green_api_url) { $ExistingPhase2.green_api_url } else { $ApiUrl }
         blue_cloudfront = @{ hub = "E2NCP6GFMOAJZT"; ops = "EFX2BJDHBD15I" }
-        green_cloudfront = @{ hub = $HubCfId; ops = $OpsCfId; hub_domain = $HubCfDomain; ops_domain = $OpsCfDomain }
-        next_steps = @("2d smoke green cloudfront.net URLs", "2a complete S3 content sync from blue", "2e alias cutover — Principal HITL")
-        hitl_gates = @("2e_alias_cutover", "2f_api_dns_cutover")
-    } | ConvertTo-Json -Depth 5
-    $Phase2 | Set-Content (Join-Path $GreenDir "LATEST-PHASE2.json") -Encoding utf8
-    $Status | Set-Content (Join-Path $GreenDir "LATEST-STATUS.json") -Encoding utf8
-    Write-Host "Green status: infra/green/LATEST-PHASE2.json"
+        green_cloudfront_deploy = @{ hub = $HubCfId; ops = $OpsCfId; hub_domain = $HubCfDomain; ops_domain = $OpsCfDomain; note = "Non-aliased smoke CF from green deploy" }
+        next_steps = if ($CutoverComplete) { $ExistingPhase2.next_steps } else { @("2d smoke green cloudfront.net URLs", "2a complete S3 content sync from blue", "2e alias cutover — Principal HITL") }
+        hitl_gates = if ($CutoverComplete) { $ExistingPhase2.hitl_gates } else { @("2e_alias_cutover", "2f_api_dns_cutover") }
+    }
+    if ($CutoverComplete) {
+        $Phase2Obj.green_cloudfront = $ExistingPhase2.green_cloudfront
+        $Phase2Obj.production_urls = $ExistingPhase2.production_urls
+        foreach ($key in @("green_cert_arn", "green_api_domain", "green_api_regional", "green_api_cert_arn", "cutover_2e", "cutover_2f", "smoke_2d")) {
+            if ($ExistingPhase2.PSObject.Properties.Name -contains $key) { $Phase2Obj[$key] = $ExistingPhase2.$key }
+        }
+    } else {
+        $Phase2Obj.green_cloudfront = @{ hub = $HubCfId; ops = $OpsCfId; hub_domain = $HubCfDomain; ops_domain = $OpsCfDomain }
+    }
+    ($Phase2Obj | ConvertTo-Json -Depth 6) | Set-Content $Phase2Path -Encoding utf8
+
+    $GreenStatus = $Status | ConvertFrom-Json
+    if ($CutoverComplete) {
+        $GreenStatus.phase = "green_stack_live"
+        $GreenStatus.hubUrl = $ExistingPhase2.production_urls.hub
+        $GreenStatus.opsUrl = $ExistingPhase2.production_urls.ops
+        $GreenStatus.hubCloudFrontDistributionId = $ExistingPhase2.green_cloudfront.hub
+        $GreenStatus.hubCloudFrontDomain = $ExistingPhase2.green_cloudfront.hub_domain
+        $GreenStatus.opsCloudFrontDistributionId = $ExistingPhase2.green_cloudfront.ops
+        $GreenStatus.opsCloudFrontDomain = $ExistingPhase2.green_cloudfront.ops_domain
+        $GreenStatus | Add-Member -NotePropertyName deployCloudFront -NotePropertyValue ([pscustomobject]@{
+            hub = $HubCfId; hubDomain = $HubCfDomain; ops = $OpsCfId; opsDomain = $OpsCfDomain
+        }) -Force
+    }
+    ($GreenStatus | ConvertTo-Json -Depth 5) | Set-Content (Join-Path $GreenDir "LATEST-STATUS.json") -Encoding utf8
+    Write-Host "Green status: infra/green/LATEST-PHASE2.json$(if ($CutoverComplete) { ' (cutover state preserved)' } else { '' })"
 } else {
     $Status | Set-Content (Join-Path $RepoRoot "infra" "LATEST-STATUS.json") -Encoding utf8
 }

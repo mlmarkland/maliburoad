@@ -1,34 +1,48 @@
 {
   "blue_account": "100002491542",
-  "hitl_gates": [],
-  "green_hub_url": "https://d3s5q07v6wjxjm.cloudfront.net",
+  "green_account": "371397508650",
   "phase": "corporate_aws_phase2_parallel_stack",
-  "blue_cloudfront": {
-    "hub": "E2NCP6GFMOAJZT",
-    "ops": "EFX2BJDHBD15I"
-  },
-  "green_cloudfront": {
-    "hub_domain": "d3s5q07v6wjxjm.cloudfront.net",
-    "hub": "E1CEMD37AH0RFZ",
-    "ops_domain": "d3us2s3uyuqzx2.cloudfront.net",
-    "ops": "E3ISMOC7JSJG7C"
-  },
-  "updated_at": "2026-06-18T12:10:00Z",
-  "green_cert_arn": "arn:aws:acm:us-east-1:371397508650:certificate/0b0aa5ad-975b-4be0-86ea-b85d81a67c6d",
+  "status": "2f_complete",
+  "updated_at": "2026-06-18T12:30:00Z",
+  "last_green_deploy": "2026-06-18T12:21:35Z",
+  "hitl_gates": [
+    "blue_stack_teardown"
+  ],
   "production_urls": {
     "hub": "https://www.montgomerymarkland.com",
     "ops": "https://ops.montgomerymarkland.com",
     "api": "https://api.montgomerymarkland.com"
   },
-  "green_account": "371397508650",
-  "status": "2f_complete",
-  "smoke_2d": "infra/green/LATEST-SMOKE-2d.json",
-  "next_steps": [
-    "Phase 2 complete — monitor green stack; blue teardown HITL"
-  ],
+  "blue_cloudfront": {
+    "hub": "E2NCP6GFMOAJZT",
+    "ops": "EFX2BJDHBD15I"
+  },
+  "green_cloudfront": {
+    "hub": "E1CEMD37AH0RFZ",
+    "hub_domain": "d3s5q07v6wjxjm.cloudfront.net",
+    "ops": "E3ISMOC7JSJG7C",
+    "ops_domain": "d3us2s3uyuqzx2.cloudfront.net"
+  },
+  "green_cloudfront_deploy": {
+    "hub": "EEBJVGBMLMOXQ",
+    "hub_domain": "dcxern5mjjmtj.cloudfront.net",
+    "ops": "E37F87NY4XCS58",
+    "ops_domain": "d56op2pgws8zt.cloudfront.net",
+    "note": "Non-aliased smoke CF from green deploy; production DNS uses green_cloudfront above"
+  },
+  "green_cert_arn": "arn:aws:acm:us-east-1:371397508650:certificate/0b0aa5ad-975b-4be0-86ea-b85d81a67c6d",
+  "green_hub_url": "https://www.montgomerymarkland.com",
+  "green_ops_url": "https://ops.montgomerymarkland.com",
   "green_api_url": "https://vxxd0sswab.execute-api.us-east-1.amazonaws.com/prod",
   "green_api_domain": "api.montgomerymarkland.com",
   "green_api_regional": "d-8524j4ga8i.execute-api.us-east-1.amazonaws.com",
   "green_api_cert_arn": "arn:aws:acm:us-east-1:371397508650:certificate/5cde438a-500f-4e14-b91b-c269c9864c63",
-  "green_ops_url": "https://d3us2s3uyuqzx2.cloudfront.net"
+  "next_steps": [
+    "Principal: set act cuts in ops Film structure tab",
+    "PR-11f-hero after principal review",
+    "Blue stack teardown — Principal HITL"
+  ],
+  "smoke_2d": "infra/green/LATEST-SMOKE-2d.json",
+  "cutover_2e": "infra/green/LATEST-CUTOVER-2e.json",
+  "cutover_2f": "infra/green/LATEST-CUTOVER-2f.json"
 }
