@@ -62,15 +62,17 @@ def test_x_adapter_live(mock_post):
     assert result == "x:posted:999888"
 
 
-@patch("boto3.client")
-def test_ses_adapter_live(mock_client_factory):
-    ses = MagicMock()
-    ses.send_email.return_value = {"MessageId": "ses-msg-1"}
-    mock_client_factory.return_value = ses
+@patch("app.place.ses_sender.send_placement_email")
+def test_ses_adapter_live(mock_send):
+    mock_send.return_value = {"MessageId": "ses-msg-1"}
 
     with patch.object(settings, "placement_mode", "live"), patch.object(
         settings, "ses_from_email", "ops@montgomerymarkland.com"
-    ), patch.object(settings, "ses_recipients", "fan@example.com"):
+    ), patch.object(settings, "ses_recipients", "fan@example.com"), patch.object(
+        settings,
+        "ses_cross_account_role_arn",
+        "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
+    ):
         result = SesEmailAdapter().place(_bundle(), "Email body")
     assert result == "ses:sent:ses-msg-1"
 
