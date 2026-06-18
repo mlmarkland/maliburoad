@@ -9,9 +9,10 @@ from pathlib import Path
 from typing import Any, Literal
 
 from app.config import settings
+from app.fan.browse import ERA_LABELS, browse_summary_counts, enrich_catalog_browse
 from app.fan.catalog import _data_dir, invalidate_fan_catalog_cache, load_fan_catalog
 from app.fan.catalog_api import film_duration_sec as _film_duration_from_catalog
-from app.fan.timecode import validate_fan_slice
+from app.fan.timecode import format_tc, parse_tc, validate_fan_slice
 
 AssetType = Literal["still", "onesheet", "scene", "trailer"]
 COLLECTIONS: dict[str, str] = {
@@ -279,3 +280,75 @@ def patch_ops_asset(asset_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     published = publish_catalog(catalog)
     _, _, updated = _find_asset(published, asset_id)
     return {"asset": deepcopy(updated), "updatedAt": published["updatedAt"]}
+
+
+def ops_film_structure() -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    film = (catalog.get("assets") or {}).get("film") or {}
+    mezzanine = film.get("mezzanine") or {}
+    duration_sec = float(mezzanine.get("duration_sec") or _film_duration_from_catalog() or 5914.0)
+    acts_mode = film.get("acts_mode") or "placeholder_thirds"
+    acts = film.get("acts") or []
+    scenes = (catalog.get("assets") or {}).get("scenes") or []
+    counts = browse_summary_counts(scenes, acts=acts) if acts else {}
+    return {
+        "duration_sec": duration_sec,
+        "duration_tc": format_tc(duration_sec),
+        "acts_mode": acts_mode,
+        "acts": deepcopy(acts),
+        "browse_counts": counts,
+    }
+
+
+def _validate_director_act_ends(
+    act_ends: list[str],
+    *,
+    duration_sec: float,
+) -> list[dict[str, Any]]:
+    if len(act_ends) != 3:
+        raise ValueError("act_ends must contain exactly 3 timecodes")
+    ends = [parse_tc(tc) for tc in act_ends]
+    if ends[0] <= 0:
+        raise ValueError("Act I end must be after 00:00:00")
+    if ends[1] <= ends[0]:
+        raise ValueError("Act II end must be after Act I end")
+    if ends[2] <= ends[1]:
+        raise ValueError("Act III end must be after Act II end")
+    if ends[2] > duration_sec + 0.05:
+        raise ValueError("Act III end exceeds film duration")
+
+    starts = [0.0, ends[0], ends[1]]
+    acts = []
+    for i in range(3):
+        act_id = i + 1
+        start_tc = format_tc(starts[i])
+        end_tc = format_tc(ends[i])
+        acts.append({
+            "id": act_id,
+            "key": f"A{act_id}",
+            "era_label": ERA_LABELS[act_id],
+            "start_tc": start_tc,
+            "end_tc": end_tc,
+        })
+    return acts
+
+
+def patch_ops_film_acts(*, act_ends: list[str]) -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    assets = catalog.setdefault("assets", {})
+    film = assets.setdefault("film", {})
+    mezzanine = film.get("mezzanine") or {}
+    duration_sec = float(mezzanine.get("duration_sec") or _film_duration_from_catalog() or 5914.0)
+    acts = _validate_director_act_ends(act_ends, duration_sec=duration_sec)
+    film["acts_mode"] = "director_cuts"
+    film["acts"] = acts
+    catalog = enrich_catalog_browse(catalog)
+    published = publish_catalog(catalog)
+    film_out = (published.get("assets") or {}).get("film") or {}
+    scenes = (published.get("assets") or {}).get("scenes") or []
+    return {
+        "acts_mode": film_out.get("acts_mode"),
+        "acts": deepcopy(film_out.get("acts") or []),
+        "browse_counts": browse_summary_counts(scenes, acts=film_out.get("acts") or []),
+        "updatedAt": published["updatedAt"],
+    }

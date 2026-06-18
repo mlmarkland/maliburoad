@@ -291,13 +291,86 @@
     loadAssets().catch((e) => showError(e.message));
   }
 
+  function renderBrowseCounts(counts) {
+    const list = $("film-browse-counts");
+    if (!list) return;
+    list.innerHTML = "";
+    const keys = Object.keys(counts || {}).sort();
+    if (!keys.length) {
+      list.innerHTML = '<li class="placeholder">No browse counts yet.</li>';
+      return;
+    }
+    for (const key of keys) {
+      const li = document.createElement("li");
+      li.className = "bundle-item";
+      li.innerHTML = `<code>${key}</code><span class="bundle-meta">${counts[key]} scenes</span>`;
+      list.appendChild(li);
+    }
+  }
+
+  function fillFilmActsForm(data) {
+    const acts = data.acts || [];
+    const ends = acts.length >= 3
+      ? acts.map((a) => a.end_tc)
+      : ["", "", data.duration_tc || ""];
+    $("film-duration").textContent = data.duration_tc
+      ? `${data.duration_tc} (${Math.round((data.duration_sec || 0) / 60)} min)`
+      : "—";
+    $("film-acts-mode").textContent = data.acts_mode || "placeholder_thirds";
+    $("film-act1-end").value = ends[0] || "";
+    $("film-act2-end").value = ends[1] || "";
+    $("film-act3-end").value = ends[2] || data.duration_tc || "";
+    $("film-act1-range").textContent = `00:00:00 →`;
+    $("film-act2-range").textContent = `${ends[0] || "Act I end"} →`;
+    $("film-act3-range").textContent = `${ends[1] || "Act II end"} →`;
+    renderBrowseCounts(data.browse_counts);
+  }
+
+  async function loadFilmStructure() {
+    const data = await api("/ops/catalog/film");
+    fillFilmActsForm(data);
+    return data;
+  }
+
+  async function saveFilmActs(event) {
+    event.preventDefault();
+    const actEnds = [
+      $("film-act1-end").value.trim(),
+      $("film-act2-end").value.trim(),
+      $("film-act3-end").value.trim(),
+    ];
+    try {
+      const result = await api("/ops/catalog/film", {
+        method: "PATCH",
+        body: JSON.stringify({ act_ends: actEnds }),
+      });
+      showSuccess("Published director act cuts");
+      $("film-updated").textContent = `Last publish: ${result.updatedAt || "now"}`;
+      fillFilmActsForm({
+        duration_sec: result.duration_sec,
+        duration_tc: $("film-duration").textContent.split(" ")[0],
+        acts_mode: result.acts_mode,
+        acts: result.acts,
+        browse_counts: result.browse_counts,
+      });
+      await loadSummary();
+    } catch (error) {
+      showError(error.message);
+    }
+  }
+
   function setMode(mode) {
     const isAssets = mode === "assets";
+    const isFilm = mode === "film";
+    const isIntegrations = mode === "integrations";
     $("tab-assets").classList.toggle("active", isAssets);
-    $("tab-integrations").classList.toggle("active", !isAssets);
+    $("tab-film").classList.toggle("active", isFilm);
+    $("tab-integrations").classList.toggle("active", isIntegrations);
     $("assets-panel").hidden = !isAssets;
-    $("integrations-panel").hidden = isAssets;
-    if (!isAssets) loadIntegrations().catch((e) => showError(e.message));
+    $("film-panel").hidden = !isFilm;
+    $("integrations-panel").hidden = !isIntegrations;
+    if (isFilm) loadFilmStructure().catch((e) => showError(e.message));
+    if (isIntegrations) loadIntegrations().catch((e) => showError(e.message));
   }
 
   function integrationRow(adapter) {
@@ -405,7 +478,12 @@
 
   function bindEvents() {
     $("tab-assets")?.addEventListener("click", () => setMode("assets"));
+    $("tab-film")?.addEventListener("click", () => setMode("film"));
     $("tab-integrations")?.addEventListener("click", () => setMode("integrations"));
+    $("film-acts-form")?.addEventListener("submit", saveFilmActs);
+    $("refresh-film-acts")?.addEventListener("click", () => {
+      loadFilmStructure().catch((e) => showError(e.message));
+    });
     $("save-gen-mode")?.addEventListener("click", () => {
       saveGenMode().catch((e) => showError(e.message));
     });

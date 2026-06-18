@@ -1,0 +1,8 @@
+{
+  "updated_at": "2026-06-18T12:10:00Z",
+  "status": "2f_cutover_complete",
+  "api_domain": "api.montgomerymarkland.com",
+  "green_api_id": "vxxd0sswab",
+  "green_regional_target": "d-8524j4ga8i.execute-api.us-east-1.amazonaws.com",
+  "cert_arn": "arn:aws:acm:us-east-1:371397508650:certificate/5cde438a-500f-4e14-b91b-c269c9864c63"
+}

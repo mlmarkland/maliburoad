@@ -165,6 +165,10 @@ class OpsAssetPatch(BaseModel):
     metadata: OpsMetadataPatch | None = None
 
 
+class OpsFilmActsPatch(BaseModel):
+    act_ends: list[str] = Field(..., min_length=3, max_length=3)
+
+
 class GenIntegrationIn(BaseModel):
     api_key: str = Field(..., min_length=4)
     secret_key: str | None = None
@@ -244,6 +248,23 @@ def ops_patch_catalog_asset(asset_id: str, body: OpsAssetPatch):
         patch["metadata"] = body.metadata.model_dump(exclude_none=True)
     try:
         return patch_ops_asset(asset_id, patch)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/ops/catalog/film")
+def ops_catalog_film():
+    from app.ops.catalog import ops_film_structure
+
+    return ops_film_structure()
+
+
+@app.patch("/ops/catalog/film")
+def ops_patch_catalog_film(body: OpsFilmActsPatch):
+    from app.ops.catalog import patch_ops_film_acts
+
+    try:
+        return patch_ops_film_acts(act_ends=body.act_ends)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

@@ -28,6 +28,7 @@
 
     <div class="catalog-mode" role="tablist" aria-label="Catalog mode">
       <button type="button" class="mode-tab active" id="tab-assets" data-mode="assets">Assets</button>
+      <button type="button" class="mode-tab" id="tab-film" data-mode="film">Film structure</button>
       <button type="button" class="mode-tab" id="tab-integrations" data-mode="integrations">Integrations</button>
     </div>
 
@@ -135,6 +136,36 @@
           </form>
         </article>
       </div>
+    </section>
+
+    <section class="catalog-panel" id="film-panel" hidden>
+      <article class="card">
+        <h2>Act cuts (director)</h2>
+        <p class="placeholder">Set three act end timecodes. Saving flips <code>acts_mode</code> to <code>director_cuts</code> and recomputes scene browse matrix cells.</p>
+        <div class="metric-row"><span>Film duration</span><strong id="film-duration">—</strong></div>
+        <div class="metric-row"><span>Acts mode</span><code id="film-acts-mode">—</code></div>
+        <form id="film-acts-form">
+          <label class="field-label">
+            Act I end (1960) — <span id="film-act1-range">00:00:00 →</span>
+            <input type="text" id="film-act1-end" placeholder="00:32:00" required>
+          </label>
+          <label class="field-label">
+            Act II end (1972) — <span id="film-act2-range">→</span>
+            <input type="text" id="film-act2-end" placeholder="01:05:00" required>
+          </label>
+          <label class="field-label">
+            Act III end (Present Day) — <span id="film-act3-range">→</span>
+            <input type="text" id="film-act3-end" placeholder="01:38:34" required>
+          </label>
+          <div class="action-row">
+            <button type="submit" class="btn btn-primary" id="save-film-acts">Save act cuts &amp; publish</button>
+            <button type="button" class="btn btn-secondary" id="refresh-film-acts">Refresh</button>
+          </div>
+        </form>
+        <h3 class="subhead">Browse matrix counts</h3>
+        <ul id="film-browse-counts" class="bundle-list"></ul>
+        <p class="placeholder" id="film-updated"></p>
+      </article>
     </section>
 
     <section class="catalog-panel" id="integrations-panel" hidden>

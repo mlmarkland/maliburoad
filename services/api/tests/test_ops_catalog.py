@@ -34,6 +34,37 @@ def test_ops_catalog_asset_detail():
 
 
 @patch("app.ops.catalog.publish_catalog")
+def test_ops_film_structure_summary(mock_publish):
+    mock_publish.side_effect = lambda catalog: catalog
+    response = client.get("/ops/catalog/film")
+    assert response.status_code == 200
+    data = response.json()
+    assert "acts_mode" in data
+    assert "duration_sec" in data
+    assert "browse_counts" in data
+
+
+@patch("app.ops.catalog.publish_catalog")
+def test_ops_patch_film_director_cuts(mock_publish):
+    mock_publish.side_effect = lambda catalog: catalog
+    response = client.get("/ops/catalog/film")
+    duration_tc = response.json().get("duration_tc") or "01:38:34"
+
+    response = client.patch(
+        "/ops/catalog/film",
+        json={"act_ends": ["00:32:00", "01:05:00", duration_tc]},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["acts_mode"] == "director_cuts"
+    assert len(body["acts"]) == 3
+    assert body["acts"][0]["era_label"] == "1960"
+    assert body["acts"][2]["end_tc"] == duration_tc
+    assert "A1.1" in body["browse_counts"]
+    mock_publish.assert_called()
+
+
+@patch("app.ops.catalog.publish_catalog")
 def test_ops_patch_scene_metadata(mock_publish):
     mock_publish.side_effect = lambda catalog: catalog
 

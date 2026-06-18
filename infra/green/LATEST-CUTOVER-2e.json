@@ -1,0 +1,9 @@
+{
+  "green_cert": "arn:aws:acm:us-east-1:371397508650:certificate/0b0aa5ad-975b-4be0-86ea-b85d81a67c6d",
+  "updated_at": "2026-06-18T10:22:42.4922542Z",
+  "production_urls": {
+    "hub": "https://www.montgomerymarkland.com",
+    "ops": "https://ops.montgomerymarkland.com"
+  },
+  "status": "2e_cutover_complete"
+}

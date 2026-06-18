@@ -19,8 +19,10 @@ $LambdaName = "$Prefix-api"
 $FanExtractLambdaName = "$Prefix-fan-extract"
 $ApiName = "$Prefix-http-api"
 $RoleName = "$Prefix-lambda-role"
+$GreenStack = $env:MALIBUROAD_GREEN_STACK -eq "1"
+$RepoRoot = Join-Path $PSScriptRoot ".."
 
-Write-Host "Deploying Malibu Road to AWS account $Account ($Region)"
+Write-Host "Deploying Malibu Road to AWS account $Account ($Region)$(if ($GreenStack) { ' [GREEN parallel stack]' } else { '' })"
 
 # --- DynamoDB ---
 $TableExists = aws dynamodb describe-table --table-name $EventsTable --region $Region 2>$null
@@ -355,7 +357,11 @@ $FanCorsPath = Join-Path $PSScriptRoot ".." "deploy" "fan-derived-cors.json"
 '@ | Set-Content $FanCorsPath -Encoding utf8
 aws s3api put-bucket-cors --bucket $FanDerivedBucket --cors-configuration file://$FanCorsPath --region $Region 2>$null
 
-$StatusPath = Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json"
+if ($GreenStack) {
+    $StatusPath = Join-Path $RepoRoot "infra" "green" "LATEST-PHASE2.json"
+} else {
+    $StatusPath = Join-Path $RepoRoot "infra" "LATEST-STATUS.json"
+}
 $ExistingStatus = @{}
 if (Test-Path $StatusPath) {
     $ExistingStatus = Get-Content $StatusPath -Raw | ConvertFrom-Json
@@ -399,15 +405,72 @@ $HubDist = Join-Path $PSScriptRoot ".." "hub" "dist"
 Write-Host "Syncing hub to s3://$HubBucket..."
 aws s3 sync $HubDist "s3://$HubBucket" --delete --region $Region --cache-control "public,max-age=300"
 
-$HubCfId = $ExistingStatus.cloudFrontDistributionId
-if (-not $HubCfId) { $HubCfId = "E2NCP6GFMOAJZT" }
-if ($HubCfId) {
-    & (Join-Path $PSScriptRoot "patch-hub-cloudfront-share.ps1") -DistributionId $HubCfId
-    Write-Host "Invalidating CloudFront $HubCfId (SEO + hub pages)..."
-    aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/studio.html" "/css/studio.css" "/js/config.js" "/js/studio.js" "/js/studio-browse.js" "/js/share-sheet.js" "/data/fan-*.json" "/like/*" "/s/*" "/fan/share/*" | Out-Null
+$HubCfId = $ExistingStatus.hubCloudFrontDistributionId
+if (-not $HubCfId) { $HubCfId = $ExistingStatus.cloudFrontDistributionId }
+$HubCfDomain = $ExistingStatus.hubCloudFrontDomain
+if ($GreenStack) {
+    if (-not $HubCfId -or $HubCfId -eq "E2NCP6GFMOAJZT") {
+        Write-Host "Creating green hub CloudFront (no aliases)..."
+        $HubOrigin = "${HubBucket}.s3-website-${Region}.amazonaws.com"
+        $CallerRef = "$Prefix-hub-green-$(Get-Date -Format 'yyyyMMddHHmmss')"
+        $HubCfConfig = @"
+{
+  "CallerReference": "$CallerRef",
+  "Aliases": { "Quantity": 0 },
+  "DefaultRootObject": "index.html",
+  "Origins": {
+    "Quantity": 1,
+    "Items": [{
+      "Id": "S3-$HubBucket",
+      "DomainName": "$HubOrigin",
+      "CustomOriginConfig": {
+        "HTTPPort": 80,
+        "HTTPSPort": 443,
+        "OriginProtocolPolicy": "http-only",
+        "OriginSslProtocols": { "Quantity": 1, "Items": ["TLSv1.2"] },
+        "OriginReadTimeout": 30,
+        "OriginKeepaliveTimeout": 5
+      },
+      "ConnectionAttempts": 3,
+      "ConnectionTimeout": 10
+    }]
+  },
+  "DefaultCacheBehavior": {
+    "TargetOriginId": "S3-$HubBucket",
+    "ViewerProtocolPolicy": "redirect-to-https",
+    "AllowedMethods": { "Quantity": 2, "Items": ["GET", "HEAD"], "CachedMethods": { "Quantity": 2, "Items": ["GET", "HEAD"] } },
+    "Compress": true,
+    "ForwardedValues": { "QueryString": false, "Cookies": { "Forward": "none" } },
+    "MinTTL": 0,
+    "DefaultTTL": 300,
+    "MaxTTL": 86400
+  },
+  "Comment": "maliburoad hub green stack",
+  "Enabled": true,
+  "ViewerCertificate": { "CloudFrontDefaultCertificate": true, "MinimumProtocolVersion": "TLSv1"
+  }
 }
-
-$HubUrl = "https://www.montgomerymarkland.com"
+"@
+        $HubCfConfigPath = Join-Path $RepoRoot "deploy" "hub-green-cf-config.json"
+        New-Item -ItemType Directory -Path (Split-Path $HubCfConfigPath) -Force | Out-Null
+        $HubCfConfig | Set-Content $HubCfConfigPath -Encoding utf8
+        $CreateHubCf = aws cloudfront create-distribution --distribution-config file://$HubCfConfigPath --region $Region | ConvertFrom-Json
+        $HubCfId = $CreateHubCf.Distribution.Id
+        $HubCfDomain = $CreateHubCf.Distribution.DomainName
+        Write-Host "Green hub CloudFront: $HubCfId -> $HubCfDomain"
+    } else {
+        Write-Host "Green hub CloudFront exists: $HubCfId ($HubCfDomain)"
+    }
+    $HubUrl = "https://$HubCfDomain"
+} else {
+    if (-not $HubCfId) { $HubCfId = "E2NCP6GFMOAJZT" }
+    if ($HubCfId) {
+        & (Join-Path $PSScriptRoot "patch-hub-cloudfront-share.ps1") -DistributionId $HubCfId
+        Write-Host "Invalidating CloudFront $HubCfId (SEO + hub pages)..."
+        aws cloudfront create-invalidation --distribution-id $HubCfId --paths "/robots.txt" "/sitemap.xml" "/llms.txt" "/index.html" "/watch.html" "/decode.html" "/about.html" "/review.html" "/studio.html" "/css/studio.css" "/js/config.js" "/js/studio.js" "/js/studio-browse.js" "/js/share-sheet.js" "/data/fan-*.json" "/like/*" "/s/*" "/fan/share/*" | Out-Null
+    }
+    $HubUrl = "https://www.montgomerymarkland.com"
+}
 
 # --- Build & deploy ops command center ---
 $env:MALIBUROAD_OPS_URL = "https://$OpsDomain"
@@ -457,14 +520,25 @@ if (-not $CertArn -or $CertArn -eq "None") {
 }
 
 $OpsCfId = $ExistingStatus.opsCloudFrontDistributionId
+if ($GreenStack -and $OpsCfId -eq "EFX2BJDHBD15I") { $OpsCfId = $null }
 $OpsCfDomain = $ExistingStatus.opsCloudFrontDomain
 if (-not $OpsCfId -or $OpsCfId -eq "None") {
-    Write-Host "Creating CloudFront distribution for $OpsDomain..."
+    $aliasBlock = if ($GreenStack) {
+        '"Aliases": { "Quantity": 0 },'
+    } else {
+        "`"Aliases`": { `"Quantity`": 1, `"Items`": [`"$OpsDomain`"] },"
+    }
+    $viewerCert = if ($GreenStack) {
+        '"ViewerCertificate": { "CloudFrontDefaultCertificate": true, "MinimumProtocolVersion": "TLSv1" }'
+    } else {
+        "`"ViewerCertificate`": { `"ACMCertificateArn`": `"$CertArn`", `"SSLSupportMethod`": `"sni-only`", `"MinimumProtocolVersion`": `"TLSv1.2_2021`" }"
+    }
+    Write-Host "Creating CloudFront distribution$(if ($GreenStack) { ' (green, no aliases)' } else { " for $OpsDomain" })..."
     $CallerRef = "$Prefix-ops-$(Get-Date -Format 'yyyyMMddHHmmss')"
     $CfConfig = @"
 {
   "CallerReference": "$CallerRef",
-  "Aliases": { "Quantity": 1, "Items": ["$OpsDomain"] },
+  $aliasBlock
   "DefaultRootObject": "index.html",
   "Origins": {
     "Quantity": 1,
@@ -497,11 +571,7 @@ if (-not $OpsCfId -or $OpsCfId -eq "None") {
   },
   "Comment": "maliburoad ops command center",
   "Enabled": true,
-  "ViewerCertificate": {
-    "ACMCertificateArn": "$CertArn",
-    "SSLSupportMethod": "sni-only",
-    "MinimumProtocolVersion": "TLSv1.2_2021"
-  }
+  $viewerCert
 }
 "@
     $CfConfigPath = Join-Path $PSScriptRoot ".." "deploy" "ops-cf-config.json"
@@ -515,7 +585,7 @@ if (-not $OpsCfId -or $OpsCfId -eq "None") {
     Write-Host "Ops CloudFront exists: $OpsCfId ($OpsCfDomain)"
 }
 
-$OpsUrl = "https://$OpsDomain"
+$OpsUrl = if ($GreenStack -and $OpsCfDomain) { "https://$OpsCfDomain" } else { "https://$OpsDomain" }
 
 # --- Write deploy status ---
 $Status = @{
@@ -533,6 +603,8 @@ $Status = @{
     opsUrl = $OpsUrl
     opsCloudFrontDistributionId = $OpsCfId
     opsCloudFrontDomain = $OpsCfDomain
+    hubCloudFrontDistributionId = $HubCfId
+    hubCloudFrontDomain = $HubCfDomain
     eventsTable = $EventsTable
     creativeJobsTable = $CreativeJobsTable
     placementBundlesTable = $PlacementBundlesTable
@@ -555,12 +627,38 @@ $Status = @{
     nextStep = "pr10d-scene-clip-ffmpeg-or-gsc-sitemap"
 } | ConvertTo-Json -Depth 4
 
-$Status | Set-Content (Join-Path $PSScriptRoot ".." "infra" "LATEST-STATUS.json") -Encoding utf8
+if ($GreenStack) {
+    $GreenDir = Join-Path $RepoRoot "infra" "green"
+    New-Item -ItemType Directory -Path $GreenDir -Force | Out-Null
+    $Phase2 = @{
+        updated_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+        phase = "corporate_aws_phase2_parallel_stack"
+        blue_account = "100002491542"
+        green_account = $Account
+        status = "2b_2c_deployed"
+        green_hub_url = $HubUrl
+        green_ops_url = $OpsUrl
+        green_api_url = $ApiUrl
+        blue_cloudfront = @{ hub = "E2NCP6GFMOAJZT"; ops = "EFX2BJDHBD15I" }
+        green_cloudfront = @{ hub = $HubCfId; ops = $OpsCfId; hub_domain = $HubCfDomain; ops_domain = $OpsCfDomain }
+        next_steps = @("2d smoke green cloudfront.net URLs", "2a complete S3 content sync from blue", "2e alias cutover — Principal HITL")
+        hitl_gates = @("2e_alias_cutover", "2f_api_dns_cutover")
+    } | ConvertTo-Json -Depth 5
+    $Phase2 | Set-Content (Join-Path $GreenDir "LATEST-PHASE2.json") -Encoding utf8
+    $Status | Set-Content (Join-Path $GreenDir "LATEST-STATUS.json") -Encoding utf8
+    Write-Host "Green status: infra/green/LATEST-PHASE2.json"
+} else {
+    $Status | Set-Content (Join-Path $RepoRoot "infra" "LATEST-STATUS.json") -Encoding utf8
+}
 
 Write-Host ""
 Write-Host "=== Deploy complete ==="
 Write-Host "Hub:  $HubUrl"
 Write-Host "Ops:  $OpsUrl ($OpsCfDomain)"
 Write-Host "API:  $ApiUrl"
-Write-Host "DNS:  Point montgomerymarkland.com to CloudFront (see README)"
-Write-Host "Status written to infra/LATEST-STATUS.json"
+if ($GreenStack) {
+    Write-Host "GREEN: smoke via *.cloudfront.net URLs above — no DNS cutover yet"
+} else {
+    Write-Host "DNS:  Point montgomerymarkland.com to CloudFront (see README)"
+}
+Write-Host "Status written to infra/$(if ($GreenStack) { 'green/' })LATEST-STATUS.json"

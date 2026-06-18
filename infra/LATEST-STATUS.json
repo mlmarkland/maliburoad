@@ -1,13 +1,13 @@
 {
-  "nextStep": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
-  "hubBucket": "maliburoad-hub-static-100002491542",
-  "placementBundlesTable": "maliburoad-placement-bundles",
-  "awsAccount": "100002491542",
+  "awsRegion": "us-east-1",
+  "apiUrl": "https://api.montgomerymarkland.com",
   "version": "1.0.0-pr10-fan-studio",
-  "canonicalDomain": "montgomerymarkland.com",
+  "fanDerivedBucket": "maliburoad-fan-derived-100002491542",
+  "hubUrl": "https://www.montgomerymarkland.com",
   "opsUrl": "https://ops.montgomerymarkland.com",
+  "placementBundlesTable": "maliburoad-placement-bundles",
+  "canonicalUrl": "https://www.montgomerymarkland.com",
   "fanStudio": {
-    "hubPage": "/studio.html",
     "rateLimitPerHour": 5,
     "templates": [
       "poster_style",
@@ -15,19 +15,17 @@
       "quote_card",
       "scene_clip",
       "trailer_recut"
-    ]
+    ],
+    "hubPage": "/studio.html"
   },
+  "opsCloudFrontDistributionId": "EFX2BJDHBD15I",
+  "canonicalDomain": "montgomerymarkland.com",
   "updatedAt": "2026-06-16",
-  "fanDerivedBucket": "maliburoad-fan-derived-100002491542",
-  "fanJobsTable": "maliburoad-fan-jobs",
-  "hubUrl": "https://www.montgomerymarkland.com",
-  "creativesSourceBucket": "maliburoad-creatives-source-100002491542",
-  "canonicalUrl": "https://www.montgomerymarkland.com",
-  "creativesDerivedBucket": "maliburoad-creatives-derived-100002491542",
+  "phase": "phase1",
   "opsCloudFrontDomain": null,
-  "creativeJobsTable": "maliburoad-creative-jobs",
-  "apiUrl": "https://api.montgomerymarkland.com",
+  "fanJobsTable": "maliburoad-fan-jobs",
   "roadmap": {
+    "next": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
     "completed": [
       "pr1-creative-plane",
       "pr2-ops-command-center",
@@ -36,16 +34,18 @@
       "pr9-seo-optimization",
       "pr10-fan-studio"
     ],
-    "next": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
     "deferredEnd": [
       "pr5-ai-caption-translation-lane"
     ]
   },
-  "project": "maliburoad",
-  "opsCloudFrontDistributionId": "EFX2BJDHBD15I",
-  "awsRegion": "us-east-1",
-  "eventsTable": "maliburoad-events",
+  "nextStep": "pr10d-scene-clip-ffmpeg-or-gsc-sitemap",
   "opsBucket": "maliburoad-ops-static-100002491542",
-  "phase": "phase1",
-  "domainRegistered": true
+  "project": "maliburoad",
+  "hubBucket": "maliburoad-hub-static-100002491542",
+  "creativesSourceBucket": "maliburoad-creatives-source-100002491542",
+  "domainRegistered": true,
+  "creativesDerivedBucket": "maliburoad-creatives-derived-100002491542",
+  "awsAccount": "100002491542",
+  "creativeJobsTable": "maliburoad-creative-jobs",
+  "eventsTable": "maliburoad-events"
 }
