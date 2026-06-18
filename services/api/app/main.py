@@ -211,6 +211,27 @@ def ops_scorecard(
     }
 
 
+@app.get("/ops/connectivity/harness-inbox")
+def ops_harness_hitl_inbox():
+    from app.connectivity import load_harness_hitl_inbox
+
+    return load_harness_hitl_inbox()
+
+
+@app.post("/ops/connectivity/pointer-event")
+def ops_publish_pointer_event(
+    vertical: str = Query("malibu"),
+    pointer: str = Query(...),
+    status: str = Query("updated"),
+):
+    from app.connectivity import publish_pointer_event
+
+    try:
+        return publish_pointer_event(vertical=vertical, pointer=pointer, status=status)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
 # --- Ops catalog + gen integrations (PR-11f) ---
 
 

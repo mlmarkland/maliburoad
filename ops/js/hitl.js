@@ -158,6 +158,31 @@
     renderCreateChannels();
   }
 
+  async function loadHarnessInbox() {
+    const list = $("harness-inbox-list");
+    if (!list) return;
+    try {
+      const data = await api("/ops/connectivity/harness-inbox");
+      list.innerHTML = "";
+      const items = data.items || [];
+      if (!items.length) {
+        const li = document.createElement("li");
+        li.className = "bundle-item placeholder";
+        li.textContent = data.note || "No pending Harness HITL missions.";
+        list.appendChild(li);
+        return;
+      }
+      for (const item of items) {
+        const li = document.createElement("li");
+        li.className = "bundle-item";
+        li.innerHTML = `<strong>${item.mission_id?.slice(0, 8) || "—"}</strong> · ${item.intent || item.status}<br><small>HITL: ${(item.hitl_required || []).join(", ") || "—"}</small>`;
+        list.appendChild(li);
+      }
+    } catch (e) {
+      list.innerHTML = `<li class="bundle-item placeholder">${e.message}</li>`;
+    }
+  }
+
   async function loadAdapterStatus() {
     const status = await api("/place/adapters/status");
     $("placement-mode").textContent = status.placement_mode || "stub";
@@ -180,8 +205,10 @@
     }
     try {
       await loadChannels();
-      await loadAdapterStatus();
-      await loadBundles();
+    await loadAdapterStatus();
+    await loadHarnessInbox();
+    await loadBundles();
+    $("refresh-harness-inbox")?.addEventListener("click", () => loadHarnessInbox());
     } catch (e) {
       showError(e.message);
     }

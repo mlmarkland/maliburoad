@@ -26,6 +26,17 @@ FAN_EVENTS = {
     "fan_studio_watch_click",
 }
 
+PLACEMENT_EVENTS = {
+    "placement_ses_live",
+    "placement_ses_dry_run",
+}
+
+# Higher mission priority when placement converts (Harness + swarm ingest)
+PLACEMENT_PRIORITY_BOOST = {
+    "placement_ses_live": 3,
+    "placement_ses_dry_run": 1,
+}
+
 
 def compute_scorecard(
     events: list[dict[str, Any]],
@@ -40,6 +51,8 @@ def compute_scorecard(
     funnel = {"hub_visit": 0, "trailer_play": 0}
     fan_advocacy: dict[str, int] = {key: 0 for key in FAN_EVENTS}
     reviews: dict[str, int] = {key: 0 for key in REVIEW_EVENTS}
+    placement: dict[str, int] = {key: 0 for key in PLACEMENT_EVENTS}
+    mission_priority_score = 0.0
     by_segment: dict[str, dict[str, int]] = {}
     by_medium: dict[str, int] = {}
 
@@ -64,6 +77,9 @@ def compute_scorecard(
             fan_advocacy[event_type] += 1
         elif event_type in REVIEW_EVENTS:
             reviews[event_type] += 1
+        elif event_type in PLACEMENT_EVENTS:
+            placement[event_type] += 1
+            mission_priority_score += PLACEMENT_PRIORITY_BOOST.get(event_type, 0)
 
     conversion_score = (
         platform_clicks["tubi"] * tubi_w + platform_clicks["amazon"] * amazon_w
@@ -76,6 +92,8 @@ def compute_scorecard(
         "funnel": funnel,
         "fan_advocacy": fan_advocacy,
         "reviews": reviews,
+        "placement": placement,
+        "mission_priority_score": round(mission_priority_score, 2),
         "by_segment": by_segment,
         "by_medium": by_medium,
         "total_events": len(events),

@@ -1,31 +1,42 @@
-# Sync placement adapter credentials from .env to Lambda environment (maliburoad-api).
-# Never commit real secrets. Run after updating .env locally.
+# Sync placement secrets to Malibu green Lambda environment.
 param(
-    [string]$LambdaName = "maliburoad-api",
-    [string]$Region = "us-east-1"
+    [string]$FunctionName = "maliburoad-api",
+    [string]$GreenAccount = "371397508650",
+    [string]$SesFrom = "ops@marklandmakato.one",
+    [string]$SesReplyTo = "montgomery@marklandmakato.one",
+    [string]$SesRecipients = "montgomery@marklandmakato.one",
+    [string]$SesCrossAccountRole = "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
+    [string]$PlacementMode = "stub",
+    [string]$Profile = $(if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { "markland-deploy" })
 )
 
 $ErrorActionPreference = "Stop"
-$envFile = Join-Path $PSScriptRoot ".." ".env"
-if (-not (Test-Path $envFile)) { throw "Missing .env — copy from .env.example" }
+if ($Profile) { $env:AWS_PROFILE = $Profile }
 
-Get-Content $envFile | ForEach-Object {
-    if ($_ -match '^([^#=]+)=(.*)$') { Set-Item -Path "env:$($matches[1].Trim())" -Value $matches[2].Trim() }
+$roleArn = "arn:aws:iam::${GreenAccount}:role/OrganizationAccountAccessRole"
+$creds = aws sts assume-role --role-arn $roleArn --role-session-name "sync-placement-secrets" --output json | ConvertFrom-Json
+$env:AWS_ACCESS_KEY_ID = $creds.Credentials.AccessKeyId
+$env:AWS_SECRET_ACCESS_KEY = $creds.Credentials.SecretAccessKey
+$env:AWS_SESSION_TOKEN = $creds.Credentials.SessionToken
+Remove-Item Env:AWS_PROFILE -ErrorAction SilentlyContinue
+
+$vars = @{
+    PLACEMENT_MODE = $PlacementMode
+    SES_FROM_EMAIL = $SesFrom
+    SES_REPLY_TO = $SesReplyTo
+    SES_RECIPIENTS = $SesRecipients
+    SES_REGION = "us-east-1"
+    SES_CROSS_ACCOUNT_ROLE_ARN = $SesCrossAccountRole
+    CORPORATE_EVENT_BUS = "markland-corporate-events"
 }
 
-$current = aws lambda get-function-configuration --function-name $LambdaName --region $Region --query Environment.Variables --output json | ConvertFrom-Json
-$vars = @{}
-$current.PSObject.Properties | ForEach-Object { $vars[$_.Name] = $_.Value }
-
-$placementKeys = @(
-    "PLACEMENT_MODE", "SES_FROM_EMAIL", "SES_REPLY_TO", "SES_RECIPIENTS",
-    "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "X_BEARER_TOKEN"
-)
-foreach ($key in $placementKeys) {
-    $val = (Get-Item -Path "env:$key" -ErrorAction SilentlyContinue).Value
-    if ($null -ne $val -and $val -ne "") { $vars[$key] = $val }
+$current = aws lambda get-function-configuration --function-name $FunctionName --output json | ConvertFrom-Json
+$merged = @{}
+if ($current.Environment.Variables) {
+    $current.Environment.Variables.PSObject.Properties | ForEach-Object { $merged[$_.Name] = $_.Value }
 }
+foreach ($k in $vars.Keys) { $merged[$k] = $vars[$k] }
 
-$pairs = ($vars.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ","
-aws lambda update-function-configuration --function-name $LambdaName --region $Region --environment "Variables={$pairs}" | Out-Null
-Write-Host "Updated Lambda $LambdaName placement env vars (secrets not printed)."
+$envJson = ($merged.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ","
+aws lambda update-function-configuration --function-name $FunctionName --environment "Variables={$envJson}"
+Write-Host "Updated $FunctionName placement env (mode=$PlacementMode)"

@@ -20,12 +20,37 @@ SES is the shared communications substrate for:
 
 X and Telegram remain **dry-run/stub** until `ses:sent:*` is verified in green with HITL test bundle.
 
+## Dual SES exit (week gate)
+
+Week is **not** complete until **both**:
+
+1. **Malibu placement** — HITL test bundle → `placement_results.email` starts with `ses:sent:`
+2. **Harness EPS** — `pwsh scripts/eps_weekly.ps1 -Send` or `send_eps_principal_only.py` succeeds
+
+Shared reputation plane: domain `marklandmakato.one` verified in **god account** `100002491542`; Malibu green Lambda uses **cross-account role** `maliburoad-ses-sender` (`scripts/setup-ses-cross-account.ps1`).
+
+## Connectivity stack (shipped with week PR)
+
+| # | Component | Path |
+|---|-----------|------|
+| 1 | EventBridge bus | `markland-corporate-events` · `scripts/setup_corporate_eventbridge.ps1` |
+| 2 | Pointer publisher | `maliburoad/scripts/publish-pointer-event.ps1` |
+| 3 | EPS rebuild on event | `markland-makato-harness/scripts/on_pointer_changed.py` |
+| 4 | Truth-lag SLA 24h | `harness/eps/connectivity.py` → `must_decide` |
+| 5 | Green pointer ingest | `LATEST-PHASE2.json` + `LATEST-STATUS.json` in `build_eps_snapshot` |
+| 6 | Corporate sync | `scripts/sync_corporate_aws_from_malibu.py` |
+| 7 | L5 scope collision | `scripts/check_migration_scope_collision.py` |
+| 8 | Reassign → Malibu repo | `route_eps_reply.py` + `build_meta_directive_mission` |
+| 9 | Conversion loop | `placement_ses_live` event → `mission_priority_score` |
+| 10 | Harness HITL inbox UI | `ops/hitl.html` · `GET /ops/connectivity/harness-inbox` |
+
 ## In scope this week (PR stack)
 
 | PR | Scope | Exit criterion |
 |----|-------|----------------|
-| **PR-SES-a** | Domain `marklandmakato.one` — DKIM/SPF/DMARC verified in SES (green + corporate if split) | SES console: domain identity **Verified** |
-| **PR-SES-b** | `scripts/sync-placement-secrets.ps1` → Lambda env: `SES_FROM`, `SES_RECIPIENTS`, `SES_REPLY_TO` | `GET /place/status` → `email.configured: true` |
+| **PR-SES-a** | Domain `marklandmakato.one` — verified in god SES (DKIM/SPF/DMARC) | SES console: **Verified** · `infra/AWS-INVENTORY.json` |
+| **PR-SES-a2** | Cross-account SES role `maliburoad-ses-sender` | `scripts/setup-ses-cross-account.ps1` |
+| **PR-SES-b** | `scripts/sync-placement-secrets.ps1` → Lambda env + `SES_CROSS_ACCOUNT_ROLE_ARN` | `GET /place/adapters/status` → email configured |
 | **PR-SES-c** | Ops `hitl.html` — `placement_mode=live` toggle with confirmation (email channel only) | Principal can flip live; X/Telegram disabled in UI |
 | **PR-SES-d** | HITL test bundle → live SES send to principal CC list | `placement_results.email` starts with `ses:sent:` |
 | **PR-SES-e** | EPS ingest hook — log send to `maliburoad-events` + optional Harness mission ref | Scorecard secondary track event `placement_ses_live` |

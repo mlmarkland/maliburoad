@@ -21,17 +21,14 @@ class SesEmailAdapter:
         if settings.placement_mode != "live" or not self.is_configured():
             return dry_run_result("ses", bundle.bundle_id, body)
 
-        import boto3
+        from app.place.ses_sender import send_placement_email
 
-        client = boto3.client("ses", region_name=settings.aws_region)
         recipients = [r.strip() for r in settings.ses_recipients.split(",") if r.strip()]
-        response = client.send_email(
-            Source=settings.ses_from_email,
-            Destination={"ToAddresses": recipients},
-            Message={
-                "Subject": {"Data": "Malibu Road — watch now", "Charset": "UTF-8"},
-                "Body": {"Text": {"Data": body, "Charset": "UTF-8"}},
-            },
-            ReplyToAddresses=[settings.ses_reply_to or settings.ses_from_email],
+        response = send_placement_email(
+            source=settings.ses_from_email,
+            recipients=recipients,
+            subject="Malibu Road — watch now",
+            body=body,
+            reply_to=settings.ses_reply_to or settings.ses_from_email,
         )
         return f"ses:sent:{response['MessageId']}"

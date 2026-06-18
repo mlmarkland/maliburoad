@@ -199,6 +199,29 @@ def approve_and_push(bundle_id: str) -> PlacementBundleOut:
     bundle.status = BundleStatus.PLACED
     bundle.placed_at = _now()
     _save_bundle(bundle)
+
+    from app.events import log_event
+
+    email_result = (bundle.placement_results or {}).get("email", "")
+    if email_result.startswith("ses:sent:"):
+        log_event(
+            {
+                "event_type": "placement_ses_live",
+                "segment": "hitl_placement",
+                "utm_medium": "ses",
+                "bundle_id": bundle.bundle_id,
+                "placement_result": email_result,
+            }
+        )
+    elif email_result.startswith("ses:dry-run:"):
+        log_event(
+            {
+                "event_type": "placement_ses_dry_run",
+                "segment": "hitl_placement",
+                "utm_medium": "ses",
+                "bundle_id": bundle.bundle_id,
+            }
+        )
     return bundle
 
 
