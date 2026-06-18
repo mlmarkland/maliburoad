@@ -28,6 +28,7 @@ from app.fan.catalog_api import (
     asset_thumb_url,
     asset_timeline,
     batch_thumb_urls,
+    browse_facets,
     browse_summary,
     list_assets,
     list_catalog,
@@ -146,6 +147,9 @@ class OpsMetadataPatch(BaseModel):
     suggested_title: str | None = None
     characters: list[str] | None = None
     cast: list[str] | None = None
+    mood_tags: list[str] | None = None
+    locations: list[str] | None = None
+    scene_type: str | None = None
 
 
 class OpsFlagsPatch(BaseModel):
@@ -154,6 +158,8 @@ class OpsFlagsPatch(BaseModel):
     pinned_as_preset_scene: bool | None = None
     sort_order: int | None = None
     needs_review: bool | None = None
+    hero_scene: bool | None = None
+    hero_rank: int | None = None
 
 
 class OpsAssetPatch(BaseModel):
@@ -167,6 +173,13 @@ class OpsAssetPatch(BaseModel):
 
 class OpsFilmActsPatch(BaseModel):
     act_ends: list[str] = Field(..., min_length=3, max_length=3)
+
+
+class OpsHeroPatch(BaseModel):
+    title: str | None = None
+    mark_reviewed: bool | None = None
+    ops: OpsFlagsPatch | None = None
+    metadata: OpsMetadataPatch | None = None
 
 
 class GenIntegrationIn(BaseModel):
@@ -265,6 +278,90 @@ def ops_patch_catalog_film(body: OpsFilmActsPatch):
 
     try:
         return patch_ops_film_acts(act_ends=body.act_ends)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/ops/catalog/hero")
+def ops_catalog_hero():
+    from app.ops.hero import bootstrap_hero_scenes, hero_summary
+
+    summary = hero_summary()
+    if summary["hero_count"] < 30:
+        return bootstrap_hero_scenes()
+    return summary
+
+
+@app.post("/ops/catalog/hero/bootstrap")
+def ops_catalog_hero_bootstrap(force: bool = Query(False)):
+    from app.ops.hero import bootstrap_hero_scenes
+
+    return bootstrap_hero_scenes(force=force)
+
+
+@app.patch("/ops/catalog/hero/{asset_id}")
+def ops_patch_catalog_hero(asset_id: str, body: OpsHeroPatch):
+    from app.ops.hero import patch_hero_scene
+
+    patch = body.model_dump(exclude_none=True)
+    if body.ops:
+        patch["ops"] = body.ops.model_dump(exclude_none=True)
+    if body.metadata:
+        patch["metadata"] = body.metadata.model_dump(exclude_none=True)
+    try:
+        return patch_hero_scene(asset_id, patch)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class OpsEnrichmentStubIn(BaseModel):
+    act: int | None = Field(None, ge=1, le=3)
+    segment: int | None = Field(None, ge=1, le=3)
+    scene_ids: list[str] | None = None
+    max_count: int = Field(50, ge=1, le=50)
+
+
+@app.get("/ops/catalog/enrichment/summary")
+def ops_enrichment_summary():
+    from app.ops.enrichment import enrichment_summary
+
+    return enrichment_summary()
+
+
+@app.get("/ops/catalog/enrichment/queue")
+def ops_enrichment_queue(
+    act: int | None = Query(None, ge=1, le=3),
+    segment: int | None = Query(None, ge=1, le=3),
+    needs_review: bool | None = Query(None),
+    hero_only: bool = Query(False),
+    q: str | None = Query(None, max_length=120),
+    limit: int = Query(40, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+):
+    from app.ops.enrichment import enrichment_queue
+
+    return enrichment_queue(
+        act=act,
+        segment=segment,
+        needs_review=needs_review,
+        hero_only=hero_only,
+        q=q,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@app.post("/ops/catalog/enrichment/apply-stubs")
+def ops_enrichment_apply_stubs(body: OpsEnrichmentStubIn):
+    from app.ops.enrichment import apply_stub_enrichment
+
+    try:
+        return apply_stub_enrichment(
+            act=body.act,
+            segment=body.segment,
+            scene_ids=body.scene_ids,
+            max_count=body.max_count,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -473,6 +570,17 @@ def fan_browse_summary(request: Request):
         decoder_header=request.headers.get("x-decoder"),
     )
     return browse_summary(decoder_unlocked=unlocked)
+
+
+@app.get("/fan/browse/facets")
+def fan_browse_facets(request: Request):
+    from app.fan.catalog_api import decoder_unlocked
+
+    unlocked = decoder_unlocked(
+        cookie_header=request.headers.get("cookie"),
+        decoder_header=request.headers.get("x-decoder"),
+    )
+    return browse_facets(decoder_unlocked=unlocked)
 
 
 @app.get("/fan/assets")

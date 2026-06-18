@@ -16,19 +16,21 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 
 ## One-line state
 
-**Branch** `pr-11-fan-catalog-design` · **Last code** `19c9c17` · **Fan track complete** · **Next: ops thin (PR-11f-acts)** · **Studio live + thumbnails fixed**.
+**Branch** `pr-11-fan-catalog-design` · **Green prod** `371397508650` · **Fan track complete** · **Ops thin live** (hero/facets/enrichment) · **Next: Phase 1b placement live**.
 
 ---
 
-## Current session
+## Current session (2026-06-18)
 
 | Field | Value |
 |-------|-------|
-| **Session ID** | `019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b` |
-| **Updated** | 2026-06-16 |
-| **Summary** | `docs/sessions/2026-06-16-studio-qa-thumbnail-fix.md` |
+| **Session ID** | `019edabd-379b-7301-ace4-4945178060f4` |
+| **Updated** | 2026-06-18 |
+| **Summary** | `docs/sessions/2026-06-18-hero-facets-ops-thin.md` |
 | **Pointer** | `docs/sessions/LATEST-SESSION.json` |
-| **Transcript** | `C:\Users\19727\.grok\sessions\C%3A%5Cdev%5Cmaliburoad\019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b\updates.jsonl` |
+| **Transcript** | `C:\Users\19727\.grok\sessions\C%3A%5Cdev%5Cmaliburoad\019edabd-379b-7301-ace4-4945178060f4\updates.jsonl` |
+| **EPS** | Makato `LATEST-EPS.json` — Malibu feeds SESSION + `infra/green/LATEST-PHASE2.json` |
+| **Full throttle** | `.grok/skills/full-throttle/SKILL.md` — reversible work at max tempo; HITL on irreversible gates |
 
 ---
 
@@ -38,7 +40,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 2. `docs/CONTEXT-PORT.md`
 3. `docs/sessions/LATEST-SESSION.json`
 4. `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md` ← **authoritative UX sequencing**
-5. `docs/sessions/2026-06-16-studio-qa-thumbnail-fix.md` ← **latest shipped work**
+5. `docs/sessions/2026-06-18-hero-facets-ops-thin.md` ← **latest shipped work**
 
 Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md` (DAG + backlog)
 
@@ -64,13 +66,22 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 
 ---
 
-## Current priority (ops thin — Track 2)
+## Shipped 2026-06-18 (ops thin — Track 2 complete)
 
-1. **PR-11f-acts** — Ops act cuts (3 act end TCs)
-2. **PR-11f-hero** — 30–50 hero scenes with titles/tags
-3. **PR-11e-browse-c** — Facet chips (after enrichment)
+| PR | Status |
+|----|--------|
+| PR-11f-acts | Live — Film structure tab |
+| PR-11f-hero | Live — 40 scenes auto-bootstrap, Hero tab |
+| PR-11e-browse-c | Live — facet chips (stub until hero reviewed) |
+| PR-11f-full | Live — Enrichment tab, 886 queue |
 
-**Not next:** full 886-scene ops editor, PR-11h v2 Pika, facet chips before enrichment.
+## Current priority
+
+1. **Phase 1b** — X + SES + Telegram placement live (HITL on public sends)
+2. Principal review — Hero queue + act cuts (optional quality pass)
+3. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
+
+**Not from Malibu:** RINX PAC (`C:\dev\rinx`) — separate repo; use `/rinx-pac` in RINX workspace only.
 
 ---
 
@@ -97,7 +108,7 @@ node scripts/test-hub-paths.mjs
 cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
 ```
 
-Deploy: `npm run build:hub` then `pwsh scripts/deploy-aws.ps1` (full bundle; CloudFront invalidation included)
+Deploy green: `pwsh scripts/deploy-aws-green.ps1` (full bundle; production `371397508650`)
 
 AWS auth: `aws login` (complete browser prompt promptly — SSO expires if idle)
 
@@ -106,7 +117,7 @@ AWS auth: `aws login` (complete browser prompt promptly — SSO expires if idle)
 ## Resume command
 
 ```
-Continue Malibu Road — implement PR-11f-acts director cuts per UX Reevaluation 1
+Continue Malibu Road — Phase 1b placement live (X/SES/Telegram) per plan doc
 ```
 
 Or: `/maliburoad-bootstrap` then paste short bootstrap from `CONTEXT-PORT.md`.

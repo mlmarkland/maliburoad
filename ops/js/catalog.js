@@ -11,6 +11,13 @@
   let offset = 0;
   let selectedId = null;
   let selectedDetail = null;
+  let heroScenes = [];
+  let selectedHeroId = null;
+  let enrichScenes = [];
+  let selectedEnrichId = null;
+  let enrichOffset = 0;
+  let enrichTotal = 0;
+  const ENRICH_PAGE = 40;
   let searchTimer = null;
 
   function showError(msg) {
@@ -218,6 +225,8 @@
     const meta = selectedDetail.metadata || {};
     $("field-marketing").value = meta.marketing_blurb || "";
     $("field-decode").value = meta.decode_blurb || "";
+    $("field-mood-tags").value = joinCsv(meta.mood_tags);
+    $("field-locations").value = joinCsv(meta.locations);
     $("field-characters").value = joinCsv(meta.characters);
     $("field-cast").value = joinCsv(meta.cast);
     $("field-director").value = meta.director || "";
@@ -236,6 +245,8 @@
       metadata: {
         marketing_blurb: $("field-marketing").value.trim() || null,
         decode_blurb: $("field-decode").value.trim() || null,
+        mood_tags: splitCsv($("field-mood-tags").value),
+        locations: splitCsv($("field-locations").value),
         characters: splitCsv($("field-characters").value),
         cast: splitCsv($("field-cast").value),
         director: $("field-director").value.trim() || null,
@@ -359,17 +370,338 @@
     }
   }
 
+  function renderHeroSummary(data) {
+    const el = $("hero-summary");
+    if (!el) return;
+    const reviewed = data.hero_reviewed ?? 0;
+    const total = data.hero_count ?? 0;
+    const mode = data.facets_mode || "stub";
+    el.textContent =
+      `${total} hero scenes (${reviewed} reviewed) · facets ${mode} · enrichment pass ${data.enrichment_pass ?? 0}. ` +
+      "Edit titles and tags; Mark reviewed advances the queue and upgrades Studio chips when half are done.";
+  }
+
+  function renderHeroList() {
+    const list = $("hero-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!heroScenes.length) {
+      list.innerHTML = '<li class="placeholder">No hero scenes yet — open tab to auto-bootstrap.</li>';
+      return;
+    }
+    for (const hero of heroScenes) {
+      const li = document.createElement("li");
+      li.className = `bundle-item${hero.id === selectedHeroId ? " selected" : ""}`;
+      const review = hero.ops?.needs_review
+        ? '<span class="status-pill pending">review</span> '
+        : '<span class="status-pill placed">reviewed</span> ';
+      const cell = hero.browse?.act_segment || "—";
+      li.innerHTML = `
+        <button type="button" data-id="${hero.id}">
+          ${review}<code>${hero.id}</code>
+          <span class="bundle-meta">${hero.title || "Untitled"} · ${cell}</span>
+        </button>`;
+      li.querySelector("button").addEventListener("click", () => selectHero(hero.id));
+      list.appendChild(li);
+    }
+  }
+
+  async function loadHeroThumb(assetId) {
+    const wrap = $("hero-thumb-preview");
+    if (!wrap) return;
+    wrap.innerHTML = '<span class="placeholder">Loading thumb…</span>';
+    try {
+      const data = await api(`/fan/assets/${assetId}/thumb`);
+      wrap.innerHTML = `<img src="${data.url}" alt="" class="catalog-thumb">`;
+    } catch {
+      wrap.innerHTML = '<span class="placeholder">No thumb available</span>';
+    }
+  }
+
+  function fillHeroForm(hero) {
+    $("hero-asset-id").textContent = hero.id;
+    const browse = hero.browse || {};
+    $("hero-cell").textContent = browse.act_segment
+      ? `${browse.era_label || ""} · ${browse.segment_label || ""} · ${browse.act_segment}`
+      : "—";
+    $("hero-title").value = hero.title || "";
+    const meta = hero.metadata || {};
+    $("hero-decode").value = meta.decode_blurb || "";
+    $("hero-mood-tags").value = joinCsv(meta.mood_tags);
+    $("hero-locations").value = joinCsv(meta.locations);
+    $("hero-characters").value = joinCsv(meta.characters);
+    $("hero-pin-scene").checked = !!(hero.ops && hero.ops.pinned_as_preset_scene);
+  }
+
+  async function selectHero(assetId) {
+    selectedHeroId = assetId;
+    renderHeroList();
+    const hero = heroScenes.find((h) => h.id === assetId);
+    if (!hero) return;
+    $("no-hero").hidden = true;
+    $("hero-form").hidden = false;
+    fillHeroForm(hero);
+    await loadHeroThumb(assetId);
+  }
+
+  async function loadHeroQueue() {
+    const data = await api("/ops/catalog/hero");
+    heroScenes = data.heroes || [];
+    renderHeroSummary(data);
+    renderHeroList();
+    if (!selectedHeroId && heroScenes.length) {
+      const next = heroScenes.find((h) => h.ops?.needs_review) || heroScenes[0];
+      await selectHero(next.id);
+    } else if (selectedHeroId) {
+      await selectHero(selectedHeroId);
+    }
+    return data;
+  }
+
+  function collectHeroPatch(markReviewed) {
+    return {
+      title: $("hero-title").value.trim(),
+      mark_reviewed: !!markReviewed,
+      ops: {
+        pinned_as_preset_scene: $("hero-pin-scene").checked,
+      },
+      metadata: {
+        decode_blurb: $("hero-decode").value.trim() || null,
+        mood_tags: splitCsv($("hero-mood-tags").value),
+        locations: splitCsv($("hero-locations").value),
+        characters: splitCsv($("hero-characters").value),
+      },
+    };
+  }
+
+  async function saveHero(event, { markReviewed } = {}) {
+    if (event) event.preventDefault();
+    if (!selectedHeroId) return;
+    try {
+      const result = await api(`/ops/catalog/hero/${selectedHeroId}`, {
+        method: "PATCH",
+        body: JSON.stringify(collectHeroPatch(markReviewed)),
+      });
+      showSuccess(markReviewed ? `Reviewed ${selectedHeroId}` : `Saved ${selectedHeroId}`);
+      $("hero-updated").textContent = `Last publish: ${result.updatedAt || "now"}`;
+      heroScenes = result.summary?.heroes || heroScenes;
+      renderHeroSummary(result.summary || {});
+      renderHeroList();
+      const next = (result.summary?.heroes || []).find((h) => h.ops?.needs_review);
+      if (markReviewed && next) {
+        await selectHero(next.id);
+      } else {
+        await selectHero(selectedHeroId);
+      }
+      await loadSummary();
+    } catch (error) {
+      showError(error.message);
+    }
+  }
+
+  async function rebootstrapHero() {
+    if (!window.confirm("Re-bootstrap hero stubs? This clears hero flags and rebuilds the 30–50 scene queue.")) {
+      return;
+    }
+    try {
+      const data = await api("/ops/catalog/hero/bootstrap?force=true", { method: "POST" });
+      selectedHeroId = null;
+      heroScenes = data.heroes || [];
+      renderHeroSummary(data);
+      renderHeroList();
+      $("hero-form").hidden = true;
+      $("no-hero").hidden = false;
+      showSuccess("Re-bootstrapped hero scene queue");
+      if (heroScenes.length) await selectHero(heroScenes[0].id);
+    } catch (error) {
+      showError(error.message);
+    }
+  }
+
+  function enrichParams() {
+    const params = new URLSearchParams({
+      limit: String(ENRICH_PAGE),
+      offset: String(enrichOffset),
+    });
+    const act = $("enrich-act")?.value;
+    const segment = $("enrich-segment")?.value;
+    const review = $("enrich-review")?.value;
+    if (act) params.set("act", act);
+    if (segment) params.set("segment", segment);
+    if (review === "true" || review === "false") params.set("needs_review", review);
+    return params;
+  }
+
+  function renderEnrichSummary(data) {
+    const el = $("enrichment-summary");
+    if (!el) return;
+    el.textContent =
+      `${data.total_scenes} scenes · ${data.needs_review} need review · ${data.hero_count} heroes · ` +
+      `${data.enriched_manual} manual · facets ${data.facets_mode} · pass ${data.enrichment_pass}`;
+  }
+
+  function renderEnrichList() {
+    const list = $("enrichment-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!enrichScenes.length) {
+      list.innerHTML = '<li class="placeholder">No scenes match filters.</li>';
+      return;
+    }
+    for (const scene of enrichScenes) {
+      const li = document.createElement("li");
+      li.className = `bundle-item${scene.id === selectedEnrichId ? " selected" : ""}`;
+      const review = scene.ops?.needs_review
+        ? '<span class="status-pill pending">review</span> '
+        : '<span class="status-pill placed">ok</span> ';
+      const hero = scene.ops?.hero_scene ? '<span class="status-pill placed">hero</span> ' : "";
+      li.innerHTML = `
+        <button type="button" data-id="${scene.id}">
+          ${review}${hero}<code>${scene.id}</code>
+          <span class="bundle-meta">${scene.title || "Untitled"} · ${scene.browse?.act_segment || "—"}</span>
+        </button>`;
+      li.querySelector("button").addEventListener("click", () => selectEnrich(scene.id));
+      list.appendChild(li);
+    }
+    const page = Math.floor(enrichOffset / ENRICH_PAGE) + 1;
+    const pages = Math.max(1, Math.ceil(enrichTotal / ENRICH_PAGE));
+    const label = $("enrich-page-label");
+    if (label) label.textContent = `${page} / ${pages} (${enrichTotal})`;
+    const prev = $("enrich-page-prev");
+    const next = $("enrich-page-next");
+    if (prev) prev.disabled = enrichOffset <= 0;
+    if (next) next.disabled = enrichOffset + ENRICH_PAGE >= enrichTotal;
+  }
+
+  async function loadEnrichThumb(assetId) {
+    const wrap = $("enrich-thumb-preview");
+    if (!wrap) return;
+    wrap.innerHTML = '<span class="placeholder">Loading thumb…</span>';
+    try {
+      const data = await api(`/fan/assets/${assetId}/thumb`);
+      wrap.innerHTML = `<img src="${data.url}" alt="" class="catalog-thumb">`;
+    } catch {
+      wrap.innerHTML = '<span class="placeholder">No thumb</span>';
+    }
+  }
+
+  function fillEnrichForm(scene) {
+    $("enrich-asset-id").textContent = scene.id;
+    const browse = scene.browse || {};
+    $("enrich-cell").textContent = browse.act_segment
+      ? `${browse.era_label || ""} · ${browse.segment_label || ""} · ${browse.act_segment}`
+      : "—";
+    $("enrich-title").value = scene.title || "";
+    const meta = scene.metadata || {};
+    $("enrich-decode").value = meta.decode_blurb || "";
+    $("enrich-scene-type").value = meta.scene_type || "";
+    $("enrich-mood-tags").value = joinCsv(meta.mood_tags);
+    $("enrich-locations").value = joinCsv(meta.locations);
+    $("enrich-characters").value = joinCsv(meta.characters);
+    $("enrich-spoiler").checked = !!scene.is_spoiler;
+  }
+
+  async function selectEnrich(assetId) {
+    selectedEnrichId = assetId;
+    renderEnrichList();
+    const scene = enrichScenes.find((s) => s.id === assetId);
+    if (!scene) {
+      const data = await api(`/ops/catalog/assets/${assetId}`);
+      fillEnrichForm(data.asset);
+    } else {
+      fillEnrichForm(scene);
+    }
+    $("no-enrichment").hidden = true;
+    $("enrichment-form").hidden = false;
+    await loadEnrichThumb(assetId);
+  }
+
+  async function loadEnrichmentQueue() {
+    const summary = await api("/ops/catalog/enrichment/summary");
+    renderEnrichSummary(summary);
+    const data = await api(`/ops/catalog/enrichment/queue?${enrichParams()}`);
+    enrichScenes = data.scenes || [];
+    enrichTotal = data.total || 0;
+    renderEnrichList();
+    if (!selectedEnrichId && enrichScenes.length) {
+      const next = enrichScenes.find((s) => s.ops?.needs_review) || enrichScenes[0];
+      await selectEnrich(next.id);
+    }
+    return summary;
+  }
+
+  async function saveEnrich(event, { markReviewed } = {}) {
+    if (event) event.preventDefault();
+    if (!selectedEnrichId) return;
+    try {
+      const patch = {
+        title: $("enrich-title").value.trim(),
+        is_spoiler: $("enrich-spoiler").checked,
+        ops: { needs_review: !markReviewed },
+        metadata: {
+          decode_blurb: $("enrich-decode").value.trim() || null,
+          scene_type: $("enrich-scene-type").value.trim() || null,
+          mood_tags: splitCsv($("enrich-mood-tags").value),
+          locations: splitCsv($("enrich-locations").value),
+          characters: splitCsv($("enrich-characters").value),
+        },
+      };
+      const result = await api(`/ops/catalog/assets/${selectedEnrichId}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      });
+      showSuccess(markReviewed ? `Reviewed ${selectedEnrichId}` : `Saved ${selectedEnrichId}`);
+      $("enrich-updated").textContent = `Last publish: ${result.updatedAt || "now"}`;
+      await loadEnrichmentQueue();
+      if (markReviewed) {
+        const next = enrichScenes.find((s) => s.ops?.needs_review);
+        if (next) await selectEnrich(next.id);
+      }
+      await loadSummary();
+    } catch (error) {
+      showError(error.message);
+    }
+  }
+
+  async function applyStubsToCell() {
+    const act = $("enrich-act")?.value;
+    const segment = $("enrich-segment")?.value;
+    if (!act || !segment) {
+      showError("Select act and segment to apply stubs to a matrix cell.");
+      return;
+    }
+    try {
+      const result = await api("/ops/catalog/enrichment/apply-stubs", {
+        method: "POST",
+        body: JSON.stringify({ act: Number(act), segment: Number(segment), max_count: 50 }),
+      });
+      showSuccess(`Applied stubs to ${result.applied} scenes`);
+      enrichOffset = 0;
+      await loadEnrichmentQueue();
+    } catch (error) {
+      showError(error.message);
+    }
+  }
+
   function setMode(mode) {
     const isAssets = mode === "assets";
     const isFilm = mode === "film";
+    const isHero = mode === "hero";
+    const isEnrichment = mode === "enrichment";
     const isIntegrations = mode === "integrations";
     $("tab-assets").classList.toggle("active", isAssets);
     $("tab-film").classList.toggle("active", isFilm);
+    $("tab-hero").classList.toggle("active", isHero);
+    $("tab-enrichment").classList.toggle("active", isEnrichment);
     $("tab-integrations").classList.toggle("active", isIntegrations);
     $("assets-panel").hidden = !isAssets;
     $("film-panel").hidden = !isFilm;
+    $("hero-panel").hidden = !isHero;
+    $("enrichment-panel").hidden = !isEnrichment;
     $("integrations-panel").hidden = !isIntegrations;
     if (isFilm) loadFilmStructure().catch((e) => showError(e.message));
+    if (isHero) loadHeroQueue().catch((e) => showError(e.message));
+    if (isEnrichment) loadEnrichmentQueue().catch((e) => showError(e.message));
     if (isIntegrations) loadIntegrations().catch((e) => showError(e.message));
   }
 
@@ -479,7 +811,51 @@
   function bindEvents() {
     $("tab-assets")?.addEventListener("click", () => setMode("assets"));
     $("tab-film")?.addEventListener("click", () => setMode("film"));
+    $("tab-hero")?.addEventListener("click", () => setMode("hero"));
+    $("tab-enrichment")?.addEventListener("click", () => setMode("enrichment"));
     $("tab-integrations")?.addEventListener("click", () => setMode("integrations"));
+    $("refresh-enrichment")?.addEventListener("click", () => {
+      loadEnrichmentQueue().catch((e) => showError(e.message));
+    });
+    $("apply-stubs-cell")?.addEventListener("click", () => {
+      applyStubsToCell().catch((e) => showError(e.message));
+    });
+    $("enrich-act")?.addEventListener("change", () => {
+      enrichOffset = 0;
+      loadEnrichmentQueue().catch((e) => showError(e.message));
+    });
+    $("enrich-segment")?.addEventListener("change", () => {
+      enrichOffset = 0;
+      loadEnrichmentQueue().catch((e) => showError(e.message));
+    });
+    $("enrich-review")?.addEventListener("change", () => {
+      enrichOffset = 0;
+      loadEnrichmentQueue().catch((e) => showError(e.message));
+    });
+    $("enrich-page-prev")?.addEventListener("click", () => {
+      enrichOffset = Math.max(0, enrichOffset - ENRICH_PAGE);
+      loadEnrichmentQueue().catch((e) => showError(e.message));
+    });
+    $("enrich-page-next")?.addEventListener("click", () => {
+      if (enrichOffset + ENRICH_PAGE < enrichTotal) {
+        enrichOffset += ENRICH_PAGE;
+        loadEnrichmentQueue().catch((e) => showError(e.message));
+      }
+    });
+    $("enrichment-form")?.addEventListener("submit", (e) => saveEnrich(e));
+    $("enrich-mark-reviewed")?.addEventListener("click", () => {
+      saveEnrich(null, { markReviewed: true }).catch((e) => showError(e.message));
+    });
+    $("refresh-hero")?.addEventListener("click", () => {
+      loadHeroQueue().catch((e) => showError(e.message));
+    });
+    $("rebootstrap-hero")?.addEventListener("click", () => {
+      rebootstrapHero().catch((e) => showError(e.message));
+    });
+    $("hero-form")?.addEventListener("submit", (e) => saveHero(e));
+    $("hero-mark-reviewed")?.addEventListener("click", () => {
+      saveHero(null, { markReviewed: true }).catch((e) => showError(e.message));
+    });
     $("film-acts-form")?.addEventListener("submit", saveFilmActs);
     $("refresh-film-acts")?.addEventListener("click", () => {
       loadFilmStructure().catch((e) => showError(e.message));

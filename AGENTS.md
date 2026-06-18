@@ -41,7 +41,7 @@ Read at session start:
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step (UX Reevaluation 1):** Fan track **complete**. Ops thin — PR-11f-acts + hero scenes. Branch: `pr-11-fan-catalog-design`. Last: `19c9c17` (gallery thumbnail hard-refresh fix live).
+**Current step:** Ops thin **live** — acts, hero (40 auto), facet chips, enrichment tab. Green prod `371397508650` · 2f complete. Next: **Phase 1b placement live** (X/SES/Telegram). Branch: `pr-11-fan-catalog-design`. Commands: `/maliburoad-bootstrap` · `/full-throttle`.
 
 ## AWS
 

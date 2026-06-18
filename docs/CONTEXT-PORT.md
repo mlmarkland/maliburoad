@@ -1,11 +1,14 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-06-16  
+**Updated:** 2026-06-18
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
 **Branch:** `pr-11-fan-catalog-design`  
-**Latest session:** `019ec6a0-5ae5-7bc0-9e2e-02d2cbbdb18b` — see `docs/sessions/LATEST-SESSION.json`  
-**Session summary:** `docs/sessions/2026-06-16-studio-qa-thumbnail-fix.md`
+**Latest session:** `019edabd-379b-7301-ace4-4945178060f4` — see `docs/sessions/LATEST-SESSION.json`  
+**Session summary:** `docs/sessions/2026-06-18-hero-facets-ops-thin.md`  
+**AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
+**Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
+**EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers
 
 **Bootstrap command:** `/maliburoad-bootstrap`  
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
@@ -27,14 +30,14 @@ Read these first (in order):
 
 Hard rules:
 - Repo root: C:\dev\maliburoad ONLY. Never edit C:\dev\rinx or deploy to rinx.win.
-- AWS account 100002491542, us-east-1. Prefix maliburoad-*.
+- Production green account 371397508650; blue legacy 100002491542. us-east-1. Prefix maliburoad-*.
+- Deploy green: `pwsh scripts/deploy-aws-green.ps1`. Full throttle on reversible work; HITL on blue teardown.
 - Canonical: montgomerymarkland.com · API: api.montgomerymarkland.com
 - Conversion scorecard: 60% Tubi / 40% Amazon.
 - HITL before public outreach. Run commands yourself. Full-bundle deploy only.
 
-Fan track (Track 1) complete: PR-11d2 Download, PR-11j Watch CTA, Quick simplify, PR-10d FFmpeg, no-watermark policy.
-Current step: ops thin — PR-11f-acts → PR-11f-hero (not full 886 review UI first).
-Last code: 19c9c17. Studio live; gallery thumbnails fixed after hard refresh.
+Fan track complete. Ops thin live: PR-11f-acts, PR-11f-hero (40 auto), PR-11e-browse-c facets, PR-11f-full enrichment tab.
+Phase 2f DNS on green. Next: Phase 1b placement live (X/SES/Telegram).
 
 Say: "Continue Malibu Road — [task]"
 ```
@@ -45,10 +48,10 @@ Say: "Continue Malibu Road — [task]"
 
 ```
 /maliburoad-bootstrap
-Branch: pr-11-fan-catalog-design · commit 19c9c17
-Read: LATEST-SESSION.json → 2026-06-16-studio-qa-thumbnail-fix.md → UX spec 2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md
-Fan track: DONE (Download, Watch CTA, Quick simplify, PR-10d, no-watermark)
-Next: PR-11f-acts director cuts → PR-11f-hero 30-50 scenes (ops thin)
+Branch: pr-11-fan-catalog-design
+Read: LATEST-SESSION.json → 2026-06-18-hero-facets-ops-thin.md → UX spec 2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md
+Fan track: DONE · Ops thin: hero 40 auto, facet stubs, enrichment tab — green 371397508650 live
+Next: Phase 1b placement live (X/SES/Telegram) · EPS feeds LATEST-SESSION + infra/green/LATEST-PHASE2.json
 Studio: https://www.montgomerymarkland.com/studio.html
 ```
 
@@ -64,22 +67,18 @@ Studio: https://www.montgomerymarkland.com/studio.html
 
 ---
 
-## Where we are (2026-06-16)
+## Where we are (2026-06-18)
 
 | Item | Status |
 |------|--------|
-| Hub + API + Ops | **Live** on `montgomerymarkland.com` |
+| Hub + API + Ops | **Live** on green `371397508650` — DNS 2f complete |
 | Mezzanine + 886 scenes | **Complete** (PR-11i) |
-| Catalog API (PR-11c) | **Complete** — lite catalog + quick scenes + batch thumbs |
-| Studio Quick/Custom (PR-11d) | **Complete** |
-| Scene browse 3×3 (PR-11e) | **Complete** + stability hardening |
-| Decoder (PR-11g) | **Complete** |
-| Gen adapters v1 (PR-11h) | **Complete** — Grok/Kling/Luma/Runway poll + webhooks |
-| UX mid-roadmap reevaluation | **Approved** — dual-track, fan-weighted default |
 | Fan track (Track 1) | **Complete** — Download, Watch CTA, Quick simplify, PR-10d, no-watermark |
-| Studio gallery thumbnails | **Fixed** (`19c9c17`) — hard-refresh race + thumb hydration |
-| **Next (ops thin)** | PR-11f-acts · PR-11f-hero scenes |
-| **Deferred** | Full 886 ops editor · PR-11h v2 Pika · facet chips before enrichment |
+| Ops thin (Track 2) | **Live** — PR-11f-acts, hero 40 auto, facet stubs, enrichment tab |
+| Phase 2 parallel stack | **2f_complete** — `infra/green/LATEST-PHASE2.json` |
+| **Next** | Phase 1b placement live (X/SES/Telegram) |
+| **Deferred** | PR-11h v2 Pika · advanced studio uploads · blue teardown (HITL) |
+| **EPS (corporate)** | Makato Harness ingests `LATEST-SESSION.json` + green pointers → weekly SEE/READ/TACTILE brief |
 
 ### Live URLs
 
@@ -100,10 +99,9 @@ Studio: https://www.montgomerymarkland.com/studio.html
 ```
 DONE: PR-11a–d, PR-11e browse, PR-11g decoder, PR-11h v1, PR-11i mezzanine, studio stability
 DONE (fan): PR-11d2 Download, PR-11j Watch CTA, Quick simplify, PR-10d FFmpeg, no-watermark policy
-DONE (fix): gallery thumbnail hard-refresh (19c9c17)
-
-Track 2 (ops):  PR-11f-acts → PR-11f-hero → PR-11e-browse-c facets
-DEFER:          full PR-11f, PR-11h v2, advanced upload/reference
+DONE (ops thin): PR-11f-acts, PR-11f-hero (40 auto), PR-11e-browse-c facets, PR-11f-full enrichment tab
+NEXT: phase-1b-placement-live (X/SES/Telegram)
+DEFER: PR-11h v2, advanced upload/reference, blue stack teardown (HITL)
 ```
 
 ### Fan output policy (locked 2026-06-16)
@@ -134,8 +132,24 @@ cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
 
 1. `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 2. `docs/sessions/LATEST-SESSION.json`
-3. Grok transcript (local): path in `grokTranscript` field of LATEST-SESSION.json
-4. Session summary: `docs/sessions/2026-06-16-studio-qa-thumbnail-fix.md`
+3. Session summary: `docs/sessions/2026-06-18-hero-facets-ops-thin.md`
+4. Grok transcript (local): `C:\Users\19727\.grok\sessions\C%3A%5Cdev%5Cmaliburoad\019edabd-379b-7301-ace4-4945178060f4\updates.jsonl`
+
+## EPS cross-ref (corporate — read-only from this repo)
+
+Malibu vertical feeds Makato Harness Executive Proprioception (Phase 1 weekly brief):
+
+| Malibu artifact | EPS use |
+|-----------------|---------|
+| `docs/sessions/LATEST-SESSION.json` | READ narrative — moved/stalled/next |
+| `infra/green/LATEST-PHASE2.json` | SEE topology — green prod, 2f DNS, HITL gates |
+| `infra/green/LATEST-STATUS.json` | MOMENTUM — roadmap.completed / next |
+| Conversion scorecard | Outcome weights — 60% Tubi / 40% Amazon |
+
+Canonical EPS spec: `C:\dev\markland-makato-harness\docs\superpowers\specs\2026-06-18-executive-proprioception-agentic-engineering-design.md`  
+Live snapshot: `C:\dev\markland-makato-harness\infra\LATEST-EPS.json` (Malibu node may lag until next EPS refresh)
+
+**RINX** (`C:\dev\rinx`) is a separate vertical — never modified from Malibu sessions.
 
 ---
 

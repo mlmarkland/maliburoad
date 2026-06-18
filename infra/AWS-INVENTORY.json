@@ -1,0 +1,21 @@
+{
+  "updatedAt": "2026-06-18",
+  "region": "us-east-1",
+  "production_account": "371397508650",
+  "blue_account": "100002491542",
+  "production_urls": {
+    "hub": "https://www.montgomerymarkland.com",
+    "ops": "https://ops.montgomerymarkland.com",
+    "api": "https://api.montgomerymarkland.com"
+  },
+  "green_deploy_smoke": {
+    "hub": "https://d7xmkk88iczxs.cloudfront.net",
+    "ops": "https://d3meic45hjky21.cloudfront.net"
+  },
+  "phase2_status": "2f_complete",
+  "hitl_gates": ["blue_stack_teardown"],
+  "related_repos": {
+    "makato_harness": "C:\\dev\\markland-makato-harness",
+    "makato_account": "725652782233"
+  }
+}

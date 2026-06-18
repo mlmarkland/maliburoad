@@ -29,6 +29,8 @@
     <div class="catalog-mode" role="tablist" aria-label="Catalog mode">
       <button type="button" class="mode-tab active" id="tab-assets" data-mode="assets">Assets</button>
       <button type="button" class="mode-tab" id="tab-film" data-mode="film">Film structure</button>
+      <button type="button" class="mode-tab" id="tab-hero" data-mode="hero">Hero scenes</button>
+      <button type="button" class="mode-tab" id="tab-enrichment" data-mode="enrichment">Enrichment</button>
       <button type="button" class="mode-tab" id="tab-integrations" data-mode="integrations">Integrations</button>
     </div>
 
@@ -117,6 +119,14 @@
               <textarea id="field-decode" rows="2"></textarea>
             </label>
             <label class="field-label">
+              Mood tags (comma-separated)
+              <input type="text" id="field-mood-tags" placeholder="noir, psychedelic, tense">
+            </label>
+            <label class="field-label">
+              Locations (comma-separated)
+              <input type="text" id="field-locations" placeholder="Malibu, The Albatross Hotel">
+            </label>
+            <label class="field-label">
               Characters (comma-separated)
               <input type="text" id="field-characters">
             </label>
@@ -166,6 +176,101 @@
         <ul id="film-browse-counts" class="bundle-list"></ul>
         <p class="placeholder" id="film-updated"></p>
       </article>
+    </section>
+
+    <section class="catalog-panel" id="hero-panel" hidden>
+      <div class="ops-grid catalog-grid">
+        <article class="card">
+          <h2>Hero queue</h2>
+          <p class="placeholder" id="hero-summary">Auto-bootstrapped 30–50 scenes with stub titles/tags. Refine here; Studio facet chips upgrade when half are reviewed.</p>
+          <div class="action-row">
+            <button type="button" class="btn btn-secondary" id="refresh-hero">Refresh</button>
+            <button type="button" class="btn btn-ghost" id="rebootstrap-hero">Re-bootstrap stubs</button>
+          </div>
+          <ul id="hero-list" class="bundle-list"></ul>
+        </article>
+        <article class="card catalog-detail" id="hero-detail">
+          <h2>Hero editor</h2>
+          <p class="placeholder" id="no-hero">Select a hero scene to edit title, decode blurb, and facet tags.</p>
+          <form id="hero-form" hidden>
+            <div class="metric-row"><span>ID</span><code id="hero-asset-id"></code></div>
+            <div class="metric-row"><span>Cell</span><span id="hero-cell">—</span></div>
+            <div class="thumb-preview" id="hero-thumb-preview"></div>
+            <label class="field-label">
+              Title
+              <input type="text" id="hero-title" required>
+            </label>
+            <label class="field-label">
+              Decode blurb
+              <textarea id="hero-decode" rows="3"></textarea>
+            </label>
+            <label class="field-label">
+              Mood tags
+              <input type="text" id="hero-mood-tags" placeholder="comma-separated">
+            </label>
+            <label class="field-label">
+              Locations
+              <input type="text" id="hero-locations" placeholder="comma-separated">
+            </label>
+            <label class="field-label">
+              Characters
+              <input type="text" id="hero-characters" placeholder="comma-separated">
+            </label>
+            <label class="field-label checkbox-inline">
+              <input type="checkbox" id="hero-pin-scene">
+              Pin as Quick Create scene
+            </label>
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary">Save &amp; publish</button>
+              <button type="button" class="btn btn-secondary" id="hero-mark-reviewed">Mark reviewed &amp; next</button>
+            </div>
+            <p class="placeholder" id="hero-updated"></p>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section class="catalog-panel" id="enrichment-panel" hidden>
+      <div class="ops-grid catalog-grid">
+        <article class="card">
+          <h2>886-scene enrichment</h2>
+          <p class="placeholder" id="enrichment-summary">Principal review queue — filter by matrix cell, apply stubs, mark reviewed.</p>
+          <div class="filter-row">
+            <label>Act <select id="enrich-act"><option value="">All</option><option value="1">1960</option><option value="2">1972</option><option value="3">Present</option></select></label>
+            <label>Segment <select id="enrich-segment"><option value="">All</option><option value="1">Prelude</option><option value="2">Noir</option><option value="3">Climax</option></select></label>
+            <label>Review <select id="enrich-review"><option value="">All</option><option value="true">Needs review</option><option value="false">Reviewed</option></select></label>
+            <button type="button" class="btn btn-secondary" id="refresh-enrichment">Refresh</button>
+            <button type="button" class="btn btn-ghost" id="apply-stubs-cell">Apply stubs to cell (≤50)</button>
+          </div>
+          <ul id="enrichment-list" class="bundle-list"></ul>
+          <div class="pager-row">
+            <button type="button" class="btn btn-ghost" id="enrich-page-prev" disabled>←</button>
+            <span id="enrich-page-label">—</span>
+            <button type="button" class="btn btn-ghost" id="enrich-page-next" disabled>→</button>
+          </div>
+        </article>
+        <article class="card catalog-detail" id="enrichment-detail">
+          <h2>Scene editor</h2>
+          <p class="placeholder" id="no-enrichment">Select a scene to enrich title, decode blurb, and facet tags.</p>
+          <form id="enrichment-form" hidden>
+            <div class="metric-row"><span>ID</span><code id="enrich-asset-id"></code></div>
+            <div class="metric-row"><span>Cell</span><span id="enrich-cell">—</span></div>
+            <div class="thumb-preview" id="enrich-thumb-preview"></div>
+            <label class="field-label">Title <input type="text" id="enrich-title" required></label>
+            <label class="field-label">Decode blurb <textarea id="enrich-decode" rows="3"></textarea></label>
+            <label class="field-label">Scene type <input type="text" id="enrich-scene-type" placeholder="dialogue, trip, action…"></label>
+            <label class="field-label">Mood tags <input type="text" id="enrich-mood-tags"></label>
+            <label class="field-label">Locations <input type="text" id="enrich-locations"></label>
+            <label class="field-label">Characters <input type="text" id="enrich-characters"></label>
+            <label class="field-label checkbox-inline"><input type="checkbox" id="enrich-spoiler"> Spoiler</label>
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary">Save &amp; publish</button>
+              <button type="button" class="btn btn-secondary" id="enrich-mark-reviewed">Mark reviewed &amp; next</button>
+            </div>
+            <p class="placeholder" id="enrich-updated"></p>
+          </form>
+        </article>
+      </div>
     </section>
 
     <section class="catalog-panel" id="integrations-panel" hidden>

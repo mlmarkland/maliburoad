@@ -1,37 +1,32 @@
 {
+  "eventsTable": "maliburoad-events",
+  "opsCloudFrontDistributionId": "E3ISMOC7JSJG7C",
+  "fanStudio": {
+    "hubPage": "/studio.html",
+    "rateLimitPerHour": 5,
+    "templates": [
+      "poster_style",
+      "meme_card",
+      "quote_card",
+      "scene_clip",
+      "trailer_recut"
+    ]
+  },
+  "hubCloudFrontDomain": "d3s5q07v6wjxjm.cloudfront.net",
   "project": "maliburoad",
   "phase": "green_stack_live",
-  "version": "1.0.0-pr11f-acts",
-  "updatedAt": "2026-06-18",
-  "awsAccount": "371397508650",
-  "awsRegion": "us-east-1",
-  "canonicalDomain": "montgomerymarkland.com",
-  "canonicalUrl": "https://www.montgomerymarkland.com",
-  "apiUrl": "https://api.montgomerymarkland.com",
-  "hubUrl": "https://www.montgomerymarkland.com",
-  "opsUrl": "https://ops.montgomerymarkland.com",
   "hubBucket": "maliburoad-hub-static-371397508650",
-  "opsBucket": "maliburoad-ops-static-371397508650",
-  "creativesSourceBucket": "maliburoad-creatives-source-371397508650",
-  "creativesDerivedBucket": "maliburoad-creatives-derived-371397508650",
-  "fanDerivedBucket": "maliburoad-fan-derived-371397508650",
-  "hubCloudFrontDistributionId": "E1CEMD37AH0RFZ",
-  "hubCloudFrontDomain": "d3s5q07v6wjxjm.cloudfront.net",
-  "opsCloudFrontDistributionId": "E3ISMOC7JSJG7C",
-  "opsCloudFrontDomain": "d3us2s3uyuqzx2.cloudfront.net",
-  "deployCloudFront": {
-    "hub": "EEBJVGBMLMOXQ",
-    "hubDomain": "dcxern5mjjmtj.cloudfront.net",
-    "ops": "E37F87NY4XCS58",
-    "opsDomain": "d56op2pgws8zt.cloudfront.net"
-  },
-  "eventsTable": "maliburoad-events",
-  "creativeJobsTable": "maliburoad-creative-jobs",
-  "placementBundlesTable": "maliburoad-placement-bundles",
-  "fanJobsTable": "maliburoad-fan-jobs",
+  "version": "1.0.0-pr11f-enrichment",
   "domainRegistered": true,
-  "nextStep": "pr-11f-hero",
+  "canonicalUrl": "https://www.montgomerymarkland.com",
+  "placementBundlesTable": "maliburoad-placement-bundles",
+  "hubCloudFrontDistributionId": "E1CEMD37AH0RFZ",
+  "awsRegion": "us-east-1",
   "roadmap": {
+    "deferredEnd": [
+      "pr5-ai-caption-translation-lane",
+      "pr11h-v2-pika"
+    ],
     "completed": [
       "pr1-creative-plane",
       "pr2-ops-command-center",
@@ -39,23 +34,31 @@
       "pr4-live-adapters",
       "pr9-seo-optimization",
       "pr10-fan-studio",
-      "pr11f-acts"
+      "pr11f-acts",
+      "pr11f-hero",
+      "pr11e-browse-c",
+      "pr11f-full-enrichment"
     ],
-    "next": "pr-11f-hero",
-    "deferredEnd": [
-      "pr5-ai-caption-translation-lane",
-      "pr11f-full"
-    ]
+    "next": "phase-1b-placement-live"
   },
-  "fanStudio": {
-    "hubPage": "/studio.html",
-    "templates": [
-      "poster_style",
-      "meme_card",
-      "quote_card",
-      "scene_clip",
-      "trailer_recut"
-    ],
-    "rateLimitPerHour": 5
+  "creativeJobsTable": "maliburoad-creative-jobs",
+  "opsBucket": "maliburoad-ops-static-371397508650",
+  "apiUrl": "https://api.montgomerymarkland.com",
+  "hubUrl": "https://www.montgomerymarkland.com",
+  "canonicalDomain": "montgomerymarkland.com",
+  "fanDerivedBucket": "maliburoad-fan-derived-371397508650",
+  "awsAccount": "371397508650",
+  "creativesSourceBucket": "maliburoad-creatives-source-371397508650",
+  "fanJobsTable": "maliburoad-fan-jobs",
+  "opsUrl": "https://ops.montgomerymarkland.com",
+  "opsCloudFrontDomain": "d3us2s3uyuqzx2.cloudfront.net",
+  "nextStep": "phase-1b-placement-live",
+  "updatedAt": "2026-06-18",
+  "creativesDerivedBucket": "maliburoad-creatives-derived-371397508650",
+  "deployCloudFront": {
+    "hub": "E2JZN043P1Q3GO",
+    "hubDomain": "d7xmkk88iczxs.cloudfront.net",
+    "ops": "EO64S7W2IBGA4",
+    "opsDomain": "d3meic45hjky21.cloudfront.net"
   }
 }

@@ -460,6 +460,44 @@ html[data-studio-mode="quick"] .studio-model-bar {
   margin-bottom: 0.75rem;
 }
 
+.movie-browse-facet-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin: 0 0 0.45rem;
+}
+
+.movie-browse-facets {
+  margin-bottom: 0.75rem;
+}
+
+.movie-browse-facet-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.movie-browse-facet-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  min-width: 4.5rem;
+}
+
+.movie-browse-facet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.movie-browse-chip--facet.movie-browse-chip--stub::after {
+  content: " · suggested";
+  font-size: 0.68em;
+  opacity: 0.75;
+}
+
 .studio-field {
   margin-bottom: 1rem;
 }

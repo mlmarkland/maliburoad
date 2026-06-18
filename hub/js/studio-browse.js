@@ -3,15 +3,28 @@
   const SEGMENT_LABELS = { 1: "Prelude", 2: "Noir", 3: "Climax" };
   const ERA_LABELS = { 1: "1960", 2: "1972", 3: "Present Day" };
   const COL_HEADERS = ["Prelude", "Noir", "Climax"];
+  const SEGMENT_MOOD_STUBS = {
+    1: ["meditative", "establishing", "dreamy"],
+    2: ["noir", "tense", "mysterious"],
+    3: ["psychedelic", "violent", "climax"],
+  };
+  const ERA_LOCATION_STUBS = {
+    1: ["Malibu", "Pacific Coast Highway", "1960s coastline"],
+    2: ["The Albatross Hotel", "Lost Hills", "1972 noir streets"],
+    3: ["The Lasko House", "Present-day Malibu", "Desert highway"],
+  };
+  const CHARACTER_STUBS = ["Alex", "Morgan", "The Director"];
 
   let ctx = null;
   let state = defaultState();
   let counts = {};
   let scenes = [];
+  let facets = { moods: [], locations: [], characters: [], facets_mode: "stub" };
   let searchTimer = null;
   let renderGen = 0;
   let refreshGen = 0;
   let countsCache = null;
+  let facetsCache = null;
   let resizeTimer = null;
 
   function defaultState() {
@@ -19,8 +32,51 @@
       act: 1,
       segment: 1,
       query: "",
-      filters: { pinned: false, durationShort: false },
+      filters: {
+        pinned: false,
+        durationShort: false,
+        mood: null,
+        location: null,
+        character: null,
+      },
     };
+  }
+
+  function facetsMode() {
+    return facets.facets_mode || "stub";
+  }
+
+  function effectiveMoods(scene) {
+    const meta = scene.metadata || {};
+    const live = (meta.mood_tags || []).filter(Boolean);
+    const mode = facetsMode();
+    if (live.length && (mode === "live" || meta.enrichment_source === "ops_manual")) return live;
+    if (live.length && scene.ops && scene.ops.hero_scene) return live;
+    const segment = Number((scene.browse || {}).segment || 1);
+    return SEGMENT_MOOD_STUBS[segment] || SEGMENT_MOOD_STUBS[2];
+  }
+
+  function effectiveLocations(scene) {
+    const meta = scene.metadata || {};
+    const live = (meta.locations || []).filter(Boolean);
+    const mode = facetsMode();
+    if (live.length && (mode === "live" || meta.enrichment_source === "ops_manual")) return live;
+    if (live.length && scene.ops && scene.ops.hero_scene) return live;
+    const act = Number((scene.browse || {}).act || 1);
+    return ERA_LOCATION_STUBS[act] || ERA_LOCATION_STUBS[1];
+  }
+
+  function effectiveCharacters(scene) {
+    const meta = scene.metadata || {};
+    const live = (meta.characters || []).filter(Boolean);
+    if (live.length) return live;
+    if (facetsMode() === "stub") {
+      const idx =
+        [...(scene.id || "")].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) %
+        CHARACTER_STUBS.length;
+      return [CHARACTER_STUBS[idx]];
+    }
+    return [];
   }
 
   function isDesktop() {
@@ -81,7 +137,23 @@
   function passesFilters(scene) {
     if (state.filters.pinned && !(scene.ops && scene.ops.pinned_as_preset_scene)) return false;
     if (state.filters.durationShort && !(scene.duration_sec < 15)) return false;
+    if (state.filters.mood) {
+      const moods = effectiveMoods(scene).map((m) => m.toLowerCase());
+      if (!moods.includes(state.filters.mood.toLowerCase())) return false;
+    }
+    if (state.filters.location) {
+      const locs = effectiveLocations(scene).map((l) => l.toLowerCase());
+      if (!locs.includes(state.filters.location.toLowerCase())) return false;
+    }
+    if (state.filters.character) {
+      const chars = effectiveCharacters(scene).map((c) => c.toLowerCase());
+      if (!chars.includes(state.filters.character.toLowerCase())) return false;
+    }
     return true;
+  }
+
+  function hasFacetFilters() {
+    return !!(state.filters.mood || state.filters.location || state.filters.character);
   }
 
   function scenesForCell(act, segment) {
@@ -90,7 +162,9 @@
   }
 
   function ensureReachableCell() {
-    if (state.query.trim() || state.filters.pinned || state.filters.durationShort) return;
+    if (state.query.trim() || state.filters.pinned || state.filters.durationShort || hasFacetFilters()) {
+      return;
+    }
     if (scenesForCell(state.act, state.segment).length) return;
     for (let act = 1; act <= 3; act += 1) {
       for (let segment = 1; segment <= 3; segment += 1) {
@@ -106,9 +180,10 @@
 
   function filteredScenes() {
     const q = state.query.trim();
+    const globalBrowse = !!q || hasFacetFilters();
     let list = scenes.filter((s) => !s.virtual);
-    if (q) {
-      list = list.filter((s) => matchesQuery(s, q));
+    if (globalBrowse) {
+      if (q) list = list.filter((s) => matchesQuery(s, q));
     } else {
       const key = actSegmentKey(state.act, state.segment);
       list = list.filter((s) => (s.browse?.act_segment || "") === key);
@@ -136,6 +211,100 @@
     } catch {
       counts = {};
     }
+  }
+
+  async function fetchFacets() {
+    if (facetsCache) {
+      facets = facetsCache;
+      return;
+    }
+    if (!ctx.apiBase) return;
+    try {
+      const res = await fetch(`${ctx.apiBase}/fan/browse/facets`, ctx.fetchOpts());
+      if (!res.ok) return;
+      facets = await res.json();
+      facetsCache = facets;
+    } catch {
+      facets = { moods: [], locations: [], characters: [], facets_mode: "stub" };
+    }
+  }
+
+  function facetValueFromId(id) {
+    if (!id) return null;
+    const parts = String(id).split(":");
+    return parts.length > 1 ? parts.slice(1).join(":") : id;
+  }
+
+  function renderFacetChipRow(container, items, activeValue, facetKey) {
+    if (!container) return;
+    container.innerHTML = "";
+    (items || []).slice(0, 8).forEach((item) => {
+      const value = facetValueFromId(item.id) || item.label;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "movie-browse-chip movie-browse-chip--facet";
+      if (facetsMode() === "stub") btn.classList.add("movie-browse-chip--stub");
+      btn.dataset.facet = facetKey;
+      btn.dataset.value = value;
+      btn.textContent = `${item.label} (${item.count})`;
+      if (activeValue && activeValue.toLowerCase() === String(value).toLowerCase()) {
+        btn.classList.add("active");
+      }
+      btn.addEventListener("click", () => toggleFacetFilter(facetKey, value));
+      container.appendChild(btn);
+    });
+  }
+
+  function toggleFacetFilter(facetKey, value) {
+    const current = state.filters[facetKey];
+    state.filters[facetKey] =
+      current && current.toLowerCase() === String(value).toLowerCase() ? null : value;
+    saveBrowseState();
+    renderFacetUI();
+    renderSceneGrid();
+  }
+
+  function renderFacetUI() {
+    const root = document.getElementById("movie-browse-facets");
+    const note = document.getElementById("movie-browse-facet-note");
+    const moodRow = document.getElementById("movie-browse-mood-row");
+    const locationRow = document.getElementById("movie-browse-location-row");
+    const characterRow = document.getElementById("movie-browse-character-row");
+    const hasRows =
+      (facets.moods || []).length ||
+      (facets.locations || []).length ||
+      (facets.characters || []).length;
+    if (root) root.hidden = !hasRows;
+    if (note) {
+      if (facets.stub_note && facetsMode() === "stub") {
+        note.hidden = false;
+        note.textContent = facets.stub_note;
+      } else {
+        note.hidden = true;
+        note.textContent = "";
+      }
+    }
+    if (moodRow) moodRow.hidden = !(facets.moods || []).length;
+    if (locationRow) locationRow.hidden = !(facets.locations || []).length;
+    if (characterRow) characterRow.hidden = !(facets.characters || []).length;
+    renderFacetChipRow(
+      document.getElementById("movie-browse-mood-chips"),
+      facets.moods,
+      state.filters.mood,
+      "mood"
+    );
+    renderFacetChipRow(
+      document.getElementById("movie-browse-location-chips"),
+      facets.locations,
+      state.filters.location,
+      "location"
+    );
+    renderFacetChipRow(
+      document.getElementById("movie-browse-character-chips"),
+      facets.characters,
+      state.filters.character,
+      "character"
+    );
   }
 
   function buildMatrix() {
@@ -202,14 +371,23 @@
     const era = ERA_LABELS[state.act];
     const seg = SEGMENT_LABELS[state.segment];
     if (ctx.els.label) {
-      ctx.els.label.textContent = state.query
-        ? `Search · ${state.query}`
-        : `${era} · ${seg} · ${key}`;
+      if (state.query) {
+        ctx.els.label.textContent = `Search · ${state.query}`;
+      } else if (hasFacetFilters()) {
+        const bits = [];
+        if (state.filters.mood) bits.push(`mood:${state.filters.mood}`);
+        if (state.filters.location) bits.push(`loc:${state.filters.location}`);
+        if (state.filters.character) bits.push(`char:${state.filters.character}`);
+        ctx.els.label.textContent = `Facets · ${bits.join(" · ")}`;
+      } else {
+        ctx.els.label.textContent = `${era} · ${seg} · ${key}`;
+      }
     }
     if (ctx.els.count) {
-      ctx.els.count.textContent = state.query
-        ? `Showing ${count} matches`
-        : `Showing ${count} of ${total}`;
+      ctx.els.count.textContent =
+        state.query || hasFacetFilters()
+          ? `Showing ${count} matches`
+          : `Showing ${count} of ${total}`;
     }
   }
 
@@ -263,7 +441,7 @@
       if (gen !== renderGen) return;
       const msg = state.query
         ? `No scenes match "${state.query}".`
-        : state.filters.pinned || state.filters.durationShort
+        : state.filters.pinned || state.filters.durationShort || hasFacetFilters()
           ? "No matches — clear filters."
           : "No scenes in this cell — try an adjacent segment or search.";
       gallery.replaceChildren();
@@ -387,13 +565,17 @@
     if (!ctx) return;
     const gen = ++refreshGen;
     const nextScenes = sceneList || [];
-    if (nextScenes.length !== scenes.length) countsCache = null;
+    if (nextScenes.length !== scenes.length) {
+      countsCache = null;
+      facetsCache = null;
+    }
     scenes = nextScenes;
     ensureReachableCell();
-    await fetchCounts();
+    await Promise.all([fetchCounts(), fetchFacets()]);
     if (gen !== refreshGen) return;
     buildMatrix();
     syncMobileNav();
+    renderFacetUI();
     if (ctx.els.search) ctx.els.search.value = state.query;
     await renderSceneGrid();
   }

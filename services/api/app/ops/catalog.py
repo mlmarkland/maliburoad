@@ -246,16 +246,23 @@ def patch_ops_asset(asset_id: str, patch: dict[str, Any]) -> dict[str, Any]:
         for key, value in patch["ops"].items():
             if value is not None:
                 asset["ops"][key] = value
+        if patch["ops"].get("hero_scene") is False:
+            asset["ops"].pop("hero_rank", None)
 
     if patch.get("metadata"):
         asset.setdefault("metadata", {})
         meta_patch = patch["metadata"]
-        for key in ("marketing_blurb", "decode_blurb", "director", "suggested_title"):
+        for key in ("marketing_blurb", "decode_blurb", "director", "suggested_title", "scene_type"):
             if key in meta_patch:
                 asset["metadata"][key] = meta_patch[key]
-        for key in ("characters", "cast"):
+        for key in ("characters", "cast", "mood_tags", "locations"):
             if key in meta_patch and meta_patch[key] is not None:
                 asset["metadata"][key] = meta_patch[key]
+        if any(meta_patch.get(k) for k in ("mood_tags", "locations", "decode_blurb")):
+            asset["metadata"]["enrichment_source"] = "ops_manual"
+            asset["metadata"]["enrichment_pass"] = max(
+                int(asset["metadata"].get("enrichment_pass") or 0), 1
+            )
 
     if collection == "scenes":
         start_tc = patch.get("start_tc", asset.get("start_tc"))

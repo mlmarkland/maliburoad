@@ -18,7 +18,8 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = du
 ## Isolation
 
 - **Do not** open, edit, or deploy `C:\dev\rinx`
-- AWS prefix: `maliburoad-*` only · account `100002491542` · `us-east-1`
+- AWS prefix: `maliburoad-*` · prod green `371397508650` · blue `100002491542` · `us-east-1`
+- Full throttle: `/full-throttle` · deploy green: `pwsh scripts/deploy-aws-green.ps1`
 
 ## Live surfaces
 
@@ -35,10 +36,11 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = du
 
 | Track | Status | Next |
 |-------|--------|------|
-| **Done** | PR-11c–h, studio stability, fan track, thumb hard-refresh fix | `19c9c17` live |
+| **Done** | Fan track, PR-11f-acts/hero/facets/enrichment tab | Green `371397508650` live |
 | **Fan (P0)** | **Complete** | Download · Watch CTA · Quick simplify · PR-10d · no-watermark |
-| **Ops thin** | partial catalog.html | PR-11f-acts · PR-11f-hero 30–50 scenes |
-| **Defer** | — | Full 886 ops editor · PR-11h v2 · facet chips before enrichment |
+| **Ops thin** | **Live** | Hero 40 auto · facet stubs · Enrichment 886 queue |
+| **Next** | Phase 1b | X + SES + Telegram placement live |
+| **Defer** | — | PR-11h v2 · advanced studio · blue teardown (HITL) |
 
 **Branch:** `pr-11-fan-catalog-design`  
 **Bootstrap:** `/maliburoad-bootstrap`

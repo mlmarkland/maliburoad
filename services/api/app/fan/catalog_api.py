@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from app.config import settings
 from app.fan.browse import browse_summary_counts, build_placeholder_acts, enrich_catalog_browse
+from app.fan.facets import enrichment_mode, enrichment_pass, facet_counts
 from app.fan.catalog import get_template, load_fan_catalog
 from app.fan.timecode import (
     MAX_FAN_SLICE_SEC,
@@ -123,11 +124,16 @@ def list_catalog(*, lite: bool = False) -> dict[str, Any]:
             "acts_mode": film.get("acts_mode", "placeholder_thirds"),
             "full": {"is_spoiler": True, "available_after_decoder": True},
         }
+    mode = enrichment_mode(catalog)
     return {
         "version": catalog.get("version"),
         "updatedAt": catalog.get("updatedAt"),
         "assets": public,
         "presets": catalog.get("presets", []),
+        "browse_enrichment": {
+            "pass": enrichment_pass(catalog),
+            "mode": mode,
+        },
     }
 
 
@@ -158,11 +164,37 @@ def browse_summary(*, decoder_unlocked: bool = False) -> dict[str, Any]:
     if not decoder_unlocked:
         scenes = [s for s in scenes if not s.get("is_spoiler")]
     counts = browse_summary_counts(scenes, acts=acts)
-    result = {"acts_mode": acts_mode, "counts": counts, "total": len(scenes)}
+    mode = enrichment_mode(catalog)
+    result = {
+        "acts_mode": acts_mode,
+        "counts": counts,
+        "total": len(scenes),
+        "enrichment_pass": enrichment_pass(catalog),
+        "facets_mode": mode,
+    }
     if len(_browse_summary_cache) > 4:
         _browse_summary_cache.clear()
     _browse_summary_cache[cache_key] = deepcopy(result)
     return result
+
+
+def browse_facets(*, decoder_unlocked: bool = False) -> dict[str, Any]:
+    catalog = _catalog_with_browse()
+    scenes = catalog.get("assets", {}).get("scenes") or []
+    if not decoder_unlocked:
+        scenes = [s for s in scenes if not s.get("is_spoiler")]
+    mode = enrichment_mode(catalog)
+    facets = facet_counts(scenes, mode=mode)
+    return {
+        "enrichment_pass": enrichment_pass(catalog),
+        "facets_mode": mode,
+        "stub_note": (
+            "Mood and location chips use act/segment placeholders until hero scenes are reviewed in Ops."
+            if mode == "stub"
+            else None
+        ),
+        **facets,
+    }
 
 
 def list_assets(
