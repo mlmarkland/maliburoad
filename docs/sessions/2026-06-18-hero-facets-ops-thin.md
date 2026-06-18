@@ -20,8 +20,10 @@
 ## Live smoke (2026-06-18)
 
 - `GET /ops/catalog/hero` → 40 heroes, facets stub
+- `GET /ops/catalog/enrichment/summary` → 886 scenes, 40 heroes, stub facets
 - `GET /fan/browse/facets` → 9 moods, 9 locations
 - `ops/catalog.html` + `studio.html` → 200
+- Commits: `48ab33a` (feature), `d7d6bf7` (session pointer), green redeploy `2026-06-18T13:33:01Z`
 
 ## EPS / Harness cross-ref
 
