@@ -53,6 +53,7 @@ Branch: pr-11-fan-catalog-design
 Read: LATEST-SESSION.json → 2026-06-18-hero-facets-ops-thin.md → UX spec 2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md
 Fan track: DONE · Ops thin: hero 40 auto, facet stubs, enrichment tab — green 371397508650 live
 Next: Phase 1b placement live (X/SES/Telegram) · EPS feeds LATEST-SESSION + infra/green/LATEST-PHASE2.json
+Reevaluation 2 (platform v1): markland-makato-harness/docs/superpowers/specs/2026-06-19-mid-roadmap-reevaluation-2-platform-v1.md — conversion deferred until portfolio gate.
 Studio: https://www.montgomerymarkland.com/studio.html
 ```
 
