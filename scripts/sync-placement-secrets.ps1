@@ -39,18 +39,32 @@ function Resolve-TelegramFromGreen {
 }
 
 function Resolve-XFromGreen {
-    $fromEnv = [Environment]::GetEnvironmentVariable("X_BEARER_TOKEN")
-    if ($fromEnv) { return $fromEnv }
+    $bundle = @{
+        ApiKey = [Environment]::GetEnvironmentVariable("X_API_KEY")
+        ApiSecret = [Environment]::GetEnvironmentVariable("X_API_SECRET")
+        AccessToken = [Environment]::GetEnvironmentVariable("X_ACCESS_TOKEN")
+        AccessTokenSecret = [Environment]::GetEnvironmentVariable("X_ACCESS_TOKEN_SECRET")
+        Bearer = [Environment]::GetEnvironmentVariable("X_BEARER_TOKEN")
+    }
+    if ($bundle.ApiKey -and $bundle.ApiSecret -and $bundle.AccessToken -and $bundle.AccessTokenSecret) {
+        return $bundle
+    }
     $raw = Get-GreenSecret "maliburoad/placement/x"
-    if (-not $raw) { return $null }
+    if (-not $raw) { return $bundle }
     try {
         $json = $raw | ConvertFrom-Json
-        if ($json.X_BEARER_TOKEN) { return $json.X_BEARER_TOKEN }
-    } catch { }
-    return $raw
+        if ($json.X_API_KEY) { $bundle.ApiKey = $json.X_API_KEY }
+        if ($json.X_API_SECRET) { $bundle.ApiSecret = $json.X_API_SECRET }
+        if ($json.X_ACCESS_TOKEN) { $bundle.AccessToken = $json.X_ACCESS_TOKEN }
+        if ($json.X_ACCESS_TOKEN_SECRET) { $bundle.AccessTokenSecret = $json.X_ACCESS_TOKEN_SECRET }
+        if ($json.X_BEARER_TOKEN) { $bundle.Bearer = $json.X_BEARER_TOKEN }
+    } catch {
+        if (-not $bundle.Bearer) { $bundle.Bearer = $raw }
+    }
+    return $bundle
 }
 
-$xBearer = Resolve-XFromGreen
+$x = Resolve-XFromGreen
 $telegram = Resolve-TelegramFromGreen
 $telegramBot = $telegram.Bot
 $telegramChat = $telegram.Chat
@@ -64,7 +78,11 @@ $vars = @{
     SES_CROSS_ACCOUNT_ROLE_ARN = $SesCrossAccountRole
     CORPORATE_EVENT_BUS = "markland-corporate-events"
 }
-if ($xBearer) { $vars["X_BEARER_TOKEN"] = $xBearer }
+if ($x.ApiKey) { $vars["X_API_KEY"] = $x.ApiKey }
+if ($x.ApiSecret) { $vars["X_API_SECRET"] = $x.ApiSecret }
+if ($x.AccessToken) { $vars["X_ACCESS_TOKEN"] = $x.AccessToken }
+if ($x.AccessTokenSecret) { $vars["X_ACCESS_TOKEN_SECRET"] = $x.AccessTokenSecret }
+if ($x.Bearer) { $vars["X_BEARER_TOKEN"] = $x.Bearer }
 if ($telegramBot) { $vars["TELEGRAM_BOT_TOKEN"] = $telegramBot }
 if ($telegramChat) { $vars["TELEGRAM_CHAT_ID"] = $telegramChat }
 
@@ -77,4 +95,5 @@ foreach ($k in $vars.Keys) { $merged[$k] = $vars[$k] }
 
 $envJson = ($merged.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ","
 aws lambda update-function-configuration --function-name $FunctionName --environment "Variables={$envJson}"
-Write-Host "Updated $FunctionName placement env (mode=$PlacementMode, x=$([bool]$xBearer), telegram=$([bool]($telegramBot -and $telegramChat)))"
+$xReady = [bool]($x.ApiKey -and $x.ApiSecret -and $x.AccessToken -and $x.AccessTokenSecret)
+Write-Host "Updated $FunctionName placement env (mode=$PlacementMode, x_oauth1=$xReady, x_bearer=$([bool]$x.Bearer), telegram=$([bool]($telegramBot -and $telegramChat)))"

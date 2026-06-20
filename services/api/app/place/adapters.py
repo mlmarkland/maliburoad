@@ -2,7 +2,7 @@ from typing import Protocol
 
 from app.config import settings
 from app.place.hitl import PlacementBundleOut
-from app.place.live_common import dry_run_result
+from app.place.live_common import dry_run_result, placement_error, placement_succeeded
 from app.place.ses_adapter import SesEmailAdapter
 from app.place.telegram_adapter import TelegramAdapter
 from app.place.x_adapter import XAdapter
@@ -68,13 +68,25 @@ def adapter_status() -> dict:
     }
 
 
+def _service_for_channel(channel_id: str) -> str:
+    return {"x": "x", "email": "ses", "telegram": "telegram"}.get(channel_id, channel_id)
+
+
 def place_bundle_channels(bundle: PlacementBundleOut) -> dict[str, str]:
-    results: dict[str, str] = {}
+    results = dict(bundle.placement_results or {})
     for channel_id in bundle.social_channels + bundle.private_channels:
+        prior = results.get(channel_id)
+        if prior and placement_succeeded(prior):
+            continue
+
         adapter = get_adapter(channel_id)
         caption = bundle.captions.get(channel_id)
-        if adapter:
-            results[channel_id] = adapter.place(bundle, caption)
-        else:
-            results[channel_id] = f"manual:export:{channel_id}"
+        service = _service_for_channel(channel_id)
+        try:
+            if adapter:
+                results[channel_id] = adapter.place(bundle, caption)
+            else:
+                results[channel_id] = f"manual:export:{channel_id}"
+        except Exception as exc:
+            results[channel_id] = placement_error(service, exc)
     return results

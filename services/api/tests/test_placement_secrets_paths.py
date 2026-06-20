@@ -6,7 +6,13 @@ GREEN_PLACEMENT_SECRETS = {
 }
 
 TELEGRAM_KEYS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
-X_KEYS = ("X_BEARER_TOKEN",)
+X_KEYS = (
+    "X_API_KEY",
+    "X_API_SECRET",
+    "X_ACCESS_TOKEN",
+    "X_ACCESS_TOKEN_SECRET",
+    "X_BEARER_TOKEN",
+)
 
 
 def test_green_secret_paths_documented():

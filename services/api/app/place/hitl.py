@@ -181,23 +181,40 @@ def update_bundle(bundle_id: str, body: PlacementBundleUpdate) -> PlacementBundl
     return bundle
 
 
+def _can_approve(bundle: PlacementBundleOut) -> bool:
+    if bundle.status in (BundleStatus.PENDING_REVIEW, BundleStatus.DRAFT):
+        return True
+    if bundle.status != BundleStatus.COMMITTED:
+        return False
+    from app.place.live_common import placement_succeeded
+
+    results = bundle.placement_results or {}
+    if not results:
+        return True
+    channels = bundle.social_channels + bundle.private_channels
+    return not all(placement_succeeded(results.get(channel_id, "")) for channel_id in channels)
+
+
 def approve_and_push(bundle_id: str) -> PlacementBundleOut:
     bundle = get_bundle(bundle_id)
     if not bundle:
         raise KeyError(bundle_id)
-    if bundle.status not in (BundleStatus.PENDING_REVIEW, BundleStatus.DRAFT):
+    if not _can_approve(bundle):
         raise ValueError(f"Bundle {bundle_id} not approvable from {bundle.status}")
     if not bundle.social_channels and not bundle.private_channels:
         raise ValueError("Bundle has no channels selected")
 
-    bundle.status = BundleStatus.COMMITTED
-    _save_bundle(bundle)
-
     from app.place.adapters import place_bundle_channels
+    from app.place.live_common import placement_succeeded
 
+    bundle.status = BundleStatus.COMMITTED
     bundle.placement_results = place_bundle_channels(bundle)
-    bundle.status = BundleStatus.PLACED
-    bundle.placed_at = _now()
+
+    channels = bundle.social_channels + bundle.private_channels
+    channel_results = [bundle.placement_results.get(channel_id, "") for channel_id in channels]
+    if channel_results and not all(":error:" in result for result in channel_results):
+        bundle.status = BundleStatus.PLACED
+        bundle.placed_at = bundle.placed_at or _now()
     _save_bundle(bundle)
 
     from app.events import log_event

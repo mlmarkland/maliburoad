@@ -49,17 +49,36 @@ def test_x_adapter_dry_run():
 
 
 @patch("app.place.x_adapter.httpx.post")
-def test_x_adapter_live(mock_post):
+def test_x_adapter_live_oauth1(mock_post):
     mock_post.return_value = MagicMock(
         status_code=201,
         raise_for_status=MagicMock(),
         json=MagicMock(return_value={"data": {"id": "999888"}}),
     )
     with patch.object(settings, "placement_mode", "live"), patch.object(
+        settings, "x_api_key", "ck"
+    ), patch.object(settings, "x_api_secret", "cs"), patch.object(
+        settings, "x_access_token", "at"
+    ), patch.object(settings, "x_access_token_secret", "ats"):
+        result = XAdapter().place(_bundle(), "Live tweet")
+    assert result == "x:posted:999888"
+    sent_headers = mock_post.call_args.kwargs["headers"]
+    assert "Authorization" in sent_headers
+    assert sent_headers["Authorization"].startswith("OAuth ")
+
+
+@patch("app.place.x_adapter.httpx.post")
+def test_x_adapter_live_bearer_fallback(mock_post):
+    mock_post.return_value = MagicMock(
+        status_code=201,
+        raise_for_status=MagicMock(),
+        json=MagicMock(return_value={"data": {"id": "111222"}}),
+    )
+    with patch.object(settings, "placement_mode", "live"), patch.object(
         settings, "x_bearer_token", "test-token"
     ):
         result = XAdapter().place(_bundle(), "Live tweet")
-    assert result == "x:posted:999888"
+    assert result == "x:posted:111222"
 
 
 @patch("app.place.ses_sender.send_placement_email")

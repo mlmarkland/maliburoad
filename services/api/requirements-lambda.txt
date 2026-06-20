@@ -4,5 +4,6 @@ pydantic==2.10.3
 pydantic-settings==2.6.1
 boto3==1.35.76
 httpx==0.28.1
+oauthlib==3.2.2
 PyJWT==2.10.1
 Pillow==10.4.0

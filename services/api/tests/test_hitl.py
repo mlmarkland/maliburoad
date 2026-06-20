@@ -66,6 +66,65 @@ def test_bundle_approve_uses_adapters():
     assert data["placed_at"]
 
 
+@patch("app.place.x_adapter.httpx.post")
+def test_bundle_approve_partial_failure_still_places_other_channels(mock_x_post):
+    import httpx
+
+    mock_response = MagicMock()
+    mock_response.raise_for_status.side_effect = httpx.HTTPStatusError(
+        "402 Payment Required",
+        request=MagicMock(),
+        response=MagicMock(status_code=402),
+    )
+    mock_x_post.return_value = mock_response
+
+    bundle_id = client.post(
+        "/place/bundles",
+        json={
+            "social_channels": ["x"],
+            "private_channels": ["email", "telegram"],
+            "captions": {"x": "Trailer drop", "email": "Watch now", "telegram": "Watch now"},
+        },
+    ).json()["bundle_id"]
+
+    with patch.object(settings, "placement_mode", "live"), patch.object(
+        settings, "x_bearer_token", "test-token"
+    ):
+        approve = client.post(f"/place/bundles/{bundle_id}/approve")
+    assert approve.status_code == 200
+    data = approve.json()
+    assert data["status"] == "placed"
+    assert data["placement_results"]["x"].startswith("x:error:")
+    assert data["placement_results"]["email"].startswith("ses:dry-run:")
+    assert data["placement_results"]["telegram"].startswith("telegram:dry-run:")
+
+
+def test_bundle_retry_from_committed(mock_table_factory=None):
+    bundle_id = client.post(
+        "/place/bundles",
+        json={"social_channels": ["x"], "private_channels": ["email"]},
+    ).json()["bundle_id"]
+
+    with patch("app.place.hitl._save_bundle") as mock_save:
+        with patch("app.place.hitl.get_bundle") as mock_get:
+            from app.place.hitl import BundleStatus, PlacementBundleOut, approve_and_push
+
+            bundle = PlacementBundleOut(
+                bundle_id=bundle_id,
+                status=BundleStatus.COMMITTED,
+                created_at="2026-06-20T00:00:00+00:00",
+                updated_at="2026-06-20T00:00:00+00:00",
+                social_channels=["x"],
+                private_channels=["email"],
+                captions={"x": "hi", "email": "hi"},
+                placement_results={},
+            )
+            mock_get.return_value = bundle
+            result = approve_and_push(bundle_id)
+            assert result.placement_results
+            mock_save.assert_called()
+
+
 def test_bundle_reject():
     bundle_id = client.post(
         "/place/bundles",

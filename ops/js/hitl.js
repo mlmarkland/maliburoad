@@ -129,8 +129,18 @@
 
       renderChannelEditor(bundle);
 
-      const editable = bundle.status === "pending_review" || bundle.status === "draft";
+      const hasPlacementErrors = Object.values(bundle.placement_results || {}).some(
+        (value) => typeof value === "string" && value.includes(":error:")
+      );
+      const canRetry = bundle.status === "committed" && (
+        !bundle.placement_results || !Object.keys(bundle.placement_results).length || hasPlacementErrors
+      );
+      const editable = bundle.status === "pending_review" || bundle.status === "draft" || canRetry;
       $("review-actions").hidden = !editable;
+      const approveBtn = $("approve-btn");
+      if (approveBtn) {
+        approveBtn.textContent = canRetry ? "Retry Push" : "Approve & Push";
+      }
       $("placement-results").hidden = !bundle.placement_results || !Object.keys(bundle.placement_results).length;
       $("results-pre").textContent = JSON.stringify(bundle.placement_results || {}, null, 2);
       $("rejection-block").hidden = bundle.status !== "rejected";

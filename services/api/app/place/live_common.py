@@ -26,3 +26,17 @@ def email_footer() -> str:
 def dry_run_result(service: str, bundle_id: str, caption: str | None) -> str:
     preview = (caption or "default")[:40].replace(" ", "_")
     return f"{service}:dry-run:{bundle_id[:8]}:{preview}"
+
+
+def placement_succeeded(result: str) -> bool:
+    return any(
+        result.startswith(prefix)
+        for prefix in ("x:posted:", "ses:sent:", "telegram:sent:")
+    )
+
+
+def placement_error(service: str, exc: Exception) -> str:
+    detail = str(exc).strip() or exc.__class__.__name__
+    if len(detail) > 200:
+        detail = detail[:200]
+    return f"{service}:error:{detail}"
