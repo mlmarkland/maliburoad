@@ -58,5 +58,10 @@
     "pointer": "infra/green/LATEST-SWARM-PHASE1.json"
   },
   "godAccountAllowlist": "infra/green/GOD-ACCOUNT-ALLOWLIST.json",
-  "nextStep": "p2-migration-manifest-s3-mirror"
+  "portfolioGate": {
+    "G4": true,
+    "G5": "pending_principal",
+    "G7": true
+  },
+  "nextStep": "principal-hitl-g5-rinx-deferral"
 }

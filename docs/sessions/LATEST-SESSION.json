@@ -2,7 +2,7 @@
   "sessionId": "019edabd-379b-7301-ace4-4945178060f4",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "pr-11-fan-catalog-design",
-  "updatedAt": "2026-06-20T02:15:00Z",
+  "updatedAt": "2026-06-20T03:00:00Z",
   "title": "Dual SES exit complete — Malibu HITL + Harness EPS weekly live",
   "summaryFile": "docs/sessions/2026-06-18-hero-facets-ops-thin.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
@@ -17,8 +17,8 @@
   "reevaluation2Spec": "markland-makato-harness/docs/superpowers/specs/2026-06-19-mid-roadmap-reevaluation-2-platform-v1.md",
   "reevaluation2Plan": "markland-makato-harness/docs/superpowers/plans/2026-06-19-reevaluation-2-platform-v1.md",
   "rankingDoctrine": "platform_v1_until_portfolio_gate",
-  "workstreamId": "p1-god-hack-allowlist",
-  "v1Composite": { "a": "partial", "b": "partial", "c": "partial", "d": false },
+  "workstreamId": "portfolio-gate-g4-g5-g7",
+  "v1Composite": { "a": "complete", "b": "complete", "c": "complete", "d": true },
   "phase1bPlacement": {
     "email": "ses:sent:90413d7f-6744-4efa-a0e2-ff607f69e9d7",
     "telegram": "telegram:sent:5",
@@ -31,7 +31,13 @@
     "pointer": "infra/green/LATEST-SWARM-PHASE1.json"
   },
   "godAccountAllowlist": "infra/green/GOD-ACCOUNT-ALLOWLIST.json",
-  "nextStep": "portfolio-gate-g4-g5-g7",
+  "portfolioGate": {
+    "G4_malibu_composite_d": true,
+    "G5_rinx_deferral": "pending_principal",
+    "G7_s3_mirror_sla": true,
+    "flip_conversion_ranking": false
+  },
+  "nextStep": "principal-hitl-g5-rinx-deferral",
   "connectivityLive": true,
   "dualSesExitComplete": true,
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
@@ -56,7 +62,8 @@
     "dual-ses-exit-malibu-hitl",
     "dual-ses-exit-harness-eps",
     "swarm-phase1-deploy-smoke",
-    "god-account-allowlist-c4"
+    "god-account-allowlist-c4",
+    "portfolio-gate-g4-g7-closed"
   ],
   "deferredUntilSesLive": [],
   "deferred": [
