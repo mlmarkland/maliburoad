@@ -60,3 +60,69 @@ def test_generate_guided_prompt_fallback_on_xai_error(mock_client_cls, _mock_key
     assert "Variation" not in result["prompt"]
     assert result["prompt_length"] <= 500
     assert result["style_id"] == "vertical"
+
+
+@patch("app.fan.guided_prompt.get_api_key", return_value="test-xai-key")
+@patch("app.fan.guided_prompt.httpx.Client")
+def test_generate_guided_prompt_weaves_user_steer(mock_client_cls, _mock_key):
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {
+        "output": [
+            {
+                "type": "message",
+                "content": [
+                    {
+                        "type": "output_text",
+                        "text": "Neon Malibu coast with slow drift and mirror doubles under violet fog.",
+                    }
+                ],
+            }
+        ]
+    }
+    captured: dict = {}
+
+    def capture_post(url, **kwargs):
+        captured["body"] = kwargs.get("json") or {}
+        return mock_response
+
+    mock_client_cls.return_value.__enter__.return_value.post.side_effect = capture_post
+
+    steer = "more mirror doubles"
+    result = generate_guided_remix_prompt(
+        "dream-logic",
+        scope_id="short",
+        nonce="steer-nonce",
+        user_text=steer,
+    )
+    instruction = captured["body"]["input"][0]["content"]
+    assert steer in instruction
+    assert "weave naturally" in instruction.lower()
+    assert result["user_text"] == steer
+    assert result["source"] == "xai"
+
+
+@patch("app.fan.guided_prompt.get_api_key", return_value="test-xai-key")
+@patch("app.fan.guided_prompt.httpx.Client")
+def test_generate_guided_prompt_fallback_appends_user_steer(mock_client_cls, _mock_key):
+    mock_client_cls.return_value.__enter__.return_value.post.side_effect = RuntimeError("network")
+
+    steer = "slow zoom on neon sign"
+    result = generate_guided_remix_prompt(
+        "remix-anime",
+        scope_id="short",
+        nonce="fallback-steer",
+        user_text=steer,
+    )
+    assert result["source"] == "fallback"
+    assert steer in result["prompt"]
+    assert result["user_text"] == steer
+
+
+def test_generate_guided_prompt_rejects_long_user_steer():
+    try:
+        generate_guided_remix_prompt("dream-logic", user_text="x" * 81)
+    except ValueError as exc:
+        assert "80 characters" in str(exc)
+    else:
+        raise AssertionError("expected ValueError for long user steer")

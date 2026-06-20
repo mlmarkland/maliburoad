@@ -87,12 +87,13 @@ def _build_instruction(
     *,
     scope_id: str,
     nonce: str,
+    user_text: str | None = None,
 ) -> str:
     style_id = preset.get("style_id", "")
     style_frag = style_prompt_fragment(style_id) or style_id
     scope = resolve_guided_scope(scope_id) or {}
     plan = build_guided_job_plan(preset["id"], scope_id, decoder_unlocked=True)
-    return (
+    instruction = (
         "Write ONE Grok Imagine video remix prompt for the independent film *Malibu Road* "
         "(2021 psychedelic neo-noir thriller, ~95 min, R-rated, Malibu / MK-Ultra mood).\n\n"
         f"Style card: {preset.get('label')} — {preset.get('description')}\n"
@@ -110,6 +111,13 @@ def _build_instruction(
         "- Spoiler-safe — no plot reveals\n"
         "- Must differ from the seed fragment while staying on-style"
     )
+    steer = (user_text or "").strip()
+    if steer:
+        instruction += (
+            f"\n\nUser steer (weave naturally into the prompt — do not quote verbatim as a label): "
+            f"{steer}"
+        )
+    return instruction
 
 
 def generate_guided_remix_prompt(
@@ -117,6 +125,7 @@ def generate_guided_remix_prompt(
     *,
     scope_id: str | None = None,
     nonce: str | None = None,
+    user_text: str | None = None,
     decoder_unlocked: bool = False,
 ) -> dict[str, Any]:
     preset = get_guided_remix_preset(preset_id, decoder_unlocked=decoder_unlocked)
@@ -130,8 +139,17 @@ def generate_guided_remix_prompt(
     if not scope.get("enabled", True):
         raise ValueError(f"Guided remix scope not available yet: {scope_key}")
 
+    steer = (user_text or "").strip() or None
+    if steer and len(steer) > 80:
+        raise ValueError("user steer exceeds 80 characters")
+
     session_nonce = (nonce or "").strip() or uuid.uuid4().hex
-    instruction = _build_instruction(preset, scope_id=scope_key, nonce=session_nonce)
+    instruction = _build_instruction(
+        preset,
+        scope_id=scope_key,
+        nonce=session_nonce,
+        user_text=steer,
+    )
 
     body = {
         "model": PROMPT_MODEL,
@@ -160,11 +178,14 @@ def generate_guided_remix_prompt(
         source = "xai"
     except Exception:
         prompt = _fallback_prompt(preset, scope_id=scope_key, nonce=session_nonce)
+        if steer:
+            prompt = _sanitize_prompt(f"{prompt} {steer}")
         source = "fallback"
 
     return {
         "preset_id": preset_id,
         "guided_scope": scope_key,
+        "user_text": steer,
         "prompt": prompt,
         "prompt_length": len(prompt),
         "max_length": PROMPT_MAX_LEN,

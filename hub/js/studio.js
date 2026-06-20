@@ -113,6 +113,7 @@
     guidedPromptText: document.getElementById("guided-prompt-text"),
     guidedPromptHint: document.getElementById("guided-prompt-hint"),
     guidedPromptLoading: document.getElementById("guided-prompt-loading"),
+    guidedTweakHint: document.getElementById("guided-tweak-hint"),
     quickStill: document.getElementById("quick-still"),
     quickOnesheet: document.getElementById("quick-onesheet"),
     quickScene: document.getElementById("quick-scene"),
@@ -219,9 +220,13 @@
   let selectedGuidedScope = null;
   let guidedStep = "style";
   let guidedPromptText = null;
+  let guidedPromptBase = null;
+  let guidedPromptSteerApplied = "";
   let guidedPromptSource = null;
   let guidedPromptNonce = null;
   let guidedPromptController = null;
+  let guidedPromptDebounce = null;
+  const GUIDED_TWEAK_DEBOUNCE_MS = 900;
   const GUIDED_STEPS = ["style", "scope", "create"];
   const GUIDED_PROMPT_MAX = 380;
   const GUIDED_TWEAK_MAX = 80;
@@ -1510,16 +1515,96 @@
     return window.MalibuStudioMobile?.isMobile?.() ?? window.matchMedia("(max-width: 640px)").matches;
   }
 
+  function guidedTweakValue() {
+    return (els.guidedUserText?.value || "").trim();
+  }
+
+  function composeGuidedPromptLocal(base, tweak) {
+    const seed = (base || "").trim();
+    const extra = (tweak || "").trim();
+    if (!seed) return "";
+    if (!extra) return seed;
+    return `${seed}. ${extra}`;
+  }
+
+  function resolvedGuidedPromptForDisplay() {
+    const tweak = guidedTweakValue();
+    const base = guidedPromptBase || guidedPromptText;
+    if (!base) return "";
+    if (tweak && tweak === guidedPromptSteerApplied && guidedPromptText) {
+      return guidedPromptText;
+    }
+    return composeGuidedPromptLocal(base, tweak);
+  }
+
+  function resolvedGuidedPromptForJob() {
+    const tweak = guidedTweakValue();
+    if (tweak && tweak === guidedPromptSteerApplied && guidedPromptText) {
+      return guidedPromptText;
+    }
+    return composeGuidedPromptLocal(guidedPromptBase || guidedPromptText, tweak);
+  }
+
+  function updateGuidedTweakHint() {
+    if (!els.guidedTweakHint) return;
+    const tweak = guidedTweakValue();
+    const display = resolvedGuidedPromptForDisplay();
+    if (!guidedPromptBase && !guidedPromptText) {
+      els.guidedTweakHint.textContent = "Adds to your remix prompt as you type.";
+      return;
+    }
+    if (tweak.length > GUIDED_TWEAK_MAX) {
+      els.guidedTweakHint.textContent = `Tweak exceeds ${GUIDED_TWEAK_MAX} characters.`;
+      return;
+    }
+    if (display.length > GUIDED_PROMPT_MAX) {
+      els.guidedTweakHint.textContent = `Combined prompt is ${display.length}/${GUIDED_PROMPT_MAX} — shorten your tweak.`;
+      return;
+    }
+    if (tweak && tweak !== guidedPromptSteerApplied) {
+      els.guidedTweakHint.textContent = "Updating prompt with your steer…";
+      return;
+    }
+    if (tweak) {
+      els.guidedTweakHint.textContent = "Your steer is woven into the remix prompt.";
+      return;
+    }
+    els.guidedTweakHint.textContent = "Adds to your remix prompt as you type.";
+  }
+
+  function scheduleGuidedPromptRefresh() {
+    clearTimeout(guidedPromptDebounce);
+    guidedPromptDebounce = window.setTimeout(() => {
+      if (!selectedGuidedPreset) return;
+      void fetchGuidedPrompt({
+        presetId: selectedGuidedPreset.id,
+        scopeId: selectedGuidedScope,
+        userText: guidedTweakValue() || undefined,
+      });
+    }, GUIDED_TWEAK_DEBOUNCE_MS);
+  }
+
+  function onGuidedTweakInput() {
+    renderGuidedPromptPreview();
+    scheduleGuidedPromptRefresh();
+  }
+
   function resetGuidedPrompt() {
     guidedPromptText = null;
+    guidedPromptBase = null;
+    guidedPromptSteerApplied = "";
     guidedPromptSource = null;
+    clearTimeout(guidedPromptDebounce);
+    guidedPromptDebounce = null;
     if (guidedPromptController) {
       guidedPromptController.abort();
       guidedPromptController = null;
     }
+    if (els.guidedUserText) els.guidedUserText.value = "";
     if (els.guidedPromptPreview) els.guidedPromptPreview.hidden = true;
     if (els.guidedPromptText) els.guidedPromptText.textContent = "";
     if (els.guidedPromptLoading) els.guidedPromptLoading.hidden = true;
+    updateGuidedTweakHint();
     syncGuidedCreateState();
   }
 
@@ -1530,26 +1615,37 @@
 
   function renderGuidedPromptPreview() {
     if (!els.guidedPromptPreview || !els.guidedPromptText) return;
-    if (!guidedPromptText) {
+    const display = resolvedGuidedPromptForDisplay();
+    if (!display) {
       els.guidedPromptPreview.hidden = true;
+      updateGuidedTweakHint();
+      syncGuidedCreateState();
       return;
     }
-    els.guidedPromptText.textContent = guidedPromptText;
+    els.guidedPromptText.textContent = display;
     els.guidedPromptPreview.hidden = guidedStep !== "create";
     if (els.guidedPromptHint) {
-      const sourceNote =
+      const steer = guidedTweakValue();
+      let sourceNote =
         guidedPromptSource === "xai"
           ? "Fresh each time — refined with live web and X search."
           : "Using cached style seed — live search unavailable.";
+      if (steer && steer === guidedPromptSteerApplied) {
+        sourceNote += " Your tweak is woven in.";
+      } else if (steer) {
+        sourceNote += " Preview combines base prompt + your tweak.";
+      }
       els.guidedPromptHint.textContent = sourceNote;
     }
+    updateGuidedTweakHint();
     syncGuidedCreateState();
   }
 
-  async function fetchGuidedPrompt({ presetId, scopeId } = {}) {
+  async function fetchGuidedPrompt({ presetId, scopeId, userText } = {}) {
     const preset = presetId || selectedGuidedPreset?.id;
     if (!API || !preset) return;
     const scope = scopeId || selectedGuidedScope || selectedGuidedPreset?.default_scope || "short";
+    const steer = (userText ?? guidedTweakValue()).trim();
 
     if (guidedPromptController) guidedPromptController.abort();
     guidedPromptController = new AbortController();
@@ -1572,6 +1668,7 @@
           preset_id: preset,
           scope_id: scope,
           nonce: guidedPromptNonce,
+          user_text: steer || undefined,
         }),
       });
       let data = {};
@@ -1585,6 +1682,12 @@
       }
       guidedPromptText = data.prompt;
       guidedPromptSource = data.source;
+      if (steer) {
+        guidedPromptSteerApplied = steer;
+      } else {
+        guidedPromptBase = data.prompt;
+        guidedPromptSteerApplied = "";
+      }
       renderGuidedPromptPreview();
       if (typeof window.maliburoadTrack === "function") {
         window.maliburoadTrack("fan_guided_prompt_ready", {
@@ -1602,9 +1705,20 @@
     }
   }
 
+  function guidedSteerOutOfSync() {
+    return guidedTweakValue() !== guidedPromptSteerApplied;
+  }
+
   function syncGuidedCreateState() {
     const loading = Boolean(els.guidedPromptLoading && !els.guidedPromptLoading.hidden);
-    const canCreate = Boolean(guidedPromptText) && !loading;
+    const display = resolvedGuidedPromptForDisplay();
+    const tweak = guidedTweakValue();
+    const withinLimits =
+      tweak.length <= GUIDED_TWEAK_MAX && display.length > 0 && display.length <= GUIDED_PROMPT_MAX;
+    const canCreate =
+      Boolean((guidedPromptBase || guidedPromptText) && display && withinLimits) &&
+      !loading &&
+      !guidedSteerOutOfSync();
     if (els.guidedCreateBtn) els.guidedCreateBtn.disabled = !canCreate;
     if (els.guidedStyleNext) els.guidedStyleNext.disabled = !selectedGuidedPreset;
     if (els.guidedScopeNext) els.guidedScopeNext.disabled = !selectedGuidedScope;
@@ -1662,6 +1776,7 @@
       void fetchGuidedPrompt({
         presetId: selectedGuidedPreset.id,
         scopeId: scopeId,
+        userText: guidedTweakValue() || undefined,
       });
     }
     if (typeof window.maliburoadTrack === "function") {
@@ -1738,17 +1853,22 @@
       return;
     }
 
-    if (!guidedPromptText) {
-      setStatus(els.guidedStatus, "Still crafting your style prompt — wait a moment.");
+    if (guidedSteerOutOfSync()) {
+      setStatus(els.guidedStatus, "Still weaving your tweak into the prompt — wait a moment.");
       return;
     }
 
-    const userText = (els.guidedUserText?.value || "").trim();
-    if (userText.length > GUIDED_TWEAK_MAX) {
+    const finalPrompt = resolvedGuidedPromptForJob();
+    if (!finalPrompt) {
+      setStatus(els.guidedStatus, "Still crafting your style prompt — wait a moment.");
+      return;
+    }
+    const tweak = guidedTweakValue();
+    if (tweak.length > GUIDED_TWEAK_MAX) {
       setStatus(els.guidedStatus, `Optional tweak exceeds ${GUIDED_TWEAK_MAX} characters.`);
       return;
     }
-    if ((guidedPromptText + (userText ? `. ${userText}` : "")).length > GUIDED_PROMPT_MAX) {
+    if (!finalPrompt || finalPrompt.length > GUIDED_PROMPT_MAX) {
       setStatus(els.guidedStatus, "Prompt plus tweak exceeds Grok limit — shorten your tweak.");
       return;
     }
@@ -1758,10 +1878,9 @@
         workflow: "guided",
         guided_preset_id: selectedGuidedPreset.id,
         guided_scope: selectedGuidedScope,
-        guided_prompt: guidedPromptText,
+        guided_prompt: finalPrompt,
         aspect: els.guidedAspect?.value || "2.39:1",
         gen_resolution: els.guidedResolution?.value || "720p",
-        user_text: userText || undefined,
       },
       els.guidedStatus,
       els.guidedCreateBtn
@@ -2791,6 +2910,7 @@
     });
     els.guidedCreateBack?.addEventListener("click", () => setGuidedStep("scope"));
     els.guidedCreateBtn?.addEventListener("click", onGuidedCreate);
+    els.guidedUserText?.addEventListener("input", onGuidedTweakInput);
 
     document.querySelectorAll(".guided-pick-chip").forEach((chip) => {
       chip.addEventListener("click", () => {

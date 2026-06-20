@@ -652,6 +652,7 @@ class GuidedPromptIn(BaseModel):
     preset_id: str
     scope_id: str | None = None
     nonce: str | None = None
+    user_text: str | None = None
 
 
 @app.post("/fan/guided-remix/prompt")
@@ -671,6 +672,7 @@ def fan_guided_remix_prompt(body: GuidedPromptIn, request: Request):
             body.preset_id,
             scope_id=body.scope_id,
             nonce=body.nonce,
+            user_text=body.user_text,
             decoder_unlocked=unlocked,
         )
     except PermissionError as exc:
