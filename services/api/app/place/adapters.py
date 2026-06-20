@@ -2,6 +2,7 @@ from typing import Protocol
 
 from app.config import settings
 from app.place.hitl import PlacementBundleOut
+from app.place.channel_text import channel_text
 from app.place.live_common import dry_run_result, placement_error, placement_succeeded
 from app.place.ses_adapter import SesEmailAdapter
 from app.place.telegram_adapter import TelegramAdapter
@@ -80,7 +81,7 @@ def place_bundle_channels(bundle: PlacementBundleOut) -> dict[str, str]:
             continue
 
         adapter = get_adapter(channel_id)
-        caption = bundle.captions.get(channel_id)
+        caption = channel_text(bundle, channel_id)
         service = _service_for_channel(channel_id)
         try:
             if adapter:

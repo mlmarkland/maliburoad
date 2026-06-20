@@ -7,6 +7,12 @@
   let channels = { social: [], private: [] };
   let bundles = [];
   let selectedId = null;
+  let currentBundle = null;
+
+  let fanJobs = [];
+  let fanJobsCursor = null;
+  let selectedFanJobId = null;
+  let fanPreview = null;
 
   function showError(msg) {
     const el = $("error-banner");
@@ -36,21 +42,260 @@
     return res.json();
   }
 
-  function allChannelIds() {
-    return [...channels.social, ...channels.private].map((c) => c.id);
+  function formatDuration(sec) {
+    if (!sec && sec !== 0) return "—";
+    const s = Math.round(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m ? `${m}:${String(r).padStart(2, "0")}` : `${r}s`;
   }
 
-  function renderCreateChannels() {
-    const container = $("create-channels");
+  function renderMediaViewport(container, { url, kind, poster, hasAudio }) {
+    if (!container || !url) return;
+    container.hidden = false;
+    container.replaceChildren();
+    if (kind === "video") {
+      const video = document.createElement("video");
+      video.src = url;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      if (poster) video.poster = poster;
+      if (hasAudio === false) video.muted = true;
+      video.className = "viewport-media";
+      container.appendChild(video);
+    } else {
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "Preview";
+      img.className = "viewport-media";
+      container.appendChild(img);
+    }
+  }
+
+  function primaryAsset(bundle) {
+    return (bundle?.assets || [])[0] || null;
+  }
+
+  function payloadsFromBundle(bundle) {
+    const cp = bundle.channel_payloads || {};
+    const captions = bundle.captions || {};
+    return {
+      x: cp.x || { text: captions.x || "", media_asset_id: primaryAsset(bundle)?.asset_id },
+      telegram: cp.telegram || { text: captions.telegram || "", media_asset_id: primaryAsset(bundle)?.asset_id },
+      email: cp.email || {
+        subject: "Malibu Road",
+        body_text: captions.email || "",
+        body_html: "",
+        format: "enriched",
+      },
+    };
+  }
+
+  function updateXCounter() {
+    const ta = document.querySelector("#compose-x-text");
+    const counter = $("x-char-counter");
+    if (!ta || !counter) return;
+    const len = ta.value.length;
+    counter.textContent = `${len}/280`;
+    counter.classList.toggle("over-limit", len > 280);
+  }
+
+  function renderComposeFields(bundle) {
+    const container = $("compose-fields");
     if (!container) return;
-    container.innerHTML = "";
-    for (const group of [channels.social.slice(0, 6), channels.private]) {
-      for (const ch of group) {
-        const label = document.createElement("label");
-        label.className = "channel-chip";
-        label.innerHTML = `<input type="checkbox" name="create-ch" value="${ch.id}" ${ch.id === "x" || ch.id === "email" ? "checked" : ""}> ${ch.name}`;
-        container.appendChild(label);
-      }
+    const payloads = payloadsFromBundle(bundle);
+    const asset = primaryAsset(bundle);
+    const assetNote = asset
+      ? `${asset.kind} · ${asset.aspect || "—"}${asset.has_audio ? " · audio" : ""}`
+      : "No media attached";
+
+    container.innerHTML = `
+      <p class="compose-asset-note">Media: ${assetNote}</p>
+      <div class="compose-channel" data-channel="x">
+        <label class="field-label">X — text (280)
+          <textarea id="compose-x-text" rows="3" maxlength="320">${payloads.x.text || ""}</textarea>
+          <span id="x-char-counter" class="char-counter">0/280</span>
+        </label>
+      </div>
+      <div class="compose-channel" data-channel="telegram">
+        <label class="field-label">Telegram — caption
+          <textarea id="compose-telegram-text" rows="3">${payloads.telegram.text || ""}</textarea>
+        </label>
+      </div>
+      <div class="compose-channel" data-channel="email">
+        <label class="field-label">Email — subject
+          <input type="text" id="compose-email-subject" value="${(payloads.email.subject || "").replace(/"/g, "&quot;")}">
+        </label>
+        <label class="field-label">Email — plain body
+          <textarea id="compose-email-text" rows="3">${payloads.email.body_text || ""}</textarea>
+        </label>
+        <label class="field-label">Email — HTML (enriched)
+          <textarea id="compose-email-html" rows="4">${payloads.email.body_html || ""}</textarea>
+        </label>
+        <label class="field-label">Email format
+          <select id="compose-email-format">
+            <option value="enriched" ${payloads.email.format === "enriched" ? "selected" : ""}>enriched (multipart)</option>
+            <option value="basic" ${payloads.email.format === "basic" ? "selected" : ""}>basic (plain only)</option>
+          </select>
+        </label>
+      </div>`;
+
+    $("compose-x-text")?.addEventListener("input", updateXCounter);
+    updateXCounter();
+  }
+
+  function renderChannelEditor(bundle) {
+    const box = $("channel-checkboxes");
+    if (!box) return;
+    box.innerHTML = "";
+
+    const selected = new Set([...(bundle.social_channels || []), ...(bundle.private_channels || [])]);
+
+    for (const ch of [...channels.social, ...channels.private]) {
+      const label = document.createElement("label");
+      label.className = "channel-chip";
+      const checked = selected.has(ch.id) ? "checked" : "";
+      label.innerHTML = `<input type="checkbox" data-channel="${ch.id}" data-kind="${ch.kind}" ${checked}> ${ch.name}`;
+      box.appendChild(label);
+    }
+
+    renderComposeFields(bundle);
+  }
+
+  function renderAttribution(bundle) {
+    const block = $("attribution-block");
+    const toggle = $("attribution-toggle");
+    if (!block || !toggle) return;
+    const show = bundle.provenance === "fan_curated" || bundle.attribution;
+    block.hidden = !show;
+    if (!show) return;
+    toggle.checked = bundle.attribution?.display_enabled !== false;
+  }
+
+  function renderBundleMedia(bundle) {
+    const viewport = $("bundle-media-viewport");
+    if (!viewport) return;
+    const asset = primaryAsset(bundle);
+    if (!asset?.preview_url) {
+      viewport.hidden = true;
+      viewport.replaceChildren();
+      return;
+    }
+    renderMediaViewport(viewport, {
+      url: asset.preview_url,
+      kind: asset.kind,
+      poster: asset.poster_url,
+      hasAudio: asset.has_audio,
+    });
+  }
+
+  function collectEdits() {
+    const social = [];
+    const privateCh = [];
+    document.querySelectorAll("#channel-checkboxes input[data-channel]").forEach((input) => {
+      if (!input.checked) return;
+      if (input.dataset.kind === "private") privateCh.push(input.dataset.channel);
+      else social.push(input.dataset.channel);
+    });
+
+    const assetId = primaryAsset(currentBundle)?.asset_id || null;
+    const xText = ($("compose-x-text")?.value || "").trim().slice(0, 280);
+    const telegramText = ($("compose-telegram-text")?.value || "").trim();
+    const emailSubject = ($("compose-email-subject")?.value || "").trim();
+    const emailText = ($("compose-email-text")?.value || "").trim();
+    const emailHtml = ($("compose-email-html")?.value || "").trim();
+    const emailFormat = $("compose-email-format")?.value || "enriched";
+
+    const channel_payloads = {
+      x: { text: xText, media_asset_id: assetId },
+      telegram: { text: telegramText, media_asset_id: assetId },
+      email: {
+        subject: emailSubject,
+        body_text: emailText,
+        body_html: emailHtml,
+        format: emailFormat,
+      },
+    };
+
+    const captions = {
+      x: xText,
+      telegram: telegramText,
+      email: emailText,
+    };
+
+    const payload = {
+      social_channels: social,
+      private_channels: privateCh,
+      channel_payloads,
+      captions,
+    };
+
+    const attrBlock = $("attribution-block");
+    if (attrBlock && !attrBlock.hidden) {
+      payload.attribution = {
+        display_enabled: $("attribution-toggle")?.checked !== false,
+        display: "via a fan",
+        label: "Fan Generated",
+      };
+    }
+
+    return payload;
+  }
+
+  function bundleEditable(bundle) {
+    const results = bundle.placement_results || {};
+    const hasPlacementErrors = Object.values(results).some(
+      (value) => typeof value === "string" && value.includes(":error:")
+    );
+    const canRetry =
+      (bundle.status === "committed" || bundle.status === "placed") &&
+      (!Object.keys(results).length || hasPlacementErrors);
+    return bundle.status === "pending_review" || bundle.status === "draft" || canRetry;
+  }
+
+  function isRetry(bundle) {
+    const results = bundle.placement_results || {};
+    const hasPlacementErrors = Object.values(results).some(
+      (value) => typeof value === "string" && value.includes(":error:")
+    );
+    return (
+      (bundle.status === "committed" || bundle.status === "placed") &&
+      (!Object.keys(results).length || hasPlacementErrors)
+    );
+  }
+
+  async function selectBundle(bundleId) {
+    selectedId = bundleId;
+    renderBundleList();
+    try {
+      const bundle = await api(`/place/bundles/${bundleId}`);
+      currentBundle = bundle;
+      $("no-selection").hidden = true;
+      $("detail-panel").hidden = false;
+      $("detail-id").textContent = bundle.bundle_id;
+      $("detail-status").textContent = bundle.status;
+      $("detail-created").textContent = (bundle.created_at || "").replace("T", " ").slice(0, 19);
+      $("detail-provenance").textContent = bundle.provenance || "—";
+      $("detail-jobs").textContent = (bundle.creative_job_ids || []).join(", ") || "—";
+
+      renderBundleMedia(bundle);
+      renderAttribution(bundle);
+      renderChannelEditor(bundle);
+
+      const editable = bundleEditable(bundle);
+      const retry = isRetry(bundle);
+      $("review-actions").hidden = !editable;
+      const approveBtn = $("approve-btn");
+      if (approveBtn) approveBtn.textContent = retry ? "Retry Push" : "Approve & Push";
+      $("save-btn").hidden = retry;
+
+      $("placement-results").hidden = !bundle.placement_results || !Object.keys(bundle.placement_results).length;
+      $("results-pre").textContent = JSON.stringify(bundle.placement_results || {}, null, 2);
+      $("rejection-block").hidden = bundle.status !== "rejected";
+      $("rejection-text").textContent = bundle.rejection_reason || "";
+    } catch (e) {
+      showError(e.message);
     }
   }
 
@@ -66,9 +311,11 @@
       const li = document.createElement("li");
       li.className = `bundle-item${bundle.bundle_id === selectedId ? " selected" : ""}`;
       const channelCount = (bundle.social_channels?.length || 0) + (bundle.private_channels?.length || 0);
+      const prov = bundle.provenance ? `<span class="provenance-pill">${bundle.provenance}</span>` : "";
       li.innerHTML = `
         <button type="button" data-id="${bundle.bundle_id}">
           <span class="status-pill ${bundle.status}">${bundle.status}</span>
+          ${prov}
           <code>${bundle.bundle_id.slice(0, 8)}…</code>
           <span class="bundle-meta">${channelCount} channels · ${(bundle.created_at || "").slice(0, 10)}</span>
         </button>`;
@@ -77,74 +324,81 @@
     }
   }
 
-  function renderChannelEditor(bundle) {
-    const box = $("channel-checkboxes");
-    const captions = $("caption-fields");
-    if (!box || !captions) return;
-    box.innerHTML = "";
-    captions.innerHTML = "";
-
-    const selected = new Set([...(bundle.social_channels || []), ...(bundle.private_channels || [])]);
-
-    for (const ch of [...channels.social, ...channels.private]) {
-      const label = document.createElement("label");
-      label.className = "channel-chip";
-      const checked = selected.has(ch.id) ? "checked" : "";
-      label.innerHTML = `<input type="checkbox" data-channel="${ch.id}" data-kind="${ch.kind}" ${checked}> ${ch.name}`;
-      box.appendChild(label);
-
-      const capLabel = document.createElement("label");
-      capLabel.className = "caption-field";
-      capLabel.innerHTML = `Caption — ${ch.name}<textarea data-caption="${ch.id}" rows="2">${bundle.captions?.[ch.id] || ""}</textarea>`;
-      captions.appendChild(capLabel);
+  function renderFanJobList() {
+    const list = $("fan-job-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!fanJobs.length) {
+      list.innerHTML = '<li class="placeholder">No fan jobs in gallery (last 30 days)</li>';
+      return;
+    }
+    for (const job of fanJobs) {
+      const li = document.createElement("li");
+      li.className = `fan-job-card${job.fan_job_id === selectedFanJobId ? " selected" : ""}`;
+      const thumb = job.preview_url
+        ? `<img src="${job.preview_url}" alt="" class="fan-thumb" loading="lazy">`
+        : `<span class="fan-thumb fan-thumb--empty">${job.output_type || "?"}</span>`;
+      const badge = job.output_type === "video" ? "▶" : "◻";
+      li.innerHTML = `
+        <button type="button" data-id="${job.fan_job_id}">
+          ${thumb}
+          <span class="fan-job-meta">
+            <code>${job.fan_job_id.slice(0, 8)}…</code>
+            <span>${badge} ${(job.created_at || "").slice(0, 10)}</span>
+          </span>
+        </button>`;
+      li.querySelector("button").addEventListener("click", () => selectFanJob(job.fan_job_id));
+      list.appendChild(li);
     }
   }
 
-  function collectEdits() {
-    const social = [];
-    const privateCh = [];
-    const captions = {};
-    document.querySelectorAll("#channel-checkboxes input[data-channel]").forEach((input) => {
-      if (!input.checked) return;
-      if (input.dataset.kind === "private") privateCh.push(input.dataset.channel);
-      else social.push(input.dataset.channel);
-    });
-    document.querySelectorAll("#caption-fields textarea[data-caption]").forEach((ta) => {
-      if (ta.value.trim()) captions[ta.dataset.caption] = ta.value.trim();
-    });
-    return { social_channels: social, private_channels: privateCh, captions };
+  async function selectFanJob(fanJobId) {
+    selectedFanJobId = fanJobId;
+    renderFanJobList();
+    try {
+      fanPreview = await api(`/ops/fan-jobs/${fanJobId}/preview`);
+      const panel = $("fan-viewport-panel");
+      if (panel) panel.hidden = false;
+      $("fan-viewport-id").textContent = fanPreview.fan_job_id;
+      $("fan-viewport-type").textContent = fanPreview.output_type || "—";
+      $("fan-viewport-duration").textContent = formatDuration(fanPreview.duration_sec);
+      $("fan-viewport-audio").textContent = fanPreview.has_audio ? "yes" : "no";
+
+      const viewport = $("fan-viewport");
+      renderMediaViewport(viewport, {
+        url: fanPreview.media_url || fanPreview.preview_url,
+        kind: fanPreview.output_type === "video" ? "video" : "image",
+        poster: fanPreview.poster_url,
+        hasAudio: fanPreview.has_audio,
+      });
+    } catch (e) {
+      showError(e.message);
+    }
   }
 
-  async function selectBundle(bundleId) {
-    selectedId = bundleId;
-    renderBundleList();
+  async function loadFanJobs(append = false) {
+    const qs = new URLSearchParams({ days: "30", limit: "20" });
+    if (append && fanJobsCursor) qs.set("cursor", fanJobsCursor);
+    const data = await api(`/ops/fan-jobs?${qs}`);
+    fanJobsCursor = data.next_cursor || null;
+    fanJobs = append ? [...fanJobs, ...(data.jobs || [])] : (data.jobs || []);
+    $("load-more-fan-jobs").hidden = !fanJobsCursor;
+    renderFanJobList();
+  }
+
+  async function featureFanJob() {
+    if (!selectedFanJobId) return;
+    if (!confirm("Feature this fan job for official push?")) return;
     try {
-      const bundle = await api(`/place/bundles/${bundleId}`);
-      $("no-selection").hidden = true;
-      $("detail-panel").hidden = false;
-      $("detail-id").textContent = bundle.bundle_id;
-      $("detail-status").textContent = bundle.status;
-      $("detail-created").textContent = (bundle.created_at || "").replace("T", " ").slice(0, 19);
-      $("detail-jobs").textContent = (bundle.creative_job_ids || []).join(", ") || "—";
-
-      renderChannelEditor(bundle);
-
-      const hasPlacementErrors = Object.values(bundle.placement_results || {}).some(
-        (value) => typeof value === "string" && value.includes(":error:")
-      );
-      const canRetry = bundle.status === "committed" && (
-        !bundle.placement_results || !Object.keys(bundle.placement_results).length || hasPlacementErrors
-      );
-      const editable = bundle.status === "pending_review" || bundle.status === "draft" || canRetry;
-      $("review-actions").hidden = !editable;
-      const approveBtn = $("approve-btn");
-      if (approveBtn) {
-        approveBtn.textContent = canRetry ? "Retry Push" : "Approve & Push";
-      }
-      $("placement-results").hidden = !bundle.placement_results || !Object.keys(bundle.placement_results).length;
-      $("results-pre").textContent = JSON.stringify(bundle.placement_results || {}, null, 2);
-      $("rejection-block").hidden = bundle.status !== "rejected";
-      $("rejection-text").textContent = bundle.rejection_reason || "";
+      const created = await api("/place/bundles/from-fan-job", {
+        method: "POST",
+        body: JSON.stringify({ fan_job_id: selectedFanJobId }),
+      });
+      showSuccess("Fan job featured — bundle created.");
+      $("status-filter").value = "pending_review";
+      await loadBundles();
+      await selectBundle(created.bundle_id);
+      document.getElementById("bundle-detail")?.scrollIntoView({ behavior: "smooth" });
     } catch (e) {
       showError(e.message);
     }
@@ -158,8 +412,23 @@
     renderBundleList();
     if (selectedId && !bundles.find((b) => b.bundle_id === selectedId)) {
       selectedId = null;
+      currentBundle = null;
       $("no-selection").hidden = false;
       $("detail-panel").hidden = true;
+    }
+  }
+
+  function renderCreateChannels() {
+    const container = $("create-channels");
+    if (!container) return;
+    container.innerHTML = "";
+    for (const group of [channels.social.slice(0, 6), channels.private]) {
+      for (const ch of group) {
+        const label = document.createElement("label");
+        label.className = "channel-chip";
+        label.innerHTML = `<input type="checkbox" name="create-ch" value="${ch.id}" ${ch.id === "x" || ch.id === "email" ? "checked" : ""}> ${ch.name}`;
+        container.appendChild(label);
+      }
     }
   }
 
@@ -215,14 +484,18 @@
     }
     try {
       await loadChannels();
-    await loadAdapterStatus();
-    await loadHarnessInbox();
-    await loadBundles();
-    $("refresh-harness-inbox")?.addEventListener("click", () => loadHarnessInbox());
+      await loadAdapterStatus();
+      await loadHarnessInbox();
+      await loadBundles();
+      await loadFanJobs();
     } catch (e) {
       showError(e.message);
     }
 
+    $("refresh-harness-inbox")?.addEventListener("click", () => loadHarnessInbox());
+    $("refresh-fan-jobs")?.addEventListener("click", () => loadFanJobs().catch((e) => showError(e.message)));
+    $("load-more-fan-jobs")?.addEventListener("click", () => loadFanJobs(true).catch((e) => showError(e.message)));
+    $("feature-fan-job")?.addEventListener("click", () => featureFanJob());
     $("status-filter")?.addEventListener("change", () => loadBundles().catch((e) => showError(e.message)));
     $("refresh-bundles")?.addEventListener("click", () => loadBundles().catch((e) => showError(e.message)));
 
@@ -241,10 +514,16 @@
 
     $("approve-btn")?.addEventListener("click", async () => {
       if (!selectedId) return;
-      if (!confirm("Approve & Push this bundle to all selected channels?")) return;
+      const retry = currentBundle && isRetry(currentBundle);
+      const msg = retry
+        ? "Retry push for failed channels?"
+        : "Approve & Push this bundle to all selected channels?";
+      if (!confirm(msg)) return;
       try {
-        const edits = collectEdits();
-        await api(`/place/bundles/${selectedId}`, { method: "PATCH", body: JSON.stringify(edits) });
+        if (!retry) {
+          const edits = collectEdits();
+          await api(`/place/bundles/${selectedId}`, { method: "PATCH", body: JSON.stringify(edits) });
+        }
         const result = await api(`/place/bundles/${selectedId}/approve`, { method: "POST" });
         showSuccess(`Placed to ${Object.keys(result.placement_results || {}).length} channels.`);
         await loadBundles();

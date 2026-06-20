@@ -11,6 +11,11 @@ from app.creative.upload import get_presigned_upload_url
 from app.events import list_events, log_event
 from app.place.adapters import adapter_status
 from app.place.channels import PRIVATE_CHANNELS, SOCIAL_CHANNELS, all_channels
+from app.ops.fan_gallery import (
+    create_bundle_from_fan_job,
+    get_ops_fan_job_preview,
+    list_ops_fan_jobs,
+)
 from app.place.hitl import (
     BundleStatus,
     PlacementBundleIn,
@@ -424,6 +429,26 @@ def ops_delete_integration(adapter_id: str):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+# --- OPS fan gallery (staff-pick viewport) ---
+
+
+@app.get("/ops/fan-jobs")
+def ops_fan_jobs(
+    days: int = Query(30, ge=1, le=90),
+    limit: int = Query(20, ge=1, le=100),
+    cursor: str | None = Query(None),
+):
+    return list_ops_fan_jobs(days=days, limit=limit, cursor=cursor)
+
+
+@app.get("/ops/fan-jobs/{fan_job_id}/preview")
+def ops_fan_job_preview(fan_job_id: str):
+    try:
+        return get_ops_fan_job_preview(fan_job_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 # --- Creative plane (GenAI transform stubs) ---
 
 
@@ -500,6 +525,18 @@ def placement_bundles(
 @app.post("/place/bundles", response_model=PlacementBundleOut)
 def create_placement_bundle(body: PlacementBundleIn):
     return create_bundle(body)
+
+
+class FromFanJobIn(BaseModel):
+    fan_job_id: str = Field(..., min_length=1)
+
+
+@app.post("/place/bundles/from-fan-job", response_model=PlacementBundleOut)
+def create_placement_bundle_from_fan_job(body: FromFanJobIn):
+    try:
+        return create_bundle_from_fan_job(body.fan_job_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/place/bundles/{bundle_id}", response_model=PlacementBundleOut)
@@ -738,10 +775,13 @@ def fan_short_link(share_id: str):
 
 @app.post("/fan/events", response_model=EventOut)
 def fan_event(body: FanEventIn):
+    if body.event_type == "fan_share_click" and not body.fan_job_id:
+        raise HTTPException(status_code=400, detail="fan_job_id is required for fan_share_click")
     record = log_event(
         {
             "event_type": body.event_type,
             "page": "/studio.html",
+            "fan_job_id": body.fan_job_id,
             "utm_source": body.utm_source,
             "utm_medium": body.utm_medium,
             "utm_campaign": body.utm_campaign,

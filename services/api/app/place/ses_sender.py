@@ -31,14 +31,27 @@ def ses_client():
     return session.client("ses")
 
 
-def send_placement_email(*, source: str, recipients: list[str], subject: str, body: str, reply_to: str) -> dict[str, Any]:
+def send_placement_email(
+    *,
+    source: str,
+    recipients: list[str],
+    subject: str,
+    body_text: str,
+    body_html: str | None = None,
+    reply_to: str,
+) -> dict[str, Any]:
     client = ses_client()
+    body: dict[str, dict[str, str]] = {
+        "Text": {"Data": body_text, "Charset": "UTF-8"},
+    }
+    if body_html:
+        body["Html"] = {"Data": body_html, "Charset": "UTF-8"}
     return client.send_email(
         Source=source,
         Destination={"ToAddresses": recipients},
         Message={
             "Subject": {"Data": subject, "Charset": "UTF-8"},
-            "Body": {"Text": {"Data": body, "Charset": "UTF-8"}},
+            "Body": body,
         },
         ReplyToAddresses=[reply_to],
     )

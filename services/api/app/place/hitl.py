@@ -1,6 +1,8 @@
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from enum import Enum
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -15,12 +17,71 @@ class BundleStatus(str, Enum):
     PLACED = "placed"
 
 
+class BundleAsset(BaseModel):
+    asset_id: str
+    kind: Literal["image", "video"]
+    s3_bucket: str
+    s3_key: str
+    mime: str
+    aspect: str | None = None
+    duration_sec: float | None = None
+    has_audio: bool | None = None
+    preview_url: str | None = None
+    share_url: str | None = None
+    poster_url: str | None = None
+
+
+class SourceRef(BaseModel):
+    fan_job_id: str | None = None
+    creative_job_id: str | None = None
+    swarm_hook_id: str | None = None
+    agent_mission_id: str | None = None
+
+
+class Attribution(BaseModel):
+    display_enabled: bool = True
+    display: str = "via a fan"
+    label: str = "Fan Generated"
+    fan_handle: str | None = None
+    fan_handle_source: str | None = None
+
+
+class XChannelPayload(BaseModel):
+    text: str = ""
+    media_asset_id: str | None = None
+
+
+class TelegramChannelPayload(BaseModel):
+    text: str = ""
+    media_asset_id: str | None = None
+    parse_mode: str | None = None
+
+
+class EmailChannelPayload(BaseModel):
+    subject: str = ""
+    body_text: str = ""
+    body_html: str = ""
+    format: Literal["enriched", "basic"] = "enriched"
+
+
+class ChannelPayloads(BaseModel):
+    x: XChannelPayload | None = None
+    telegram: TelegramChannelPayload | None = None
+    email: EmailChannelPayload | None = None
+
+
 class PlacementBundleIn(BaseModel):
     creative_job_ids: list[str] = Field(default_factory=list)
     captions: dict[str, str] = Field(default_factory=dict, description="channel_id → caption")
     social_channels: list[str] = Field(default_factory=list)
     private_channels: list[str] = Field(default_factory=list)
     schedule_at: str | None = None
+    provenance: Literal["team", "fan_curated", "swarm", "agent_draft"] | None = None
+    actor_cohort: str | None = None
+    source_ref: SourceRef | None = None
+    assets: list[BundleAsset] = Field(default_factory=list)
+    attribution: Attribution | None = None
+    channel_payloads: ChannelPayloads | None = None
 
 
 class PlacementBundleUpdate(BaseModel):
@@ -29,6 +90,9 @@ class PlacementBundleUpdate(BaseModel):
     social_channels: list[str] | None = None
     private_channels: list[str] | None = None
     schedule_at: str | None = None
+    assets: list[BundleAsset] | None = None
+    attribution: Attribution | None = None
+    channel_payloads: ChannelPayloads | None = None
 
 
 class PlacementBundleOut(BaseModel):
@@ -44,6 +108,12 @@ class PlacementBundleOut(BaseModel):
     placement_results: dict[str, str] = Field(default_factory=dict)
     rejection_reason: str | None = None
     placed_at: str | None = None
+    provenance: Literal["team", "fan_curated", "swarm", "agent_draft"] | None = None
+    actor_cohort: str | None = None
+    source_ref: SourceRef | None = None
+    assets: list[BundleAsset] = Field(default_factory=list)
+    attribution: Attribution | None = None
+    channel_payloads: ChannelPayloads | None = None
 
 
 _memory_bundles: dict[str, PlacementBundleOut] = {}
@@ -60,7 +130,74 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def captions_from_channel_payloads(payloads: ChannelPayloads | None) -> dict[str, str]:
+    captions: dict[str, str] = {}
+    if not payloads:
+        return captions
+    if payloads.x and payloads.x.text:
+        captions["x"] = payloads.x.text
+    if payloads.telegram and payloads.telegram.text:
+        captions["telegram"] = payloads.telegram.text
+    if payloads.email and payloads.email.body_text:
+        captions["email"] = payloads.email.body_text
+    return captions
+
+
+def merge_captions_into_payloads(
+    captions: dict[str, str],
+    payloads: ChannelPayloads | None = None,
+) -> ChannelPayloads:
+    existing = payloads or ChannelPayloads()
+    if "x" in captions:
+        existing.x = XChannelPayload(
+            text=captions["x"],
+            media_asset_id=existing.x.media_asset_id if existing.x else None,
+        )
+    if "telegram" in captions:
+        existing.telegram = TelegramChannelPayload(
+            text=captions["telegram"],
+            media_asset_id=existing.telegram.media_asset_id if existing.telegram else None,
+            parse_mode=existing.telegram.parse_mode if existing.telegram else None,
+        )
+    if "email" in captions:
+        existing.email = EmailChannelPayload(
+            subject=existing.email.subject if existing.email else "",
+            body_text=captions["email"],
+            body_html=existing.email.body_html if existing.email else "",
+            format=existing.email.format if existing.email else "enriched",
+        )
+    return existing
+
+
+def dual_write_bundle_text_fields(bundle: PlacementBundleOut) -> None:
+    if bundle.channel_payloads:
+        merged = dict(bundle.captions or {})
+        merged.update(captions_from_channel_payloads(bundle.channel_payloads))
+        bundle.captions = merged
+    elif bundle.captions:
+        bundle.channel_payloads = merge_captions_into_payloads(bundle.captions, bundle.channel_payloads)
+
+
+def _dynamo_value(value: Any) -> Any:
+    if isinstance(value, float):
+        return Decimal(str(value))
+    if isinstance(value, dict):
+        return {key: _dynamo_value(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_dynamo_value(item) for item in value]
+    return value
+
+
+def _float_value(value: Any) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, Decimal):
+        return float(value)
+    return float(value)
+
+
 def _serialize_bundle(bundle: PlacementBundleOut) -> dict:
+    dual_write_bundle_text_fields(bundle)
     item = {
         "bundle_id": bundle.bundle_id,
         "status": bundle.status.value,
@@ -78,11 +215,35 @@ def _serialize_bundle(bundle: PlacementBundleOut) -> dict:
         item["rejection_reason"] = bundle.rejection_reason
     if bundle.placed_at:
         item["placed_at"] = bundle.placed_at
+    if bundle.provenance:
+        item["provenance"] = bundle.provenance
+    if bundle.actor_cohort:
+        item["actor_cohort"] = bundle.actor_cohort
+    if bundle.source_ref:
+        item["source_ref"] = bundle.source_ref.model_dump(exclude_none=True)
+    if bundle.assets:
+        item["assets"] = [_dynamo_value(asset.model_dump(exclude_none=True)) for asset in bundle.assets]
+    if bundle.attribution:
+        item["attribution"] = bundle.attribution.model_dump(exclude_none=True)
+    if bundle.channel_payloads:
+        item["channel_payloads"] = _dynamo_value(bundle.channel_payloads.model_dump(exclude_none=True))
     return item
 
 
 def _deserialize_bundle(item: dict) -> PlacementBundleOut:
-    return PlacementBundleOut(
+    assets_raw = item.get("assets", [])
+    assets = []
+    for raw in assets_raw:
+        payload = dict(raw)
+        if "duration_sec" in payload:
+            payload["duration_sec"] = _float_value(payload["duration_sec"])
+        assets.append(BundleAsset(**payload))
+
+    source_ref = SourceRef(**item["source_ref"]) if item.get("source_ref") else None
+    attribution = Attribution(**item["attribution"]) if item.get("attribution") else None
+    channel_payloads = ChannelPayloads(**item["channel_payloads"]) if item.get("channel_payloads") else None
+
+    bundle = PlacementBundleOut(
         bundle_id=item["bundle_id"],
         status=BundleStatus(item["status"]),
         created_at=item["created_at"],
@@ -95,7 +256,15 @@ def _deserialize_bundle(item: dict) -> PlacementBundleOut:
         placement_results=item.get("placement_results", {}),
         rejection_reason=item.get("rejection_reason"),
         placed_at=item.get("placed_at"),
+        provenance=item.get("provenance"),
+        actor_cohort=item.get("actor_cohort"),
+        source_ref=source_ref,
+        assets=assets,
+        attribution=attribution,
+        channel_payloads=channel_payloads,
     )
+    dual_write_bundle_text_fields(bundle)
+    return bundle
 
 
 def _save_bundle(bundle: PlacementBundleOut) -> None:
@@ -110,16 +279,29 @@ def _save_bundle(bundle: PlacementBundleOut) -> None:
 def create_bundle(body: PlacementBundleIn) -> PlacementBundleOut:
     now = _now()
     bundle_id = str(uuid.uuid4())
+    channel_payloads = body.channel_payloads
+    captions = dict(body.captions or {})
+    if channel_payloads:
+        captions.update(captions_from_channel_payloads(channel_payloads))
+    elif captions:
+        channel_payloads = merge_captions_into_payloads(captions, channel_payloads)
+
     record = PlacementBundleOut(
         bundle_id=bundle_id,
         status=BundleStatus.PENDING_REVIEW,
         created_at=now,
         updated_at=now,
         creative_job_ids=body.creative_job_ids,
-        captions=body.captions,
+        captions=captions,
         social_channels=body.social_channels,
         private_channels=body.private_channels,
         schedule_at=body.schedule_at,
+        provenance=body.provenance,
+        actor_cohort=body.actor_cohort,
+        source_ref=body.source_ref,
+        assets=body.assets,
+        attribution=body.attribution,
+        channel_payloads=channel_payloads,
     )
     _save_bundle(record)
     return record
@@ -168,15 +350,22 @@ def update_bundle(bundle_id: str, body: PlacementBundleUpdate) -> PlacementBundl
 
     if body.creative_job_ids is not None:
         bundle.creative_job_ids = body.creative_job_ids
-    if body.captions is not None:
-        bundle.captions = body.captions
     if body.social_channels is not None:
         bundle.social_channels = body.social_channels
     if body.private_channels is not None:
         bundle.private_channels = body.private_channels
     if body.schedule_at is not None:
         bundle.schedule_at = body.schedule_at
+    if body.assets is not None:
+        bundle.assets = body.assets
+    if body.attribution is not None:
+        bundle.attribution = body.attribution
+    if body.channel_payloads is not None:
+        bundle.channel_payloads = body.channel_payloads
+    if body.captions is not None:
+        bundle.captions = body.captions
 
+    dual_write_bundle_text_fields(bundle)
     _save_bundle(bundle)
     return bundle
 
@@ -184,14 +373,20 @@ def update_bundle(bundle_id: str, body: PlacementBundleUpdate) -> PlacementBundl
 def _can_approve(bundle: PlacementBundleOut) -> bool:
     if bundle.status in (BundleStatus.PENDING_REVIEW, BundleStatus.DRAFT):
         return True
-    if bundle.status != BundleStatus.COMMITTED:
-        return False
-    from app.place.live_common import placement_succeeded
 
     results = bundle.placement_results or {}
+    channels = bundle.social_channels + bundle.private_channels
+
+    if bundle.status == BundleStatus.PLACED:
+        return any(":error:" in results.get(channel_id, "") for channel_id in channels)
+
+    if bundle.status != BundleStatus.COMMITTED:
+        return False
+
+    from app.place.live_common import placement_succeeded
+
     if not results:
         return True
-    channels = bundle.social_channels + bundle.private_channels
     return not all(placement_succeeded(results.get(channel_id, "")) for channel_id in channels)
 
 

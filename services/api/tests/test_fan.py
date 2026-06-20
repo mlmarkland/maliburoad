@@ -111,6 +111,25 @@ def test_fan_event_logged():
     assert response.json()["event_type"] == "fan_studio_visit"
 
 
+def test_fan_share_click_requires_fan_job_id():
+    response = client.post(
+        "/fan/events",
+        json={"event_type": "fan_share_click", "channel": "x"},
+    )
+    assert response.status_code == 400
+
+    ok = client.post(
+        "/fan/events",
+        json={
+            "event_type": "fan_share_click",
+            "channel": "x",
+            "fan_job_id": "job-share-1",
+        },
+    )
+    assert ok.status_code == 200
+    assert ok.json()["event_type"] == "fan_share_click"
+
+
 @patch("app.fan.jobs.stream_derived_download")
 @patch("app.fan.jobs._load_item")
 def test_fan_job_download(mock_load, mock_stream):

@@ -68,18 +68,25 @@
   }
 
   function trackShare(channel, extra) {
+    const fanJobId = extra?.fan_job_id;
+    if (!fanJobId) return;
+    const payload = {
+      event_type: "fan_share_click",
+      channel,
+      fan_job_id: fanJobId,
+      template_id: extra.template_id,
+      utm_source: extra.utm_source,
+      utm_medium: extra.utm_medium,
+      utm_campaign: extra.utm_campaign,
+    };
     if (typeof window.maliburoadTrack === "function") {
-      window.maliburoadTrack("fan_share_click", { segment: channel, ...extra });
+      window.maliburoadTrack("fan_share_click", { segment: channel, ...payload });
     }
     if (!API) return;
     fetch(`${API}/fan/events`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        event_type: "fan_share_click",
-        channel,
-        ...extra,
-      }),
+      body: JSON.stringify(payload),
       keepalive: true,
     }).catch(() => {});
   }

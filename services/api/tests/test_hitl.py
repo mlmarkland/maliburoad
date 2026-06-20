@@ -140,6 +140,52 @@ def test_bundle_reject():
     assert reject.json()["rejection_reason"] == "Caption tone off"
 
 
+def test_bundle_retry_from_placed_with_errors():
+    from app.place.hitl import BundleStatus, PlacementBundleOut, approve_and_push
+
+    bundle = PlacementBundleOut(
+        bundle_id="retry-placed-bundle",
+        status=BundleStatus.PLACED,
+        created_at="2026-06-20T00:00:00+00:00",
+        updated_at="2026-06-20T00:00:00+00:00",
+        social_channels=["x"],
+        private_channels=["email"],
+        captions={"x": "hi", "email": "hi"},
+        placement_results={"x": "x:error:upload failed", "email": "ses:sent:abc"},
+        placed_at="2026-06-20T01:00:00+00:00",
+    )
+
+    with patch("app.place.hitl.get_bundle", return_value=bundle), patch(
+        "app.place.hitl._save_bundle"
+    ) as mock_save, patch("app.place.adapters.place_bundle_channels") as mock_place:
+        mock_place.return_value = {
+            "x": "x:posted:999",
+            "email": "ses:sent:abc",
+        }
+        result = approve_and_push("retry-placed-bundle")
+        assert result.status == BundleStatus.PLACED
+        assert result.placement_results["x"] == "x:posted:999"
+        mock_save.assert_called()
+
+
+def test_channel_payloads_dual_read_on_patch():
+    bundle_id = client.post(
+        "/place/bundles",
+        json={
+            "social_channels": ["x"],
+            "private_channels": ["telegram"],
+            "channel_payloads": {
+                "x": {"text": "Payload text for X"},
+                "telegram": {"text": "Payload text for TG"},
+            },
+        },
+    ).json()["bundle_id"]
+
+    fetched = client.get(f"/place/bundles/{bundle_id}")
+    assert fetched.json()["captions"]["x"] == "Payload text for X"
+    assert fetched.json()["captions"]["telegram"] == "Payload text for TG"
+
+
 @patch("app.place.hitl._dynamodb_table")
 def test_bundle_persists_to_dynamodb(mock_table_factory):
     table = MagicMock()

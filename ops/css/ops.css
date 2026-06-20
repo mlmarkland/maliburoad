@@ -218,6 +218,151 @@ th {
   grid-template-columns: minmax(260px, 1fr) minmax(320px, 2fr);
 }
 
+.fan-gallery-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(200px, 1fr) minmax(280px, 1.5fr);
+}
+
+.fan-job-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.fan-job-card button {
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(196, 77, 255, 0.15);
+  border-radius: 8px;
+  padding: 0.4rem;
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.fan-job-card.selected button,
+.fan-job-card button:hover {
+  border-color: var(--accent);
+  background: rgba(196, 77, 255, 0.08);
+}
+
+.fan-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  display: block;
+}
+
+.fan-thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.fan-job-meta {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.fan-viewport-panel {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.media-viewport {
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(196, 77, 255, 0.2);
+  border-radius: 10px;
+  overflow: hidden;
+  min-height: 120px;
+}
+
+.viewport-media {
+  width: 100%;
+  max-height: 360px;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+
+.compose-channel {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.compose-channel:last-child {
+  border-bottom: none;
+}
+
+.compose-asset-note {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+
+.char-counter {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.char-counter.over-limit {
+  color: var(--danger);
+}
+
+.attribution-block {
+  margin-top: 0.5rem;
+}
+
+.provenance-pill {
+  display: inline-block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--neon);
+  border: 1px solid rgba(0, 255, 213, 0.3);
+  border-radius: 4px;
+  padding: 0.1rem 0.35rem;
+  margin-right: 0.25rem;
+}
+
+.field-label input[type="text"],
+.field-label select {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid rgba(196, 77, 255, 0.25);
+  border-radius: 8px;
+  padding: 0.5rem;
+  font-family: inherit;
+}
+
+.field-label textarea {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid rgba(196, 77, 255, 0.25);
+  border-radius: 8px;
+  padding: 0.5rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
 .bundle-list {
   list-style: none;
   margin: 0;

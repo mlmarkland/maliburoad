@@ -26,6 +26,28 @@
       <div id="adapter-badges" class="channel-grid"></div>
     </section>
 
+    <section class="card" id="fan-gallery-card">
+      <h2>Fan gallery</h2>
+      <p class="placeholder">Staff-pick fan creations (last 30 days). Review full A/V in the viewport before featuring.</p>
+      <div class="filter-row">
+        <button type="button" class="btn btn-secondary" id="refresh-fan-jobs">Refresh gallery</button>
+        <button type="button" class="btn btn-secondary" id="load-more-fan-jobs" hidden>Load more</button>
+      </div>
+      <div class="fan-gallery-layout">
+        <ul id="fan-job-list" class="fan-job-grid"></ul>
+        <div id="fan-viewport-panel" class="fan-viewport-panel" hidden>
+          <div id="fan-viewport" class="media-viewport"></div>
+          <div class="fan-viewport-meta">
+            <div class="metric-row"><span>Job</span><code id="fan-viewport-id"></code></div>
+            <div class="metric-row"><span>Type</span><span id="fan-viewport-type"></span></div>
+            <div class="metric-row"><span>Duration</span><span id="fan-viewport-duration"></span></div>
+            <div class="metric-row"><span>Audio</span><span id="fan-viewport-audio"></span></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="feature-fan-job">Feature for push</button>
+        </div>
+      </div>
+    </section>
+
     <section class="ops-grid hitl-grid">
       <article class="card">
         <h2>Pending bundles</h2>
@@ -51,13 +73,24 @@
           <div class="metric-row"><span>Bundle ID</span><code id="detail-id"></code></div>
           <div class="metric-row"><span>Status</span><strong id="detail-status"></strong></div>
           <div class="metric-row"><span>Created</span><span id="detail-created"></span></div>
+          <div class="metric-row"><span>Provenance</span><span id="detail-provenance"></span></div>
           <div class="metric-row"><span>Creative jobs</span><span id="detail-jobs"></span></div>
+
+          <div id="bundle-media-viewport" class="media-viewport" hidden></div>
+
+          <div id="attribution-block" class="attribution-block" hidden>
+            <h3 class="subhead">Attribution</h3>
+            <label class="channel-chip">
+              <input type="checkbox" id="attribution-toggle" checked>
+              via a fan
+            </label>
+          </div>
 
           <h3 class="subhead">Channels</h3>
           <div id="channel-checkboxes" class="channel-grid"></div>
 
-          <h3 class="subhead">Captions</h3>
-          <div id="caption-fields"></div>
+          <h3 class="subhead">Channel compose</h3>
+          <div id="compose-fields"></div>
 
           <div class="action-row" id="review-actions">
             <button type="button" class="btn btn-primary" id="approve-btn">Approve &amp; Push</button>
