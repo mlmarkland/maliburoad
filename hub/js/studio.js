@@ -2230,6 +2230,17 @@
       studioReady = true;
       window.__studioReady = true;
       window.__studioCatalogSource = catalogSource;
+      if (window.MalibuStudioMobile) {
+        window.MalibuStudioMobile.init({
+          quickCreateBtn: els.quickCreateBtn,
+          quickStatus: els.quickStatus,
+          customCreateBtn: els.customCreateBtn,
+          customStatus: els.customStatus,
+          modeQuick: els.modeQuick,
+          modeCustom: els.modeCustom,
+          customPanel: els.customPanel,
+        });
+      }
       await refreshCustomGalleryIfOpen();
       if (catalogSource === "static" && API) {
         setStatus(

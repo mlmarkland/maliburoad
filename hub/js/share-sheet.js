@@ -390,6 +390,7 @@
       }
       sheet.setAttribute("aria-hidden", "true");
       if (status) status.textContent = "";
+      document.dispatchEvent(new CustomEvent("maliburoad:result-sheet-close"));
     };
 
     const onTransitionEnd = (event) => {
@@ -446,6 +447,7 @@
     document.body.classList.add("result-sheet-open");
 
     requestAnimationFrame(() => sheet.classList.add("open"));
+    document.dispatchEvent(new CustomEvent("maliburoad:result-sheet-open"));
 
     const closeBtn = document.getElementById("result-sheet-close");
     closeBtn?.addEventListener("click", closeResultSheet, { once: true });
