@@ -41,7 +41,7 @@ Read at session start:
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step:** **Grok Advanced v1 live verified** (26/26 checklist) · Mobile UX v1 + X share embed shipped. Green prod `371397508650` · 2f complete · Phase 1b smoke done. Next: **PR-1b-f PlaceWorkflow** → hero curation. Branch: `pr-11-fan-catalog-design`. Commands: `/maliburoad-bootstrap` · `/full-throttle`.
+**Current step:** **PR-1b-f PlaceWorkflow live** (`maliburoad-place-workflow` SFN) · Grok + mobile UX + X share shipped. Green prod `371397508650`. Next: **hero curation** → GSC sitemap. Branch: `pr-11-fan-catalog-design`. Commands: `/maliburoad-bootstrap` · `/full-throttle`.
 
 ## AWS
 
