@@ -211,6 +211,8 @@ def build_grok_video_chain(payload: dict[str, Any]) -> dict[str, Any]:
         "planned_calls": plan["planned_calls"],
         "last_request_id": None,
         "staged_edit_key": None,
+        "staged_edit_file_id": None,
+        "last_grok_video_url": None,
     }
     if output_mode == "long_remix":
         chain["extend_add_sec"] = int(payload.get("gen_extend_sec") or 0)
@@ -264,13 +266,51 @@ def submit_grok_video_edit(*, video_url: str, prompt: str) -> str:
     return _post_json_endpoint(f"{XAI_BASE}/videos/edits", body)
 
 
-def submit_grok_video_extension(*, video_url: str, prompt: str, duration: int) -> str:
+def _grok_video_input(*, video_url: str | None = None, video_file_id: str | None = None) -> dict[str, str]:
+    if video_file_id:
+        return {"file_id": video_file_id}
+    if video_url:
+        return {"url": video_url}
+    raise ValueError("Grok video extension requires a video URL or file_id")
+
+
+def upload_grok_video_file(*, video_bytes: bytes, filename: str = "remix-edit.mp4") -> str:
+    """Stage edit output in xAI Files API for reliable /videos/extensions chaining."""
+    if not video_bytes:
+        raise ValueError("Grok video upload was empty")
+    with httpx.Client(timeout=120.0) as client:
+        response = client.post(
+            f"{XAI_BASE}/files",
+            headers={"Authorization": f"Bearer {_api_key()}"},
+            files=[
+                ("expires_after", (None, "86400")),
+                ("purpose", (None, "assistants")),
+                ("file", (filename, video_bytes, "video/mp4")),
+            ],
+        )
+        if response.status_code >= 400:
+            detail = response.text[:500]
+            raise ValueError(f"Grok Imagine file upload error ({response.status_code}): {detail}")
+        data = response.json()
+    file_id = data.get("id")
+    if not file_id:
+        raise ValueError("Grok Imagine file upload did not return an id")
+    return str(file_id)
+
+
+def submit_grok_video_extension(
+    *,
+    prompt: str,
+    duration: int,
+    video_url: str | None = None,
+    video_file_id: str | None = None,
+) -> str:
     extend_sec = max(1, min(int(duration), GROK_EXTEND_MAX_SEC))
     body = {
         "model": VIDEO_MODEL,
         "prompt": prompt,
         "duration": extend_sec,
-        "video": {"url": video_url},
+        "video": _grok_video_input(video_url=video_url, video_file_id=video_file_id),
     }
     return _post_json_endpoint(f"{XAI_BASE}/videos/extensions", body)
 

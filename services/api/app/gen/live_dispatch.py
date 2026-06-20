@@ -35,6 +35,7 @@ from app.gen.clients.grok_imagine import (
     parse_grok_video_result,
     submit_grok_imagine_job,
     submit_grok_video_extension,
+    upload_grok_video_file,
 )
 from app.gen.clients.luma import fetch_luma_generation, submit_luma_job
 from app.gen.clients.runway import fetch_runway_task, submit_runway_job
@@ -80,18 +81,23 @@ def _prepare_input_video_url(item: dict[str, Any]) -> str:
     return presigned_preview_url(output_key, expires_in=86_400)
 
 
-def _stage_remote_video_to_s3(item: dict[str, Any], video_url: str) -> str:
+def _download_remote_video(video_url: str) -> bytes:
+    response = httpx.get(video_url, timeout=120.0, follow_redirects=True)
+    response.raise_for_status()
+    body = response.content
+    if not body:
+        raise ValueError("Grok video output was empty")
+    return body
+
+
+def _stage_remote_video_to_s3(item: dict[str, Any], video_url: str, *, video_bytes: bytes | None = None) -> str:
     fan_job_id = item["fan_job_id"]
     key = f"fan/{fan_job_id}/remix-edit.mp4"
     bucket = settings.fan_derived_bucket
     if not bucket:
         return video_url
 
-    response = httpx.get(video_url, timeout=120.0, follow_redirects=True)
-    response.raise_for_status()
-    body = response.content
-    if not body:
-        raise ValueError("Grok edit output was empty")
+    body = video_bytes if video_bytes is not None else _download_remote_video(video_url)
 
     import boto3
 
@@ -105,11 +111,50 @@ def _stage_remote_video_to_s3(item: dict[str, Any], video_url: str) -> str:
     return key
 
 
-def _video_url_for_extend(item: dict[str, Any], chain: dict[str, Any], fallback_url: str) -> str:
+def _stage_edit_for_extend(chain: dict[str, Any], item: dict[str, Any], video_url: str) -> None:
+    """Persist edit output for extend hops — xAI file_id first, S3 for ops recovery."""
+    video_bytes = _download_remote_video(video_url)
+    chain["last_grok_video_url"] = video_url
+    chain["staged_edit_file_id"] = upload_grok_video_file(video_bytes=video_bytes)
+    chain["staged_edit_key"] = _stage_remote_video_to_s3(
+        item,
+        video_url,
+        video_bytes=video_bytes,
+    )
+
+
+def _extend_video_source(chain: dict[str, Any], fallback_url: str) -> tuple[str | None, str | None]:
+    """Prefer xAI file_id, then fresh Grok-hosted URL — never presigned S3 for extend."""
+    file_id = chain.get("staged_edit_file_id")
+    if file_id:
+        return None, str(file_id)
+    grok_url = chain.get("last_grok_video_url") or fallback_url
+    if grok_url:
+        return str(grok_url), None
+    return None, None
+
+
+def _complete_from_staged_edit(item: dict[str, Any], chain: dict[str, Any], *, message: str) -> dict[str, Any]:
+    from app.gen.webhooks import complete_external_job
+
     staged_key = chain.get("staged_edit_key")
-    if staged_key and settings.fan_derived_bucket:
-        return presigned_preview_url(staged_key, expires_in=86_400)
-    return fallback_url
+    if not staged_key or not settings.fan_derived_bucket:
+        raise ValueError("No staged edit available to deliver")
+
+    import boto3
+
+    client = boto3.client("s3", region_name=settings.aws_region)
+    response = client.get_object(Bucket=settings.fan_derived_bucket, Key=staged_key)
+    output_bytes = response["Body"].read()
+    item.pop("grok_chain", None)
+    item["message"] = message
+    return complete_external_job(
+        item,
+        output_bytes,
+        content_type="video/mp4",
+        ext="mp4",
+        output_type="video",
+    )
 
 
 def _grok_step_message(chain: dict[str, Any], *, extend_sec: int = 0) -> str:
@@ -134,7 +179,7 @@ def _submit_grok_extend_hop(
     *,
     video_url: str,
     extend_sec: int,
-) -> None:
+) -> dict[str, Any] | None:
     if int(chain.get("api_calls_used") or 0) >= GROK_VIDEO_MAX_API_CALLS:
         item["status"] = FanJobStatus.FAILED.value
         item["message"] = (
@@ -142,7 +187,7 @@ def _submit_grok_extend_hop(
         )
         item.pop("grok_chain", None)
         _save(item)
-        return
+        return item
     if int(chain.get("extend_hops_used") or 0) >= GROK_MAX_EXTEND_HOPS:
         item["status"] = FanJobStatus.FAILED.value
         item["message"] = (
@@ -150,14 +195,30 @@ def _submit_grok_extend_hop(
         )
         item.pop("grok_chain", None)
         _save(item)
-        return
+        return item
 
-    extend_url = _video_url_for_extend(item, chain, video_url)
-    request_id = submit_grok_video_extension(
-        video_url=extend_url,
-        prompt=str(chain.get("prompt") or ""),
-        duration=extend_sec,
-    )
+    video_url_input, video_file_id = _extend_video_source(chain, video_url)
+    try:
+        request_id = submit_grok_video_extension(
+            video_url=video_url_input,
+            video_file_id=video_file_id,
+            prompt=str(chain.get("prompt") or ""),
+            duration=extend_sec,
+        )
+    except ValueError as exc:
+        if chain.get("staged_edit_key"):
+            return _complete_from_staged_edit(
+                item,
+                chain,
+                message=(
+                    "Grok Imagine could not extend this clip — delivering your reimagined edit instead."
+                ),
+            )
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = str(exc)
+        item.pop("grok_chain", None)
+        _save(item)
+        return item
     chain["phase"] = "extend"
     chain["api_calls_used"] = int(chain.get("api_calls_used") or 0) + 1
     chain["extend_hops_used"] = int(chain.get("extend_hops_used") or 0) + 1
@@ -166,6 +227,7 @@ def _submit_grok_extend_hop(
     item["grok_chain"] = chain
     item["message"] = _grok_step_message(chain, extend_sec=extend_sec)
     _save(item)
+    return None
 
 
 def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, Any]) -> str:
@@ -251,7 +313,21 @@ def maybe_poll_external_job(item: dict[str, Any]) -> dict[str, Any]:
         elif adapter_id == "runway":
             item = _poll_runway(item, external_id)
     except Exception as exc:
+        chain = item.get("grok_chain") or {}
+        if adapter_id == "grok_imagine" and chain.get("staged_edit_key"):
+            try:
+                return _complete_from_staged_edit(
+                    item,
+                    chain,
+                    message=(
+                        "Grok Imagine hit an error during extension — delivering your reimagined edit instead."
+                    ),
+                )
+            except Exception:
+                pass
+        item["status"] = FanJobStatus.FAILED.value
         item["message"] = f"Polling {adapter_id}: {exc}"
+        item.pop("grok_chain", None)
         _save(item)
     return item
 
@@ -335,11 +411,12 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
         )
 
     chain["current_sec"] = new_sec
+    chain["last_grok_video_url"] = video_url
 
     if chain.get("phase") == "edit":
         chain["edit_sec"] = new_sec
         try:
-            chain["staged_edit_key"] = _stage_remote_video_to_s3(item, video_url)
+            _stage_edit_for_extend(chain, item, video_url)
         except Exception as exc:
             item["status"] = FanJobStatus.FAILED.value
             item["message"] = str(exc)
@@ -359,12 +436,17 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
             )
 
         item["grok_chain"] = chain
-        _submit_grok_extend_hop(item, chain, video_url=video_url, extend_sec=extend_sec)
-        return item
+        completed = _submit_grok_extend_hop(item, chain, video_url=video_url, extend_sec=extend_sec)
+        return completed or item
 
     if chain.get("mode") == "extender":
         prev_added = int(chain.get("extend_added_sec") or 0)
         chain["extend_added_sec"] = prev_added + max(0, new_sec - prev_sec)
+        if new_sec > prev_sec:
+            try:
+                _stage_edit_for_extend(chain, item, video_url)
+            except Exception:
+                chain["last_grok_video_url"] = video_url
 
     if chain_extend_complete(chain):
         item.pop("grok_chain", None)
@@ -388,8 +470,8 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
         )
 
     item["grok_chain"] = chain
-    _submit_grok_extend_hop(item, chain, video_url=video_url, extend_sec=extend_sec)
-    return item
+    completed = _submit_grok_extend_hop(item, chain, video_url=video_url, extend_sec=extend_sec)
+    return completed or item
 
 
 def _poll_kling(item: dict[str, Any], task_id: str) -> dict[str, Any]:
