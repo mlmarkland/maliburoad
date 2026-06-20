@@ -1,0 +1,49 @@
+{
+  "Comment": "Malibu Road PR-1b-f — sequential HITL placement per channel",
+  "StartAt": "PlaceChannels",
+  "States": {
+    "PlaceChannels": {
+      "Type": "Map",
+      "ItemsPath": "$.channels",
+      "MaxConcurrency": 1,
+      "Parameters": {
+        "bundle_id.$": "$.bundle_id",
+        "channel_id.$": "$$.Map.Item.Value"
+      },
+      "Iterator": {
+        "StartAt": "PlaceOneChannel",
+        "States": {
+          "PlaceOneChannel": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "__API_LAMBDA_ARN__",
+              "Payload": {
+                "maliburoad_action": "place_channel",
+                "bundle_id.$": "$.bundle_id",
+                "channel_id.$": "$.channel_id"
+              }
+            },
+            "OutputPath": "$.Payload",
+            "End": true
+          }
+        }
+      },
+      "ResultPath": "$.channel_results",
+      "Next": "FinalizePlacement"
+    },
+    "FinalizePlacement": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "__API_LAMBDA_ARN__",
+        "Payload": {
+          "maliburoad_action": "finalize_placement",
+          "bundle_id.$": "$.bundle_id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "End": true
+    }
+  }
+}

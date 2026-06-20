@@ -35,7 +35,8 @@
     "email": "ses:sent:90413d7f-6744-4efa-a0e2-ff607f69e9d7",
     "telegram": "telegram:sent:5",
     "x": "x:posted:2068149692651720893",
-    "placeWorkflow": "implemented-sfn-deploy-pending"
+    "placeWorkflow": "live-sfn-2026-06-20",
+    "placeWorkflowPointer": "infra/green/LATEST-PLACE-WORKFLOW.json"
   },
   "swarmPhase1": {
     "stateMachine": "maliburoad-swarm-mission",

@@ -45,67 +45,23 @@ $SfnPolicy = @"
 aws iam put-role-policy --role-name $SfnRoleName --policy-name "${Prefix}-place-sfn" --policy-document $SfnPolicy | Out-Null
 $SfnRoleArn = (aws iam get-role --role-name $SfnRoleName --query Role.Arn --output text).Trim()
 
-$Definition = @{
-    Comment = "Malibu Road PR-1b-f — sequential HITL placement per channel"
-    StartAt = "PlaceChannels"
-    States = @{
-        PlaceChannels = @{
-            Type = "Map"
-            ItemsPath = "$.channels"
-            MaxConcurrency = 1
-            Parameters = @{
-                "bundle_id.$" = "$.bundle_id"
-                "channel_id.$" = "$$.Map.Item.Value"
-            }
-            Iterator = @{
-                StartAt = "PlaceOneChannel"
-                States = @{
-                    PlaceOneChannel = @{
-                        Type = "Task"
-                        Resource = "arn:aws:states:::lambda:invoke"
-                        Parameters = @{
-                            FunctionName = $ApiArn
-                            Payload = @{
-                                maliburoad_action = "place_channel"
-                                "bundle_id.$" = "$.bundle_id"
-                                "channel_id.$" = "$.channel_id"
-                            }
-                        }
-                        OutputPath = "$.Payload"
-                        End = $true
-                    }
-                }
-            }
-            ResultPath = "$.channel_results"
-            Next = "FinalizePlacement"
-        }
-        FinalizePlacement = @{
-            Type = "Task"
-            Resource = "arn:aws:states:::lambda:invoke"
-            Parameters = @{
-                FunctionName = $ApiArn
-                Payload = @{
-                    maliburoad_action = "finalize_placement"
-                    "bundle_id.$" = "$.bundle_id"
-                }
-            }
-            OutputPath = "$.Payload"
-            End = $true
-        }
-    }
-} | ConvertTo-Json -Depth 12 -Compress
+$AslTemplate = Join-Path $RepoRoot "infra" "place-workflow.asl.json"
+$Definition = (Get-Content $AslTemplate -Raw).Replace("__API_LAMBDA_ARN__", $ApiArn)
+$DefinitionPath = Join-Path $RepoRoot "deploy" "place-workflow-definition.json"
+New-Item -ItemType Directory -Path (Split-Path $DefinitionPath) -Force | Out-Null
+$Definition | Set-Content -Path $DefinitionPath -Encoding utf8 -NoNewline
 
 $smArn = "arn:aws:states:${Region}:${GreenAccount}:stateMachine:${StateMachineName}"
 $smExists = aws stepfunctions describe-state-machine --state-machine-arn $smArn --region $Region 2>$null
 if (-not $smExists) {
     aws stepfunctions create-state-machine `
         --name $StateMachineName `
-        --definition $Definition `
+        --definition file://$DefinitionPath `
         --role-arn $SfnRoleArn `
         --tags key=Project,value=maliburoad `
         --region $Region | Out-Null
 } else {
-    aws stepfunctions update-state-machine --state-machine-arn $smArn --definition $Definition --role-arn $SfnRoleArn --region $Region | Out-Null
+    aws stepfunctions update-state-machine --state-machine-arn $smArn --definition file://$DefinitionPath --role-arn $SfnRoleArn --region $Region | Out-Null
 }
 
 $current = aws lambda get-function-configuration --function-name $ApiLambdaName --region $Region --output json | ConvertFrom-Json

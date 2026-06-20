@@ -1,0 +1,8 @@
+{
+  "state_machine_arn": "arn:aws:states:us-east-1:371397508650:stateMachine:maliburoad-place-workflow",
+  "state_machine": "maliburoad-place-workflow",
+  "updated_at": "2026-06-20T18:44:40Z",
+  "green_account": "371397508650",
+  "mode": "sfn",
+  "api_lambda": "maliburoad-api"
+}
