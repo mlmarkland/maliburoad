@@ -52,6 +52,20 @@ def test_place_single_channel_persists_result(mock_get_adapter):
     mock_save.assert_called()
 
 
+@patch("app.place.workflow.run_place_workflow_sync")
+@patch("app.place.workflow.start_place_workflow", side_effect=RuntimeError("AccessDenied"))
+def test_dispatch_place_workflow_sfn_falls_back_to_sync(mock_start, mock_sync):
+    placed = _bundle()
+    placed.status = BundleStatus.PLACED
+    mock_sync.return_value = placed
+    with patch.object(settings, "place_workflow_mode", "sfn"), patch.object(
+        settings, "place_workflow_arn", "arn:states:us-east-1:1:stateMachine:maliburoad-place-workflow"
+    ), patch("app.place.workflow.get_bundle", return_value=placed):
+        result = dispatch_place_workflow("bundle-wf-1")
+    assert result.status == BundleStatus.PLACED
+    mock_sync.assert_called_once_with("bundle-wf-1")
+
+
 @patch("app.place.workflow.start_place_workflow", return_value="arn:execution:place-1")
 def test_dispatch_place_workflow_sfn_mode(mock_start):
     bundle = _bundle()

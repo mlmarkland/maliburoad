@@ -45,6 +45,27 @@ $SfnPolicy = @"
 aws iam put-role-policy --role-name $SfnRoleName --policy-name "${Prefix}-place-sfn" --policy-document $SfnPolicy | Out-Null
 $SfnRoleArn = (aws iam get-role --role-name $SfnRoleName --query Role.Arn --output text).Trim()
 
+# API Lambda must be allowed to start PlaceWorkflow executions.
+$LambdaRoleName = "$Prefix-lambda-role"
+$smArn = "arn:aws:states:${Region}:${GreenAccount}:stateMachine:${StateMachineName}"
+$lambdaDoc = aws iam get-role-policy --role-name $LambdaRoleName --policy-name maliburoad-data-access --output json | ConvertFrom-Json
+$lambdaPolicy = $lambdaDoc.PolicyDocument | ConvertTo-Json -Depth 10 -Compress | ConvertFrom-Json
+$startStmt = @{
+    Effect = "Allow"
+    Action = @("states:StartExecution", "states:DescribeExecution")
+    Resource = $smArn
+}
+$hasStart = $false
+foreach ($stmt in $lambdaPolicy.Statement) {
+    if ($stmt.Action -contains "states:StartExecution") { $hasStart = $true; break }
+}
+if (-not $hasStart) {
+    $lambdaPolicy.Statement += $startStmt
+    $lambdaPolicyJson = $lambdaPolicy | ConvertTo-Json -Depth 10 -Compress
+    aws iam put-role-policy --role-name $LambdaRoleName --policy-name maliburoad-data-access --policy-document $lambdaPolicyJson | Out-Null
+    Write-Host "Added states:StartExecution to $LambdaRoleName"
+}
+
 $AslTemplate = Join-Path $RepoRoot "infra" "place-workflow.asl.json"
 $Definition = (Get-Content $AslTemplate -Raw).Replace("__API_LAMBDA_ARN__", $ApiArn)
 $DefinitionPath = Join-Path $RepoRoot "deploy" "place-workflow-definition.json"

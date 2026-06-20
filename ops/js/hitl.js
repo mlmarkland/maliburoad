@@ -276,6 +276,23 @@
     return bundle.status === "pending_review" || bundle.status === "draft" || canRetry;
   }
 
+  async function pollBundlePlacement(bundleId, { attempts = 30, intervalMs = 2000 } = {}) {
+    for (let i = 0; i < attempts; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
+      const bundle = await api(`/place/bundles/${bundleId}`);
+      const results = bundle.placement_results || {};
+      const hasResults = Object.keys(results).length > 0;
+      if (bundle.status === "placed" || (bundle.status === "committed" && hasResults)) {
+        return bundle;
+      }
+      if (bundle.status === "committed" && bundle.placement_workflow_execution_arn) {
+        const el = $("detail-status");
+        if (el) el.textContent = `committed · placing (${i + 1}/${attempts})`;
+      }
+    }
+    return api(`/place/bundles/${bundleId}`);
+  }
+
   function isRetry(bundle) {
     const results = bundle.placement_results || {};
     const hasPlacementErrors = Object.values(results).some(
@@ -312,8 +329,14 @@
       if (approveBtn) approveBtn.textContent = retry ? "Retry Push" : "Approve & Push";
       $("save-btn").hidden = retry;
 
-      $("placement-results").hidden = !bundle.placement_results || !Object.keys(bundle.placement_results).length;
-      $("results-pre").textContent = JSON.stringify(bundle.placement_results || {}, null, 2);
+      const hasResults = bundle.placement_results && Object.keys(bundle.placement_results).length;
+      $("placement-results").hidden = !hasResults && !bundle.placement_workflow_execution_arn;
+      const resultsPayload = {
+        placement_results: bundle.placement_results || {},
+        placement_workflow_execution_arn: bundle.placement_workflow_execution_arn || null,
+        placement_workflow_started_at: bundle.placement_workflow_started_at || null,
+      };
+      $("results-pre").textContent = JSON.stringify(resultsPayload, null, 2);
       $("rejection-block").hidden = bundle.status !== "rejected";
       $("rejection-text").textContent = bundle.rejection_reason || "";
     } catch (e) {
@@ -563,17 +586,19 @@
           await api(`/place/bundles/${bundleId}`, { method: "PATCH", body: JSON.stringify(edits) });
         }
         const result = await api(`/place/bundles/${bundleId}/approve`, { method: "POST" });
+        let final = result;
         if (
-          result.status === "committed" &&
-          result.placement_workflow_execution_arn &&
-          (!result.placement_results || !Object.keys(result.placement_results).length)
+          final.status === "committed" &&
+          (!final.placement_results || !Object.keys(final.placement_results).length)
         ) {
-          showSuccess("Placement workflow started — results will appear as channels complete.");
-          await loadBundles({ keepSelection: true });
-          await selectBundle(bundleId);
-          return;
+          if (final.placement_workflow_execution_arn) {
+            showSuccess("Placement workflow started — waiting for channel results…");
+          } else {
+            showSuccess("Placement in progress…");
+          }
+          final = await pollBundlePlacement(bundleId);
         }
-        const summary = placementSummary(result.placement_results);
+        const summary = placementSummary(final.placement_results);
         if (summary.dry > 0 && summary.live === 0) {
           showSuccess(
             `Dry-run only (${summary.dry} channel${summary.dry === 1 ? "" : "s"}). ` +

@@ -153,11 +153,17 @@ def dispatch_place_workflow(bundle_id: str) -> PlacementBundleOut:
         raise KeyError(bundle_id)
 
     if _workflow_enabled():
-        execution_arn = start_place_workflow(bundle_id)
-        bundle.placement_workflow_execution_arn = execution_arn
-        bundle.placement_workflow_started_at = _now()
-        _save_bundle(bundle)
-        return bundle
+        try:
+            execution_arn = start_place_workflow(bundle_id)
+            bundle.placement_workflow_execution_arn = execution_arn
+            bundle.placement_workflow_started_at = _now()
+            _save_bundle(bundle)
+            return bundle
+        except Exception:
+            logger.exception(
+                "PlaceWorkflow SFN start failed for %s — falling back to sync placement",
+                bundle_id,
+            )
 
     return run_place_workflow_sync(bundle_id)
 
