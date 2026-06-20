@@ -11,7 +11,11 @@ from app.config import settings
 from app.fan.catalog import load_fan_catalog
 from app.fan.catalog_api import get_asset
 from app.fan.timecode import format_tc, parse_tc, validate_fan_slice
-from app.gen.clients.grok_imagine import GROK_EXTENDER_MAX_ADD_SEC, GROK_SHORT_MAX_OUTPUT_SEC
+from app.gen.clients.grok_imagine import (
+    GROK_EDIT_MAX_SEC,
+    GROK_EXTENDER_MAX_ADD_SEC,
+    GROK_SHORT_MAX_OUTPUT_SEC,
+)
 
 _PRESETS_FILE = "guided-remix-presets.json"
 
@@ -192,7 +196,8 @@ def _guided_trim_slice(
     start = parse_tc(start_tc)
     end = parse_tc(end_tc)
     # Grok edit accepts ≤8.7s source clips; longer scope adds time via long_remix extend hops.
-    slice_end = min(start + max(1.0, float(trim_sec)), end)
+    effective_trim = min(float(trim_sec), GROK_EDIT_MAX_SEC)
+    slice_end = min(start + max(1.0, effective_trim), end)
     return validate_fan_slice(
         format_tc(start),
         format_tc(slice_end),

@@ -382,7 +382,46 @@ def test_fan_asset_timeline():
     assert data["default"]["start_tc"] == "00:00:06"
     assert data["default"]["end_tc"] == "00:00:11"
     assert data["max_slice_sec"] == 60
+    assert data["grok_short_video_max_sec"] == 8.7
     assert "mezzanine_playlist" not in data
+
+
+def test_custom_animated_clamps_scene_slice_to_grok_max():
+    from app.fan.catalog_api import resolve_custom_job
+    from app.gen.clients.grok_imagine import GROK_EDIT_MAX_SEC, plan_grok_video_chain, validate_grok_job_fields
+
+    fields = resolve_custom_job(
+        source_type="scene",
+        asset_id="scene-115",
+        template_id="scene_clip",
+        style_id="raw",
+        aspect="16:9",
+        output_mode="animated",
+        gen_adapter="grok_imagine",
+        gen_target_sec=10,
+        decoder_unlocked=False,
+    )
+    assert fields["duration_sec"] <= GROK_EDIT_MAX_SEC + 0.05
+    assert fields["gen_target_sec"] <= int(fields["duration_sec"])
+    validate_grok_job_fields(fields)
+    assert plan_grok_video_chain(fields)["planned_calls"] == 1
+
+
+def test_custom_long_remix_keeps_full_scene_slice():
+    from app.fan.catalog_api import resolve_custom_job
+
+    fields = resolve_custom_job(
+        source_type="scene",
+        asset_id="scene-115",
+        template_id="scene_clip",
+        style_id="raw",
+        aspect="16:9",
+        output_mode="long_remix",
+        gen_adapter="grok_imagine",
+        gen_extend_sec=10,
+        decoder_unlocked=False,
+    )
+    assert float(fields["duration_sec"]) > 8.7
 
 
 @patch("app.fan.catalog_api.presigned_thumb_url", return_value="https://example.com/thumb.webp")

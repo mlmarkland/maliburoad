@@ -12,10 +12,12 @@ from app.fan.facets import enrichment_mode, enrichment_pass, facet_counts
 from app.fan.catalog import get_template, load_fan_catalog
 from app.fan.timecode import (
     MAX_FAN_SLICE_SEC,
+    clamp_fan_slice,
     format_tc,
     parse_tc,
     validate_fan_slice,
 )
+from app.gen.clients.grok_imagine import GROK_EDIT_MAX_SEC
 
 AssetType = Literal["still", "onesheet", "scene", "trailer"]
 SOURCE_TYPES = {"still", "onesheet", "scene", "trailer", "film"}
@@ -321,6 +323,7 @@ def asset_timeline(asset_id: str, *, decoder_unlocked: bool = False) -> dict[str
         "title": asset.get("title") or asset.get("metadata", {}).get("suggested_title"),
         "film_duration_sec": film_dur,
         "max_slice_sec": max_slice,
+        "grok_short_video_max_sec": GROK_EDIT_MAX_SEC,
         "default": default,
         "bounds": {
             "start_tc": format_tc(parse_tc(bounds_start)),
@@ -384,6 +387,42 @@ def _resolve_asset(source_type: str, asset_id: str, *, decoder_unlocked: bool) -
     return asset
 
 
+def _should_clamp_grok_short_video(fields: dict[str, Any]) -> bool:
+    """Grok /videos/edits ingest cap — Short Video (animated) only."""
+    if fields.get("output_mode") != "animated":
+        return False
+    return fields.get("source_type") in {"scene", "trailer"}
+
+
+def _align_gen_target_to_trim(fields: dict[str, Any]) -> None:
+    duration = fields.get("duration_sec")
+    if duration is None:
+        return
+    trim_dur = int(float(duration))
+    target = fields.get("gen_target_sec")
+    if target is not None and int(target) > trim_dur:
+        fields["gen_target_sec"] = trim_dur
+
+
+def _finalize_slice_fields(
+    fields: dict[str, Any],
+    slice_info: dict[str, str | float],
+    *,
+    film_dur: float | None,
+) -> dict[str, Any]:
+    if _should_clamp_grok_short_video(fields):
+        slice_info = clamp_fan_slice(
+            str(slice_info["start_tc"]),
+            str(slice_info["end_tc"]),
+            max_duration_sec=GROK_EDIT_MAX_SEC,
+            film_duration_sec=film_dur,
+        )
+    fields.update(slice_info)
+    if _should_clamp_grok_short_video(fields):
+        _align_gen_target_to_trim(fields)
+    return fields
+
+
 def _apply_slice_fields(
     fields: dict[str, Any],
     asset: dict[str, Any],
@@ -414,8 +453,7 @@ def _apply_slice_fields(
             custom_end = parse_tc(slice_info["end_tc"])
             if custom_start < asset_start - 0.05 or custom_end > asset_end + 0.05:
                 raise ValueError("Slice must stay within scene bounds")
-        fields.update(slice_info)
-        return fields
+        return _finalize_slice_fields(fields, slice_info, film_dur=film_dur)
 
     if source_type == "film":
         default_end = min(max_slice, film_dur or max_slice)
@@ -425,8 +463,7 @@ def _apply_slice_fields(
             film_duration_sec=film_dur,
             max_slice_sec=max_slice,
         )
-        fields.update(slice_info)
-        return fields
+        return _finalize_slice_fields(fields, slice_info, film_dur=film_dur)
 
     if asset.get("start_tc") and asset.get("end_tc"):
         slice_info = validate_fan_slice(
@@ -435,7 +472,7 @@ def _apply_slice_fields(
             film_duration_sec=film_dur,
             max_slice_sec=max_slice,
         )
-        fields.update(slice_info)
+        return _finalize_slice_fields(fields, slice_info, film_dur=film_dur)
     return fields
 
 

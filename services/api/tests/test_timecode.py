@@ -2,11 +2,13 @@ import pytest
 
 from app.fan.timecode import (
     MAX_FAN_SLICE_SEC,
+    clamp_fan_slice,
     format_tc,
     parse_tc,
     slice_duration_sec,
     validate_fan_slice,
 )
+from app.gen.clients.grok_imagine import GROK_EDIT_MAX_SEC
 
 
 def test_parse_and_format_tc():
@@ -23,6 +25,16 @@ def test_slice_duration_sec():
 def test_validate_fan_slice_caps_at_max():
     with pytest.raises(ValueError, match="60s"):
         validate_fan_slice("00:00:00", "00:01:30", max_slice_sec=MAX_FAN_SLICE_SEC)
+
+
+def test_clamp_fan_slice_shortens_long_ranges():
+    result = clamp_fan_slice(
+        "00:00:00",
+        "00:00:20",
+        max_duration_sec=GROK_EDIT_MAX_SEC,
+    )
+    assert result["duration_sec"] <= GROK_EDIT_MAX_SEC + 0.05
+    assert result["start_tc"] == "00:00:00"
 
 
 def test_validate_fan_slice_within_film():

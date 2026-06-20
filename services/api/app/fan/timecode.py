@@ -50,6 +50,27 @@ def slice_duration_sec(start_tc: str, end_tc: str) -> float:
     return end - start
 
 
+def clamp_fan_slice(
+    start_tc: str,
+    end_tc: str,
+    *,
+    max_duration_sec: float,
+    film_duration_sec: float | None = None,
+) -> dict[str, str | float]:
+    """Keep start_tc fixed; shorten end_tc when duration exceeds max_duration_sec."""
+    start = parse_tc(start_tc)
+    end = parse_tc(end_tc)
+    duration = end - start
+    if duration <= float(max_duration_sec) + 0.05:
+        return validate_fan_slice(start_tc, end_tc, film_duration_sec=film_duration_sec)
+    capped_end = start + float(max_duration_sec)
+    return validate_fan_slice(
+        format_tc(start),
+        format_tc(capped_end),
+        film_duration_sec=film_duration_sec,
+    )
+
+
 def validate_fan_slice(
     start_tc: str,
     end_tc: str,

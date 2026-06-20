@@ -11,6 +11,7 @@
   const QUICK_SCENE_LIMIT = 7;
   const THUMB_BATCH_SIZE = 24;
   const MAX_SLICE_SEC = 60;
+  const GROK_SHORT_VIDEO_MAX_SEC = 8.7;
   const MIN_SLICE_SEC = 1;
 
   function normalizeShareUrl(job) {
@@ -1700,15 +1701,34 @@
     updateTimelineHandleAria();
   }
 
+  function timelineMaxSliceSec() {
+    if (!timelineData || customSourceType !== "scene") return MAX_SLICE_SEC;
+    const outputMode = els.customOutputMode?.value || "static";
+    if (outputMode === "animated" && selectedModel() === "grok_imagine") {
+      const grokMax = timelineData.grok_short_video_max_sec ?? GROK_SHORT_VIDEO_MAX_SEC;
+      return Math.min(MAX_SLICE_SEC, grokMax);
+    }
+    return MAX_SLICE_SEC;
+  }
+
+  function reclampTimelineSliceForOutputMode() {
+    if (!timelineData) return;
+    const next = clampSlice(sliceInSec, sliceOutSec);
+    sliceInSec = next.inSec;
+    sliceOutSec = next.outSec;
+    renderTimelineRange();
+  }
+
   function clampSlice(inSec, outSec) {
     if (!timelineData) return { inSec, outSec };
+    const maxSliceSec = timelineMaxSliceSec();
     const boundsStart = parseTc(timelineData.bounds.start_tc);
     const boundsEnd = parseTc(timelineData.bounds.end_tc);
     let start = Math.max(boundsStart, Math.min(inSec, boundsEnd - MIN_SLICE_SEC));
     let end = Math.min(boundsEnd, Math.max(outSec, boundsStart + MIN_SLICE_SEC));
-    if (end - start > MAX_SLICE_SEC) {
-      if (timelineDrag === "in") end = start + MAX_SLICE_SEC;
-      else start = end - MAX_SLICE_SEC;
+    if (end - start > maxSliceSec) {
+      if (timelineDrag === "in") end = start + maxSliceSec;
+      else start = end - maxSliceSec;
     }
     if (end <= start) end = Math.min(boundsEnd, start + MIN_SLICE_SEC);
     return { inSec: start, outSec: end };
@@ -2645,6 +2665,7 @@
     els.customOutputMode.addEventListener("change", () => {
       syncCustomTemplateFields();
       syncModelDrivenUI();
+      reclampTimelineSliceForOutputMode();
     });
     els.studioModel?.addEventListener("change", () => {
       coerceGenFriendlyOutputMode(els.outputMode, activeQuickLane(), quickModel());
@@ -2654,6 +2675,7 @@
         selectedModel()
       );
       syncModelDrivenUI();
+      reclampTimelineSliceForOutputMode();
     });
     els.quickAspect.addEventListener("change", () => {
       els.quickAspect.dataset.last = els.quickAspect.value;
