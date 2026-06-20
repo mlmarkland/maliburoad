@@ -1845,6 +1845,12 @@
       !sceneLoading &&
       !guidedSteerOutOfSync();
     if (els.guidedCreateBtn) els.guidedCreateBtn.disabled = !canCreate;
+    const actionPrimary = document.getElementById("studio-action-primary");
+    if (actionPrimary && window.MalibuStudioMobile?.isMobile?.()) {
+      const onGuidedCreate =
+        guidedStep === "create" && els.guidedPanel && !els.guidedPanel.hidden;
+      actionPrimary.disabled = onGuidedCreate ? !canCreate : false;
+    }
     if (els.guidedStyleNext) els.guidedStyleNext.disabled = !selectedGuidedPreset;
     if (els.guidedScopeNext) els.guidedScopeNext.disabled = !selectedGuidedScope;
   }
@@ -3241,7 +3247,15 @@
           if (step === "style" && !selectedGuidedPreset) return "Pick a remix style to continue.";
           if (step === "scope" && !selectedGuidedScope) return "Pick a scope to continue.";
           if (step === "scope" && !guidedPromptText) return "Crafting your style prompt — wait a moment.";
-          if (step === "create" && !guidedPromptText) return "Crafting your style prompt — wait a moment.";
+          if (step === "create") {
+            if (!guidedPromptText) return "Crafting your style prompt — wait a moment.";
+            if (guidedSteerOutOfSync()) return "Still weaving your tweak — wait a moment.";
+            if (!guidedScenePick?.scene_id) return "Picking a scene clip — wait a moment.";
+            const display = resolvedGuidedPromptForDisplay();
+            if (!display || display.length > GUIDED_PROMPT_MAX) {
+              return "Prompt plus tweak exceeds Grok limit — shorten your tweak.";
+            }
+          }
           return null;
         },
         isGuidedPromptReady: () => Boolean(guidedPromptText),

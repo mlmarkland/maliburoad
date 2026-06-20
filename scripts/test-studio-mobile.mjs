@@ -54,11 +54,25 @@ try {
   await page.click("#mode-guided");
   await page.waitForTimeout(400);
 
-  const guidedPresetCount = await page.locator(".guided-card[data-preset-id]").count();
+  let guidedPresetCount = await page.locator(".guided-card[data-preset-id]").count();
+  if (guidedPresetCount < 3) {
+    const bucket = page.locator(".guided-bucket-card").first();
+    if (await bucket.count()) {
+      await bucket.click();
+      await page.waitForTimeout(300);
+      guidedPresetCount = await page.locator(".guided-card[data-preset-id]").count();
+    }
+  }
   if (guidedPresetCount >= 3) {
     pass(`guided mode: preset cards rendered (${guidedPresetCount})`);
   } else {
     fail(`guided mode: expected preset cards (got ${guidedPresetCount})`);
+  }
+
+  if (await isElementVisible(page, "#studio-action-bar")) {
+    pass("guided mode: mobile action bar visible");
+  } else {
+    fail("guided mode: mobile action bar not visible");
   }
 
   if (await isElementVisible(page, "#guided-step-header")) {

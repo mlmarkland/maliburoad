@@ -274,6 +274,18 @@
     return null;
   }
 
+  function scrollWizardToTop() {
+    const panel =
+      inGuided && ui.guidedPanel
+        ? ui.guidedPanel
+        : inAdvanced && ui.customPanel
+          ? ui.customPanel
+          : null;
+    const target = panel || document.querySelector(".studio-main") || document.body;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }
+
   function showStep(stepName) {
     if (!STEPS.includes(stepName)) return;
     currentStep = stepName;
@@ -282,6 +294,7 @@
     applyStepVisibility();
     if (currentStep === "create") updateCreateSummary();
     updateBar();
+    scrollWizardToTop();
 
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_studio_mobile_step", { step: stepName });
@@ -323,6 +336,7 @@
     updateWizardChrome();
     applyGuidedStepVisibility();
     updateBar();
+    scrollWizardToTop();
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_studio_mobile_guided_step", { step: stepName });
     }
@@ -424,7 +438,14 @@
     if (inGuided && ui.guidedPanel && !ui.guidedPanel.hidden) {
       setBarVisible(true);
       updateWizardChrome();
-      if (guidedStep === "create") syncGuidedStatus();
+      if (guidedStep === "create") {
+        syncGuidedStatus();
+        if (ui.actionPrimary && core?.guidedCreateBtn) {
+          ui.actionPrimary.disabled = core.guidedCreateBtn.disabled;
+        }
+      } else if (ui.actionPrimary) {
+        ui.actionPrimary.disabled = false;
+      }
       return;
     }
 
