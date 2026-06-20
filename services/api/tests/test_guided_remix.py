@@ -35,6 +35,31 @@ def test_build_guided_job_plan_longer_uses_extender():
     plan = build_guided_job_plan("slow-burn-dread", "longer")
     assert plan["output_mode"] == "long_remix"
     assert plan["gen_extend_sec"] == 10
+    assert plan["default_trim_sec"] == 8
+
+
+def test_short_scope_same_grok_path_for_all_presets():
+    """Style affects prompt only — scope drives output mode and duration."""
+    for preset_id in ("dream-logic", "mkultra-fever", "slow-burn-dread", "neo-noir-glitch"):
+        plan = build_guided_job_plan(preset_id, "short", decoder_unlocked=True)
+        assert plan["output_mode"] == "animated", preset_id
+        assert plan["default_trim_sec"] == 6, preset_id
+        assert plan["gen_target_sec"] == 8, preset_id
+        assert "gen_extend_sec" not in plan, preset_id
+
+
+def test_mkultra_short_scope_is_animated_not_long_remix():
+    fields = resolve_guided_job(
+        "mkultra-fever",
+        scope_id="short",
+        decoder_unlocked=True,
+        guided_prompt="MK-Ultra psychedelic paranoia, period lab mood, conspiracy noir.",
+    )
+    assert fields["output_mode"] == "animated"
+    assert fields["gen_extend_sec"] is None
+    assert fields["duration_sec"] <= 8
+    assert fields["gen_target_sec"] <= int(fields["duration_sec"])
+    validate_grok_job_fields(fields)
 
 
 def test_build_guided_job_plan_rejects_whole_film():

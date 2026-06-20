@@ -19,6 +19,12 @@ from app.gen.clients.grok_imagine import (
 
 _PRESETS_FILE = "guided-remix-presets.json"
 
+# Scope drives ingest length and Grok chain — style preset must not override these.
+GUIDED_SHORT_TRIM_SEC = 6.0
+GUIDED_LONGER_TRIM_SEC = 8.0
+GUIDED_SHORT_TARGET_SEC = 8
+GUIDED_LONGER_EXTEND_SEC = 10
+
 
 def _data_dir() -> Path:
     base = Path(settings.fan_data_dir)
@@ -99,9 +105,21 @@ def build_guided_job_plan(
     if not scope.get("enabled", True):
         raise ValueError(f"Guided remix scope not available yet: {scope_key}")
 
-    output_mode = preset.get("default_output_mode", "animated")
-    if scope_key == "longer" and output_mode == "animated":
+    if scope_key == "short":
+        output_mode = "animated"
+        trim_sec = GUIDED_SHORT_TRIM_SEC
+        target_sec = min(GUIDED_SHORT_TARGET_SEC, GROK_SHORT_MAX_OUTPUT_SEC)
+        extend_sec = None
+    elif scope_key == "longer":
         output_mode = "long_remix"
+        trim_sec = GUIDED_LONGER_TRIM_SEC
+        target_sec = None
+        extend_sec = min(GUIDED_LONGER_EXTEND_SEC, GROK_EXTENDER_MAX_ADD_SEC)
+    else:
+        output_mode = preset.get("default_output_mode", "animated")
+        trim_sec = float(preset.get("default_trim_sec", GUIDED_SHORT_TRIM_SEC))
+        target_sec = min(int(preset.get("default_gen_target_sec", GUIDED_SHORT_TARGET_SEC)), GROK_SHORT_MAX_OUTPUT_SEC)
+        extend_sec = None
 
     plan: dict[str, Any] = {
         "workflow": "guided",
@@ -113,18 +131,12 @@ def build_guided_job_plan(
         "source_type": "scene",
         "user_text": (user_text or "").strip() or None,
         "prompt_fragment": preset.get("prompt_fragment", ""),
-        "default_trim_sec": preset.get("default_trim_sec", 6),
+        "default_trim_sec": trim_sec,
     }
     if output_mode == "long_remix":
-        plan["gen_extend_sec"] = min(
-            int(preset.get("default_gen_extend_sec", 10)),
-            GROK_EXTENDER_MAX_ADD_SEC,
-        )
+        plan["gen_extend_sec"] = extend_sec
     else:
-        plan["gen_target_sec"] = min(
-            int(preset.get("default_gen_target_sec", 8)),
-            GROK_SHORT_MAX_OUTPUT_SEC,
-        )
+        plan["gen_target_sec"] = target_sec
     return plan
 
 
