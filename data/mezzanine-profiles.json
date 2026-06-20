@@ -1,0 +1,39 @@
+{
+  "updated_at": "2026-06-20T04:00:00Z",
+  "profiles": {
+    "v1-hls-standard": {
+      "description": "Parity encode — standard HLS ladder for Studio browsing",
+      "source_key": "fan/film/source/MalibuRoad_MotionPicture.mp4",
+      "output_prefix_template": "fan/film/mezzanine/v1-hls-standard/{run_id}/",
+      "scene_detect": true,
+      "detect_threshold": "15",
+      "catalog_merge": "patch",
+      "mediaconvert": {
+        "preset": "pr11i_standard_hls",
+        "segment_length_seconds": 6
+      }
+    },
+    "v2-genai-source": {
+      "description": "Higher bitrate mezzanine for GenAI adapter inputs",
+      "source_key": "fan/film/source/MalibuRoad_MotionPicture.mp4",
+      "output_prefix_template": "fan/film/mezzanine/v2-genai-source/{run_id}/",
+      "scene_detect": false,
+      "catalog_merge": "none",
+      "mediaconvert": {
+        "preset": "high_bitrate_hls",
+        "segment_length_seconds": 4
+      }
+    },
+    "v3-studio-preview": {
+      "description": "Fast preview ladder for Studio scrub experiments",
+      "source_key": "fan/film/source/MalibuRoad_MotionPicture.mp4",
+      "output_prefix_template": "fan/film/mezzanine/v3-studio-preview/{run_id}/",
+      "scene_detect": false,
+      "catalog_merge": "none",
+      "mediaconvert": {
+        "preset": "preview_ladder",
+        "segment_length_seconds": 2
+      }
+    }
+  }
+}

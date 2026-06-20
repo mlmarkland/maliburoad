@@ -14,31 +14,34 @@
     }
   ],
   "placement_secrets_migration": {
-    "status": "planned",
-    "target_green_secrets": ["maliburoad/placement/telegram", "maliburoad/placement/x"],
-    "plan": "docs/superpowers/plans/2026-06-20-green-mezzanine-factory-pr.md#task-2"
+    "status": "complete",
+    "migrated_at": "2026-06-20T02:49:00Z",
+    "green_secrets": ["maliburoad/placement/telegram", "maliburoad/placement/x"],
+    "sync_script": "scripts/sync-placement-secrets.ps1"
+  },
+  "gen_secrets_migration": {
+    "status": "complete",
+    "migrated_at": "2026-06-20T04:15:00Z",
+    "green_secrets": [
+      "maliburoad-imagine",
+      "maliburoad/gen/luma_api_key",
+      "maliburoad-luma"
+    ],
+    "replicate_script": "scripts/replicate-gen-secrets-to-green.ps1",
+    "sync_script": "scripts/sync-gen-secrets.ps1",
+    "priority": "maliburoad-imagine (Grok Imagine)"
   },
   "email_planes": "infra/green/EMAIL-PLANES.json",
   "mezzanine_factory": {
-    "status": "planned",
+    "status": "deployed",
+    "deployed_at": "2026-06-20T02:57:48Z",
     "green_pointer": "infra/green/LATEST-MEZZANINE.json",
-    "god_policy": "frozen_backup_until_green_parity"
+    "green_deploy": "infra/green/LATEST-MEZZANINE-DEPLOY.json",
+    "god_policy": "frozen_backup_until_principal_hitl_retire",
+    "parity_encode": "v1-hls-standard-20260620T025757Z",
+    "smoke_verified_at": "2026-06-20T03:44:22Z"
   },
-  "god_secrets_read_by_green": [
-    {
-      "secret": "TG-Malibu-Road-Ops-Bot",
-      "consumer": "scripts/sync-placement-secrets.ps1",
-      "reason": "Telegram bot token + chat ID stored in god SM; markland-deploy cannot read",
-      "remove_by": "replicate_to_green_sm_maliburoad_placement_telegram",
-      "note": "Root/default profile fallback required for sync"
-    },
-    {
-      "secret": "X_BEARER_TOKEN",
-      "consumer": "scripts/sync-placement-secrets.ps1",
-      "reason": "X API bearer for @MalibuRoadLive; not under maliburoad/placement/* path",
-      "remove_by": "replicate_to_green_sm_maliburoad_placement_x"
-    }
-  ],
+  "god_secrets_read_by_green": [],
   "god_workloads_pending_migration": [
     {
       "workload": "maliburoad-mezzanine ECS cluster (god legacy)",

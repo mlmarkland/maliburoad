@@ -138,7 +138,10 @@ $InlinePolicy = @"
       ],
       "Resource": [
         "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}/gen/*",
-        "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}-imagine*"
+        "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}/placement/*",
+        "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}-imagine*",
+        "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}-kling*",
+        "arn:aws:secretsmanager:${Region}:${Account}:secret:${Prefix}-luma*"
       ]
     }
   ]

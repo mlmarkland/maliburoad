@@ -42,13 +42,26 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "green-mezzanine-factory-pr",
+  "nextStep": "phase-1b-x-telegram-live-hitl",
+  "mezzanineParityEncode": {
+    "profile": "v1-hls-standard",
+    "run_id": "20260620T025757Z",
+    "master_playlist_key": "fan/film/mezzanine/v1-hls-standard/20260620T025757Z/master.m3u8",
+    "fan_extract_smoke": "fan/smoke-mezzanine-20260620/clip-scene-002.mp4",
+    "status": "active_smoke_verified"
+  },
   "connectivityLive": true,
   "dualSesExitComplete": true,
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
   "lastGreenDeploy": "2026-06-18T14:38:36Z",
   "roadmapMode": "dual-track-fan-weighted",
   "track2OpsThinStatus": "hero-facets-enrichment-live",
+  "genSecretsMigration": {
+    "status": "complete",
+    "green_secrets": ["maliburoad-imagine", "maliburoad/gen/luma_api_key", "maliburoad-luma"],
+    "grok_configured_live": true,
+    "replicate_script": "scripts/replicate-gen-secrets-to-green.ps1"
+  },
   "completedThisSession": [
     "pr-11f-hero-auto-bootstrap",
     "pr-11e-browse-c-facet-stubs",
@@ -69,7 +82,11 @@
     "swarm-phase1-deploy-smoke",
     "god-account-allowlist-c4",
     "portfolio-gate-g4-g7-closed",
-    "portfolio-gate-flipped-g5-principal"
+    "portfolio-gate-flipped-g5-principal",
+    "gen-secrets-replicated-to-green-sm",
+    "grok-imagine-green-sm-live",
+    "green-mezzanine-factory-deploy",
+    "green-mezzanine-v1-parity-encode-smoke"
   ],
   "deferredUntilSesLive": [],
   "deferred": [

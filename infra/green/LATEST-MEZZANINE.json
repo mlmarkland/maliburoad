@@ -1,19 +1,26 @@
 {
-  "updated_at": "2026-06-20T04:00:00Z",
-  "status": "factory_not_deployed",
+  "updated_at": "2026-06-20T03:44:22Z",
+  "status": "active_smoke_verified",
   "green_account": "371397508650",
-  "active_profile": null,
-  "active_prefix": null,
-  "master_playlist_key": null,
+  "last_run": {
+    "execution_arn": "arn:aws:states:us-east-1:371397508650:execution:maliburoad-mezzanine-pipeline:v1-hls-standard-20260620T025757Z",
+    "run_id": "20260620T025757Z",
+    "prefix": "fan/film/mezzanine/v1-hls-standard/20260620T025757Z/",
+    "profile_id": "v1-hls-standard",
+    "master_playlist_key": "fan/film/mezzanine/v1-hls-standard/20260620T025757Z/master.m3u8"
+  },
+  "active_profile": "v1-hls-standard",
+  "active_prefix": "fan/film/mezzanine/v1-hls-standard/20260620T025757Z/",
+  "master_playlist_key": "fan/film/mezzanine/v1-hls-standard/20260620T025757Z/master.m3u8",
   "source_key": "fan/film/source/MalibuRoad_MotionPicture.mp4",
+  "promotion_requires_hitl": true,
+  "profiles": "data/mezzanine-profiles.json",
+  "deploy_script": "scripts/deploy-mezzanine-green.ps1",
+  "run_script": "scripts/run-mezzanine-encode.ps1",
   "god_legacy": {
     "deploy_pointer": "infra/mezzanine-pipeline/LATEST-DEPLOY.json",
     "prefix": "fan/film/mezzanine/",
     "state_machine": "arn:aws:states:us-east-1:100002491542:stateMachine:maliburoad-mezzanine-pipeline",
     "policy": "frozen_backup_until_green_parity"
-  },
-  "profiles": "data/mezzanine-profiles.json",
-  "deploy_script": "scripts/deploy-mezzanine-green.ps1",
-  "run_script": "scripts/run-mezzanine-encode.ps1",
-  "promotion_requires_hitl": true
+  }
 }
