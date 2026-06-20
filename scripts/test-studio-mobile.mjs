@@ -1,0 +1,114 @@
+import { chromium, devices } from "playwright";
+
+const STUDIO_URL =
+  process.env.STUDIO_URL || "https://www.montgomerymarkland.com/studio.html";
+
+const passes = [];
+const failures = [];
+const pageErrors = [];
+
+function pass(msg) {
+  passes.push(msg);
+}
+
+function fail(msg) {
+  failures.push(msg);
+}
+
+async function isElementVisible(page, selector) {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return false;
+    if (el.hidden) return false;
+    const style = getComputedStyle(el);
+    return style.display !== "none" && style.visibility !== "hidden";
+  }, selector);
+}
+
+const browser = await chromium.launch({ headless: true });
+const iPhone = devices["iPhone 12"];
+const context = await browser.newContext({ ...iPhone });
+const page = await context.newPage();
+
+page.on("pageerror", (err) => pageErrors.push(String(err)));
+
+try {
+  await page.goto(STUDIO_URL, { waitUntil: "networkidle", timeout: 60000 });
+  pass(`loaded ${STUDIO_URL}`);
+
+  if (await page.locator("[data-nav-toggle]").isVisible()) {
+    pass("nav toggle visible at mobile viewport");
+  } else {
+    fail("nav toggle not visible at mobile viewport");
+  }
+
+  const quickPanelHidden = await page.evaluate(
+    () => document.getElementById("quick-panel")?.hidden ?? true
+  );
+  if (!quickPanelHidden && (await isElementVisible(page, "#studio-action-bar"))) {
+    pass("quick mode: #studio-action-bar visible on Quick tab");
+  } else {
+    fail("quick mode: #studio-action-bar not visible on Quick tab");
+  }
+
+  await page.click("#mode-custom");
+  await page.waitForTimeout(400);
+
+  if (await isElementVisible(page, "#mobile-step-header")) {
+    pass("advanced mode: #mobile-step-header visible");
+  } else {
+    fail("advanced mode: #mobile-step-header not visible");
+  }
+
+  const stepLabel = await page
+    .locator("#mobile-step-label")
+    .textContent()
+    .catch(() => "");
+  if ((stepLabel || "").includes("Source")) {
+    pass(`advanced mode: step label contains Source (${stepLabel?.trim()})`);
+  } else {
+    fail(`advanced mode: step label missing Source (got "${stepLabel?.trim()}")`);
+  }
+
+  await page.click('.source-tab[data-type="scene"]');
+  let movieBrowseOk = false;
+  try {
+    await page.waitForFunction(
+      () => {
+        const chapters = document.getElementById("movie-browse-chapters");
+        const chaptersVisible =
+          chapters && !chapters.hidden && getComputedStyle(chapters).display !== "none";
+        const rowCount = document.querySelectorAll(".chapter-row").length;
+        return chaptersVisible || rowCount >= 1;
+      },
+      { timeout: 15000 }
+    );
+    movieBrowseOk = true;
+  } catch {
+    movieBrowseOk = false;
+  }
+
+  if (movieBrowseOk) {
+    const rowCount = await page.locator(".chapter-row").count();
+    pass(`movie tab: chapters ready (${rowCount} chapter rows)`);
+  } else {
+    fail("movie tab: #movie-browse-chapters not visible and no .chapter-row after 15s");
+  }
+
+  if (pageErrors.length === 0) {
+    pass("no page errors");
+  } else {
+    fail(`page errors (${pageErrors.length}): ${pageErrors.join(" | ")}`);
+  }
+} catch (err) {
+  fail(`unexpected error: ${err}`);
+} finally {
+  await browser.close();
+}
+
+console.log("Studio mobile test results:");
+for (const msg of passes) console.log(`  PASS  ${msg}`);
+for (const msg of failures) console.log(`  FAIL  ${msg}`);
+console.log(`\n${passes.length} passed, ${failures.length} failed`);
+
+process.exitCode = failures.length ? 1 : 0;
