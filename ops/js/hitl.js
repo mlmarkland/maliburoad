@@ -324,6 +324,17 @@
     }
   }
 
+  function fanJobThumbMarkup(job) {
+    const thumb = job.thumb_url || (job.output_type !== "video" ? job.preview_url : null);
+    if (thumb) {
+      return `<img src="${thumb}" alt="" class="fan-thumb" loading="lazy" referrerpolicy="no-referrer">`;
+    }
+    if (job.output_type === "video") {
+      return '<span class="fan-thumb fan-thumb--video">▶ video</span>';
+    }
+    return `<span class="fan-thumb fan-thumb--empty">${job.output_type || "?"}</span>`;
+  }
+
   function renderFanJobList() {
     const list = $("fan-job-list");
     if (!list) return;
@@ -335,9 +346,7 @@
     for (const job of fanJobs) {
       const li = document.createElement("li");
       li.className = `fan-job-card${job.fan_job_id === selectedFanJobId ? " selected" : ""}`;
-      const thumb = job.preview_url
-        ? `<img src="${job.preview_url}" alt="" class="fan-thumb" loading="lazy">`
-        : `<span class="fan-thumb fan-thumb--empty">${job.output_type || "?"}</span>`;
+      const thumb = fanJobThumbMarkup(job);
       const badge = job.output_type === "video" ? "▶" : "◻";
       li.innerHTML = `
         <button type="button" data-id="${job.fan_job_id}">
@@ -396,7 +405,7 @@
       });
       showSuccess("Fan job featured — bundle created.");
       $("status-filter").value = "pending_review";
-      await loadBundles();
+      await loadBundles({ keepSelection: true });
       await selectBundle(created.bundle_id);
       document.getElementById("bundle-detail")?.scrollIntoView({ behavior: "smooth" });
     } catch (e) {
@@ -404,13 +413,24 @@
     }
   }
 
-  async function loadBundles() {
+  function placementSummary(results) {
+    const values = Object.values(results || {});
+    const channels = Object.keys(results || {}).length;
+    const live = values.filter(
+      (v) => typeof v === "string" && (v.includes(":posted:") || v.includes(":sent:"))
+    ).length;
+    const dry = values.filter((v) => typeof v === "string" && v.includes(":dry-run:")).length;
+    const errors = values.filter((v) => typeof v === "string" && v.includes(":error:")).length;
+    return { channels, live, dry, errors };
+  }
+
+  async function loadBundles({ keepSelection = false } = {}) {
     const status = $("status-filter")?.value || "";
     const qs = status ? `?status=${encodeURIComponent(status)}&limit=50` : "?limit=50";
     const data = await api(`/place/bundles${qs}`);
     bundles = data.bundles || [];
     renderBundleList();
-    if (selectedId && !bundles.find((b) => b.bundle_id === selectedId)) {
+    if (!keepSelection && selectedId && !bundles.find((b) => b.bundle_id === selectedId)) {
       selectedId = null;
       currentBundle = null;
       $("no-selection").hidden = false;
@@ -514,6 +534,7 @@
 
     $("approve-btn")?.addEventListener("click", async () => {
       if (!selectedId) return;
+      const bundleId = selectedId;
       const retry = currentBundle && isRetry(currentBundle);
       const msg = retry
         ? "Retry push for failed channels?"
@@ -522,12 +543,27 @@
       try {
         if (!retry) {
           const edits = collectEdits();
-          await api(`/place/bundles/${selectedId}`, { method: "PATCH", body: JSON.stringify(edits) });
+          await api(`/place/bundles/${bundleId}`, { method: "PATCH", body: JSON.stringify(edits) });
         }
-        const result = await api(`/place/bundles/${selectedId}/approve`, { method: "POST" });
-        showSuccess(`Placed to ${Object.keys(result.placement_results || {}).length} channels.`);
-        await loadBundles();
-        await selectBundle(selectedId);
+        const result = await api(`/place/bundles/${bundleId}/approve`, { method: "POST" });
+        const summary = placementSummary(result.placement_results);
+        if (summary.dry > 0 && summary.live === 0) {
+          showSuccess(
+            `Dry-run only (${summary.dry} channel${summary.dry === 1 ? "" : "s"}). ` +
+              "Set PLACEMENT_MODE=live on API to publish."
+          );
+        } else if (summary.errors > 0) {
+          showSuccess(
+            `Placed ${summary.live} live · ${summary.errors} error${summary.errors === 1 ? "" : "s"}. See results.`
+          );
+        } else {
+          showSuccess(`Live placement on ${summary.live || summary.channels} channel(s).`);
+        }
+        if ($("status-filter")?.value === "pending_review") {
+          $("status-filter").value = "placed";
+        }
+        await loadBundles({ keepSelection: true });
+        await selectBundle(bundleId);
       } catch (e) {
         showError(e.message);
       }

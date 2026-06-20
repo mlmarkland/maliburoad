@@ -193,7 +193,30 @@ if (-not $LambdaExists) {
     Write-Host "Updating Lambda $LambdaName..."
     aws lambda update-function-code --function-name $LambdaName --zip-file "fileb://$ZipPath" --region $Region | Out-Null
     Start-Sleep -Seconds 3
-    aws lambda update-function-configuration --function-name $LambdaName --environment "Variables={$EnvVars}" --region $Region | Out-Null
+    $PreserveKeys = @(
+        "PLACEMENT_MODE", "SES_FROM_EMAIL", "SES_REPLY_TO", "SES_RECIPIENTS", "SES_REGION",
+        "SES_CROSS_ACCOUNT_ROLE_ARN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID",
+        "X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET", "X_BEARER_TOKEN"
+    )
+    $Merged = @{}
+    $CurrentCfg = aws lambda get-function-configuration --function-name $LambdaName --region $Region --output json | ConvertFrom-Json
+    if ($CurrentCfg.Environment.Variables) {
+        $CurrentCfg.Environment.Variables.PSObject.Properties | ForEach-Object { $Merged[$_.Name] = $_.Value }
+    }
+    $EnvVars -split "," | ForEach-Object {
+        $pair = $_ -split "=", 2
+        if ($pair.Count -eq 2) {
+            $key = $pair[0]
+            if ($PreserveKeys -notcontains $key -or -not $Merged.ContainsKey($key)) {
+                $Merged[$key] = $pair[1]
+            }
+        }
+    }
+    $MergedEnv = ($Merged.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ","
+    aws lambda update-function-configuration --function-name $LambdaName --environment "Variables={$MergedEnv}" --region $Region | Out-Null
+    if ($Merged["PLACEMENT_MODE"]) {
+        Write-Host "Lambda placement mode preserved: $($Merged['PLACEMENT_MODE'])"
+    }
 }
 $LambdaArn = (aws lambda get-function --function-name $LambdaName --region $Region --query Configuration.FunctionArn --output text).Trim()
 

@@ -307,6 +307,21 @@ def create_bundle(body: PlacementBundleIn) -> PlacementBundleOut:
     return record
 
 
+def _refresh_asset_urls(bundle: PlacementBundleOut) -> None:
+    from app.ops.fan_gallery import _fresh_media_url, _poster_key_for_video
+
+    for asset in bundle.assets:
+        if not asset.s3_key:
+            continue
+        fresh = _fresh_media_url(asset.s3_key)
+        if fresh:
+            asset.preview_url = fresh
+        if asset.kind == "video":
+            poster_key = _poster_key_for_video(asset.s3_key)
+            if poster_key:
+                asset.poster_url = _fresh_media_url(poster_key)
+
+
 def get_bundle(bundle_id: str) -> PlacementBundleOut | None:
     if settings.use_dynamodb:
         table = _dynamodb_table()
@@ -314,8 +329,12 @@ def get_bundle(bundle_id: str) -> PlacementBundleOut | None:
         item = response.get("Item")
         if not item:
             return None
-        return _deserialize_bundle(item)
-    return _memory_bundles.get(bundle_id)
+        bundle = _deserialize_bundle(item)
+    else:
+        bundle = _memory_bundles.get(bundle_id)
+    if bundle and bundle.assets:
+        _refresh_asset_urls(bundle)
+    return bundle
 
 
 def list_bundles(limit: int = 20, status: BundleStatus | None = None) -> list[PlacementBundleOut]:

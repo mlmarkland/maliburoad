@@ -263,13 +263,19 @@ th {
   display: block;
 }
 
-.fan-thumb--empty {
+.fan-thumb--empty,
+.fan-thumb--video {
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.7rem;
   color: var(--muted);
   text-transform: uppercase;
+}
+
+.fan-thumb--video {
+  background: rgba(0, 255, 213, 0.08);
+  color: var(--neon);
 }
 
 .fan-job-meta {

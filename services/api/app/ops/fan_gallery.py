@@ -33,6 +33,37 @@ def infer_has_audio(item: dict[str, Any]) -> bool:
     return audio_mode in {"retain_if_supported", "generate"}
 
 
+def _fresh_media_url(output_key: str | None, *, expires_in: int = 3600) -> str | None:
+    if not output_key or not settings.fan_derived_bucket:
+        return None
+    return presigned_preview_url(output_key, expires_in=expires_in)
+
+
+def _poster_key_for_video(output_key: str) -> str | None:
+    if not output_key.endswith(".mp4"):
+        return None
+    candidates = [
+        str(PurePosixPath(output_key).with_suffix(".png")),
+        str(PurePosixPath(output_key).with_name("clip-preview.png")),
+    ]
+    for candidate in candidates:
+        if candidate != output_key:
+            return candidate
+    return None
+
+
+def _thumb_url_for_item(item: dict[str, Any], output_key: str | None) -> str | None:
+    if not output_key:
+        return None
+    output_type = item.get("output_type") or "image"
+    if output_type == "video":
+        poster_key = _poster_key_for_video(output_key)
+        if poster_key:
+            return _fresh_media_url(poster_key)
+        return None
+    return _fresh_media_url(output_key)
+
+
 def _list_memory_fan_jobs() -> list[dict[str, Any]]:
     from app.fan import jobs as fan_jobs
 
@@ -78,21 +109,22 @@ def _eligible_fan_jobs(*, days: int) -> list[dict[str, Any]]:
 def _gallery_row(item: dict[str, Any]) -> dict[str, Any]:
     outputs = item.get("outputs") or []
     output_key = outputs[0] if outputs else None
-    preview_url = item.get("preview_url")
-    if not preview_url and output_key and settings.fan_derived_bucket:
-        preview_url = presigned_preview_url(output_key)
+    output_type = item.get("output_type") or "image"
+    media_url = _fresh_media_url(output_key)
+    thumb_url = _thumb_url_for_item(item, output_key)
 
     return {
         "fan_job_id": item["fan_job_id"],
         "created_at": item.get("created_at"),
         "template_id": item.get("template_id"),
         "style_id": item.get("style_id"),
-        "output_type": item.get("output_type"),
+        "output_type": output_type,
         "output_mode": item.get("output_mode"),
         "aspect": item.get("aspect"),
         "duration_sec": item.get("duration_sec"),
         "has_audio": infer_has_audio(item),
-        "preview_url": preview_url,
+        "preview_url": media_url,
+        "thumb_url": thumb_url,
         "share_url": item.get("share_url"),
         "output_key": output_key,
     }
@@ -135,15 +167,13 @@ def get_ops_fan_job_preview(fan_job_id: str) -> dict[str, Any]:
     output_key = outputs[0]
     output_type = item.get("output_type") or "image"
     mime = _guess_content_type(output_key, output_type)
-    media_url = presigned_preview_url(output_key, expires_in=3600) if settings.fan_derived_bucket else item.get(
-        "preview_url"
-    )
-    preview_url = item.get("preview_url") or media_url
+    media_url = _fresh_media_url(output_key)
+    preview_url = media_url
     poster_url = None
-    if output_type == "video" and output_key.endswith(".mp4"):
-        poster_candidate = PurePosixPath(output_key).with_suffix(".png")
-        if str(poster_candidate) != output_key:
-            poster_url = presigned_preview_url(str(poster_candidate), expires_in=3600)
+    if output_type == "video":
+        poster_key = _poster_key_for_video(output_key)
+        if poster_key:
+            poster_url = _fresh_media_url(poster_key)
 
     return {
         "fan_job_id": fan_job_id,
@@ -191,6 +221,12 @@ def create_bundle_from_fan_job(fan_job_id: str):
     mime = _guess_content_type(output_key, output_type)
     share_url = item.get("share_url") or ""
     asset_id = str(uuid.uuid4())
+    media_url = _fresh_media_url(output_key)
+    poster_url = None
+    if kind == "video":
+        poster_key = _poster_key_for_video(output_key)
+        if poster_key:
+            poster_url = _fresh_media_url(poster_key)
 
     asset = BundleAsset(
         asset_id=asset_id,
@@ -201,15 +237,13 @@ def create_bundle_from_fan_job(fan_job_id: str):
         aspect=item.get("aspect"),
         duration_sec=item.get("duration_sec"),
         has_audio=infer_has_audio(item),
-        preview_url=item.get("preview_url") or presigned_preview_url(output_key),
+        preview_url=media_url,
         share_url=share_url or None,
+        poster_url=poster_url,
     )
 
     attribution_line = "via a fan"
-    x_text = f"Malibu Road — {attribution_line}"
-    if share_url:
-        x_text = f"{x_text}\n{share_url}"
-    x_text = x_text[:280]
+    x_text = f"Malibu Road — {attribution_line}"[:280]
 
     telegram_text = f"🎬 Malibu Road — {attribution_line}"
     if share_url:
