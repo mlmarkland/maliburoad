@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import random
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -190,6 +191,32 @@ def _guided_scene_candidates(*, decoder_unlocked: bool) -> list[dict[str, Any]]:
     return sorted(visible, key=lambda scene: scene.get("id", ""))
 
 
+def _guided_scene_pool(
+    scope_id: str,
+    *,
+    decoder_unlocked: bool,
+    min_trim_sec: float = 6,
+) -> list[dict[str, Any]]:
+    candidates = _guided_scene_candidates(decoder_unlocked=decoder_unlocked)
+    if not candidates:
+        raise ValueError("No scenes available for guided remix")
+    if scope_id == "longer":
+        return sorted(
+            candidates,
+            key=lambda scene: (-(scene.get("duration_sec") or 0), scene.get("id", "")),
+        )
+    if scope_id == "short":
+        min_dur = max(4.0, float(min_trim_sec))
+        eligible = [s for s in candidates if (s.get("duration_sec") or 0) >= min_dur]
+        if eligible:
+            return eligible
+        return sorted(
+            candidates,
+            key=lambda scene: (-(scene.get("duration_sec") or 0), scene.get("id", "")),
+        )
+    return candidates
+
+
 def _pick_guided_scene(
     scope_id: str,
     preset_id: str,
@@ -197,6 +224,8 @@ def _pick_guided_scene(
     decoder_unlocked: bool,
     scene_id: str | None = None,
     min_trim_sec: float = 6,
+    exclude_ids: list[str] | None = None,
+    random_pick: bool = False,
 ) -> dict[str, Any]:
     if scene_id:
         asset = get_asset(scene_id, include_spoilers=decoder_unlocked)
@@ -206,26 +235,19 @@ def _pick_guided_scene(
             raise PermissionError("Decoder unlock required for this scene")
         return asset
 
-    candidates = _guided_scene_candidates(decoder_unlocked=decoder_unlocked)
-    if not candidates:
-        raise ValueError("No scenes available for guided remix")
-    if scope_id == "longer":
-        candidates = sorted(
-            candidates,
-            key=lambda scene: (-(scene.get("duration_sec") or 0), scene.get("id", "")),
-        )
-    elif scope_id == "short":
-        min_dur = max(4.0, float(min_trim_sec))
-        eligible = [s for s in candidates if (s.get("duration_sec") or 0) >= min_dur]
-        if eligible:
-            candidates = eligible
-        else:
-            candidates = sorted(
-                candidates,
-                key=lambda scene: (-(scene.get("duration_sec") or 0), scene.get("id", "")),
-            )
-    idx = sum(ord(char) for char in preset_id) % len(candidates)
-    return candidates[idx]
+    pool = _guided_scene_pool(
+        scope_id,
+        decoder_unlocked=decoder_unlocked,
+        min_trim_sec=min_trim_sec,
+    )
+    if exclude_ids:
+        filtered = [scene for scene in pool if scene.get("id") not in exclude_ids]
+        if filtered:
+            pool = filtered
+    if random_pick:
+        return random.choice(pool)
+    idx = sum(ord(char) for char in preset_id) % len(pool)
+    return pool[idx]
 
 
 def _guided_trim_slice(
@@ -266,6 +288,57 @@ def _compose_guided_user_text(
             raise ValueError("Combined guided prompt and tweak exceed 380 characters")
         return combined
     return base or extra or None
+
+
+def resolve_guided_scene_preview(
+    preset_id: str,
+    *,
+    scope_id: str | None = None,
+    scene_id: str | None = None,
+    exclude_scene_ids: list[str] | None = None,
+    decoder_unlocked: bool = False,
+) -> dict[str, Any]:
+    """Pick a guided scene + trim slice for Studio preview before job create."""
+    plan = build_guided_job_plan(
+        preset_id,
+        scope_id,
+        decoder_unlocked=decoder_unlocked,
+    )
+    from app.fan.catalog_api import film_duration_sec, presigned_thumb_url
+
+    trim_sec = float(plan.get("default_trim_sec", 6))
+    asset = _pick_guided_scene(
+        plan["guided_scope"],
+        preset_id,
+        decoder_unlocked=decoder_unlocked,
+        scene_id=scene_id,
+        min_trim_sec=trim_sec,
+        exclude_ids=exclude_scene_ids,
+        random_pick=not scene_id,
+    )
+    slice_info = _guided_trim_slice(
+        asset,
+        scope_id=plan["guided_scope"],
+        trim_sec=trim_sec,
+        film_duration_sec=film_duration_sec(),
+    )
+    start = parse_tc(slice_info["start_tc"])
+    end = parse_tc(slice_info["end_tc"])
+    preview_tc = format_tc(start + (end - start) / 2)
+    thumb_key = asset.get("thumb_key")
+    title = asset.get("title") or (asset.get("metadata") or {}).get("suggested_title") or asset.get("id")
+    return {
+        "preset_id": preset_id,
+        "guided_scope": plan["guided_scope"],
+        "scene_id": asset["id"],
+        "title": title,
+        "description": asset.get("description", ""),
+        "thumb_url": presigned_thumb_url(thumb_key) if thumb_key else None,
+        "preview_tc": preview_tc,
+        "trim_sec": trim_sec,
+        "output_mode": plan.get("output_mode"),
+        **slice_info,
+    }
 
 
 def resolve_guided_job(

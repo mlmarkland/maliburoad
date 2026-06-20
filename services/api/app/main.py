@@ -655,6 +655,36 @@ class GuidedPromptIn(BaseModel):
     user_text: str | None = None
 
 
+class GuidedSceneIn(BaseModel):
+    preset_id: str
+    scope_id: str | None = None
+    scene_id: str | None = None
+    exclude_scene_ids: list[str] | None = None
+
+
+@app.post("/fan/guided-remix/scene")
+def fan_guided_remix_scene(body: GuidedSceneIn, request: Request):
+    from app.fan.catalog_api import decoder_unlocked
+    from app.fan.guided_remix import resolve_guided_scene_preview
+
+    unlocked = decoder_unlocked(
+        cookie_header=request.headers.get("cookie"),
+        decoder_header=request.headers.get("x-decoder"),
+    )
+    try:
+        return resolve_guided_scene_preview(
+            body.preset_id,
+            scope_id=body.scope_id,
+            scene_id=body.scene_id,
+            exclude_scene_ids=body.exclude_scene_ids,
+            decoder_unlocked=unlocked,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/fan/guided-remix/prompt")
 def fan_guided_remix_prompt(body: GuidedPromptIn, request: Request):
     from app.fan.catalog_api import decoder_unlocked

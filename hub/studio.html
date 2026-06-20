@@ -219,6 +219,19 @@
         <div class="guided-step" data-guided-step="create" hidden>
           <h2 class="guided-step-title">Create</h2>
           <div class="guided-create-summary" id="guided-create-summary" aria-live="polite"></div>
+          <div class="guided-scene-preview" id="guided-scene-preview" hidden>
+            <p class="guided-scene-preview-label">Scene clip</p>
+            <div class="guided-scene-preview-row">
+              <img id="guided-scene-thumb" class="guided-scene-thumb" alt="" width="160" height="90" loading="lazy" decoding="async" />
+              <div class="guided-scene-meta">
+                <p class="guided-scene-title" id="guided-scene-title"></p>
+                <p class="studio-hint guided-scene-trim" id="guided-scene-trim"></p>
+              </div>
+              <button type="button" class="btn btn-ghost guided-scene-refresh" id="guided-scene-refresh" aria-label="Pick another scene" title="Pick another scene">↻</button>
+            </div>
+            <p class="studio-hint guided-scene-hint" id="guided-scene-hint">Thumb shows the scene beat — Grok edits the trimmed clip below.</p>
+          </div>
+          <p class="studio-hint guided-scene-loading" id="guided-scene-loading" hidden>Picking a scene clip…</p>
           <div class="guided-prompt-preview" id="guided-prompt-preview" hidden>
             <p class="guided-prompt-preview-label">Your remix prompt</p>
             <p class="guided-prompt-preview-text" id="guided-prompt-text"></p>

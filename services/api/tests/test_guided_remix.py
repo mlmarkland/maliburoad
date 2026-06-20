@@ -1,7 +1,11 @@
+from unittest.mock import patch
+
 from app.fan.guided_remix import (
+    _pick_guided_scene,
     build_guided_job_plan,
     list_guided_remix_presets,
     resolve_guided_job,
+    resolve_guided_scene_preview,
 )
 from app.gen.clients.grok_imagine import GROK_EDIT_MAX_SEC, validate_grok_job_fields
 
@@ -150,3 +154,31 @@ def test_resolve_guided_job_uses_generated_prompt():
     assert custom in fields["user_text"]
     assert "extra beat" in fields["user_text"]
     assert fields["guided_prompt"] == custom
+
+
+@patch(
+    "app.fan.catalog_api.presigned_thumb_url",
+    return_value="https://example.test/fan/thumbs/scene-016.webp",
+)
+def test_resolve_guided_scene_preview_returns_trim_and_thumb(_mock_thumb):
+    preview = resolve_guided_scene_preview("dream-logic", scope_id="short")
+    assert preview["scene_id"]
+    assert preview["guided_scope"] == "short"
+    assert preview["thumb_url"]
+    assert preview["start_tc"]
+    assert preview["end_tc"]
+    assert preview["duration_sec"] <= 8
+    assert preview["preview_tc"]
+    assert preview["trim_sec"] == 6
+
+
+def test_pick_guided_scene_refresh_excludes_current():
+    first = _pick_guided_scene("short", "dream-logic", decoder_unlocked=False, random_pick=True)
+    second = _pick_guided_scene(
+        "short",
+        "dream-logic",
+        decoder_unlocked=False,
+        exclude_ids=[first["id"]],
+        random_pick=True,
+    )
+    assert second["id"] != first["id"]

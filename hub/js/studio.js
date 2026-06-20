@@ -114,6 +114,13 @@
     guidedPromptHint: document.getElementById("guided-prompt-hint"),
     guidedPromptLoading: document.getElementById("guided-prompt-loading"),
     guidedTweakHint: document.getElementById("guided-tweak-hint"),
+    guidedScenePreview: document.getElementById("guided-scene-preview"),
+    guidedSceneThumb: document.getElementById("guided-scene-thumb"),
+    guidedSceneTitle: document.getElementById("guided-scene-title"),
+    guidedSceneTrim: document.getElementById("guided-scene-trim"),
+    guidedSceneHint: document.getElementById("guided-scene-hint"),
+    guidedSceneLoading: document.getElementById("guided-scene-loading"),
+    guidedSceneRefresh: document.getElementById("guided-scene-refresh"),
     quickStill: document.getElementById("quick-still"),
     quickOnesheet: document.getElementById("quick-onesheet"),
     quickScene: document.getElementById("quick-scene"),
@@ -226,6 +233,8 @@
   let guidedPromptNonce = null;
   let guidedPromptController = null;
   let guidedPromptDebounce = null;
+  let guidedScenePick = null;
+  let guidedSceneController = null;
   const GUIDED_TWEAK_DEBOUNCE_MS = 900;
   const GUIDED_STEPS = ["style", "scope", "create"];
   const GUIDED_PROMPT_MAX = 380;
@@ -1508,7 +1517,119 @@
       els.guidedCreateSummary.textContent = "";
       return;
     }
-    els.guidedCreateSummary.innerHTML = `You chose <strong>${preset.label}</strong> · ${scope.label}. We pick a hero scene and trim server-side.`;
+    els.guidedCreateSummary.innerHTML = `You chose <strong>${preset.label}</strong> · ${scope.label}.`;
+  }
+
+  function resetGuidedScene() {
+    guidedScenePick = null;
+    if (guidedSceneController) {
+      guidedSceneController.abort();
+      guidedSceneController = null;
+    }
+    if (els.guidedScenePreview) els.guidedScenePreview.hidden = true;
+    if (els.guidedSceneLoading) els.guidedSceneLoading.hidden = true;
+    if (els.guidedSceneThumb) {
+      els.guidedSceneThumb.removeAttribute("src");
+      els.guidedSceneThumb.alt = "";
+      els.guidedSceneThumb.classList.add("guided-scene-thumb--placeholder");
+    }
+    if (els.guidedSceneTitle) els.guidedSceneTitle.textContent = "";
+    if (els.guidedSceneTrim) els.guidedSceneTrim.textContent = "";
+    if (els.guidedSceneRefresh) els.guidedSceneRefresh.disabled = false;
+    syncGuidedCreateState();
+  }
+
+  function showGuidedSceneLoading(visible) {
+    if (els.guidedSceneLoading) els.guidedSceneLoading.hidden = !visible;
+    if (els.guidedSceneRefresh) els.guidedSceneRefresh.disabled = visible;
+    syncGuidedCreateState();
+  }
+
+  function renderGuidedScenePreview() {
+    const pick = guidedScenePick;
+    if (!pick || guidedStep !== "create") {
+      if (els.guidedScenePreview) els.guidedScenePreview.hidden = true;
+      syncGuidedCreateState();
+      return;
+    }
+    if (els.guidedScenePreview) els.guidedScenePreview.hidden = false;
+    if (els.guidedSceneTitle) els.guidedSceneTitle.textContent = pick.title || pick.scene_id;
+    if (els.guidedSceneTrim) {
+      const dur = Math.round((Number(pick.duration_sec) || 0) * 10) / 10;
+      const trim = `${dur}s clip · ${pick.start_tc} → ${pick.end_tc}`;
+      els.guidedSceneTrim.textContent = pick.preview_tc ? `${trim} · preview ${pick.preview_tc}` : trim;
+    }
+    if (els.guidedSceneThumb) {
+      if (pick.thumb_url) {
+        els.guidedSceneThumb.src = pick.thumb_url;
+        els.guidedSceneThumb.alt = `${pick.title || pick.scene_id} scene preview`;
+        els.guidedSceneThumb.classList.remove("guided-scene-thumb--placeholder");
+      } else {
+        els.guidedSceneThumb.removeAttribute("src");
+        els.guidedSceneThumb.alt = "";
+        els.guidedSceneThumb.classList.add("guided-scene-thumb--placeholder");
+      }
+    }
+    syncGuidedCreateState();
+  }
+
+  async function fetchGuidedScene({ excludeSceneId, sceneId } = {}) {
+    if (!API || !selectedGuidedPreset) return;
+    const scope = selectedGuidedScope || selectedGuidedPreset.default_scope || "short";
+    if (guidedSceneController) guidedSceneController.abort();
+    guidedSceneController = new AbortController();
+    showGuidedSceneLoading(true);
+
+    try {
+      const body = {
+        preset_id: selectedGuidedPreset.id,
+        scope_id: scope,
+      };
+      if (sceneId) body.scene_id = sceneId;
+      else if (excludeSceneId) body.exclude_scene_ids = [excludeSceneId];
+
+      const response = await fetch(`${API}/fan/guided-remix/scene`, {
+        method: "POST",
+        headers: apiHeaders(),
+        credentials: "include",
+        signal: guidedSceneController.signal,
+        body: JSON.stringify(body),
+      });
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(`Invalid scene response (HTTP ${response.status})`);
+      }
+      if (!response.ok) {
+        throw new Error(data.detail || "Could not pick a scene clip");
+      }
+      guidedScenePick = data;
+      renderGuidedScenePreview();
+      if (typeof window.maliburoadTrack === "function") {
+        window.maliburoadTrack("fan_guided_scene_ready", {
+          preset_id: selectedGuidedPreset.id,
+          guided_scope: scope,
+          scene_id: data.scene_id,
+          refresh: Boolean(excludeSceneId),
+        });
+      }
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      setStatus(els.guidedStatus, error?.message || "Could not pick a scene clip.");
+    } finally {
+      showGuidedSceneLoading(false);
+      guidedSceneController = null;
+    }
+  }
+
+  function ensureGuidedScene() {
+    if (!selectedGuidedPreset || !selectedGuidedScope || guidedStep !== "create") return;
+    if (guidedScenePick) {
+      renderGuidedScenePreview();
+      return;
+    }
+    void fetchGuidedScene();
   }
 
   function isGuidedMobileLayout() {
@@ -1594,6 +1715,7 @@
     guidedPromptBase = null;
     guidedPromptSteerApplied = "";
     guidedPromptSource = null;
+    resetGuidedScene();
     clearTimeout(guidedPromptDebounce);
     guidedPromptDebounce = null;
     if (guidedPromptController) {
@@ -1715,9 +1837,12 @@
     const tweak = guidedTweakValue();
     const withinLimits =
       tweak.length <= GUIDED_TWEAK_MAX && display.length > 0 && display.length <= GUIDED_PROMPT_MAX;
+    const sceneLoading = Boolean(els.guidedSceneLoading && !els.guidedSceneLoading.hidden);
     const canCreate =
       Boolean((guidedPromptBase || guidedPromptText) && display && withinLimits) &&
+      Boolean(guidedScenePick?.scene_id) &&
       !loading &&
+      !sceneLoading &&
       !guidedSteerOutOfSync();
     if (els.guidedCreateBtn) els.guidedCreateBtn.disabled = !canCreate;
     if (els.guidedStyleNext) els.guidedStyleNext.disabled = !selectedGuidedPreset;
@@ -1779,6 +1904,10 @@
         userText: guidedTweakValue() || undefined,
       });
     }
+    if (guidedStep === "create") {
+      resetGuidedScene();
+      void fetchGuidedScene();
+    }
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_guided_scope_pick", { guided_scope: scopeId });
     }
@@ -1801,6 +1930,7 @@
     guidedStep = step;
     applyGuidedStepVisibility();
     if (step === "style") renderGuidedStyleStep();
+    if (step === "create") ensureGuidedScene();
     window.MalibuStudioMobile?.onGuidedStepChange?.();
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_guided_step", { step });
@@ -1872,12 +2002,17 @@
       setStatus(els.guidedStatus, "Prompt plus tweak exceeds Grok limit — shorten your tweak.");
       return;
     }
+    if (!guidedScenePick?.scene_id) {
+      setStatus(els.guidedStatus, "Still picking a scene clip — wait a moment.");
+      return;
+    }
 
     startJob(
       {
         workflow: "guided",
         guided_preset_id: selectedGuidedPreset.id,
         guided_scope: selectedGuidedScope,
+        scene_id: guidedScenePick.scene_id,
         guided_prompt: finalPrompt,
         aspect: els.guidedAspect?.value || "2.39:1",
         gen_resolution: els.guidedResolution?.value || "720p",
@@ -2911,6 +3046,18 @@
     els.guidedCreateBack?.addEventListener("click", () => setGuidedStep("scope"));
     els.guidedCreateBtn?.addEventListener("click", onGuidedCreate);
     els.guidedUserText?.addEventListener("input", onGuidedTweakInput);
+    els.guidedSceneRefresh?.addEventListener("click", () => {
+      if (!selectedGuidedPreset || !selectedGuidedScope) return;
+      const exclude = guidedScenePick?.scene_id;
+      resetGuidedScene();
+      void fetchGuidedScene({ excludeSceneId: exclude });
+      if (typeof window.maliburoadTrack === "function") {
+        window.maliburoadTrack("fan_guided_scene_refresh", {
+          preset_id: selectedGuidedPreset.id,
+          excluded_scene_id: exclude,
+        });
+      }
+    });
 
     document.querySelectorAll(".guided-pick-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
