@@ -80,9 +80,24 @@
 
   const els = {
     modeQuick: document.getElementById("mode-quick"),
+    modeGuided: document.getElementById("mode-guided"),
     modeCustom: document.getElementById("mode-custom"),
     quickPanel: document.getElementById("quick-panel"),
+    guidedPanel: document.getElementById("guided-panel"),
     customPanel: document.getElementById("custom-panel"),
+    guidedQuickPicks: document.getElementById("guided-quick-picks"),
+    guidedPresetGrid: document.getElementById("guided-preset-grid"),
+    guidedScopeGrid: document.getElementById("guided-scope-grid"),
+    guidedCreateSummary: document.getElementById("guided-create-summary"),
+    guidedUserText: document.getElementById("guided-user-text"),
+    guidedAspect: document.getElementById("guided-aspect"),
+    guidedResolution: document.getElementById("guided-resolution"),
+    guidedCreateBtn: document.getElementById("guided-create-btn"),
+    guidedStatus: document.getElementById("guided-status"),
+    guidedStyleNext: document.getElementById("guided-style-next"),
+    guidedScopeBack: document.getElementById("guided-scope-back"),
+    guidedScopeNext: document.getElementById("guided-scope-next"),
+    guidedCreateBack: document.getElementById("guided-create-back"),
     quickStill: document.getElementById("quick-still"),
     quickOnesheet: document.getElementById("quick-onesheet"),
     quickScene: document.getElementById("quick-scene"),
@@ -183,6 +198,11 @@
   let timelineDrag = null;
   let timelineLoadGen = 0;
   let genCapabilities = { adapters: [], fallback_chain: [], gen_mode: "stub" };
+  let guidedCatalog = { presets: [], scopes: [] };
+  let selectedGuidedPreset = null;
+  let selectedGuidedScope = null;
+  let guidedStep = "style";
+  const GUIDED_STEPS = ["style", "scope", "create"];
   const EXTERNAL_GEN_MODES = ["animated", "long_remix"];
   const VIDEO_OUTPUT_MODES = ["animated", "short_video", "long_remix"];
   const ASPECT_LABELS = {
@@ -1037,6 +1057,9 @@
     if (!els.quickPanel.hidden) {
       return els.quickAspect?.value || "1:1";
     }
+    if (els.guidedPanel && !els.guidedPanel.hidden) {
+      return els.guidedAspect?.value || "2.39:1";
+    }
     return els.customAspect?.value || "1:1";
   }
 
@@ -1170,33 +1193,273 @@
     await ensureCustomGallery({ force: true });
   }
 
+  function activeStudioMode() {
+    if (!els.quickPanel.hidden) return "quick";
+    if (els.guidedPanel && !els.guidedPanel.hidden) return "guided";
+    return "advanced";
+  }
+
   function syncStudioModelBarVisibility() {
     const bar = els.studioModelBar;
-    const isQuick = !els.quickPanel.hidden;
-    document.documentElement.dataset.studioMode = isQuick ? "quick" : "advanced";
+    const mode = activeStudioMode();
+    document.documentElement.dataset.studioMode = mode;
     if (!bar) return;
-    bar.hidden = isQuick;
-    bar.setAttribute("aria-hidden", String(isQuick));
+    const hideBar = mode === "quick" || mode === "guided";
+    bar.hidden = hideBar;
+    bar.setAttribute("aria-hidden", String(hideBar));
   }
 
   function setMode(mode) {
     const isQuick = mode === "quick";
+    const isGuided = mode === "guided";
+    const isCustom = mode === "custom";
     els.modeQuick.classList.toggle("active", isQuick);
-    els.modeCustom.classList.toggle("active", !isQuick);
+    els.modeGuided?.classList.toggle("active", isGuided);
+    els.modeCustom.classList.toggle("active", isCustom);
     els.modeQuick.setAttribute("aria-selected", String(isQuick));
-    els.modeCustom.setAttribute("aria-selected", String(!isQuick));
+    els.modeGuided?.setAttribute("aria-selected", String(isGuided));
+    els.modeCustom.setAttribute("aria-selected", String(isCustom));
     els.quickPanel.hidden = !isQuick;
-    els.customPanel.hidden = isQuick;
+    if (els.guidedPanel) els.guidedPanel.hidden = !isGuided;
+    els.customPanel.hidden = !isCustom;
     syncStudioModelBarVisibility();
     syncModelDrivenUI();
     syncPreviewAspect();
-    if (!isQuick) {
+    if (isCustom) {
       ensureCustomGallery();
       syncCustomCreateState();
+      window.MalibuStudioMobile?.onLeaveGuided?.();
       window.MalibuStudioMobile?.onEnterAdvanced?.();
+    } else if (isGuided) {
+      window.MalibuStudioMobile?.onLeaveAdvanced?.();
+      window.MalibuStudioMobile?.onEnterGuided?.();
+      setGuidedStep(guidedStep || "style");
     } else {
       window.MalibuStudioMobile?.onLeaveAdvanced?.();
+      window.MalibuStudioMobile?.onLeaveGuided?.();
     }
+  }
+
+  async function loadGuidedPresets() {
+    if (!API) {
+      guidedCatalog = { presets: [], scopes: [] };
+      return;
+    }
+    try {
+      guidedCatalog = await fetchJson(`${API}/fan/guided-remix/presets`, "guided presets");
+    } catch (error) {
+      console.warn("Guided presets unavailable:", error);
+      guidedCatalog = { presets: [], scopes: [] };
+    }
+  }
+
+  function guidedScopeById(scopeId) {
+    return (guidedCatalog.scopes || []).find((scope) => scope.id === scopeId) || null;
+  }
+
+  function renderGuidedPresetCards() {
+    if (!els.guidedPresetGrid) return;
+    els.guidedPresetGrid.replaceChildren();
+    const presets = guidedCatalog.presets || [];
+    if (!presets.length) {
+      const empty = document.createElement("p");
+      empty.className = "studio-hint";
+      empty.textContent = API
+        ? "Guided styles are loading — try refreshing."
+        : "Connect API to load guided remix styles.";
+      els.guidedPresetGrid.appendChild(empty);
+      return;
+    }
+    presets.forEach((preset) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "guided-card";
+      btn.dataset.presetId = preset.id;
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(selectedGuidedPreset?.id === preset.id));
+      if (selectedGuidedPreset?.id === preset.id) btn.classList.add("active");
+
+      const label = document.createElement("span");
+      label.className = "guided-card-label";
+      label.textContent = preset.label;
+      btn.appendChild(label);
+
+      const desc = document.createElement("p");
+      desc.className = "guided-card-desc";
+      desc.textContent = preset.description || "";
+      btn.appendChild(desc);
+
+      btn.addEventListener("click", () => selectGuidedPreset(preset));
+      els.guidedPresetGrid.appendChild(btn);
+    });
+    if (els.guidedStyleNext) {
+      els.guidedStyleNext.disabled = !selectedGuidedPreset;
+    }
+  }
+
+  function renderGuidedScopeCards() {
+    if (!els.guidedScopeGrid) return;
+    els.guidedScopeGrid.replaceChildren();
+    const scopes = guidedCatalog.scopes || [];
+    scopes.forEach((scope) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "guided-card";
+      btn.dataset.scopeId = scope.id;
+      btn.setAttribute("role", "option");
+      const enabled = scope.enabled !== false;
+      btn.disabled = !enabled;
+      btn.setAttribute("aria-disabled", String(!enabled));
+      btn.setAttribute("aria-selected", String(selectedGuidedScope === scope.id));
+      if (selectedGuidedScope === scope.id) btn.classList.add("active");
+
+      const label = document.createElement("span");
+      label.className = "guided-card-label";
+      label.textContent = scope.label;
+      btn.appendChild(label);
+
+      const desc = document.createElement("p");
+      desc.className = "guided-card-desc";
+      desc.textContent = enabled
+        ? scope.description || ""
+        : "Coming soon — async full-film remix is on the roadmap.";
+      btn.appendChild(desc);
+
+      if (!enabled) {
+        const badge = document.createElement("span");
+        badge.className = "guided-card-badge";
+        badge.textContent = "Coming soon";
+        btn.appendChild(badge);
+      }
+
+      if (enabled) {
+        btn.addEventListener("click", () => selectGuidedScope(scope.id));
+      }
+      els.guidedScopeGrid.appendChild(btn);
+    });
+    if (els.guidedScopeNext) {
+      els.guidedScopeNext.disabled = !selectedGuidedScope;
+    }
+  }
+
+  function updateGuidedCreateSummary() {
+    if (!els.guidedCreateSummary) return;
+    const preset = selectedGuidedPreset;
+    const scope = guidedScopeById(selectedGuidedScope);
+    if (!preset || !scope) {
+      els.guidedCreateSummary.textContent = "";
+      return;
+    }
+    els.guidedCreateSummary.innerHTML = `You chose <strong>${preset.label}</strong> · ${scope.label}. We pick a hero scene and trim server-side.`;
+  }
+
+  function selectGuidedPreset(preset) {
+    selectedGuidedPreset = preset;
+    if (!selectedGuidedScope && preset.default_scope) {
+      const scope = guidedScopeById(preset.default_scope);
+      if (scope?.enabled !== false) selectedGuidedScope = preset.default_scope;
+    }
+    renderGuidedPresetCards();
+    renderGuidedScopeCards();
+    updateGuidedCreateSummary();
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_guided_preset_pick", { preset_id: preset.id });
+    }
+  }
+
+  function selectGuidedScope(scopeId) {
+    const scope = guidedScopeById(scopeId);
+    if (!scope || scope.enabled === false) return;
+    selectedGuidedScope = scopeId;
+    renderGuidedScopeCards();
+    updateGuidedCreateSummary();
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_guided_scope_pick", { guided_scope: scopeId });
+    }
+  }
+
+  function applyGuidedStepVisibility() {
+    if (!els.guidedPanel) return;
+    const isMobileWizard = els.guidedPanel.dataset.mobileWizard === "on";
+    GUIDED_STEPS.forEach((step) => {
+      const section = els.guidedPanel.querySelector(`[data-guided-step="${step}"]`);
+      if (!section) return;
+      section.hidden = isMobileWizard ? step !== guidedStep : false;
+    });
+    els.guidedPanel.dataset.guidedStep = guidedStep;
+    updateGuidedCreateSummary();
+  }
+
+  function setGuidedStep(step) {
+    if (!GUIDED_STEPS.includes(step)) return;
+    guidedStep = step;
+    applyGuidedStepVisibility();
+    window.MalibuStudioMobile?.onGuidedStepChange?.();
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_guided_step", { step });
+    }
+  }
+
+  function enterGuidedWithPreset(presetId, scopeId) {
+    const preset = (guidedCatalog.presets || []).find((item) => item.id === presetId);
+    if (!preset) return;
+    setMode("guided");
+    selectGuidedPreset(preset);
+    if (scopeId) selectGuidedScope(scopeId);
+    if (scopeId || preset.default_scope) {
+      setGuidedStep("create");
+    } else {
+      setGuidedStep("scope");
+    }
+  }
+
+  function applyGuidedUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode");
+    const preset = params.get("preset") || params.get("guided_preset");
+    if (mode !== "guided" && !preset) return;
+    if (preset) {
+      enterGuidedWithPreset(preset, params.get("scope") || params.get("guided_scope"));
+    } else {
+      setMode("guided");
+    }
+  }
+
+  function onGuidedCreate() {
+    if (!selectedGuidedPreset) {
+      setStatus(els.guidedStatus, "Pick a remix style first.");
+      setGuidedStep("style");
+      return;
+    }
+    if (!selectedGuidedScope) {
+      setStatus(els.guidedStatus, "Pick a scope first.");
+      setGuidedStep("scope");
+      return;
+    }
+    const scope = guidedScopeById(selectedGuidedScope);
+    if (!scope || scope.enabled === false) {
+      setStatus(els.guidedStatus, "That scope is not available yet.");
+      return;
+    }
+
+    const userText = (els.guidedUserText?.value || "").trim();
+    if (userText.length > 500) {
+      setStatus(els.guidedStatus, "Optional tweak exceeds 500 characters.");
+      return;
+    }
+
+    startJob(
+      {
+        workflow: "guided",
+        guided_preset_id: selectedGuidedPreset.id,
+        guided_scope: selectedGuidedScope,
+        aspect: els.guidedAspect?.value || "2.39:1",
+        gen_resolution: els.guidedResolution?.value || "720p",
+        user_text: userText || undefined,
+      },
+      els.guidedStatus,
+      els.guidedCreateBtn
+    );
   }
 
   function parseTc(tc) {
@@ -2169,9 +2432,42 @@
       if (!studioReady) return;
       setMode("quick");
     });
+    els.modeGuided?.addEventListener("click", () => {
+      if (!studioReady) return;
+      setMode("guided");
+    });
     els.modeCustom.addEventListener("click", () => {
       if (!studioReady) return;
       setMode("custom");
+    });
+
+    els.guidedStyleNext?.addEventListener("click", () => {
+      if (!selectedGuidedPreset) {
+        setStatus(els.guidedStatus, "Pick a remix style first.");
+        return;
+      }
+      setGuidedStep("scope");
+    });
+    els.guidedScopeBack?.addEventListener("click", () => setGuidedStep("style"));
+    els.guidedScopeNext?.addEventListener("click", () => {
+      if (!selectedGuidedScope) {
+        setStatus(els.guidedStatus, "Pick a scope first.");
+        return;
+      }
+      setGuidedStep("create");
+    });
+    els.guidedCreateBack?.addEventListener("click", () => setGuidedStep("scope"));
+    els.guidedCreateBtn?.addEventListener("click", onGuidedCreate);
+
+    document.querySelectorAll(".guided-pick-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const presetId = chip.dataset.preset;
+        if (!presetId) return;
+        enterGuidedWithPreset(presetId, "short");
+        if (typeof window.maliburoadTrack === "function") {
+          window.maliburoadTrack("fan_guided_quick_pick", { preset_id: presetId });
+        }
+      });
     });
 
     document.querySelectorAll('input[name="quick-lane"]').forEach((radio) => {
@@ -2200,6 +2496,7 @@
       els.customAspect.dataset.last = els.customAspect.value;
       syncPreviewAspect();
     });
+    els.guidedAspect?.addEventListener("change", syncPreviewAspect);
     els.failureDismiss?.addEventListener("click", hideFailureToast);
     els.failureBackdrop?.addEventListener("click", hideFailureToast);
 
@@ -2274,6 +2571,9 @@
       syncStudioModelBarVisibility();
       seedStudioModels();
       await loadData();
+      await loadGuidedPresets();
+      renderGuidedPresetCards();
+      renderGuidedScopeCards();
       populateStudioModels();
       populateStylePacks();
       populateQuickLanes();
@@ -2330,18 +2630,35 @@
         },
         onPickRefresh: () => window.MalibuStudioMobile?.onPickRefresh?.(),
       };
+      window.__studioGuidedHooks = {
+        getSelectedPreset: () => selectedGuidedPreset,
+        getSelectedScope: () => selectedGuidedScope,
+        setGuidedStep,
+        submitGuided: onGuidedCreate,
+        validateGuidedStep: (step) => {
+          if (step === "style" && !selectedGuidedPreset) return "Pick a remix style to continue.";
+          if (step === "scope" && !selectedGuidedScope) return "Pick a scope to continue.";
+          return null;
+        },
+      };
       if (window.MalibuStudioMobile) {
         window.MalibuStudioMobile.init({
           quickCreateBtn: els.quickCreateBtn,
           quickStatus: els.quickStatus,
           customCreateBtn: els.customCreateBtn,
           customStatus: els.customStatus,
+          guidedCreateBtn: els.guidedCreateBtn,
+          guidedStatus: els.guidedStatus,
           modeQuick: els.modeQuick,
+          modeGuided: els.modeGuided,
           modeCustom: els.modeCustom,
           customPanel: els.customPanel,
+          guidedPanel: els.guidedPanel,
           hooks: window.__studioMobileHooks,
+          guidedHooks: window.__studioGuidedHooks,
         });
       }
+      applyGuidedUrlParams();
       await refreshCustomGalleryIfOpen();
       if (catalogSource === "static" && API) {
         setStatus(

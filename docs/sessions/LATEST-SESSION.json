@@ -3,7 +3,7 @@
   "workspace": "C:\\dev\\maliburoad",
   "branch": "pr-11-fan-catalog-design",
   "updatedAt": "2026-06-21T00:00:00Z",
-  "title": "Guided Remix spec approved + presets API (PR-guided-remix-presets)",
+  "title": "Guided Remix UI live — tab + wizard (PR-guided-remix-ui)",
   "summaryFile": "docs/sessions/2026-06-18-hero-facets-ops-thin.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
@@ -96,7 +96,8 @@
     "grok-imagine-green-sm-live",
     "green-mezzanine-factory-deploy",
     "green-mezzanine-v1-parity-encode-smoke",
-    "pr-guided-remix-presets-api"
+    "pr-guided-remix-presets-api",
+    "pr-guided-remix-ui"
   ],
   "deferredUntilSesLive": [],
   "deferred": [

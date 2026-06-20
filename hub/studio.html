@@ -61,7 +61,8 @@
   </div>
 
   <div class="studio-mode" role="tablist" aria-label="Creation mode">
-    <button type="button" class="mode-tab active" id="mode-quick" role="tab" aria-selected="true" aria-controls="quick-panel">Quick Create</button>
+    <button type="button" class="mode-tab active" id="mode-quick" role="tab" aria-selected="true" aria-controls="quick-panel">Quick</button>
+    <button type="button" class="mode-tab" id="mode-guided" role="tab" aria-selected="false" aria-controls="guided-panel">Guided</button>
     <button type="button" class="mode-tab" id="mode-custom" role="tab" aria-selected="false" aria-controls="custom-panel">Advanced</button>
   </div>
 
@@ -69,6 +70,15 @@
     <div class="studio-main">
       <section class="workflow-panel" id="quick-panel" role="tabpanel" aria-labelledby="mode-quick">
         <p class="workflow-intro">Pick your lane — we handle the style. Generative video always uses Grok Imagine.</p>
+
+        <div class="guided-quick-picks" id="guided-quick-picks">
+          <p class="guided-quick-picks-label">Remix with a style</p>
+          <div class="guided-quick-picks-chips">
+            <button type="button" class="guided-pick-chip" data-preset="dream-logic">Dream logic</button>
+            <button type="button" class="guided-pick-chip" data-preset="remix-anime">Anime</button>
+            <button type="button" class="guided-pick-chip" data-preset="vhs-neo-noir">VHS noir</button>
+          </div>
+        </div>
 
         <fieldset class="quick-lanes">
           <legend class="sr-only">Source lane</legend>
@@ -163,6 +173,64 @@
           <button type="button" class="btn btn-primary" id="quick-create-btn">Create</button>
         </div>
         <p class="studio-status" id="quick-status" role="status"></p>
+      </section>
+
+      <section class="workflow-panel" id="guided-panel" role="tabpanel" aria-labelledby="mode-guided" hidden>
+        <div id="guided-step-header" class="mobile-step-header" hidden>
+          <button type="button" class="btn btn-ghost" id="guided-step-back">Back</button>
+          <span id="guided-step-label" aria-live="polite">1/3 Pick style</span>
+        </div>
+
+        <p class="workflow-intro">Pick a remix style and length — we choose the scene and trim. Grok Imagine powers every guided remix.</p>
+
+        <div class="guided-step" data-guided-step="style">
+          <h2 class="guided-step-title">Pick a style</h2>
+          <div class="guided-preset-grid" id="guided-preset-grid" role="listbox" aria-label="Remix style"></div>
+          <div class="guided-step-nav guided-step-nav--desktop">
+            <button type="button" class="btn btn-primary" id="guided-style-next" disabled>Next</button>
+          </div>
+        </div>
+
+        <div class="guided-step" data-guided-step="scope" hidden>
+          <h2 class="guided-step-title">Pick scope</h2>
+          <div class="guided-scope-grid" id="guided-scope-grid" role="listbox" aria-label="Remix length"></div>
+          <div class="guided-step-nav guided-step-nav--desktop">
+            <button type="button" class="btn btn-ghost" id="guided-scope-back">Back</button>
+            <button type="button" class="btn btn-primary" id="guided-scope-next" disabled>Next</button>
+          </div>
+        </div>
+
+        <div class="guided-step" data-guided-step="create" hidden>
+          <h2 class="guided-step-title">Create</h2>
+          <div class="guided-create-summary" id="guided-create-summary" aria-live="polite"></div>
+          <div class="studio-field">
+            <label for="guided-user-text">Optional tweak</label>
+            <textarea id="guided-user-text" name="user_text" maxlength="500" placeholder="One line to steer the vibe…"></textarea>
+            <p class="studio-hint">Added to the style prompt — keep it short.</p>
+          </div>
+          <div class="studio-field">
+            <label for="guided-aspect">Aspect ratio</label>
+            <select id="guided-aspect" name="aspect">
+              <option value="2.39:1" selected>2.39:1 · Cinemascope (Grok: 16:9)</option>
+              <option value="9:16">9:16 · Stories / Reels</option>
+              <option value="16:9">16:9 · Landscape</option>
+              <option value="1:1">1:1 · Square feed</option>
+            </select>
+          </div>
+          <div class="studio-field">
+            <label for="guided-resolution">Resolution</label>
+            <select id="guided-resolution" name="gen_resolution">
+              <option value="720p" selected>720p · HD</option>
+              <option value="480p">480p · faster</option>
+            </select>
+          </div>
+          <div class="guided-step-nav guided-step-nav--desktop">
+            <button type="button" class="btn btn-ghost" id="guided-create-back">Back</button>
+            <button type="button" class="btn btn-primary" id="guided-create-btn">Create</button>
+          </div>
+        </div>
+
+        <p class="studio-status" id="guided-status" role="status"></p>
       </section>
 
       <section class="workflow-panel" id="custom-panel" role="tabpanel" aria-labelledby="mode-custom" hidden>

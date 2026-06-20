@@ -51,6 +51,32 @@ try {
     fail("quick mode: #studio-action-bar not visible on Quick tab");
   }
 
+  await page.click("#mode-guided");
+  await page.waitForTimeout(400);
+
+  const guidedPresetCount = await page.locator(".guided-card[data-preset-id]").count();
+  if (guidedPresetCount >= 3) {
+    pass(`guided mode: preset cards rendered (${guidedPresetCount})`);
+  } else {
+    fail(`guided mode: expected preset cards (got ${guidedPresetCount})`);
+  }
+
+  if (await isElementVisible(page, "#guided-step-header")) {
+    pass("guided mode: #guided-step-header visible");
+  } else {
+    fail("guided mode: #guided-step-header not visible");
+  }
+
+  const guidedStepLabel = await page
+    .locator("#guided-step-label")
+    .textContent()
+    .catch(() => "");
+  if ((guidedStepLabel || "").includes("Pick style")) {
+    pass(`guided mode: step label contains Pick style (${guidedStepLabel?.trim()})`);
+  } else {
+    fail(`guided mode: step label missing Pick style (got "${guidedStepLabel?.trim()}")`);
+  }
+
   await page.click("#mode-custom");
   await page.waitForTimeout(400);
 

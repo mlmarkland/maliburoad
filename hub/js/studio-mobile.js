@@ -1,6 +1,8 @@
 (function () {
   const STEPS = ["source", "pick", "trim", "output", "create"];
+  const GUIDED_STEPS = ["style", "scope", "create"];
   const STORAGE_KEY = "maliburoad_studio_mobile_step";
+  const GUIDED_STORAGE_KEY = "maliburoad_studio_guided_step";
   const STEP_LABELS = {
     source: "Source",
     pick: "Pick",
@@ -8,11 +10,19 @@
     output: "Style & output",
     create: "Create",
   };
+  const GUIDED_STEP_LABELS = {
+    style: "Pick style",
+    scope: "Pick scope",
+    create: "Create",
+  };
   const MQ = window.matchMedia("(max-width: 640px)");
 
   let currentStep = "source";
+  let guidedStep = "style";
   let inAdvanced = false;
+  let inGuided = false;
   let hooks = {};
+  let guidedHooks = {};
   let ui = {};
   let core = null;
   let resultSheetVisible = false;
@@ -61,8 +71,35 @@
   }
 
   function isQuickMode() {
+    if (ui.guidedPanel && !ui.guidedPanel.hidden) return false;
     if (ui.customPanel) return ui.customPanel.hidden;
     return core?.modeQuick?.classList.contains("active") ?? true;
+  }
+
+  function isGuidedMode() {
+    return Boolean(ui.guidedPanel && !ui.guidedPanel.hidden);
+  }
+
+  function guidedStepIndex(step) {
+    return GUIDED_STEPS.indexOf(step);
+  }
+
+  function persistGuidedStep(step) {
+    try {
+      sessionStorage.setItem(GUIDED_STORAGE_KEY, step);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function loadGuidedStep() {
+    try {
+      const saved = sessionStorage.getItem(GUIDED_STORAGE_KEY);
+      if (GUIDED_STEPS.includes(saved)) return saved;
+    } catch {
+      /* ignore */
+    }
+    return "style";
   }
 
   function setBarVisible(visible) {
@@ -77,8 +114,40 @@
   }
 
   function updateWizardChrome() {
+    const showAdvancedWizard = isMobile() && inAdvanced;
+    const showGuidedWizard = isMobile() && inGuided;
+
+    if (showGuidedWizard) {
+      const idx = guidedStepIndex(guidedStep);
+      if (ui.guidedStepHeader) ui.guidedStepHeader.hidden = false;
+      if (ui.stepHeader) ui.stepHeader.hidden = true;
+      if (ui.guidedStepLabel) {
+        ui.guidedStepLabel.textContent = `${idx + 1}/${GUIDED_STEPS.length} ${GUIDED_STEP_LABELS[guidedStep]}`;
+      }
+      if (ui.guidedStepBack) ui.guidedStepBack.hidden = idx === 0;
+      if (ui.actionBack) ui.actionBack.hidden = idx === 0;
+      if (ui.actionPrimary) {
+        ui.actionPrimary.textContent = guidedStep === "create" ? "Create" : "Next";
+      }
+      if (ui.guidedPanel) {
+        ui.guidedPanel.dataset.mobileWizard = "on";
+        ui.guidedPanel.dataset.guidedStep = guidedStep;
+      }
+      if (ui.customPanel) {
+        ui.customPanel.dataset.mobileWizard = "off";
+        delete ui.customPanel.dataset.mobileStep;
+      }
+      return;
+    }
+
+    if (ui.guidedStepHeader) ui.guidedStepHeader.hidden = true;
+    if (ui.guidedPanel) {
+      ui.guidedPanel.dataset.mobileWizard = "off";
+      delete ui.guidedPanel.dataset.guidedStep;
+    }
+
     const idx = stepIndex(currentStep);
-    const showWizard = isMobile() && inAdvanced;
+    const showWizard = showAdvancedWizard;
 
     if (ui.stepHeader) ui.stepHeader.hidden = !showWizard;
     if (ui.stepLabel) {
@@ -245,9 +314,79 @@
     if (next) showStep(next);
   }
 
+  function applyGuidedStepVisibility() {
+    if (!ui.guidedPanel || ui.guidedPanel.dataset.mobileWizard !== "on") return;
+    guidedHooks.setGuidedStep?.(guidedStep);
+  }
+
+  function showGuidedStep(stepName) {
+    if (!GUIDED_STEPS.includes(stepName)) return;
+    guidedStep = stepName;
+    persistGuidedStep(stepName);
+    updateWizardChrome();
+    applyGuidedStepVisibility();
+    updateBar();
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_studio_mobile_guided_step", { step: stepName });
+    }
+  }
+
+  function onGuidedWizardBack() {
+    if (ui.guidedStatus) ui.guidedStatus.textContent = "";
+    const prev = GUIDED_STEPS[guidedStepIndex(guidedStep) - 1];
+    if (prev) showGuidedStep(prev);
+  }
+
+  function onGuidedWizardNext() {
+    if (guidedStep === "create") {
+      guidedHooks.submitGuided?.();
+      return;
+    }
+    const err = guidedHooks.validateGuidedStep?.(guidedStep);
+    if (err) {
+      if (ui.actionStatus) ui.actionStatus.textContent = err;
+      return;
+    }
+    if (ui.actionStatus) ui.actionStatus.textContent = "";
+    const next = GUIDED_STEPS[guidedStepIndex(guidedStep) + 1];
+    if (next) showGuidedStep(next);
+  }
+
+  function onEnterGuided() {
+    if (!isMobile()) {
+      guidedHooks.setGuidedStep?.(guidedStep || "style");
+      updateBar();
+      return;
+    }
+    inGuided = true;
+    inAdvanced = false;
+    guidedStep = loadGuidedStep();
+    showGuidedStep(guidedStep);
+  }
+
+  function onLeaveGuided() {
+    inGuided = false;
+    guidedStep = "style";
+    persistGuidedStep("style");
+    if (ui.guidedPanel) {
+      ui.guidedPanel.dataset.mobileWizard = "off";
+      delete ui.guidedPanel.dataset.guidedStep;
+    }
+    if (ui.guidedStepHeader) ui.guidedStepHeader.hidden = true;
+    updateBar();
+  }
+
+  function onGuidedStepChange() {
+    if (!inGuided || !isMobile()) return;
+    guidedStep = ui.guidedPanel?.dataset.guidedStep || guidedStep;
+    updateWizardChrome();
+    updateBar();
+  }
+
   function onEnterAdvanced() {
     if (!isMobile()) return;
     inAdvanced = true;
+    inGuided = false;
     currentStep = loadStep();
     if (currentStep === "trim" && shouldSkipTrim()) currentStep = "output";
     showStep(currentStep);
@@ -273,9 +412,21 @@
     else applyStepVisibility();
   }
 
+  function syncGuidedStatus() {
+    const source = core?.guidedStatus;
+    if (ui.actionStatus) ui.actionStatus.textContent = source?.textContent || "";
+  }
+
   function updateBar() {
     if (!isMobile() || resultSheetVisible) {
       setBarVisible(false);
+      return;
+    }
+
+    if (inGuided && ui.guidedPanel && !ui.guidedPanel.hidden) {
+      setBarVisible(true);
+      updateWizardChrome();
+      if (guidedStep === "create") syncGuidedStatus();
       return;
     }
 
@@ -299,8 +450,19 @@
 
   function bindWizardEvents() {
     ui.stepBack?.addEventListener("click", onWizardBack);
-    ui.actionBack?.addEventListener("click", onWizardBack);
+    ui.guidedStepBack?.addEventListener("click", onGuidedWizardBack);
+    ui.actionBack?.addEventListener("click", () => {
+      if (inGuided && ui.guidedPanel && !ui.guidedPanel.hidden) {
+        onGuidedWizardBack();
+        return;
+      }
+      onWizardBack();
+    });
     ui.actionPrimary?.addEventListener("click", () => {
+      if (inGuided && ui.guidedPanel && !ui.guidedPanel.hidden) {
+        onGuidedWizardNext();
+        return;
+      }
       if (inAdvanced && ui.customPanel && !ui.customPanel.hidden) {
         onWizardNext();
         return;
@@ -311,6 +473,9 @@
     });
 
     core?.modeQuick?.addEventListener("click", () => {
+      window.setTimeout(updateBar, 0);
+    });
+    core?.modeGuided?.addEventListener("click", () => {
       window.setTimeout(updateBar, 0);
     });
     core?.modeCustom?.addEventListener("click", () => {
@@ -326,10 +491,11 @@
     window.addEventListener("resize", updateBar);
 
     const statusObserver = new MutationObserver(() => {
-      if (inAdvanced && currentStep === "create") syncQuickStatus();
+      if (inGuided && guidedStep === "create") syncGuidedStatus();
+      else if (inAdvanced && currentStep === "create") syncQuickStatus();
       else if (isQuickMode()) syncQuickStatus();
     });
-    [core?.quickStatus, core?.customStatus].forEach((el) => {
+    [core?.quickStatus, core?.customStatus, core?.guidedStatus].forEach((el) => {
       if (el) statusObserver.observe(el, { childList: true, characterData: true, subtree: true });
     });
 
@@ -346,8 +512,14 @@
   function init(options = {}) {
     core = options;
     hooks = options.hooks || window.__studioMobileHooks || {};
+    guidedHooks = options.guidedHooks || window.__studioGuidedHooks || {};
     ui = {
       customPanel: options.customPanel || document.getElementById("custom-panel"),
+      guidedPanel: options.guidedPanel || document.getElementById("guided-panel"),
+      guidedStepHeader: document.getElementById("guided-step-header"),
+      guidedStepBack: document.getElementById("guided-step-back"),
+      guidedStepLabel: document.getElementById("guided-step-label"),
+      guidedStatus: options.guidedStatus || document.getElementById("guided-status"),
       stepHeader: document.getElementById("mobile-step-header"),
       stepBack: document.getElementById("mobile-step-back"),
       stepLabel: document.getElementById("mobile-step-label"),
@@ -373,6 +545,9 @@
     init,
     onEnterAdvanced,
     onLeaveAdvanced,
+    onEnterGuided,
+    onLeaveGuided,
+    onGuidedStepChange,
     onPickRefresh,
     onSourceTypeChange,
     showStep,

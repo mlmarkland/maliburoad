@@ -104,12 +104,15 @@ await checkUrl(`${hubBase}/js/config.js`, {
 });
 
 await checkUrl(`${hubBase}/studio.html`, {
-  label: "studio quick/custom markup",
+  label: "studio quick/guided/advanced markup",
   mustInclude: [
     "quick-panel",
+    "guided-panel",
+    "guided-preset-grid",
+    "mode-guided",
     "custom-template",
     "gallery-prev",
-    "Quick Create",
+    'id="mode-quick"',
     'data-studio-mode="quick"',
     'class="studio-model-bar" hidden',
   ],

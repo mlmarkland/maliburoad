@@ -60,7 +60,7 @@ html[data-studio-mode="quick"] .studio-model-bar {
 
 .mode-tab {
   flex: 1;
-  max-width: 220px;
+  max-width: 200px;
   background: rgba(18, 10, 28, 0.8);
   border: 1px solid rgba(196, 77, 255, 0.25);
   border-radius: 10px;
@@ -110,6 +110,155 @@ html[data-studio-mode="quick"] .studio-model-bar {
   color: var(--muted);
   margin: 0 0 1rem;
   font-size: 0.95rem;
+}
+
+.guided-quick-picks {
+  display: none;
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(196, 77, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(0, 255, 213, 0.04);
+}
+
+.guided-quick-picks-label {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.guided-quick-picks-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guided-pick-chip {
+  border: 1px solid rgba(196, 77, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(18, 10, 28, 0.85);
+  color: var(--text);
+  padding: 0.45rem 0.85rem;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.guided-pick-chip:hover,
+.guided-pick-chip:focus-visible {
+  border-color: var(--neon);
+  background: rgba(0, 255, 213, 0.08);
+  outline: none;
+}
+
+.guided-step-title {
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.guided-preset-grid,
+.guided-scope-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.guided-preset-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.guided-scope-grid {
+  grid-template-columns: 1fr;
+}
+
+.guided-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(196, 77, 255, 0.25);
+  border-radius: 10px;
+  background: rgba(18, 10, 28, 0.75);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.guided-card:hover,
+.guided-card:focus-visible {
+  border-color: var(--neon);
+  background: rgba(0, 255, 213, 0.06);
+  outline: none;
+}
+
+.guided-card.active {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 1px rgba(0, 255, 213, 0.35);
+  background: rgba(0, 255, 213, 0.08);
+}
+
+.guided-card:disabled,
+.guided-card[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.guided-card-label {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.guided-card-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.guided-card-badge {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(196, 77, 255, 0.2);
+  color: var(--gold);
+}
+
+.guided-create-summary {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(196, 77, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(0, 255, 213, 0.04);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.guided-create-summary strong {
+  color: var(--neon);
+}
+
+.guided-step-nav {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.guided-step-nav--desktop .btn {
+  min-width: 7rem;
 }
 
 .quick-lanes {
@@ -1311,6 +1460,20 @@ body.result-sheet-open {
     display: none !important;
   }
 
+  #guided-panel[data-mobile-wizard="on"] {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  #guided-panel[data-mobile-wizard="on"] .guided-step-nav--desktop {
+    display: none !important;
+  }
+
+  .guided-quick-picks {
+    display: block;
+  }
+
   .studio-model-bar,
   .studio-mode,
   .studio-workspace {
@@ -1328,8 +1491,13 @@ body.result-sheet-open {
 
   .mode-tab {
     min-height: 2.75rem;
-    padding: 0.75rem 0.65rem;
-    font-size: 0.82rem;
+    padding: 0.75rem 0.5rem;
+    font-size: 0.78rem;
+    max-width: none;
+  }
+
+  .guided-preset-grid {
+    grid-template-columns: 1fr;
   }
 
   .movie-browse-matrix__cell,
