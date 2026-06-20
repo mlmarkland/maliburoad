@@ -11,8 +11,10 @@
     "verifiedAccount": "100002491542",
     "crossAccountRole": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
     "greenLambdaAssumePolicy": "maliburoad-assume-ses-sender",
-    "lambdaEnv": "SES_CROSS_ACCOUNT_ROLE_ARN"
+    "lambdaEnv": "SES_CROSS_ACCOUNT_ROLE_ARN",
+    "note": "Corporate plane — permanent; see email_planes for Malibu D2C future"
   },
+  "email_planes": "infra/green/EMAIL-PLANES.json",
   "eventBridge": {
     "bus": "markland-corporate-events",
     "busArn": "arn:aws:events:us-east-1:100002491542:event-bus/markland-corporate-events",
@@ -64,5 +66,6 @@
     "G7": true,
     "flip_conversion_ranking": true
   },
-  "nextStep": "conversion-tam-optimization"
+  "mezzanineFactory": "infra/green/LATEST-MEZZANINE.json",
+  "nextStep": "green-mezzanine-factory-pr"
 }

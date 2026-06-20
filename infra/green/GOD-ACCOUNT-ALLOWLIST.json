@@ -13,6 +13,17 @@
       "pointer": "infra/connectivity/LATEST-CONNECTIVITY.json"
     }
   ],
+  "placement_secrets_migration": {
+    "status": "planned",
+    "target_green_secrets": ["maliburoad/placement/telegram", "maliburoad/placement/x"],
+    "plan": "docs/superpowers/plans/2026-06-20-green-mezzanine-factory-pr.md#task-2"
+  },
+  "email_planes": "infra/green/EMAIL-PLANES.json",
+  "mezzanine_factory": {
+    "status": "planned",
+    "green_pointer": "infra/green/LATEST-MEZZANINE.json",
+    "god_policy": "frozen_backup_until_green_parity"
+  },
   "god_secrets_read_by_green": [
     {
       "secret": "TG-Malibu-Road-Ops-Bot",
@@ -30,7 +41,7 @@
   ],
   "god_workloads_pending_migration": [
     {
-      "workload": "maliburoad-mezzanine ECS cluster",
+      "workload": "maliburoad-mezzanine ECS cluster (god legacy)",
       "resources": [
         "arn:aws:ecs:us-east-1:100002491542:cluster/maliburoad-mezzanine",
         "arn:aws:states:us-east-1:100002491542:stateMachine:maliburoad-mezzanine-pipeline",

@@ -1,0 +1,29 @@
+{
+  "updated_at": "2026-06-20T04:00:00Z",
+  "green_account": "371397508650",
+  "corporate_account": "100002491542",
+  "planes": {
+    "corporate": {
+      "status": "live",
+      "account": "100002491542",
+      "domain": "marklandmakato.one",
+      "adapter": "ses_cross_account",
+      "role_arn": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
+      "from_identities": ["ops@marklandmakato.one", "eps@marklandmakato.one"],
+      "use_cases": ["eps_weekly", "hitl_placement_tests", "internal_ops"],
+      "remove_by": "not_planned_corporate_stays_in_management"
+    },
+    "malibu_d2c": {
+      "status": "not_configured",
+      "account": "371397508650",
+      "domain": "montgomerymarkland.com",
+      "adapter": "ses_native_green",
+      "future_identities": ["hello@montgomerymarkland.com", "ops@montgomerymarkland.com"],
+      "use_cases": ["fan_newsletters", "swarm_audience_email", "team_notifications"],
+      "blocked_on": ["ses_domain_verification_green", "dkim_dmarc", "principal_hitl_campaign_mode"],
+      "spec": "docs/superpowers/specs/2026-06-20-green-mezzanine-factory-design.md#5-email-planes"
+    }
+  },
+  "placement_default_plane": "corporate",
+  "design_spec": "docs/superpowers/specs/2026-06-20-green-mezzanine-factory-design.md"
+}

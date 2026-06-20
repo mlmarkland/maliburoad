@@ -1,0 +1,19 @@
+{
+  "updated_at": "2026-06-20T04:00:00Z",
+  "status": "factory_not_deployed",
+  "green_account": "371397508650",
+  "active_profile": null,
+  "active_prefix": null,
+  "master_playlist_key": null,
+  "source_key": "fan/film/source/MalibuRoad_MotionPicture.mp4",
+  "god_legacy": {
+    "deploy_pointer": "infra/mezzanine-pipeline/LATEST-DEPLOY.json",
+    "prefix": "fan/film/mezzanine/",
+    "state_machine": "arn:aws:states:us-east-1:100002491542:stateMachine:maliburoad-mezzanine-pipeline",
+    "policy": "frozen_backup_until_green_parity"
+  },
+  "profiles": "data/mezzanine-profiles.json",
+  "deploy_script": "scripts/deploy-mezzanine-green.ps1",
+  "run_script": "scripts/run-mezzanine-encode.ps1",
+  "promotion_requires_hitl": true
+}
