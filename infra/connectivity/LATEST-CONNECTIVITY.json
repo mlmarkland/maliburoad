@@ -49,7 +49,7 @@
   "phase1bSmokes": {
     "email": "ses:sent:90413d7f-6744-4efa-a0e2-ff607f69e9d7",
     "telegram": "telegram:sent:5",
-    "x": "blocked-402-payment-required-bundle-37438a30-edbd-4b1a-b068-0f40a0860a03"
+    "x": "x:posted:2068149272780980322"
   },
   "nextStep": "p1-malibu-swarm-phase1"
 }
