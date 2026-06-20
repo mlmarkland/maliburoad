@@ -167,6 +167,14 @@
         </div>
 
         <div id="movie-browse" class="movie-browse" hidden>
+          <div id="movie-browse-chapters" class="movie-browse-chapters" hidden></div>
+          <button type="button" class="btn btn-ghost movie-browse-filters-btn" id="movie-browse-filters-btn" hidden>Filters</button>
+          <div id="movie-browse-filter-sheet" class="movie-browse-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="movie-browse-filter-title" hidden>
+            <div class="movie-browse-filter-handle" aria-hidden="true"></div>
+            <button type="button" class="filter-sheet-close" id="movie-browse-filter-close" aria-label="Close">×</button>
+            <h3 id="movie-browse-filter-title">Scene filters</h3>
+          </div>
+          <div id="movie-browse-filter-backdrop" class="movie-browse-filter-backdrop" hidden></div>
           <div id="movie-browse-matrix" class="movie-browse-matrix" aria-label="Act and segment"></div>
           <div id="movie-browse-mobile" class="movie-browse-mobile" hidden>
             <div class="movie-browse-act-tabs" role="tablist" aria-label="Act era">

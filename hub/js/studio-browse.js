@@ -28,6 +28,14 @@
   let resizeTimer = null;
   let renderSceneGridQueue = Promise.resolve();
   const THUMB_BATCH_SIZE = 24;
+  const filterSheet = {
+    btn: null,
+    sheet: null,
+    backdrop: null,
+    close: null,
+    anchor: null,
+    open: false,
+  };
 
   function defaultState() {
     return {
@@ -312,6 +320,99 @@
   // Act × segment navigation (3×3 product grid). Cell counts come from API browse
   // summary; act boundaries derive from film.mezzanine.duration_sec — not from HLS
   // ladder layout, so new mezzanine encodes do not require matrix markup changes.
+  function filterNodes() {
+    return [
+      document.getElementById("movie-browse-chips"),
+      document.getElementById("movie-browse-facet-note"),
+      document.getElementById("movie-browse-facets"),
+    ].filter(Boolean);
+  }
+
+  function restoreFilterNodes() {
+    const anchor = filterSheet.anchor;
+    if (!anchor) return;
+    let insertAfter = anchor;
+    filterNodes().forEach((node) => {
+      insertAfter.insertAdjacentElement("afterend", node);
+      insertAfter = node;
+    });
+  }
+
+  function mountFiltersInSheet() {
+    if (!filterSheet.sheet) return;
+    filterNodes().forEach((node) => filterSheet.sheet.appendChild(node));
+  }
+
+  function openFilterSheet() {
+    if (isDesktop() || filterSheet.open) return;
+    filterSheet.open = true;
+    mountFiltersInSheet();
+    if (filterSheet.backdrop) filterSheet.backdrop.hidden = false;
+    if (filterSheet.sheet) {
+      filterSheet.sheet.hidden = false;
+      requestAnimationFrame(() => filterSheet.sheet.classList.add("open"));
+    }
+    document.body.classList.add("movie-browse-filter-open");
+  }
+
+  function closeFilterSheet() {
+    if (!filterSheet.open) return;
+    filterSheet.open = false;
+    filterSheet.sheet?.classList.remove("open");
+    restoreFilterNodes();
+    if (filterSheet.sheet) filterSheet.sheet.hidden = true;
+    if (filterSheet.backdrop) filterSheet.backdrop.hidden = true;
+    document.body.classList.remove("movie-browse-filter-open");
+  }
+
+  function renderMobileChapterList() {
+    if (isDesktop() || !ctx) return;
+    const host = document.getElementById("movie-browse-chapters");
+    if (!host) return;
+    host.hidden = false;
+    host.replaceChildren();
+    for (let act = 1; act <= 3; act += 1) {
+      for (let segment = 1; segment <= 3; segment += 1) {
+        const key = actSegmentKey(act, segment);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chapter-row";
+        btn.dataset.act = String(act);
+        btn.dataset.segment = String(segment);
+        const count = counts[key] || scenesForCell(act, segment).length;
+        btn.innerHTML = `<span class="chapter-row-label">${ERA_LABELS[act]} · ${SEGMENT_LABELS[segment]}</span><span class="chapter-key">${key}</span><span class="chapter-badge">${count}</span>`;
+        btn.addEventListener("click", () => void setCell(act, segment));
+        if (state.act === act && state.segment === segment && !state.query) {
+          btn.classList.add("active");
+        }
+        host.appendChild(btn);
+      }
+    }
+  }
+
+  function syncMobileBrowseChrome() {
+    const chapters = document.getElementById("movie-browse-chapters");
+    const desktop = isDesktop();
+
+    if (ctx?.els?.matrix) {
+      ctx.els.matrix.hidden = !desktop;
+    }
+    if (chapters) {
+      chapters.hidden = desktop;
+    }
+    if (ctx?.els?.mobile) {
+      ctx.els.mobile.hidden = true;
+    }
+    if (filterSheet.btn) {
+      filterSheet.btn.hidden = desktop;
+    }
+    if (desktop) {
+      closeFilterSheet();
+    } else {
+      renderMobileChapterList();
+    }
+  }
+
   function buildMatrix() {
     const matrix = ctx.els.matrix;
     if (!matrix) return;
@@ -356,6 +457,7 @@
         matrix.appendChild(btn);
       }
     }
+    if (!isDesktop()) renderMobileChapterList();
   }
 
   function syncMobileNav() {
@@ -368,9 +470,7 @@
       const active = Number(chip.dataset.segment) === state.segment;
       chip.classList.toggle("active", active);
     });
-    if (ctx.els.mobile) {
-      ctx.els.mobile.hidden = isDesktop();
-    }
+    syncMobileBrowseChrome();
   }
 
   function updateContext(count, total) {
@@ -402,7 +502,8 @@
     const firstAsset = list[0];
     const firstCard = gallery.querySelector(".asset-card");
     if (!firstAsset || !firstCard) return;
-    if (firstCard.classList.contains("active")) return;
+    const activeCard = gallery.querySelector(".asset-card.active");
+    if (activeCard?.dataset.assetId === firstAsset.id) return;
     ctx.onSelectAsset(firstAsset, firstCard);
   }
 
@@ -579,6 +680,19 @@
         void renderSceneGrid();
       });
     });
+    filterSheet.btn = document.getElementById("movie-browse-filters-btn");
+    filterSheet.sheet = document.getElementById("movie-browse-filter-sheet");
+    filterSheet.backdrop = document.getElementById("movie-browse-filter-backdrop");
+    filterSheet.close = document.getElementById("movie-browse-filter-close");
+    filterSheet.anchor = document.querySelector(".movie-browse-search-row");
+
+    filterSheet.btn?.addEventListener("click", openFilterSheet);
+    filterSheet.close?.addEventListener("click", closeFilterSheet);
+    filterSheet.backdrop?.addEventListener("click", closeFilterSheet);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && filterSheet.open) closeFilterSheet();
+    });
+
     window.addEventListener("resize", () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(syncMobileNav, 150);
@@ -608,6 +722,8 @@
     renderFacetUI();
     if (ctx.els.search) ctx.els.search.value = state.query;
     await renderSceneGrid();
+    syncMobileBrowseChrome();
+    window.__studioMobileHooks?.onPickRefresh?.();
   }
 
   function init(options) {

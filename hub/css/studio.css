@@ -310,6 +310,142 @@ html[data-studio-mode="quick"] .studio-model-bar {
   margin-bottom: 1rem;
 }
 
+.movie-browse-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.chapter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(196, 77, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(10, 6, 18, 0.85);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.chapter-row:hover,
+.chapter-row.active {
+  border-color: var(--neon);
+  background: rgba(0, 255, 213, 0.08);
+}
+
+.chapter-row-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.chapter-key {
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.chapter-badge {
+  flex-shrink: 0;
+  min-width: 1.75rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(0, 255, 213, 0.12);
+  border: 1px solid rgba(196, 77, 255, 0.35);
+  color: var(--neon);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.movie-browse-filters-btn {
+  margin-bottom: 0.65rem;
+}
+
+.movie-browse-filter-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 280;
+}
+
+.movie-browse-filter-backdrop[hidden] {
+  display: none !important;
+}
+
+.movie-browse-filter-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 281;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border-top: 1px solid rgba(196, 77, 255, 0.3);
+  border-radius: 16px 16px 0 0;
+  padding: 0.75rem 1rem calc(1rem + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+}
+
+.movie-browse-filter-sheet[hidden] {
+  display: block !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.movie-browse-filter-sheet.open {
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.movie-browse-filter-handle {
+  width: 2.5rem;
+  height: 4px;
+  margin: 0 auto 0.65rem;
+  border-radius: 999px;
+  background: rgba(196, 77, 255, 0.45);
+}
+
+.filter-sheet-close {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.75rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.filter-sheet-close:hover {
+  color: var(--text);
+}
+
+#movie-browse-filter-title {
+  margin: 0 2rem 0.75rem 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--neon);
+}
+
+body.movie-browse-filter-open {
+  overflow: hidden;
+}
+
 .movie-browse-matrix {
   display: none;
   grid-template-columns: 5.5rem repeat(3, minmax(0, 1fr));
@@ -322,6 +458,13 @@ html[data-studio-mode="quick"] .studio-model-bar {
     display: grid;
   }
   .movie-browse-mobile {
+    display: none !important;
+  }
+
+  .movie-browse-chapters,
+  .movie-browse-filters-btn,
+  .movie-browse-filter-sheet,
+  .movie-browse-filter-backdrop {
     display: none !important;
   }
 }
@@ -382,7 +525,31 @@ html[data-studio-mode="quick"] .studio-model-bar {
 
 @media (max-width: 640px) {
   .movie-browse-mobile {
-    display: block;
+    display: none;
+  }
+
+  .movie-browse-filters-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  #movie-browse .movie-browse-chips,
+  #movie-browse .movie-browse-facet-note,
+  #movie-browse .movie-browse-facets {
+    display: none !important;
+  }
+
+  .movie-browse-filter-sheet .movie-browse-chips {
+    display: flex !important;
+  }
+
+  .movie-browse-filter-sheet .movie-browse-facet-note {
+    display: block !important;
+  }
+
+  .movie-browse-filter-sheet .movie-browse-facets {
+    display: block !important;
   }
 }
 
@@ -1168,7 +1335,8 @@ body.result-sheet-open {
   .movie-browse-matrix__cell,
   .movie-browse-act-tab,
   .movie-browse-seg-chip,
-  .movie-browse-chip {
+  .movie-browse-chip,
+  .chapter-row {
     min-height: 2.75rem;
     min-width: 2.75rem;
   }

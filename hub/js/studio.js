@@ -2328,6 +2328,7 @@
             els.timelinePanel.hidden = false;
           }
         },
+        onPickRefresh: () => window.MalibuStudioMobile?.onPickRefresh?.(),
       };
       if (window.MalibuStudioMobile) {
         window.MalibuStudioMobile.init({
