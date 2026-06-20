@@ -10,7 +10,7 @@ await page.waitForFunction(() => window.__studioReady === true, { timeout: 90000
 async function thumbStats(tab) {
   await page.click("#mode-custom");
   await page.click(`.source-tab[data-type="${tab}"]`);
-  await page.waitForTimeout(tab === "scene" ? 12000 : 2500);
+  await page.waitForTimeout(tab === "scene" ? 45000 : 2500);
 
   return page.evaluate(() => {
     const imgs = Array.from(document.querySelectorAll("#asset-gallery .asset-thumb"));

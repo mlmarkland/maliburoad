@@ -1416,6 +1416,8 @@
       decoderUnlocked,
       thumbUrl,
       thumbUrlsForAssets,
+      prefetchThumbUrls,
+      getThumbFromCache: (id) => thumbCache.get(id) || null,
       assetLabel,
       onSelectAsset: selectCustomAsset,
       els: {
@@ -2151,7 +2153,7 @@
         if (customSourceType === "scene" && window.MalibuStudioBrowse?.onResize) {
           window.MalibuStudioBrowse.onResize();
         } else if (customSourceType === "scene" && window.MalibuStudioBrowse) {
-          window.MalibuStudioBrowse.refresh(customAssets);
+          void window.MalibuStudioBrowse.refresh(customAssets);
         } else {
           renderGallery();
         }

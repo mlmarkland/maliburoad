@@ -26,6 +26,8 @@
   let countsCache = null;
   let facetsCache = null;
   let resizeTimer = null;
+  let renderSceneGridQueue = Promise.resolve();
+  const THUMB_BATCH_SIZE = 24;
 
   function defaultState() {
     return {
@@ -261,7 +263,7 @@
       current && current.toLowerCase() === String(value).toLowerCase() ? null : value;
     saveBrowseState();
     renderFacetUI();
-    renderSceneGrid();
+    void renderSceneGrid();
   }
 
   function renderFacetUI() {
@@ -348,7 +350,9 @@
         if (state.act === act && state.segment === segment && !state.query) {
           btn.classList.add("active");
         }
-        btn.addEventListener("click", () => setCell(act, segment));
+        btn.addEventListener("click", () => {
+          void setCell(act, segment);
+        });
         matrix.appendChild(btn);
       }
     }
@@ -419,22 +423,33 @@
   }
 
   async function hydrateThumbs(cardRows, gen) {
-    const list = cardRows.map((row) => row.asset);
-    const thumbUrls = ctx.thumbUrlsForAssets
-      ? await ctx.thumbUrlsForAssets(list)
-      : await Promise.all(
-          list.map((asset) => (asset.virtual ? Promise.resolve(null) : ctx.thumbUrl(asset.id)))
-        );
-    if (gen !== renderGen) return;
-    cardRows.forEach((row, index) => {
-      if (row.asset.virtual) return;
-      applyThumb(row.img, thumbUrls[index]);
-    });
+    const rows = cardRows.filter((row) => !row.asset.virtual);
+    for (let offset = 0; offset < rows.length; offset += THUMB_BATCH_SIZE) {
+      if (gen !== renderGen) return;
+      const chunk = rows.slice(offset, offset + THUMB_BATCH_SIZE);
+      const ids = chunk.map((row) => row.asset.id);
+      try {
+        if (ctx.prefetchThumbUrls) {
+          await ctx.prefetchThumbUrls(ids);
+        } else if (ctx.thumbUrlsForAssets) {
+          await ctx.thumbUrlsForAssets(chunk.map((row) => row.asset));
+        } else {
+          await Promise.all(chunk.map((row) => ctx.thumbUrl(row.asset.id)));
+        }
+      } catch {
+        /* partial thumbs still apply below */
+      }
+      if (gen !== renderGen) return;
+      chunk.forEach((row) => {
+        const url = ctx.getThumbFromCache
+          ? ctx.getThumbFromCache(row.asset.id)
+          : null;
+        if (url) applyThumb(row.img, url);
+      });
+    }
   }
 
-  async function renderSceneGrid() {
-    if (!ctx) return;
-    const gen = ++renderGen;
+  async function renderSceneGridBody(gen) {
     const list = filteredScenes();
     const gallery = ctx.els.assetGallery;
     if (!gallery) return;
@@ -507,7 +522,15 @@
     await hydrateThumbs(cardRows, gen);
   }
 
-  function setCell(act, segment, { skipSave } = {}) {
+  async function renderSceneGrid() {
+    if (!ctx) return;
+    const gen = ++renderGen;
+    const task = () => renderSceneGridBody(gen);
+    renderSceneGridQueue = renderSceneGridQueue.then(task, task);
+    await renderSceneGridQueue;
+  }
+
+  async function setCell(act, segment, { skipSave } = {}) {
     if (!ctx) return;
     state.act = act;
     state.segment = segment;
@@ -521,22 +544,26 @@
         (key === "duration-short" && state.filters.durationShort);
       chip.classList.toggle("active", on);
     });
-    renderSceneGrid();
+    await renderSceneGrid();
   }
 
   function bindEvents() {
     ctx.els.actTabs?.forEach((tab) => {
-      tab.addEventListener("click", () => setCell(Number(tab.dataset.act), state.segment));
+      tab.addEventListener("click", () => {
+        void setCell(Number(tab.dataset.act), state.segment);
+      });
     });
     ctx.els.segChips?.forEach((chip) => {
-      chip.addEventListener("click", () => setCell(state.act, Number(chip.dataset.segment)));
+      chip.addEventListener("click", () => {
+        void setCell(state.act, Number(chip.dataset.segment));
+      });
     });
     ctx.els.search?.addEventListener("input", () => {
       window.clearTimeout(searchTimer);
       searchTimer = window.setTimeout(() => {
         state.query = ctx.els.search.value.trim();
         saveBrowseState();
-        renderSceneGrid();
+        void renderSceneGrid();
       }, 200);
     });
     ctx.els.filterChips?.forEach((chip) => {
@@ -549,7 +576,7 @@
           (key === "duration-short" && state.filters.durationShort);
         chip.classList.toggle("active", on);
         saveBrowseState();
-        renderSceneGrid();
+        void renderSceneGrid();
       });
     });
     window.addEventListener("resize", () => {
