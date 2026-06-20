@@ -62,7 +62,24 @@ function Resolve-TelegramSecrets {
     return @{ Bot = $bot; Chat = $chat }
 }
 
-$xBearer = Resolve-PlacementSecret -SmName "maliburoad/placement/x_bearer_token" -EnvName "X_BEARER_TOKEN"
+function Resolve-XBearerToken {
+    $fromEnv = [Environment]::GetEnvironmentVariable("X_BEARER_TOKEN")
+    if ($fromEnv) { return $fromEnv }
+
+    foreach ($secretId in @("maliburoad/placement/x_bearer_token", "X_BEARER_TOKEN")) {
+        $raw = Get-SecretValueIfExists -SecretId $secretId
+        if (-not $raw) { $raw = Get-SecretValueIfExists -SecretId $secretId -UseProfile "default" }
+        if (-not $raw -or $raw -eq "None") { continue }
+        try {
+            $json = $raw | ConvertFrom-Json
+            if ($json.X_BEARER_TOKEN) { return $json.X_BEARER_TOKEN }
+        } catch { }
+        return $raw
+    }
+    return $null
+}
+
+$xBearer = Resolve-XBearerToken
 $telegram = Resolve-TelegramSecrets
 $telegramBot = $telegram.Bot
 $telegramChat = $telegram.Chat
