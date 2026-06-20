@@ -276,13 +276,45 @@
     return bundle.status === "pending_review" || bundle.status === "draft" || canRetry;
   }
 
+  function expectedChannels(bundle) {
+    return [...(bundle.social_channels || []), ...(bundle.private_channels || [])];
+  }
+
+  function pendingChannels(bundle) {
+    const results = bundle.placement_results || {};
+    return expectedChannels(bundle).filter((channelId) => !results[channelId]);
+  }
+
+  function placementPollComplete(bundle, priorResults = null) {
+    if (bundle.status === "placed") {
+      if (!priorResults) return true;
+      return placementResultsChanged(priorResults, bundle.placement_results);
+    }
+    if (bundle.placement_workflow_execution_arn) return false;
+    return pendingChannels(bundle).length === 0;
+  }
+
+  function placementPlacingNote(bundle, attempt, max) {
+    if (bundle.status === "placed") return null;
+    const pending = pendingChannels(bundle);
+    if (pending.length) {
+      return `committed · placing ${pending.join(", ")} (${attempt}/${max})`;
+    }
+    if (bundle.placement_workflow_execution_arn) {
+      return `committed · finalizing (${attempt}/${max})`;
+    }
+    return `committed · placing (${attempt}/${max})`;
+  }
+
   function placementResultsPayload(bundle, { placingNote = null } = {}) {
+    const pending = pendingChannels(bundle);
     const payload = {
       placement_results: bundle.placement_results || {},
       placement_workflow_execution_arn: bundle.placement_workflow_execution_arn || null,
       placement_workflow_started_at: bundle.placement_workflow_started_at || null,
     };
     if (placingNote) payload.placing = placingNote;
+    if (pending.length && bundle.status !== "placed") payload.pending_channels = pending;
     return payload;
   }
 
@@ -307,37 +339,21 @@
   }
 
   function needsPlacementPoll(bundle, priorResults) {
-    if (bundle.status === "placed") {
-      return priorResults ? !placementResultsChanged(priorResults, bundle.placement_results) : false;
-    }
-    if (bundle.status !== "committed") return false;
-    if (bundle.placement_workflow_execution_arn) return true;
-    if (!Object.keys(bundle.placement_results || {}).length) return true;
-    return Boolean(priorResults);
+    return !placementPollComplete(bundle, priorResults);
   }
 
   async function pollBundlePlacement(
     bundleId,
-    { attempts = 30, intervalMs = 2000, priorResults = null, onUpdate = null } = {}
+    { attempts = 45, intervalMs = 2000, priorResults = null, onUpdate = null } = {}
   ) {
     for (let i = 0; i < attempts; i += 1) {
       await new Promise((resolve) => setTimeout(resolve, intervalMs));
       const bundle = await api(`/place/bundles/${bundleId}`);
-      const placingNote = `committed · placing (${i + 1}/${attempts})`;
+      const placingNote = placementPlacingNote(bundle, i + 1, attempts);
       if (onUpdate) onUpdate(bundle, i + 1, attempts);
       else renderPlacementResults(bundle, { placingNote });
 
-      const results = bundle.placement_results || {};
-      const resultsChanged = priorResults ? placementResultsChanged(priorResults, results) : true;
-      if (bundle.status === "placed" && resultsChanged) return bundle;
-      if (
-        bundle.status === "committed" &&
-        Object.keys(results).length > 0 &&
-        !bundle.placement_workflow_execution_arn &&
-        resultsChanged
-      ) {
-        return bundle;
-      }
+      if (placementPollComplete(bundle, priorResults)) return bundle;
     }
     return api(`/place/bundles/${bundleId}`);
   }
@@ -643,14 +659,19 @@
             onUpdate: (bundle, attempt, max) => {
               currentBundle = bundle;
               renderPlacementResults(bundle, {
-                placingNote: `committed · placing (${attempt}/${max})`,
+                placingNote: placementPlacingNote(bundle, attempt, max),
               });
             },
           });
           currentBundle = final;
         }
         const summary = placementSummary(final.placement_results);
-        if (summary.dry > 0 && summary.live === 0) {
+        const stillPending = pendingChannels(final);
+        if (stillPending.length && final.status !== "placed") {
+          showSuccess(
+            `Placement still running (${stillPending.join(", ")} pending). Refresh or wait — results update automatically.`
+          );
+        } else if (summary.dry > 0 && summary.live === 0) {
           showSuccess(
             `Dry-run only (${summary.dry} channel${summary.dry === 1 ? "" : "s"}). ` +
               "Set PLACEMENT_MODE=live on API to publish."
