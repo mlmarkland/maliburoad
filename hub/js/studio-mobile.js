@@ -1,101 +1,381 @@
 (function () {
+  const STEPS = ["source", "pick", "trim", "output", "create"];
+  const STORAGE_KEY = "maliburoad_studio_mobile_step";
+  const STEP_LABELS = {
+    source: "Source",
+    pick: "Pick",
+    trim: "Trim",
+    output: "Style & output",
+    create: "Create",
+  };
+  const MQ = window.matchMedia("(max-width: 640px)");
+
+  let currentStep = "source";
+  let inAdvanced = false;
+  let hooks = {};
+  let ui = {};
+  let core = null;
+  let resultSheetVisible = false;
+
   function isMobile() {
-    return window.matchMedia("(max-width: 640px)").matches;
+    return MQ.matches;
   }
 
-  function initActionBar({
-    quickCreateBtn,
-    quickStatus,
-    customCreateBtn,
-    customStatus,
-    modeQuick,
-    modeCustom,
-    customPanel,
-  }) {
-    const bar = document.getElementById("studio-action-bar");
-    const actionStatus = document.getElementById("studio-action-status");
-    const actionPrimary = document.getElementById("studio-action-primary");
-    if (!bar || !actionStatus || !actionPrimary) return;
+  function stepIndex(step) {
+    return STEPS.indexOf(step);
+  }
 
-    let resultSheetVisible = false;
+  function persistStep(step) {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, step);
+    } catch {
+      /* ignore */
+    }
+  }
 
-    function isQuickMode() {
-      if (customPanel) return customPanel.hidden;
-      return modeQuick?.classList.contains("active") ?? true;
+  function loadStep() {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (STEPS.includes(saved)) return saved;
+    } catch {
+      /* ignore */
+    }
+    return "source";
+  }
+
+  function shouldSkipTrim() {
+    const type = hooks.getCustomSourceType?.() || "still";
+    return type === "still" || type === "onesheet";
+  }
+
+  function nextStep(from) {
+    let next = STEPS[stepIndex(from) + 1];
+    if (next === "trim" && shouldSkipTrim()) next = "output";
+    return next || null;
+  }
+
+  function prevStep(from) {
+    let prev = STEPS[stepIndex(from) - 1];
+    if (prev === "trim" && shouldSkipTrim()) prev = "pick";
+    return prev || null;
+  }
+
+  function isQuickMode() {
+    if (ui.customPanel) return ui.customPanel.hidden;
+    return core?.modeQuick?.classList.contains("active") ?? true;
+  }
+
+  function setBarVisible(visible) {
+    if (!ui.actionBar) return;
+    ui.actionBar.hidden = !visible;
+    document.body.classList.toggle("studio-action-bar-visible", visible && isMobile());
+  }
+
+  function syncQuickStatus() {
+    const source = isQuickMode() ? core?.quickStatus : core?.customStatus;
+    if (ui.actionStatus) ui.actionStatus.textContent = source?.textContent || "";
+  }
+
+  function updateWizardChrome() {
+    const idx = stepIndex(currentStep);
+    const showWizard = isMobile() && inAdvanced;
+
+    if (ui.stepHeader) ui.stepHeader.hidden = !showWizard;
+    if (ui.stepLabel) {
+      ui.stepLabel.textContent = `${idx + 1}/${STEPS.length} ${STEP_LABELS[currentStep]}`;
+      ui.stepLabel.setAttribute("aria-current", "step");
+    }
+    if (ui.stepBack) ui.stepBack.hidden = idx === 0;
+    if (ui.actionBack) ui.actionBack.hidden = !showWizard || idx === 0;
+    if (ui.actionPrimary) {
+      ui.actionPrimary.textContent = currentStep === "create" ? "Create" : "Next";
     }
 
-    function activeStatusEl() {
-      return isQuickMode() ? quickStatus : customStatus;
+    if (ui.customPanel) {
+      ui.customPanel.dataset.mobileWizard = showWizard ? "on" : "off";
+      if (showWizard) ui.customPanel.dataset.mobileStep = currentStep;
+      else delete ui.customPanel.dataset.mobileStep;
     }
+  }
 
-    function syncStatus() {
-      const source = activeStatusEl();
-      actionStatus.textContent = source?.textContent || "";
+  function applyStepVisibility() {
+    if (!ui.customPanel || ui.customPanel.dataset.mobileWizard !== "on") return;
+
+    const step = currentStep;
+    const sourceType = hooks.getCustomSourceType?.() || "still";
+    const isScene = sourceType === "scene";
+
+    if (ui.sourceTabs) ui.sourceTabs.hidden = step !== "source";
+
+    if (ui.movieBrowse) {
+      ui.movieBrowse.hidden = step !== "pick" || !isScene;
     }
+    if (ui.galleryWrap) ui.galleryWrap.hidden = step !== "pick";
 
-    function setBarVisible(visible) {
-      bar.hidden = !visible;
-      document.body.classList.toggle("studio-action-bar-visible", visible && isMobile());
-    }
-
-    function updateBar() {
-      if (!isMobile() || resultSheetVisible) {
-        setBarVisible(false);
-        return;
-      }
-
-      if (isQuickMode()) {
-        setBarVisible(true);
-        actionPrimary.textContent = "Create";
-        syncStatus();
-        return;
-      }
-
-      if (customPanel && !customPanel.hidden) {
-        setBarVisible(true);
-        actionPrimary.textContent = "Create";
-        syncStatus();
-        return;
-      }
-
-      setBarVisible(false);
-    }
-
-    actionPrimary.addEventListener("click", () => {
-      if (isQuickMode()) {
-        quickCreateBtn?.click();
+    if (ui.timelinePanel) {
+      if (step === "trim" && !shouldSkipTrim()) {
+        ui.timelinePanel.hidden = false;
       } else {
-        customCreateBtn?.click();
+        ui.timelinePanel.hidden = true;
+      }
+    }
+
+    if (ui.customForm) {
+      const showForm = step === "output" || step === "create";
+      ui.customForm.hidden = !showForm;
+
+      ui.customForm.querySelectorAll(".studio-field").forEach((field) => {
+        field.hidden = step !== "output";
+      });
+
+      const actions = ui.customForm.querySelector(".studio-actions");
+      if (actions) actions.hidden = true;
+
+      if (ui.customStatus) {
+        ui.customStatus.hidden = step !== "create";
+      }
+    }
+
+    if (ui.createSummary) ui.createSummary.hidden = step !== "create";
+
+    if (ui.galleryNav && step !== "pick") {
+      ui.galleryNav.hidden = true;
+    }
+  }
+
+  function restoreDesktopVisibility() {
+    if (ui.sourceTabs) ui.sourceTabs.hidden = false;
+    if (ui.galleryWrap) ui.galleryWrap.hidden = false;
+    if (ui.customForm) {
+      ui.customForm.hidden = false;
+      const actions = ui.customForm.querySelector(".studio-actions");
+      if (actions) actions.hidden = false;
+    }
+    if (ui.createSummary) ui.createSummary.hidden = true;
+    if (ui.customStatus) ui.customStatus.hidden = false;
+    if (ui.stepHeader) ui.stepHeader.hidden = true;
+    if (ui.customPanel) {
+      ui.customPanel.dataset.mobileWizard = "off";
+      delete ui.customPanel.dataset.mobileStep;
+    }
+    hooks.refreshCustomPanel?.();
+  }
+
+  function updateCreateSummary() {
+    const asset = hooks.getSelectedAsset?.();
+    if (!asset || !ui.createSummary) return;
+
+    const assetEl = document.getElementById("mobile-create-summary-asset");
+    const outputEl = document.getElementById("mobile-create-summary-output");
+    const thumbEl = document.getElementById("mobile-create-summary-thumb");
+
+    if (assetEl) {
+      let label = hooks.getAssetLabel?.(asset) || asset.id;
+      if (asset.duration_sec) label += ` · ${Math.round(asset.duration_sec)}s`;
+      assetEl.textContent = label;
+    }
+
+    const outputSelect = document.getElementById("custom-output-mode");
+    const outputMode =
+      outputSelect?.selectedOptions?.[0]?.textContent?.trim() || outputSelect?.value || "";
+    if (outputEl) outputEl.textContent = outputMode;
+
+    if (thumbEl) {
+      thumbEl.replaceChildren();
+      const cardImg = document.querySelector(".asset-card.active .asset-thumb");
+      if (cardImg?.src && !cardImg.classList.contains("asset-thumb--placeholder")) {
+        const img = document.createElement("img");
+        img.src = cardImg.src;
+        img.alt = "";
+        thumbEl.appendChild(img);
+      }
+    }
+  }
+
+  function validateStep(step) {
+    if (step === "pick") {
+      if (hooks.isGalleryLoading?.()) return "Gallery is still loading — wait a moment.";
+      const asset = hooks.getSelectedAsset?.();
+      if (!asset) return "Select an asset to continue.";
+      if (asset.virtual && asset.source_type !== "film") {
+        return "This asset is not available for creation yet.";
+      }
+      return null;
+    }
+    if (step === "output") {
+      return hooks.validateOutputStep?.() || null;
+    }
+    return null;
+  }
+
+  function showStep(stepName) {
+    if (!STEPS.includes(stepName)) return;
+    currentStep = stepName;
+    persistStep(stepName);
+    updateWizardChrome();
+    applyStepVisibility();
+    if (currentStep === "create") updateCreateSummary();
+    updateBar();
+
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_studio_mobile_step", { step: stepName });
+    }
+  }
+
+  function onWizardBack() {
+    if (ui.actionStatus) ui.actionStatus.textContent = "";
+    const prev = prevStep(currentStep);
+    if (prev) showStep(prev);
+  }
+
+  function onWizardNext() {
+    if (currentStep === "create") {
+      hooks.submitCustom?.();
+      return;
+    }
+
+    const err = validateStep(currentStep);
+    if (err) {
+      if (ui.actionStatus) ui.actionStatus.textContent = err;
+      return;
+    }
+    if (ui.actionStatus) ui.actionStatus.textContent = "";
+
+    const next = nextStep(currentStep);
+    if (next) showStep(next);
+  }
+
+  function onEnterAdvanced() {
+    if (!isMobile()) return;
+    inAdvanced = true;
+    currentStep = loadStep();
+    if (currentStep === "trim" && shouldSkipTrim()) currentStep = "output";
+    showStep(currentStep);
+  }
+
+  function onLeaveAdvanced() {
+    inAdvanced = false;
+    currentStep = "source";
+    persistStep("source");
+    restoreDesktopVisibility();
+    updateBar();
+  }
+
+  function onPickRefresh() {
+    if (!inAdvanced || !isMobile()) return;
+    applyStepVisibility();
+    if (currentStep === "create") updateCreateSummary();
+  }
+
+  function onSourceTypeChange() {
+    if (!inAdvanced || !isMobile()) return;
+    if (currentStep === "trim" && shouldSkipTrim()) showStep("output");
+    else applyStepVisibility();
+  }
+
+  function updateBar() {
+    if (!isMobile() || resultSheetVisible) {
+      setBarVisible(false);
+      return;
+    }
+
+    if (inAdvanced && ui.customPanel && !ui.customPanel.hidden) {
+      setBarVisible(true);
+      updateWizardChrome();
+      if (currentStep === "create") syncQuickStatus();
+      return;
+    }
+
+    if (isQuickMode()) {
+      setBarVisible(true);
+      if (ui.actionBack) ui.actionBack.hidden = true;
+      if (ui.actionPrimary) ui.actionPrimary.textContent = "Create";
+      syncQuickStatus();
+      return;
+    }
+
+    setBarVisible(false);
+  }
+
+  function bindWizardEvents() {
+    ui.stepBack?.addEventListener("click", onWizardBack);
+    ui.actionBack?.addEventListener("click", onWizardBack);
+    ui.actionPrimary?.addEventListener("click", () => {
+      if (inAdvanced && ui.customPanel && !ui.customPanel.hidden) {
+        onWizardNext();
+        return;
+      }
+      if (isQuickMode()) {
+        core?.quickCreateBtn?.click();
       }
     });
 
-    modeQuick?.addEventListener("click", updateBar);
-    modeCustom?.addEventListener("click", updateBar);
+    core?.modeQuick?.addEventListener("click", () => {
+      window.setTimeout(updateBar, 0);
+    });
+    core?.modeCustom?.addEventListener("click", () => {
+      window.setTimeout(updateBar, 0);
+    });
+
+    MQ.addEventListener("change", () => {
+      if (inAdvanced && isMobile()) onEnterAdvanced();
+      else if (inAdvanced) onLeaveAdvanced();
+      else updateBar();
+    });
 
     window.addEventListener("resize", updateBar);
 
-    const statusObserver = new MutationObserver(syncStatus);
-    [quickStatus, customStatus].forEach((el) => {
-      if (el) {
-        statusObserver.observe(el, { childList: true, characterData: true, subtree: true });
-      }
+    const statusObserver = new MutationObserver(() => {
+      if (inAdvanced && currentStep === "create") syncQuickStatus();
+      else if (isQuickMode()) syncQuickStatus();
+    });
+    [core?.quickStatus, core?.customStatus].forEach((el) => {
+      if (el) statusObserver.observe(el, { childList: true, characterData: true, subtree: true });
     });
 
     document.addEventListener("maliburoad:result-sheet-open", () => {
       resultSheetVisible = true;
       setBarVisible(false);
     });
-
     document.addEventListener("maliburoad:result-sheet-close", () => {
       resultSheetVisible = false;
       updateBar();
     });
+  }
 
+  function init(options = {}) {
+    core = options;
+    hooks = options.hooks || window.__studioMobileHooks || {};
+    ui = {
+      customPanel: options.customPanel || document.getElementById("custom-panel"),
+      stepHeader: document.getElementById("mobile-step-header"),
+      stepBack: document.getElementById("mobile-step-back"),
+      stepLabel: document.getElementById("mobile-step-label"),
+      sourceTabs: document.querySelector("#custom-panel .source-tabs"),
+      movieBrowse: document.getElementById("movie-browse"),
+      galleryWrap: document.querySelector(".asset-gallery-wrap"),
+      timelinePanel: document.getElementById("timeline-panel"),
+      customForm: document.getElementById("custom-form"),
+      customStatus: options.customStatus || document.getElementById("custom-status"),
+      galleryNav: document.getElementById("gallery-nav"),
+      createSummary: document.getElementById("mobile-create-summary"),
+      actionBar: document.getElementById("studio-action-bar"),
+      actionBack: document.getElementById("studio-action-back"),
+      actionPrimary: document.getElementById("studio-action-primary"),
+      actionStatus: document.getElementById("studio-action-status"),
+    };
+
+    bindWizardEvents();
     updateBar();
   }
 
   window.MalibuStudioMobile = {
-    init: initActionBar,
+    init,
+    onEnterAdvanced,
+    onLeaveAdvanced,
+    onPickRefresh,
+    onSourceTypeChange,
+    showStep,
     isMobile,
   };
 })();

@@ -1189,6 +1189,9 @@
     if (!isQuick) {
       ensureCustomGallery();
       syncCustomCreateState();
+      window.MalibuStudioMobile?.onEnterAdvanced?.();
+    } else {
+      window.MalibuStudioMobile?.onLeaveAdvanced?.();
     }
   }
 
@@ -1639,6 +1642,7 @@
     } else {
       hideTimeline();
     }
+    window.MalibuStudioMobile?.onPickRefresh?.();
   }
 
   function syncCustomTemplateFields() {
@@ -2102,6 +2106,8 @@
         els.galleryNav.hidden = true;
         syncCustomCreateState("Could not load assets — try refreshing.");
       }
+      window.MalibuStudioMobile?.onSourceTypeChange?.();
+      window.MalibuStudioMobile?.onPickRefresh?.();
     };
     customTabChain = customTabChain.then(run, run);
     return customTabChain;
@@ -2230,6 +2236,47 @@
       studioReady = true;
       window.__studioReady = true;
       window.__studioCatalogSource = catalogSource;
+      window.__studioMobileHooks = {
+        getSelectedAssetId: () => selectedCustomAsset?.id || null,
+        getSelectedAsset: () => selectedCustomAsset,
+        getCustomSourceType: () => customSourceType,
+        selectCustomTab: (type) => switchCustomTab(type),
+        getAssetLabel: assetLabel,
+        isGalleryLoading: () => galleryLoading,
+        validateOutputStep: () => {
+          const template = getTemplate(els.customTemplate.value);
+          const outputMode = els.customOutputMode.value;
+          if (!template) return "Choose a template.";
+          if (!outputMode) return "Choose an output mode.";
+          if (
+            template?.userText?.required &&
+            !isExternalGenOutput(outputMode) &&
+            !els.customUserText.value.trim()
+          ) {
+            return "Add your text for this template.";
+          }
+          return null;
+        },
+        submitCustom: () => {
+          if (typeof els.customForm?.requestSubmit === "function") {
+            els.customForm.requestSubmit();
+          } else {
+            els.customCreateBtn?.click();
+          }
+        },
+        refreshCustomPanel: () => {
+          if (customSourceType === "scene" && window.MalibuStudioBrowse) {
+            window.MalibuStudioBrowse.show(true);
+          } else if (window.MalibuStudioBrowse) {
+            window.MalibuStudioBrowse.show(false);
+          }
+          syncCustomTemplateFields();
+          syncModelDrivenUI();
+          if (timelineData && customSourceType === "scene" && els.timelinePanel) {
+            els.timelinePanel.hidden = false;
+          }
+        },
+      };
       if (window.MalibuStudioMobile) {
         window.MalibuStudioMobile.init({
           quickCreateBtn: els.quickCreateBtn,
@@ -2239,6 +2286,7 @@
           modeQuick: els.modeQuick,
           modeCustom: els.modeCustom,
           customPanel: els.customPanel,
+          hooks: window.__studioMobileHooks,
         });
       }
       await refreshCustomGalleryIfOpen();

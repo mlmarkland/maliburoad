@@ -155,6 +155,11 @@
       </section>
 
       <section class="workflow-panel" id="custom-panel" role="tabpanel" aria-labelledby="mode-custom" hidden>
+        <div id="mobile-step-header" class="mobile-step-header" hidden>
+          <button type="button" class="btn btn-ghost" id="mobile-step-back">Back</button>
+          <span id="mobile-step-label" aria-live="polite">1/5 Source</span>
+        </div>
+
         <div class="source-tabs" role="tablist" aria-label="Asset type">
           <button type="button" class="source-tab active" data-type="still" role="tab" aria-selected="true">Stills</button>
           <button type="button" class="source-tab" data-type="onesheet" role="tab" aria-selected="false">One-sheets</button>
@@ -228,6 +233,14 @@
           <p class="timeline-hint">Drag handles to trim within this scene (max 60s). Preview uses the scene thumb — mezzanine stream stays server-side.</p>
         </div>
 
+        <div id="mobile-create-summary" class="mobile-create-summary" hidden>
+          <div class="mobile-create-summary-thumb" id="mobile-create-summary-thumb" aria-hidden="true"></div>
+          <div class="mobile-create-summary-details">
+            <p class="mobile-create-summary-asset" id="mobile-create-summary-asset"></p>
+            <p class="mobile-create-summary-output" id="mobile-create-summary-output"></p>
+          </div>
+        </div>
+
         <form id="custom-form">
           <div class="studio-field">
             <label for="custom-template">Template</label>
@@ -291,8 +304,9 @@
   </div>
 
   <div id="studio-action-bar" class="studio-action-bar" hidden>
+    <button type="button" class="btn btn-ghost" id="studio-action-back" hidden>Back</button>
     <p class="studio-action-status" id="studio-action-status" role="status"></p>
-    <button type="button" class="btn btn-primary" id="studio-action-primary">Create</button>
+    <button type="button" class="btn btn-primary" id="studio-action-primary">Next</button>
   </div>
 
   <p class="studio-note">
