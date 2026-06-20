@@ -2,7 +2,7 @@
   "sessionId": "019edabd-379b-7301-ace4-4945178060f4",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "pr-11-fan-catalog-design",
-  "updatedAt": "2026-06-20T03:00:00Z",
+  "updatedAt": "2026-06-20T03:30:00Z",
   "title": "Dual SES exit complete — Malibu HITL + Harness EPS weekly live",
   "summaryFile": "docs/sessions/2026-06-18-hero-facets-ops-thin.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
@@ -16,8 +16,8 @@
   },
   "reevaluation2Spec": "markland-makato-harness/docs/superpowers/specs/2026-06-19-mid-roadmap-reevaluation-2-platform-v1.md",
   "reevaluation2Plan": "markland-makato-harness/docs/superpowers/plans/2026-06-19-reevaluation-2-platform-v1.md",
-  "rankingDoctrine": "platform_v1_until_portfolio_gate",
-  "workstreamId": "portfolio-gate-g4-g5-g7",
+  "rankingDoctrine": "conversion_eligible_post_gate_8",
+  "workstreamId": "conversion-tam-optimization",
   "v1Composite": { "a": "complete", "b": "complete", "c": "complete", "d": true },
   "phase1bPlacement": {
     "email": "ses:sent:90413d7f-6744-4efa-a0e2-ff607f69e9d7",
@@ -33,11 +33,13 @@
   "godAccountAllowlist": "infra/green/GOD-ACCOUNT-ALLOWLIST.json",
   "portfolioGate": {
     "G4_malibu_composite_d": true,
-    "G5_rinx_deferral": "pending_principal",
+    "G5_rinx_deferral": "accepted_2026-06-20",
     "G7_s3_mirror_sla": true,
-    "flip_conversion_ranking": false
+    "flip_conversion_ranking": true,
+    "flipped_at": "2026-06-20T03:30:00Z",
+    "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "principal-hitl-g5-rinx-deferral",
+  "nextStep": "conversion-tam-optimization",
   "connectivityLive": true,
   "dualSesExitComplete": true,
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
@@ -63,14 +65,14 @@
     "dual-ses-exit-harness-eps",
     "swarm-phase1-deploy-smoke",
     "god-account-allowlist-c4",
-    "portfolio-gate-g4-g7-closed"
+    "portfolio-gate-g4-g7-closed",
+    "portfolio-gate-flipped-g5-principal"
   ],
   "deferredUntilSesLive": [],
   "deferred": [
     "pr-11h-v2-pika-fps",
     "pr-11-advanced-studio-uploads",
-    "blue-stack-teardown",
-    "conversion-tam-optimization"
+    "blue-stack-teardown"
   ],
   "weekPr": "docs/superpowers/plans/2026-06-18-week-pr-ses-production-gate.md",
   "resumeCommands": [

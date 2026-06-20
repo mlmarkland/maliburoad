@@ -60,8 +60,9 @@
   "godAccountAllowlist": "infra/green/GOD-ACCOUNT-ALLOWLIST.json",
   "portfolioGate": {
     "G4": true,
-    "G5": "pending_principal",
-    "G7": true
+    "G5": "accepted_2026-06-20",
+    "G7": true,
+    "flip_conversion_ranking": true
   },
-  "nextStep": "principal-hitl-g5-rinx-deferral"
+  "nextStep": "conversion-tam-optimization"
 }
