@@ -1,0 +1,20 @@
+{
+  "smoke_command": "pwsh scripts/smoke-swarm-phase1.ps1",
+  "green_account": "371397508650",
+  "resources": {
+    "swarm_role": "maliburoad-swarm-role",
+    "work_queue": "maliburoad-swarm-work",
+    "state_machine": "maliburoad-swarm-mission",
+    "dlq": "maliburoad-swarm-work-dlq",
+    "supervisor_lambda": "maliburoad-swarm-supervisor",
+    "missions_table": "maliburoad-swarm-missions"
+  },
+  "updated_at": "2026-06-20T02:12:17Z",
+  "smoke": {
+    "passed_at": "2026-06-20T02:14:00Z",
+    "segment": "cult-indie",
+    "mission_id": "2a14fc03-99a6-4d25-a661-8a3b43636d8c",
+    "bundle_id": "614caabc-6fc6-4cb2-8dcd-910e9aaff540",
+    "bundle_status": "pending_review"
+  }
+}

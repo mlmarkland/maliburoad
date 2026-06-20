@@ -51,5 +51,11 @@
     "telegram": "telegram:sent:5",
     "x": "x:posted:2068149692651720893"
   },
-  "nextStep": "p1-malibu-swarm-phase1"
+  "swarmPhase1": {
+    "deployedAt": "2026-06-20T02:12:17Z",
+    "stateMachine": "maliburoad-swarm-mission",
+    "smokePass": "2026-06-20T02:14:00Z",
+    "pointer": "infra/green/LATEST-SWARM-PHASE1.json"
+  },
+  "nextStep": "p1-god-hack-allowlist"
 }
