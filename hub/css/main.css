@@ -132,6 +132,9 @@ body.nav-open {
 }
 
 .logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -140,8 +143,41 @@ body.nav-open {
   text-decoration: none;
 }
 
+.logo-lead {
+  color: var(--text);
+}
+
+.logo-accent,
 .logo span {
   color: var(--accent);
+}
+
+.logo--futz .logo-lead,
+.logo--futz .logo-accent {
+  animation: logo-futz 0.32s steps(3, end) 1;
+}
+
+@keyframes logo-futz {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    text-shadow: none;
+  }
+  33% {
+    transform: translate3d(-2px, 0, 0) skewX(-4deg);
+    text-shadow: 2px 0 var(--neon), -1px 0 var(--gold);
+  }
+  66% {
+    transform: translate3d(2px, -1px, 0) skewX(3deg);
+    text-shadow: -2px 0 var(--accent), 1px 0 var(--neon);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo--futz .logo-lead,
+  .logo--futz .logo-accent {
+    animation: none;
+  }
 }
 
 .nav {
