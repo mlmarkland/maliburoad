@@ -255,6 +255,35 @@ def test_x_adapter_live_video_uses_chunked_upload(mock_post, mock_download, mock
     mock_post.call_args.kwargs["json"]["media"]["media_ids"] == ["vid-media-9"]
 
 
+@patch("app.place.x_adapter.httpx.get")
+@patch("app.place.x_adapter.XAdapter._post_multipart_append")
+@patch("app.place.x_adapter.XAdapter._post_urlencoded_signed")
+def test_x_adapter_chunked_upload_uses_multipart_append(mock_post_signed, mock_append, mock_get):
+    init_response = MagicMock(
+        status_code=202,
+        json=MagicMock(return_value={"media_id_string": "vid-1"}),
+    )
+    finalize_response = MagicMock(
+        status_code=201,
+        json=MagicMock(return_value={}),
+    )
+    mock_post_signed.side_effect = [init_response, finalize_response]
+    mock_append.return_value = MagicMock(status_code=204)
+
+    with patch.object(settings, "x_api_key", "ck"), patch.object(
+        settings, "x_api_secret", "cs"
+    ), patch.object(settings, "x_access_token", "at"), patch.object(
+        settings, "x_access_token_secret", "ats"
+    ):
+        media_id = XAdapter()._upload_media_chunked(b"0123456789", "video/mp4")
+    assert media_id == "vid-1"
+    mock_append.assert_called_once()
+    append_params = mock_append.call_args.args[0]
+    assert append_params["command"] == "APPEND"
+    assert append_params["segment_index"] == 0
+    mock_get.assert_not_called()
+
+
 @patch("app.place.x_adapter.XAdapter._upload_media_chunked", side_effect=RuntimeError("upload failed"))
 @patch("app.place.x_adapter.download_placement_asset", return_value=(b"mp4-bytes", "video/mp4"))
 def test_x_adapter_video_upload_failure_returns_error(mock_download, mock_chunked):

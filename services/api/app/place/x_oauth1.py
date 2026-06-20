@@ -93,3 +93,21 @@ def oauth1_auth_header_unsigned_body(
     )
     _, headers, _ = client.sign(url, http_method=method.upper())
     return headers
+
+
+def oauth1_auth_header_get(
+    *,
+    url: str,
+    consumer_key: str,
+    consumer_secret: str,
+    access_token: str,
+    access_token_secret: str,
+) -> dict[str, str]:
+    client = _oauth1_client(
+        consumer_key=consumer_key,
+        consumer_secret=consumer_secret,
+        access_token=access_token,
+        access_token_secret=access_token_secret,
+    )
+    _, headers, _ = client.sign(url, http_method="GET")
+    return headers
