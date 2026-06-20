@@ -107,5 +107,9 @@ if ($existing -and $existing.god_legacy) {
     $pointerObj["god_legacy"] = $existing.god_legacy
 }
 ($pointerObj | ConvertTo-Json -Depth 6) | Set-Content -Path $pointerPath -Encoding utf8
+$publishScript = Join-Path $Root "scripts\publish-mezzanine-pointer-green.ps1"
+if (Test-Path $publishScript) {
+    & $publishScript -PointerPath "infra\green\LATEST-MEZZANINE.json" -DeployProfile $DeployProfile
+}
 Write-Host "Encode SUCCEEDED — promote via LATEST-MEZZANINE.json after smoke"
 Write-Host "  master: s3://$bucket/${prefix}master.m3u8"

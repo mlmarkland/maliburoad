@@ -1,9 +1,15 @@
 import json
+from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from app.config import settings
+from app.fan.mezzanine_pointer import (
+    apply_mezzanine_pointer,
+    download_fan_catalog_from_s3,
+    invalidate_mezzanine_pointer_cache,
+)
 
 _OVERLAY_PATH = Path("/tmp/fan-catalog.json")
 
@@ -45,13 +51,22 @@ def get_template(template_id: str) -> dict[str, Any] | None:
 
 def invalidate_fan_catalog_cache() -> None:
     _load_json.cache_clear()
+    invalidate_mezzanine_pointer_cache()
 
 
-def load_fan_catalog() -> dict[str, Any]:
+def _resolve_catalog_raw() -> dict[str, Any]:
     if _OVERLAY_PATH.exists():
         with _OVERLAY_PATH.open(encoding="utf-8") as handle:
             return json.load(handle)
+    remote = download_fan_catalog_from_s3()
+    if remote:
+        return remote
     return _load_json("fan-catalog.json")
+
+
+def load_fan_catalog() -> dict[str, Any]:
+    catalog = deepcopy(_resolve_catalog_raw())
+    return apply_mezzanine_pointer(catalog)
 
 
 def get_scene(scene_id: str) -> dict[str, Any] | None:

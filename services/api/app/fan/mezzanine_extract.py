@@ -57,6 +57,11 @@ def resolve_ffmpeg() -> str | None:
 def _mezzanine_source_key() -> str:
     if settings.mezzanine_source_key:
         return settings.mezzanine_source_key
+    from app.fan.mezzanine_pointer import active_source_key
+
+    pointer_source = active_source_key()
+    if pointer_source:
+        return pointer_source
     catalog = load_fan_catalog()
     mezzanine = (catalog.get("assets") or {}).get("film", {}).get("mezzanine") or {}
     source_key = mezzanine.get("source_key")

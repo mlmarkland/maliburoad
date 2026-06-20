@@ -48,7 +48,10 @@
     "run_id": "20260620T025757Z",
     "master_playlist_key": "fan/film/mezzanine/v1-hls-standard/20260620T025757Z/master.m3u8",
     "fan_extract_smoke": "fan/smoke-mezzanine-20260620/clip-scene-002.mp4",
-    "status": "active_smoke_verified"
+    "status": "active",
+    "promoted_at": "2026-06-20T05:00:00Z",
+    "pointer_s3": "config/LATEST-MEZZANINE.json",
+    "api_wired": true
   },
   "connectivityLive": true,
   "dualSesExitComplete": true,

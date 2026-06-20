@@ -307,6 +307,9 @@
     );
   }
 
+  // Act × segment navigation (3×3 product grid). Cell counts come from API browse
+  // summary; act boundaries derive from film.mezzanine.duration_sec — not from HLS
+  // ladder layout, so new mezzanine encodes do not require matrix markup changes.
   function buildMatrix() {
     const matrix = ctx.els.matrix;
     if (!matrix) return;

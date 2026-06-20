@@ -50,14 +50,6 @@ def _write_overlay(catalog: dict[str, Any]) -> None:
 
 
 def load_mutable_catalog() -> dict[str, Any]:
-    if _OVERLAY_PATH.exists():
-        return json.loads(_OVERLAY_PATH.read_text(encoding="utf-8"))
-    try:
-        remote = _download_catalog_from_s3()
-        if remote:
-            return deepcopy(remote)
-    except Exception:
-        pass
     return deepcopy(load_fan_catalog())
 
 

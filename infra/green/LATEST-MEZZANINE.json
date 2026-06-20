@@ -1,6 +1,8 @@
 {
-  "updated_at": "2026-06-20T03:44:22Z",
-  "status": "active_smoke_verified",
+  "updated_at": "2026-06-20T05:00:00Z",
+  "status": "active",
+  "promoted_at": "2026-06-20T05:00:00Z",
+  "accepted_by": "Montgomery Markland",
   "green_account": "371397508650",
   "last_run": {
     "execution_arn": "arn:aws:states:us-east-1:371397508650:execution:maliburoad-mezzanine-pipeline:v1-hls-standard-20260620T025757Z",
@@ -13,7 +15,7 @@
   "active_prefix": "fan/film/mezzanine/v1-hls-standard/20260620T025757Z/",
   "master_playlist_key": "fan/film/mezzanine/v1-hls-standard/20260620T025757Z/master.m3u8",
   "source_key": "fan/film/source/MalibuRoad_MotionPicture.mp4",
-  "promotion_requires_hitl": true,
+  "promotion_requires_hitl": false,
   "profiles": "data/mezzanine-profiles.json",
   "deploy_script": "scripts/deploy-mezzanine-green.ps1",
   "run_script": "scripts/run-mezzanine-encode.ps1",

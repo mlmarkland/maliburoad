@@ -113,13 +113,17 @@ def list_catalog(*, lite: bool = False) -> dict[str, Any]:
     }
     film = assets.get("film") or {}
     if film.get("mezzanine"):
+        mezz = film["mezzanine"]
+        mezz_public: dict[str, Any] = {
+            "id": mezz.get("id"),
+            "duration_sec": mezz.get("duration_sec"),
+            "fps": mezz.get("fps"),
+            "resolution": mezz.get("resolution"),
+        }
+        if mezz.get("active_profile"):
+            mezz_public["active_profile"] = mezz["active_profile"]
         public["film"] = {
-            "mezzanine": {
-                "id": film["mezzanine"].get("id"),
-                "duration_sec": film["mezzanine"].get("duration_sec"),
-                "fps": film["mezzanine"].get("fps"),
-                "resolution": film["mezzanine"].get("resolution"),
-            },
+            "mezzanine": mezz_public,
             "acts": film.get("acts", []),
             "acts_mode": film.get("acts_mode", "placeholder_thirds"),
             "full": {"is_spoiler": True, "available_after_decoder": True},

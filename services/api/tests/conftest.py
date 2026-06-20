@@ -34,6 +34,7 @@ def reset_memory_stores():
     from app.creative import jobs as creative_jobs
     from app.fan import jobs as fan_jobs
     from app.fan.catalog import invalidate_fan_catalog_cache
+    from app.fan.mezzanine_pointer import invalidate_mezzanine_pointer_cache
     from app.gen import adapters as gen_adapters
     from app.place import hitl
 
@@ -44,6 +45,7 @@ def reset_memory_stores():
     gen_adapters._load_gen_settings.cache_clear()
     hitl._memory_bundles.clear()
     invalidate_fan_catalog_cache()
+    invalidate_mezzanine_pointer_cache()
     overlay = Path("/tmp/fan-catalog.json")
     if overlay.exists():
         overlay.unlink()
@@ -55,5 +57,6 @@ def reset_memory_stores():
     gen_adapters._load_gen_settings.cache_clear()
     hitl._memory_bundles.clear()
     invalidate_fan_catalog_cache()
+    invalidate_mezzanine_pointer_cache()
     if overlay.exists():
         overlay.unlink()
