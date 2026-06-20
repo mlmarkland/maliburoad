@@ -151,6 +151,10 @@
     timelineFill: document.getElementById("timeline-fill"),
     timelineHandleIn: document.getElementById("timeline-handle-in"),
     timelineHandleOut: document.getElementById("timeline-handle-out"),
+    timelineNudgeInMinus: document.getElementById("timeline-nudge-in-minus"),
+    timelineNudgeInPlus: document.getElementById("timeline-nudge-in-plus"),
+    timelineNudgeOutMinus: document.getElementById("timeline-nudge-out-minus"),
+    timelineNudgeOutPlus: document.getElementById("timeline-nudge-out-plus"),
   };
 
   let templates = { templates: [] };
@@ -1239,6 +1243,24 @@
     els.timelineMeta.textContent = `${Math.round(dur * 10) / 10}s · ${formatTc(sliceInSec)} → ${formatTc(sliceOutSec)}`;
   }
 
+  function updateTimelineHandleAria() {
+    if (!timelineData) return;
+    const boundsStart = parseTc(timelineData.bounds.start_tc);
+    const boundsEnd = parseTc(timelineData.bounds.end_tc);
+    const minSec = Math.floor(boundsStart);
+    const maxSec = Math.floor(boundsEnd);
+    if (els.timelineHandleIn) {
+      els.timelineHandleIn.setAttribute("aria-valuemin", String(minSec));
+      els.timelineHandleIn.setAttribute("aria-valuemax", String(maxSec));
+      els.timelineHandleIn.setAttribute("aria-valuenow", String(Math.floor(sliceInSec)));
+    }
+    if (els.timelineHandleOut) {
+      els.timelineHandleOut.setAttribute("aria-valuemin", String(minSec));
+      els.timelineHandleOut.setAttribute("aria-valuemax", String(maxSec));
+      els.timelineHandleOut.setAttribute("aria-valuenow", String(Math.floor(sliceOutSec)));
+    }
+  }
+
   function renderTimelineRange() {
     if (!timelineData || !els.timelineTrack || !els.timelineRange) return;
     const boundsStart = parseTc(timelineData.bounds.start_tc);
@@ -1249,6 +1271,7 @@
     els.timelineRange.style.left = `${Math.max(0, leftPct)}%`;
     els.timelineRange.style.width = `${Math.max(4, widthPct)}%`;
     updateTimelineMeta();
+    updateTimelineHandleAria();
   }
 
   function clampSlice(inSec, outSec) {
@@ -1271,6 +1294,34 @@
     const rect = els.timelineTrack.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     return boundsStart + ratio * (boundsEnd - boundsStart);
+  }
+
+  function nudgeSlice(handle, deltaSec) {
+    if (!timelineData) return;
+    timelineDrag = handle;
+    if (handle === "in") {
+      const next = clampSlice(sliceInSec + deltaSec, sliceOutSec);
+      sliceInSec = next.inSec;
+      sliceOutSec = next.outSec;
+    } else {
+      const next = clampSlice(sliceInSec, sliceOutSec + deltaSec);
+      sliceInSec = next.inSec;
+      sliceOutSec = next.outSec;
+    }
+    timelineDrag = null;
+    renderTimelineRange();
+  }
+
+  function bindTimelineNudge() {
+    const pairs = [
+      [els.timelineNudgeInMinus, "in", -1],
+      [els.timelineNudgeInPlus, "in", 1],
+      [els.timelineNudgeOutMinus, "out", -1],
+      [els.timelineNudgeOutPlus, "out", 1],
+    ];
+    for (const [btn, handle, delta] of pairs) {
+      btn?.addEventListener("click", () => nudgeSlice(handle, delta));
+    }
   }
 
   function bindTimelineDrag() {
@@ -2233,6 +2284,7 @@
       syncModelDrivenUI();
       syncPreviewAspect();
       bindTimelineDrag();
+      bindTimelineNudge();
       studioReady = true;
       window.__studioReady = true;
       window.__studioCatalogSource = catalogSource;

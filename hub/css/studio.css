@@ -748,6 +748,18 @@ html[data-studio-mode="quick"] .studio-model-bar {
   outline-offset: 2px;
 }
 
+.timeline-nudge {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.timeline-nudge-btn {
+  font-size: 0.78rem;
+  padding: 0.45rem 0.35rem;
+}
+
 .timeline-hint {
   margin: 0.65rem 0 0;
   font-size: 0.78rem;
@@ -1184,5 +1196,29 @@ body.result-sheet-open {
 
   body.studio-action-bar-visible {
     padding-bottom: calc(4.25rem + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  .timeline-handle {
+    width: 44px;
+    height: 2rem;
+    padding: 10px 0;
+    margin-top: calc(-1rem - 10px);
+    box-sizing: content-box;
+  }
+
+  .timeline-handle--in {
+    left: -22px;
+  }
+
+  .timeline-handle--out {
+    right: -22px;
+  }
+
+  .timeline-nudge {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .timeline-nudge-btn {
+    min-height: 2.75rem;
   }
 }

@@ -225,10 +225,16 @@
           </div>
           <div class="timeline-track" id="timeline-track" role="group" aria-label="Clip in and out points">
             <div class="timeline-range" id="timeline-range">
-              <button type="button" class="timeline-handle timeline-handle--in" id="timeline-handle-in" aria-label="In point"></button>
+              <button type="button" class="timeline-handle timeline-handle--in" id="timeline-handle-in" role="slider" aria-label="In point" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></button>
               <span class="timeline-fill" id="timeline-fill"></span>
-              <button type="button" class="timeline-handle timeline-handle--out" id="timeline-handle-out" aria-label="Out point"></button>
+              <button type="button" class="timeline-handle timeline-handle--out" id="timeline-handle-out" role="slider" aria-label="Out point" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></button>
             </div>
+          </div>
+          <div class="timeline-nudge" aria-label="Trim adjustments">
+            <button type="button" class="btn btn-ghost timeline-nudge-btn" id="timeline-nudge-in-minus">In −1s</button>
+            <button type="button" class="btn btn-ghost timeline-nudge-btn" id="timeline-nudge-in-plus">In +1s</button>
+            <button type="button" class="btn btn-ghost timeline-nudge-btn" id="timeline-nudge-out-minus">Out −1s</button>
+            <button type="button" class="btn btn-ghost timeline-nudge-btn" id="timeline-nudge-out-plus">Out +1s</button>
           </div>
           <p class="timeline-hint">Drag handles to trim within this scene (max 60s). Preview uses the scene thumb — mezzanine stream stays server-side.</p>
         </div>
