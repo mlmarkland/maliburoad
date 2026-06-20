@@ -187,7 +187,7 @@ timeout_sec = min(MAX_EXTERNAL_TIMEOUT_SEC,
                   ingest_base + hops * 600 + trim_sec * 2)
 ```
 
-Ceiling **7200s** (2h) absolute; typical scene short ≈ 15–25 min budget.
+Ceiling **7200s** (2h) absolute; typical scene short ≈ 15–25 min window.
 
 ### 4.4 Runaway spend prevention
 
@@ -364,7 +364,7 @@ Rename `<option>` text only; keep `value="animated"` etc.
 | Image client | `grok_imagine.py` | Image edit submit + poll |
 | Video dispatch | `grok_imagine.py`, `live_dispatch.py` | Short = edit-first; extender = edit + optional extend; S3 stage; chain caps |
 | Chain planner | `grok_imagine.py`, `jobs.py` | `plan_grok_video_chain()` pre-flight reject |
-| GC / timeout | `gc.py` | Short remix hop budget; fail-closed chain clear |
+| GC / timeout | `gc.py` | Short remix hop timeout; fail-closed chain clear |
 | Job schema | `jobs.py`, `catalog_api.py` | `gen_extend_sec`; expanded `grok_chain` fields |
 | Capabilities | `gen_adapter_capabilities.json` | Grok static output; duration bounds |
 | Worker | `worker.py` | Skip PIL when external static |

@@ -109,13 +109,13 @@ PR-11a (mezzanine 1080p24 HLS ingest + catalog schema)
 
 ### PR-11h-gc — External gen poll timeouts (implemented)
 
-`app/gen/gc.py` sets `external_timeout_sec` / `external_deadline_at` when a job enters `queued_external`. Budget scales by:
+`app/gen/gc.py` sets `external_timeout_sec` / `external_deadline_at` when a job enters `queued_external`. Timeout scales by:
 
 | Factor | Effect |
 |--------|--------|
 | Ingest | `still` (7m) < `scene` (12m) < `film` (30m) base |
 | Output mode | `long_remix` 2× multiplier + per-extension hop bonus |
-| Slice `duration_sec` | +4s budget per second of trim (cap 15m) |
+| Slice `duration_sec` | +4s timeout per second of trim (cap 15m) |
 | Prompt length | +1s per 2 chars (cap 4m) via `build_prompt()` |
 | Cap | 5m min · 2h max — then `fail_external_job_gc()` stops polling (chains cleared) |
 

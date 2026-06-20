@@ -1887,10 +1887,10 @@
     }
     if (job.status === "queued_external") {
       const adapterNote = job.gen_adapter ? ` (${job.gen_adapter})` : "";
-      const budgetNote = job.external_timeout_sec
+      const timeoutNote = job.external_timeout_sec
         ? ` · up to ${Math.round(job.external_timeout_sec / 60)} min`
         : "";
-      return `Queued on gen adapter${adapterNote}${budgetNote}…`;
+      return `Queued on gen adapter${adapterNote}${timeoutNote}…`;
     }
     return "Generating your creation…";
   }

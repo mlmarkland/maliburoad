@@ -57,7 +57,7 @@ def _extension_hops(item: dict[str, Any]) -> int:
 
 
 def compute_external_timeout_sec(item: dict[str, Any]) -> int:
-    """Budget for provider polling (not client HTTP) based on ingest, slice, prompt, and remix chain."""
+    """Timeout window for provider polling (not client HTTP) based on ingest, slice, prompt, and remix chain."""
     source_type = (item.get("source_type") or "still").lower()
     output_mode = item.get("output_mode") or "animated"
     ingest_base = INGEST_BASE_SEC.get(source_type, 600)

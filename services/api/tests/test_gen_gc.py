@@ -33,7 +33,7 @@ def test_still_animated_shorter_than_film_remix():
     assert 300 <= film <= 7200
 
 
-def test_longer_prompt_increases_budget():
+def test_longer_prompt_increases_timeout():
     short = compute_external_timeout_sec(
         {"source_type": "scene", "output_mode": "animated", "user_text": "zoom"}
     )

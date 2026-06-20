@@ -69,7 +69,7 @@ Awareness (20M trailers)
 | Segment ID | Description | Primary hook |
 |------------|-------------|--------------|
 | `psychedelic` | Psych culture, festivals, r/psychedelicrock | "First Americans on LSD — New Year's 1960" |
-| `cult-indie` | Tubi roulette, Letterboxd lists, microbudget fans | "Lynch on a B-movie budget" |
+| `cult-indie` | Tubi roulette, Letterboxd lists, cult indie fans | "Lynch-adjacent cult discovery" |
 | `neo-noir` | Mulholland Drive / Big Sleep searchers | "If you liked Mulholland Drive…" |
 | `mkultra` | Conspiracy / true-story curious | "CIA mind control — the backstory" |
 | `la-60s` | Hollywood golden-era nostalgia | "Malibu hotel, 1960 — the other side of Paradise" |
@@ -213,7 +213,7 @@ Awareness (20M trailers)
 
 | Agent | Responsibility | Tools |
 |-------|----------------|-------|
-| **Supervisor** | Decompose missions, assign workers, enforce budget | Step Functions, Bedrock |
+| **Supervisor** | Decompose missions, assign workers, enforce spend caps | Step Functions, Bedrock |
 | **Scout** | Find communities, comp-title searches, intl gaps | Web search APIs, Reddit/forum monitors (approved sources) |
 | **Segment** | Classify prospects into TAM buckets; score intent | DynamoDB + Bedrock |
 | **Craft** | Hooks, captions, 17-language variants, A/B copy | Bedrock, S3 creative library |

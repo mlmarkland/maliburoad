@@ -202,7 +202,7 @@ Movie JSON-LD on all pages; FAQ on /decode
 | **PR-9b** | `robots.txt`, `sitemap.xml` in `build-hub.mjs` | PR-9a |
 | **PR-9c** | JSON-LD + OG image + canonical pass on all pages | PR-9b |
 | **PR-9d** | `llms.txt` refresh + hreflang stubs for trailer locales | PR-9c |
-| **PR-9e** | Lighthouse budget + CloudFront cache headers for static SEO files | PR-9c |
+| **PR-9e** | Lighthouse perf targets + CloudFront cache headers for static SEO files | PR-9c |
 
 **Exit criteria:** Google Search Console sitemap accepted; all hub pages have canonical + Movie schema; `llms.txt` references sitemap; audit CSV checked into `docs/research/seo-audit-2025-2026.csv`.
 

@@ -16,7 +16,7 @@ spec.loader.exec_module(swarm)
 def test_segment_brief_cult_indie():
     brief = swarm._segment_brief("cult-indie")
     assert brief["segment"] == "cult-indie"
-    assert "B-movie" in brief["hook"]
+    assert "Lynch" in brief["hook"]
 
 
 def test_craft_hooks_returns_three():

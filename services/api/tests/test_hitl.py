@@ -38,12 +38,12 @@ def test_bundle_patch_before_approve():
     patch = client.patch(
         f"/place/bundles/{bundle_id}",
         json={
-            "captions": {"x": "Neo-noir on a B-movie budget"},
+            "captions": {"x": "Psychedelic neo-noir — watch free on Tubi"},
             "private_channels": ["telegram"],
         },
     )
     assert patch.status_code == 200
-    assert patch.json()["captions"]["x"] == "Neo-noir on a B-movie budget"
+    assert patch.json()["captions"]["x"] == "Psychedelic neo-noir — watch free on Tubi"
     assert "telegram" in patch.json()["private_channels"]
 
 

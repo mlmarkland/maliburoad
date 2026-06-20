@@ -10,7 +10,7 @@ import boto3
 
 SEGMENT_HOOKS: dict[str, list[str]] = {
     "cult-indie": [
-        "Lynch on a B-movie budget — Malibu Road is free on Tubi tonight.",
+        "Lynch-adjacent cult discovery — Malibu Road is free on Tubi tonight.",
         "Tubi roulette gold: psychedelic neo-noir with a 1960 Malibu hotel murder loop.",
         "If you liked Mulholland Drive but want something wilder — Malibu Road.",
     ],
@@ -20,7 +20,7 @@ SEGMENT_HOOKS: dict[str, list[str]] = {
         "Psychedelic neo-noir: identity, sex, drugs, murder on repeat.",
     ],
     "neo-noir": [
-        "Mulholland Drive energy, B-movie budget — Malibu Road on Tubi.",
+        "Mulholland Drive energy — Malibu Road on Tubi.",
         "Hollywood golden era noir with an LSD twist — free stream tonight.",
         "The other side of Paradise — Malibu hotel, 1960.",
     ],
@@ -36,7 +36,7 @@ def _now() -> str:
 
 def _segment_brief(segment: str) -> dict:
     hooks = {
-        "cult-indie": "Lynch on a B-movie budget",
+        "cult-indie": "Lynch-adjacent cult discovery",
         "psychedelic": "First Americans on LSD — New Year's 1960",
         "neo-noir": "If you liked Mulholland Drive",
     }

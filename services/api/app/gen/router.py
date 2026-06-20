@@ -204,7 +204,7 @@ def dispatch_external_job(item: dict[str, Any]) -> dict[str, Any]:
             item["message"] = "Grok is restyling your image…"
         else:
             item["message"] = (
-                f"Queued on {adapter_id} ({provider_job_id}) — poll budget {timeout_sec}s."
+                f"Queued on {adapter_id} ({provider_job_id}) — poll timeout {timeout_sec}s."
             )
         if warning:
             item["message"] = f"{item['message']} {warning}"
