@@ -11,6 +11,7 @@ from app.config import settings
 from app.fan.catalog import load_fan_catalog
 from app.fan.catalog_api import get_asset
 from app.fan.timecode import format_tc, parse_tc, validate_fan_slice
+from app.gen.clients.grok_imagine import GROK_EXTENDER_MAX_ADD_SEC, GROK_SHORT_MAX_OUTPUT_SEC
 
 _PRESETS_FILE = "guided-remix-presets.json"
 
@@ -111,9 +112,15 @@ def build_guided_job_plan(
         "default_trim_sec": preset.get("default_trim_sec", 6),
     }
     if output_mode == "long_remix":
-        plan["gen_extend_sec"] = preset.get("default_gen_extend_sec", 10)
+        plan["gen_extend_sec"] = min(
+            int(preset.get("default_gen_extend_sec", 10)),
+            GROK_EXTENDER_MAX_ADD_SEC,
+        )
     else:
-        plan["gen_target_sec"] = preset.get("default_gen_target_sec", 8)
+        plan["gen_target_sec"] = min(
+            int(preset.get("default_gen_target_sec", 8)),
+            GROK_SHORT_MAX_OUTPUT_SEC,
+        )
     return plan
 
 
@@ -171,15 +178,9 @@ def _guided_trim_slice(
     if not start_tc or not end_tc:
         raise ValueError(f"Scene {asset.get('id')} has no timecode range")
 
-    if scope_id == "longer":
-        return validate_fan_slice(
-            start_tc,
-            end_tc,
-            film_duration_sec=film_duration_sec,
-        )
-
     start = parse_tc(start_tc)
     end = parse_tc(end_tc)
+    # Grok edit accepts ≤8.7s source clips; longer scope adds time via long_remix extend hops.
     slice_end = min(start + max(1.0, float(trim_sec)), end)
     return validate_fan_slice(
         format_tc(start),

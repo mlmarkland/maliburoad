@@ -3,6 +3,7 @@ from app.fan.guided_remix import (
     list_guided_remix_presets,
     resolve_guided_job,
 )
+from app.gen.clients.grok_imagine import GROK_EDIT_MAX_SEC, validate_grok_job_fields
 
 
 def test_list_guided_presets_hides_decoder_only_by_default():
@@ -60,6 +61,27 @@ def test_resolve_guided_job_longer_scope():
     fields = resolve_guided_job("slow-burn-dread", scope_id="longer")
     assert fields["output_mode"] == "long_remix"
     assert fields["gen_extend_sec"] == 10
+    assert fields["duration_sec"] <= GROK_EDIT_MAX_SEC + 0.05
+
+
+def test_resolve_guided_job_longer_scope_caps_trim_not_full_scene():
+    fields = resolve_guided_job("dream-logic", scope_id="longer", decoder_unlocked=True)
+    assert fields["output_mode"] == "long_remix"
+    assert fields["duration_sec"] <= GROK_EDIT_MAX_SEC + 0.05
+    validate_grok_job_fields(fields)
+
+
+def test_all_guided_preset_scope_combos_pass_grok_validation():
+    presets = list_guided_remix_presets(decoder_unlocked=True)["presets"]
+    for preset in presets:
+        for scope in ("short", "longer"):
+            fields = resolve_guided_job(
+                preset["id"],
+                scope_id=scope,
+                decoder_unlocked=True,
+                guided_prompt="Guided remix test prompt for Grok validation.",
+            )
+            validate_grok_job_fields(fields)
 
 
 def test_resolve_guided_job_honors_explicit_scene():

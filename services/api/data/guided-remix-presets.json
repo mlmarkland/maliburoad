@@ -77,7 +77,7 @@
       "style_id": "neo_noir",
       "default_scope": "short",
       "default_output_mode": "animated",
-      "default_gen_target_sec": 10,
+      "default_gen_target_sec": 8,
       "default_trim_sec": 6,
       "decoder_only": false
     },
