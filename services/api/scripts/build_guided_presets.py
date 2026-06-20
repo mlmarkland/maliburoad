@@ -5,15 +5,96 @@ import json
 from pathlib import Path
 
 BUCKETS = [
-    ("visual-aesthetic", "visual", 1, 1, "Visual Aesthetic", "Aesthetic", "Surface look, texture, and material world"),
-    ("color-lighting", "visual", 1, 2, "Color & Lighting", "Color", "Palette, contrast, and light behavior"),
-    ("framing-composition", "visual", 1, 3, "Framing & Composition", "Framing", "Camera distance, angle, and spatial design"),
-    ("cinematic-tone", "atmosphere", 2, 1, "Cinematic Tone & Mood", "Tone", "Emotional temperature and suspense curve"),
-    ("psychedelic-surreal", "atmosphere", 2, 2, "Psychedelic / Surreal", "Psychedelic", "Altered perception and dream rupture"),
-    ("narrative-perspective", "atmosphere", 2, 3, "Narrative Perspective", "Perspective", "Whose eyes — intimacy, distance, unreliability"),
-    ("era-influence", "genre", 3, 1, "Era Influence", "Era", "Decade texture and period mood"),
-    ("filmic-genre", "genre", 3, 2, "Filmic / Genre Reference", "Genre", "Cinema lineage and thriller grammar"),
-    ("experimental-wildcard", "genre", 3, 3, "Experimental / Wildcard", "Wildcard", "Rule-breaking form and avant-garde play"),
+    (
+        "visual-aesthetic",
+        "visual",
+        1,
+        1,
+        "Visual Aesthetic",
+        "Aesthetic",
+        "Surface look, texture, and material world",
+        "Emphasize strong visual style, texture, and aesthetic cohesion.",
+    ),
+    (
+        "color-lighting",
+        "visual",
+        1,
+        2,
+        "Color & Lighting",
+        "Color",
+        "Palette, contrast, and light behavior",
+        "Focus heavily on color palette, lighting quality, and mood through light.",
+    ),
+    (
+        "framing-composition",
+        "visual",
+        1,
+        3,
+        "Framing & Composition",
+        "Framing",
+        "Camera distance, angle, and spatial design",
+        "Prioritize deliberate camera framing, composition, and spatial storytelling.",
+    ),
+    (
+        "cinematic-tone",
+        "atmosphere",
+        2,
+        1,
+        "Cinematic Tone & Mood",
+        "Tone",
+        "Emotional temperature and suspense curve",
+        "Strongly emphasize emotional atmosphere and psychological tone.",
+    ),
+    (
+        "psychedelic-surreal",
+        "atmosphere",
+        2,
+        2,
+        "Psychedelic / Surreal",
+        "Psychedelic",
+        "Altered perception and dream rupture",
+        "Lean into dreamlike, distorted, or hallucinatory visual logic while staying coherent.",
+    ),
+    (
+        "narrative-perspective",
+        "atmosphere",
+        2,
+        3,
+        "Narrative Perspective",
+        "Perspective",
+        "Whose eyes — intimacy, distance, unreliability",
+        "Shape the prompt around a specific storytelling viewpoint or camera voice.",
+    ),
+    (
+        "era-influence",
+        "genre",
+        3,
+        1,
+        "Era Influence",
+        "Era",
+        "Decade texture and period mood",
+        "Infuse authentic period-appropriate visual language and texture.",
+    ),
+    (
+        "filmic-genre",
+        "genre",
+        3,
+        2,
+        "Filmic / Genre Reference",
+        "Genre",
+        "Cinema lineage and thriller grammar",
+        "Draw from classic cinematic language and genre conventions of the chosen reference.",
+    ),
+    (
+        "experimental-wildcard",
+        "genre",
+        3,
+        3,
+        "Experimental / Wildcard",
+        "Wildcard",
+        "Rule-breaking form and avant-garde play",
+        "Allow more unconventional or bold visual approaches.",
+    ),
 ]
 
 PRESETS_BY_BUCKET: dict[str, list[tuple[str, str, str, str, str]]] = {
@@ -112,8 +193,9 @@ def main() -> None:
             "label": label,
             "short_label": short,
             "description": desc,
+            "prompt_modifier": modifier,
         }
-        for bid, layer, row, col, label, short, desc in BUCKETS
+        for bid, layer, row, col, label, short, desc, modifier in BUCKETS
     ]
     presets = []
     seen: set[str] = set()

@@ -25,7 +25,8 @@
       "grid_col": 1,
       "label": "Visual Aesthetic",
       "short_label": "Aesthetic",
-      "description": "Surface look, texture, and material world"
+      "description": "Surface look, texture, and material world",
+      "prompt_modifier": "Emphasize strong visual style, texture, and aesthetic cohesion."
     },
     {
       "id": "color-lighting",
@@ -34,7 +35,8 @@
       "grid_col": 2,
       "label": "Color & Lighting",
       "short_label": "Color",
-      "description": "Palette, contrast, and light behavior"
+      "description": "Palette, contrast, and light behavior",
+      "prompt_modifier": "Focus heavily on color palette, lighting quality, and mood through light."
     },
     {
       "id": "framing-composition",
@@ -43,7 +45,8 @@
       "grid_col": 3,
       "label": "Framing & Composition",
       "short_label": "Framing",
-      "description": "Camera distance, angle, and spatial design"
+      "description": "Camera distance, angle, and spatial design",
+      "prompt_modifier": "Prioritize deliberate camera framing, composition, and spatial storytelling."
     },
     {
       "id": "cinematic-tone",
@@ -52,7 +55,8 @@
       "grid_col": 1,
       "label": "Cinematic Tone & Mood",
       "short_label": "Tone",
-      "description": "Emotional temperature and suspense curve"
+      "description": "Emotional temperature and suspense curve",
+      "prompt_modifier": "Strongly emphasize emotional atmosphere and psychological tone."
     },
     {
       "id": "psychedelic-surreal",
@@ -61,7 +65,8 @@
       "grid_col": 2,
       "label": "Psychedelic / Surreal",
       "short_label": "Psychedelic",
-      "description": "Altered perception and dream rupture"
+      "description": "Altered perception and dream rupture",
+      "prompt_modifier": "Lean into dreamlike, distorted, or hallucinatory visual logic while staying coherent."
     },
     {
       "id": "narrative-perspective",
@@ -70,7 +75,8 @@
       "grid_col": 3,
       "label": "Narrative Perspective",
       "short_label": "Perspective",
-      "description": "Whose eyes — intimacy, distance, unreliability"
+      "description": "Whose eyes — intimacy, distance, unreliability",
+      "prompt_modifier": "Shape the prompt around a specific storytelling viewpoint or camera voice."
     },
     {
       "id": "era-influence",
@@ -79,7 +85,8 @@
       "grid_col": 1,
       "label": "Era Influence",
       "short_label": "Era",
-      "description": "Decade texture and period mood"
+      "description": "Decade texture and period mood",
+      "prompt_modifier": "Infuse authentic period-appropriate visual language and texture."
     },
     {
       "id": "filmic-genre",
@@ -88,7 +95,8 @@
       "grid_col": 2,
       "label": "Filmic / Genre Reference",
       "short_label": "Genre",
-      "description": "Cinema lineage and thriller grammar"
+      "description": "Cinema lineage and thriller grammar",
+      "prompt_modifier": "Draw from classic cinematic language and genre conventions of the chosen reference."
     },
     {
       "id": "experimental-wildcard",
@@ -97,7 +105,8 @@
       "grid_col": 3,
       "label": "Experimental / Wildcard",
       "short_label": "Wildcard",
-      "description": "Rule-breaking form and avant-garde play"
+      "description": "Rule-breaking form and avant-garde play",
+      "prompt_modifier": "Allow more unconventional or bold visual approaches."
     }
   ],
   "scopes": [

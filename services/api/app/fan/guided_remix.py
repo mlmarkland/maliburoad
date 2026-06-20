@@ -107,6 +107,13 @@ def list_guided_remix_presets(*, decoder_unlocked: bool = False) -> dict[str, An
     }
 
 
+def get_guided_remix_bucket(bucket_id: str) -> dict[str, Any] | None:
+    for bucket in _load_presets_doc().get("buckets", []):
+        if bucket.get("id") == bucket_id:
+            return bucket
+    return None
+
+
 def get_guided_remix_preset(preset_id: str, *, decoder_unlocked: bool = False) -> dict[str, Any] | None:
     for preset in _load_presets_doc().get("presets", []):
         if preset.get("id") == preset_id:

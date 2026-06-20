@@ -1,6 +1,12 @@
 from unittest.mock import MagicMock, patch
 
-from app.fan.guided_prompt import _sanitize_prompt, generate_guided_remix_prompt
+from app.fan.guided_prompt import (
+    _build_request_body,
+    _build_system_prompt,
+    _sanitize_prompt,
+    generate_guided_remix_prompt,
+)
+from app.fan.guided_remix import get_guided_remix_preset
 
 
 def test_sanitize_prompt_strips_uuid_suffix():
@@ -11,6 +17,28 @@ def test_sanitize_prompt_strips_uuid_suffix():
     cleaned = _sanitize_prompt(raw)
     assert "71c6f8fa" not in cleaned
     assert cleaned.endswith("neon")
+
+
+def test_build_system_prompt_tiered_steer_priority():
+    modifier = "Strongly emphasize emotional atmosphere and psychological tone."
+    with_steer = _build_system_prompt(bucket_modifier=modifier, has_steer=True)
+    without_steer = _build_system_prompt(bucket_modifier=modifier, has_steer=False)
+    assert "primary subject" in with_steer
+    assert "style preset and bucket modifier lead" in without_steer
+    assert modifier in with_steer
+    assert modifier in without_steer
+
+
+def test_build_request_body_includes_bucket_modifier_and_instructions():
+    preset = get_guided_remix_preset("dream-logic")
+    assert preset is not None
+    body = _build_request_body(preset, scope_id="short", nonce="test-nonce")
+    assert "instructions" in body
+    assert "psychological tone" in body["instructions"]
+    user_content = body["input"][0]["content"]
+    assert "Dream Logic" in user_content
+    assert "Cinematic Tone" in user_content
+    assert "(none — style preset and bucket lead)" in user_content
 
 
 @patch("app.fan.guided_prompt.get_api_key", return_value="test-xai-key")
@@ -95,9 +123,10 @@ def test_generate_guided_prompt_weaves_user_steer(mock_client_cls, _mock_key):
         nonce="steer-nonce",
         user_text=steer,
     )
-    instruction = captured["body"]["input"][0]["content"]
-    assert steer in instruction
-    assert "weave naturally" in instruction.lower()
+    instructions = captured["body"]["instructions"]
+    user_content = captured["body"]["input"][0]["content"]
+    assert steer in user_content
+    assert "primary subject" in instructions
     assert result["user_text"] == steer
     assert result["source"] == "xai"
 
