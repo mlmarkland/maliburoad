@@ -57,5 +57,6 @@
     "smokePass": "2026-06-20T02:14:00Z",
     "pointer": "infra/green/LATEST-SWARM-PHASE1.json"
   },
-  "nextStep": "p1-god-hack-allowlist"
+  "godAccountAllowlist": "infra/green/GOD-ACCOUNT-ALLOWLIST.json",
+  "nextStep": "p2-migration-manifest-s3-mirror"
 }

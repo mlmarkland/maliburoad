@@ -17,7 +17,7 @@
   "reevaluation2Spec": "markland-makato-harness/docs/superpowers/specs/2026-06-19-mid-roadmap-reevaluation-2-platform-v1.md",
   "reevaluation2Plan": "markland-makato-harness/docs/superpowers/plans/2026-06-19-reevaluation-2-platform-v1.md",
   "rankingDoctrine": "platform_v1_until_portfolio_gate",
-  "workstreamId": "p1-malibu-swarm",
+  "workstreamId": "p1-god-hack-allowlist",
   "v1Composite": { "a": "partial", "b": "partial", "c": "partial", "d": false },
   "phase1bPlacement": {
     "email": "ses:sent:90413d7f-6744-4efa-a0e2-ff607f69e9d7",
@@ -30,7 +30,8 @@
     "smokeMissionId": "2a14fc03-99a6-4d25-a661-8a3b43636d8c",
     "pointer": "infra/green/LATEST-SWARM-PHASE1.json"
   },
-  "nextStep": "p1-god-hack-allowlist",
+  "godAccountAllowlist": "infra/green/GOD-ACCOUNT-ALLOWLIST.json",
+  "nextStep": "portfolio-gate-g4-g5-g7",
   "connectivityLive": true,
   "dualSesExitComplete": true,
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
@@ -54,7 +55,8 @@
     "corporate-s3-mirror",
     "dual-ses-exit-malibu-hitl",
     "dual-ses-exit-harness-eps",
-    "swarm-phase1-deploy-smoke"
+    "swarm-phase1-deploy-smoke",
+    "god-account-allowlist-c4"
   ],
   "deferredUntilSesLive": [],
   "deferred": [

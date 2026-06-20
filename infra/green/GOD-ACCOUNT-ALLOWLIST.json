@@ -1,0 +1,73 @@
+{
+  "updated_at": "2026-06-20T02:30:00Z",
+  "green_account": "371397508650",
+  "god_account": "100002491542",
+  "policy": "Explicit allowlist of cross-account and god-resident workloads until migration or Principal HITL teardown.",
+  "allowed_cross_account": [
+    {
+      "resource": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
+      "consumer": "maliburoad-lambda-role",
+      "green_account": "371397508650",
+      "reason": "SES domain marklandmakato.one verified in god; green Lambda assumes role for HITL email",
+      "remove_by": "optional_future_ses_in_green_or_identity_replication",
+      "pointer": "infra/connectivity/LATEST-CONNECTIVITY.json"
+    }
+  ],
+  "god_secrets_read_by_green": [
+    {
+      "secret": "TG-Malibu-Road-Ops-Bot",
+      "consumer": "scripts/sync-placement-secrets.ps1",
+      "reason": "Telegram bot token + chat ID stored in god SM; markland-deploy cannot read",
+      "remove_by": "replicate_to_green_sm_maliburoad_placement_telegram",
+      "note": "Root/default profile fallback required for sync"
+    },
+    {
+      "secret": "X_BEARER_TOKEN",
+      "consumer": "scripts/sync-placement-secrets.ps1",
+      "reason": "X API bearer for @MalibuRoadLive; not under maliburoad/placement/* path",
+      "remove_by": "replicate_to_green_sm_maliburoad_placement_x"
+    }
+  ],
+  "god_workloads_pending_migration": [
+    {
+      "workload": "maliburoad-mezzanine ECS cluster",
+      "resources": [
+        "arn:aws:ecs:us-east-1:100002491542:cluster/maliburoad-mezzanine",
+        "arn:aws:states:us-east-1:100002491542:stateMachine:maliburoad-mezzanine-pipeline",
+        "arn:aws:iam::100002491542:role/maliburoad-mediaconvert"
+      ],
+      "reason": "PR-11i cloud mezzanine pipeline (Drive → S3 → MediaConvert → scene detect)",
+      "remove_by": "migrate_to_green_or_retire",
+      "pointer": "infra/mezzanine-pipeline/LATEST-DEPLOY.json"
+    },
+    {
+      "workload": "maliburoad blue CloudFront + S3",
+      "resources": [
+        "cloudfront:E2NCP6GFMOAJZT",
+        "cloudfront:EFX2BJDHBD15I",
+        "maliburoad-hub-static-100002491542",
+        "maliburoad-ops-static-100002491542",
+        "maliburoad-creatives-source-100002491542",
+        "maliburoad-creatives-derived-100002491542",
+        "maliburoad-fan-derived-100002491542"
+      ],
+      "reason": "C2 parallel stack — 30d blue retention until Principal HITL teardown",
+      "remove_by": "principal_hitl_blue_stack_teardown",
+      "pointer": "infra/green/LATEST-PHASE2.json"
+    }
+  ],
+  "corporate_shared_in_god": [
+    {
+      "resource": "markland-corporate-events",
+      "type": "eventbridge_bus",
+      "reason": "Vertical pointer-change feeds for EPS; not Malibu-specific but consumed by maliburoad publish-pointer-event.ps1"
+    },
+    {
+      "resource": "markland-corporate-ops-100002491542",
+      "type": "s3",
+      "reason": "Corporate ops mirror — EPS, migration manifest, spoke pointers"
+    }
+  ],
+  "hitl_gates": ["blue_stack_teardown"],
+  "inventory_pointer": "infra/AWS-INVENTORY.json"
+}
