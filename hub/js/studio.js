@@ -1141,8 +1141,22 @@
     if (lower.includes("prompt exceeds") || lower.includes("prompt")) {
       hints.push("Shorten your prompt to fit the model limit.");
     }
+    if (
+      lower.includes("too long") ||
+      lower.includes("shortening your duration") ||
+      lower.includes("capped extension")
+    ) {
+      hints.push("Try Short clip scope (~6s) in Guided — extension after the edit is still experimental.");
+      hints.push("In Advanced, use Animated (short video) instead of Long remix unless you need extra runtime.");
+    }
     if (lower.includes("grok") || lower.includes("kling") || lower.includes("adapter")) {
-      hints.push("Confirm API keys are saved in ops Integrations.");
+      if (
+        !lower.includes("too long") &&
+        !lower.includes("shortening your duration") &&
+        !lower.includes("capped extension")
+      ) {
+        hints.push("Confirm API keys are saved in ops Integrations.");
+      }
     }
     if (lower.includes("rate limit") || lower.includes("rate")) {
       hints.push("Wait a bit — fan jobs are limited to 50 per hour per IP.");

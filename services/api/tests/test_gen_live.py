@@ -381,6 +381,45 @@ def test_long_remix_live_queues_grok(
     mock_submit.assert_called_once()
 
 
+@patch("app.gen.live_dispatch.complete_from_remote_url")
+@patch("app.gen.live_dispatch.fetch_grok_video")
+def test_poll_grok_extend_stall_completes_with_partial(mock_fetch, mock_complete):
+    from app.fan.jobs import FanJobStatus
+    from app.gen.live_dispatch import _poll_grok_imagine
+
+    mock_fetch.return_value = {
+        "status": "done",
+        "video": {"url": "https://example.com/extended.mp4", "duration": 6},
+    }
+    mock_complete.return_value = {"fan_job_id": "fan-stall", "status": FanJobStatus.COMPLETE.value}
+    item = {
+        "fan_job_id": "fan-stall",
+        "template_id": "scene_clip",
+        "style_id": "raw",
+        "status": FanJobStatus.QUEUED_EXTERNAL.value,
+        "gen_adapter": "grok_imagine",
+        "output_mode": "long_remix",
+        "created_at": "2026-06-14T00:00:00Z",
+        "grok_chain": {
+            "mode": "extender",
+            "phase": "extend",
+            "extend_add_sec": 10,
+            "extend_added_sec": 4,
+            "planned_calls": 2,
+            "prompt": "psychedelic remix",
+            "current_sec": 10,
+            "api_calls_used": 2,
+            "extend_hops_used": 1,
+            "last_request_id": "xai-extend-req-2",
+        },
+    }
+
+    result = _poll_grok_imagine(item, "xai-extend-req-2")
+    assert "grok_chain" not in result
+    mock_complete.assert_called_once()
+    assert mock_complete.call_args[0][1] == "https://example.com/extended.mp4"
+
+
 @patch("app.gen.live_dispatch.submit_grok_video_extension", return_value="xai-extend-req-9")
 @patch("app.gen.live_dispatch.fetch_grok_video")
 def test_poll_grok_remix_chains_extension(mock_fetch, mock_extend):

@@ -22,6 +22,7 @@ from app.gen.clients.kling import (
     task_status as kling_task_status,
 )
 from app.gen.clients.grok_imagine import (
+    GROK_EXTEND_STALLED_MESSAGE,
     GROK_MAX_EXTEND_HOPS,
     GROK_VIDEO_MAX_API_CALLS,
     build_grok_video_chain,
@@ -323,13 +324,15 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     prev_sec = int(chain.get("current_sec") or 0)
     new_sec = int(round(max(float(prev_sec), video_duration)))
     if chain.get("phase") == "extend" and new_sec <= prev_sec:
-        item["status"] = FanJobStatus.FAILED.value
-        item["message"] = (
-            "Your settings are too long for Grok Imagine — try shortening your duration."
-        )
         item.pop("grok_chain", None)
-        _save(item)
-        return item
+        item["message"] = GROK_EXTEND_STALLED_MESSAGE
+        return complete_from_remote_url(
+            item,
+            video_url,
+            content_type="video/mp4",
+            ext="mp4",
+            output_type="video",
+        )
 
     chain["current_sec"] = new_sec
 

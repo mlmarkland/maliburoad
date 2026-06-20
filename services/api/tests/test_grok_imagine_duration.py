@@ -8,6 +8,7 @@ from app.gen.clients.grok_imagine import (
     extension_add_seconds,
     grok_still_animated_duration,
     grok_target_sec,
+    normalize_grok_target_for_edit_only,
     plan_grok_video_chain,
     validate_grok_job_fields,
 )
@@ -95,3 +96,27 @@ def test_serialize_grok_chain_converts_floats_for_dynamodb():
 def test_grok_target_sec_scene_uses_gen_target():
     payload = {"duration_sec": 5, "gen_target_sec": 8, "source_type": "scene", "start_tc": "00:00:00", "end_tc": "00:00:05"}
     assert grok_target_sec(payload, output_mode="animated") == 8
+
+
+def test_normalize_grok_target_clears_edit_only_target():
+    fields = {
+        "output_mode": "animated",
+        "duration_sec": 6,
+        "gen_target_sec": 6,
+        "source_type": "scene",
+    }
+    normalize_grok_target_for_edit_only(fields)
+    assert fields["gen_target_sec"] is None
+    assert plan_grok_video_chain(fields)["planned_calls"] == 1
+
+
+def test_normalize_grok_target_keeps_longer_output_request():
+    fields = {
+        "output_mode": "animated",
+        "duration_sec": 6,
+        "gen_target_sec": 10,
+        "source_type": "scene",
+    }
+    normalize_grok_target_for_edit_only(fields)
+    assert fields["gen_target_sec"] == 10
+    assert plan_grok_video_chain(fields)["planned_calls"] == 2

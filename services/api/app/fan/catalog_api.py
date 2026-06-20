@@ -395,6 +395,8 @@ def _should_clamp_grok_short_video(fields: dict[str, Any]) -> bool:
 
 
 def _align_gen_target_to_trim(fields: dict[str, Any]) -> None:
+    from app.gen.clients.grok_imagine import normalize_grok_target_for_edit_only
+
     duration = fields.get("duration_sec")
     if duration is None:
         return
@@ -402,6 +404,7 @@ def _align_gen_target_to_trim(fields: dict[str, Any]) -> None:
     target = fields.get("gen_target_sec")
     if target is not None and int(target) > trim_dur:
         fields["gen_target_sec"] = trim_dur
+    normalize_grok_target_for_edit_only(fields)
 
 
 def _finalize_slice_fields(

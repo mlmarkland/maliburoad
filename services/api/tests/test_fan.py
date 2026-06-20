@@ -402,7 +402,7 @@ def test_custom_animated_clamps_scene_slice_to_grok_max():
         decoder_unlocked=False,
     )
     assert fields["duration_sec"] <= GROK_EDIT_MAX_SEC + 0.05
-    assert fields["gen_target_sec"] <= int(fields["duration_sec"])
+    assert fields["gen_target_sec"] is None
     validate_grok_job_fields(fields)
     assert plan_grok_video_chain(fields)["planned_calls"] == 1
 

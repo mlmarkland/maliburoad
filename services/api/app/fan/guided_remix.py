@@ -16,6 +16,7 @@ from app.gen.clients.grok_imagine import (
     GROK_EDIT_MAX_SEC,
     GROK_EXTENDER_MAX_ADD_SEC,
     GROK_SHORT_MAX_OUTPUT_SEC,
+    normalize_grok_target_for_edit_only,
 )
 
 _PRESETS_FILE = "guided-remix-presets.json"
@@ -24,7 +25,7 @@ _PRESETS_FILE = "guided-remix-presets.json"
 GUIDED_SHORT_TRIM_SEC = 6.0
 GUIDED_LONGER_TRIM_SEC = 8.0
 GUIDED_SHORT_TARGET_SEC = 8
-GUIDED_LONGER_EXTEND_SEC = 10
+GUIDED_LONGER_EXTEND_SEC = 5
 
 
 def _data_dir() -> Path:
@@ -409,4 +410,6 @@ def resolve_guided_job(
         "guided_prompt": (guided_prompt or "").strip() or None,
         **slice_info,
     }
+    if plan["output_mode"] == "animated":
+        normalize_grok_target_for_edit_only(fields)
     return fields

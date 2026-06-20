@@ -51,7 +51,7 @@ def test_build_guided_job_plan_short_scope():
 def test_build_guided_job_plan_longer_uses_extender():
     plan = build_guided_job_plan("slow-burn-dread", "longer")
     assert plan["output_mode"] == "long_remix"
-    assert plan["gen_extend_sec"] == 10
+    assert plan["gen_extend_sec"] == 5
     assert plan["default_trim_sec"] == 8
 
 
@@ -75,7 +75,7 @@ def test_mkultra_short_scope_is_animated_not_long_remix():
     assert fields["output_mode"] == "animated"
     assert fields["gen_extend_sec"] is None
     assert fields["duration_sec"] <= 8
-    assert fields["gen_target_sec"] <= int(fields["duration_sec"])
+    assert fields["gen_target_sec"] is None
     validate_grok_job_fields(fields)
 
 
@@ -97,14 +97,14 @@ def test_resolve_guided_job_short_scope_trims_scene():
     assert fields["scene_id"]
     assert fields["duration_sec"] <= 8
     assert fields["duration_sec"] >= 4
-    assert fields["gen_target_sec"] <= int(fields["duration_sec"])
+    assert fields["gen_target_sec"] is None
     assert "dream logic" in (fields.get("user_text") or "")
 
 
 def test_resolve_guided_job_short_scope_clamps_target_to_trim():
     fields = resolve_guided_job("remix-anime", scope_id="short", scene_id="scene-231")
     assert fields["duration_sec"] <= 4
-    assert fields["gen_target_sec"] == int(fields["duration_sec"])
+    assert fields["gen_target_sec"] is None
     validate_grok_job_fields(fields)
     from app.gen.clients.grok_imagine import plan_grok_video_chain
 
@@ -114,7 +114,7 @@ def test_resolve_guided_job_short_scope_clamps_target_to_trim():
 def test_resolve_guided_job_longer_scope():
     fields = resolve_guided_job("slow-burn-dread", scope_id="longer")
     assert fields["output_mode"] == "long_remix"
-    assert fields["gen_extend_sec"] == 10
+    assert fields["gen_extend_sec"] == 5
     assert fields["duration_sec"] <= GROK_EDIT_MAX_SEC + 0.05
 
 

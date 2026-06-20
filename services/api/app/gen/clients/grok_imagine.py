@@ -36,6 +36,22 @@ GROK_FAIL_TOO_LONG = (
 GROK_FAIL_TRIM = (
     "Your clip trim is too long for Grok Imagine — shorten the trim to 8 seconds or less."
 )
+GROK_EXTEND_STALLED_MESSAGE = (
+    "Grok Imagine capped extension early — delivering your clip at its current length."
+)
+
+
+def normalize_grok_target_for_edit_only(fields: dict[str, Any]) -> None:
+    """Drop gen_target_sec when it would not exceed trim — edit output is the deliverable."""
+    if fields.get("output_mode") != "animated":
+        return
+    duration = fields.get("duration_sec")
+    target = fields.get("gen_target_sec")
+    if duration is None or target in (None, 0):
+        return
+    trim_dur = int(float(duration))
+    if int(target) <= trim_dur:
+        fields["gen_target_sec"] = None
 
 
 def _api_key() -> str:
