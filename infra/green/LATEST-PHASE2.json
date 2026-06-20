@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-06-18T21:46:00Z",
-  "last_green_deploy": "2026-06-18T14:38:36Z",
+  "updated_at": "2026-06-20T08:35:22Z",
+  "last_green_deploy": "2026-06-20T08:35:22Z",
   "phase": "corporate_aws_phase2_parallel_stack",
   "blue_account": "100002491542",
   "green_account": "371397508650",
@@ -9,19 +9,20 @@
   "green_ops_url": "https://ops.montgomerymarkland.com",
   "green_api_url": "https://vxxd0sswab.execute-api.us-east-1.amazonaws.com/prod",
   "blue_cloudfront": {
-    "ops": "EFX2BJDHBD15I",
-    "hub": "E2NCP6GFMOAJZT"
+    "hub": "E2NCP6GFMOAJZT",
+    "ops": "EFX2BJDHBD15I"
   },
   "green_cloudfront_deploy": {
     "note": "Non-aliased smoke CF from green deploy",
-    "ops": "E20SO1UN16YHT2",
-    "hub": "E1KOI7D6NP1HCE",
-    "hub_domain": "d3rq7w986xkf81.cloudfront.net",
-    "ops_domain": "d2t84pfkays9ft.cloudfront.net"
+    "hub": "EJGLYR4LZWV5L",
+    "ops_domain": "d3adnzxyu51kst.cloudfront.net",
+    "ops": "E3FW2OCJQ3CLTH",
+    "hub_domain": "d24i1vxn0olb4y.cloudfront.net"
   },
   "next_steps": [
-    "Phase 1b: X + Telegram placement live (HITL test bundles)",
-    "Principal: optional Hero queue + act cuts review in ops catalog",
+    "PR-1b-f PlaceWorkflow Step Functions + bundle audit trail",
+    "Principal: Hero queue + act cuts review in ops catalog",
+    "GSC sitemap submit (SEO exit from pr10d)",
     "Blue stack teardown — Principal HITL"
   ],
   "hitl_gates": "blue_stack_teardown",
@@ -42,17 +43,5 @@
   "green_api_cert_arn": "arn:aws:acm:us-east-1:371397508650:certificate/5cde438a-500f-4e14-b91b-c269c9864c63",
   "cutover_2e": "infra/green/LATEST-CUTOVER-2e.json",
   "cutover_2f": "infra/green/LATEST-CUTOVER-2f.json",
-  "smoke_2d": "infra/green/LATEST-SMOKE-2d.json",
-  "connectivity": {
-    "live": true,
-    "updated_at": "2026-06-18T14:45:00Z",
-    "spaceship_secret": "markland/corporate/spaceship-dns-marklandmakato",
-    "ses_cross_account_role": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
-    "event_bus": "markland-corporate-events",
-    "event_rule": "markland-pointer-changed-eps",
-    "placement_mode": "live",
-    "email_configured": true,
-    "dual_ses_exit": "complete",
-    "pointer": "infra/connectivity/LATEST-CONNECTIVITY.json"
-  }
+  "smoke_2d": "infra/green/LATEST-SMOKE-2d.json"
 }

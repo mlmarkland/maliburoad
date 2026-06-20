@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+import httpx
+
+from app.config import settings
 from app.fan.jobs import FanJobStatus, _save
 from app.fan.worker import presigned_preview_url
 from app.gen.adapters import ADAPTER_IDS
@@ -19,9 +22,15 @@ from app.gen.clients.kling import (
     task_status as kling_task_status,
 )
 from app.gen.clients.grok_imagine import (
-    build_remix_chain,
+    GROK_MAX_EXTEND_HOPS,
+    GROK_VIDEO_MAX_API_CALLS,
+    build_grok_video_chain,
+    chain_extend_complete,
+    fetch_grok_image,
     fetch_grok_video,
-    next_extension_seconds,
+    grok_fan_error_message,
+    next_chain_extend_seconds,
+    parse_grok_image_result,
     parse_grok_video_result,
     submit_grok_imagine_job,
     submit_grok_video_extension,
@@ -35,22 +44,31 @@ def prepare_live_payload(item: dict[str, Any], payload: dict[str, Any]) -> dict[
     """Attach presigned media URLs adapters can fetch."""
     live = dict(payload)
     output_mode = live.get("output_mode", "static")
+    source_type = live.get("source_type") or item.get("source_type")
 
-    if output_mode == "long_remix":
-        live["input_video_url"] = _prepare_input_video_url(item)
+    if output_mode in {"long_remix", "animated"} and source_type in {"scene", "trailer", "film"}:
+        if item.get("start_tc") and item.get("end_tc"):
+            live["input_video_url"] = _prepare_input_video_url(item)
+        elif output_mode == "long_remix":
+            raise ValueError("Grok extender requires start_tc and end_tc for mezzanine extract")
+
+    if output_mode in {"static", "animated"}:
         try:
             live["input_image_url"] = resolve_image_url(live)
         except ValueError:
             pass
-    elif output_mode == "animated":
-        live["input_image_url"] = resolve_image_url(live)
 
+    if item.get("gen_target_sec") is not None:
+        live["gen_target_sec"] = item.get("gen_target_sec")
+    if item.get("gen_extend_sec") is not None:
+        live["gen_extend_sec"] = item.get("gen_extend_sec")
+    live["source_type"] = source_type
     return live
 
 
 def _prepare_input_video_url(item: dict[str, Any]) -> str:
     if not item.get("start_tc") or not item.get("end_tc"):
-        raise ValueError("Long remix requires start_tc and end_tc for mezzanine extract")
+        raise ValueError("Scene video modes require start_tc and end_tc for mezzanine extract")
 
     from app.fan.mezzanine_extract import process_mezzanine_extract_job
 
@@ -61,6 +79,94 @@ def _prepare_input_video_url(item: dict[str, Any]) -> str:
     return presigned_preview_url(output_key, expires_in=86_400)
 
 
+def _stage_remote_video_to_s3(item: dict[str, Any], video_url: str) -> str:
+    fan_job_id = item["fan_job_id"]
+    key = f"fan/{fan_job_id}/remix-edit.mp4"
+    bucket = settings.fan_derived_bucket
+    if not bucket:
+        return video_url
+
+    response = httpx.get(video_url, timeout=120.0, follow_redirects=True)
+    response.raise_for_status()
+    body = response.content
+    if not body:
+        raise ValueError("Grok edit output was empty")
+
+    import boto3
+
+    client = boto3.client("s3", region_name=settings.aws_region)
+    client.put_object(
+        Bucket=bucket,
+        Key=key,
+        Body=body,
+        ContentType="video/mp4",
+    )
+    return key
+
+
+def _video_url_for_extend(item: dict[str, Any], chain: dict[str, Any], fallback_url: str) -> str:
+    staged_key = chain.get("staged_edit_key")
+    if staged_key and settings.fan_derived_bucket:
+        return presigned_preview_url(staged_key, expires_in=86_400)
+    return fallback_url
+
+
+def _grok_step_message(chain: dict[str, Any], *, extend_sec: int = 0) -> str:
+    planned = int(chain.get("planned_calls") or 1)
+    used = int(chain.get("api_calls_used") or 0)
+    step = min(used + 1, planned)
+    if chain.get("phase") == "edit":
+        return f"Reimagining your clip… (step {step} of {planned})"
+    if chain.get("mode") == "extender":
+        add_target = int(chain.get("extend_add_sec") or 0)
+        added = int(chain.get("extend_added_sec") or 0)
+        return f"Adding +{extend_sec}s more ({added}/{add_target} added)… (step {step} of {planned})"
+    target = chain.get("target_output_sec")
+    if target:
+        return f"Finishing your clip ({int(target)}s)… (step {step} of {planned})"
+    return f"Finishing your clip… (step {step} of {planned})"
+
+
+def _submit_grok_extend_hop(
+    item: dict[str, Any],
+    chain: dict[str, Any],
+    *,
+    video_url: str,
+    extend_sec: int,
+) -> None:
+    if int(chain.get("api_calls_used") or 0) >= GROK_VIDEO_MAX_API_CALLS:
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = (
+            "Your settings are too long for Grok Imagine — try shortening your duration."
+        )
+        item.pop("grok_chain", None)
+        _save(item)
+        return
+    if int(chain.get("extend_hops_used") or 0) >= GROK_MAX_EXTEND_HOPS:
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = (
+            "Your settings are too long for Grok Imagine — try shortening your duration."
+        )
+        item.pop("grok_chain", None)
+        _save(item)
+        return
+
+    extend_url = _video_url_for_extend(item, chain, video_url)
+    request_id = submit_grok_video_extension(
+        video_url=extend_url,
+        prompt=str(chain.get("prompt") or ""),
+        duration=extend_sec,
+    )
+    chain["phase"] = "extend"
+    chain["api_calls_used"] = int(chain.get("api_calls_used") or 0) + 1
+    chain["extend_hops_used"] = int(chain.get("extend_hops_used") or 0) + 1
+    chain["last_request_id"] = request_id
+    item["external_job_id"] = request_id
+    item["grok_chain"] = chain
+    item["message"] = _grok_step_message(chain, extend_sec=extend_sec)
+    _save(item)
+
+
 def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, Any]) -> str:
     if adapter_id not in ADAPTER_IDS:
         raise ValueError(f"Unknown adapter: {adapter_id}")
@@ -69,10 +175,28 @@ def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, An
     fan_job_id = item["fan_job_id"]
 
     if adapter_id == "grok_imagine":
+        output_mode = live_payload.get("output_mode")
+        if output_mode in {"long_remix", "animated"} and live_payload.get("input_video_url"):
+            chain = build_grok_video_chain(live_payload)
+            item["grok_chain"] = chain
+
         provider_job_id = submit_grok_imagine_job(fan_job_id=fan_job_id, payload=live_payload)
-        if live_payload.get("output_mode") == "long_remix":
-            item["grok_chain"] = build_remix_chain(live_payload)
+
+        if provider_job_id.startswith("sync:"):
+            if output_mode == "static":
+                item["message"] = "Grok is restyling your image…"
+            return provider_job_id
+
+        if item.get("grok_chain"):
+            chain = item["grok_chain"]
+            chain["last_request_id"] = provider_job_id
+            chain["api_calls_used"] = 1
+            item["grok_chain"] = chain
+            item["message"] = _grok_step_message(chain)
+        elif output_mode == "static":
+            item["message"] = "Grok is restyling your image…"
         return provider_job_id
+
     if adapter_id == "kling":
         provider_job_id = submit_kling_job(fan_job_id=fan_job_id, payload=live_payload)
         if live_payload.get("output_mode") == "long_remix":
@@ -115,7 +239,10 @@ def maybe_poll_external_job(item: dict[str, Any]) -> dict[str, Any]:
 
     try:
         if adapter_id == "grok_imagine":
-            item = _poll_grok_imagine(item, external_id)
+            if (item.get("output_mode") or "") == "static":
+                item = _poll_grok_image(item, external_id)
+            else:
+                item = _poll_grok_imagine(item, external_id)
         elif adapter_id == "kling":
             item = _poll_kling(item, external_id)
         elif adapter_id == "luma":
@@ -128,15 +255,53 @@ def maybe_poll_external_job(item: dict[str, Any]) -> dict[str, Any]:
     return item
 
 
+def _poll_grok_image(item: dict[str, Any], request_id: str) -> dict[str, Any]:
+    if request_id.startswith("sync:"):
+        url = request_id.split("sync:", 1)[1]
+        return complete_from_remote_url(
+            item,
+            url,
+            content_type="image/png",
+            ext="png",
+            output_type="image",
+        )
+
+    data = fetch_grok_image(request_id)
+    status = (data.get("status") or "done").lower()
+    if status == "pending":
+        return item
+    if status in {"failed", "expired"}:
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = grok_fan_error_message(data.get("error"))
+        _save(item)
+        return item
+
+    image_url = parse_grok_image_result(data)
+    if not image_url:
+        return item
+
+    return complete_from_remote_url(
+        item,
+        image_url,
+        content_type="image/png",
+        ext="png",
+        output_type="image",
+    )
+
+
 def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
+    chain = item.get("grok_chain") or {}
+    if chain and chain.get("last_request_id") and chain["last_request_id"] != request_id:
+        return item
+
     data = fetch_grok_video(request_id)
     status = (data.get("status") or "").lower()
     if status == "pending":
         return item
     if status in {"failed", "expired"}:
-        err = data.get("error") or {}
         item["status"] = FanJobStatus.FAILED.value
-        item["message"] = err.get("message") or f"Grok Imagine generation {status}"
+        item["message"] = grok_fan_error_message(data.get("error"))
+        item.pop("grok_chain", None)
         _save(item)
         return item
     if status != "done":
@@ -146,7 +311,6 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     if not video_url:
         return item
 
-    chain = item.get("grok_chain")
     if not chain:
         return complete_from_remote_url(
             item,
@@ -156,14 +320,32 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
             output_type="video",
         )
 
-    chain["current_sec"] = max(float(chain.get("current_sec") or 0.0), video_duration)
-    chain["last_video_url"] = video_url
-    target_sec = float(chain.get("target_sec") or 0.0)
-    extend_sec = next_extension_seconds(chain)
+    prev_sec = int(chain.get("current_sec") or 0)
+    new_sec = int(round(max(float(prev_sec), video_duration)))
+    if chain.get("phase") == "extend" and new_sec <= prev_sec:
+        item["status"] = FanJobStatus.FAILED.value
+        item["message"] = (
+            "Your settings are too long for Grok Imagine — try shortening your duration."
+        )
+        item.pop("grok_chain", None)
+        _save(item)
+        return item
+
+    chain["current_sec"] = new_sec
 
     if chain.get("phase") == "edit":
-        chain["phase"] = "extend"
-        if extend_sec <= 0 or chain["current_sec"] >= target_sec - 0.5:
+        chain["edit_sec"] = new_sec
+        try:
+            chain["staged_edit_key"] = _stage_remote_video_to_s3(item, video_url)
+        except Exception as exc:
+            item["status"] = FanJobStatus.FAILED.value
+            item["message"] = str(exc)
+            item.pop("grok_chain", None)
+            _save(item)
+            return item
+
+        extend_sec = next_chain_extend_seconds(chain)
+        if extend_sec <= 0 or chain_extend_complete({**chain, "phase": "extend"}):
             item.pop("grok_chain", None)
             return complete_from_remote_url(
                 item,
@@ -172,19 +354,16 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
                 ext="mp4",
                 output_type="video",
             )
-        item["external_job_id"] = submit_grok_video_extension(
-            video_url=video_url,
-            prompt=str(chain.get("prompt") or ""),
-            duration=extend_sec,
-        )
-        item["message"] = (
-            f"Grok remix styled — extending {extend_sec}s "
-            f"({chain['current_sec']:.0f}/{target_sec:.0f}s)…"
-        )
-        _save(item)
+
+        item["grok_chain"] = chain
+        _submit_grok_extend_hop(item, chain, video_url=video_url, extend_sec=extend_sec)
         return item
 
-    if extend_sec <= 0 or chain["current_sec"] >= target_sec - 0.5:
+    if chain.get("mode") == "extender":
+        prev_added = int(chain.get("extend_added_sec") or 0)
+        chain["extend_added_sec"] = prev_added + max(0, new_sec - prev_sec)
+
+    if chain_extend_complete(chain):
         item.pop("grok_chain", None)
         return complete_from_remote_url(
             item,
@@ -194,16 +373,19 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
             output_type="video",
         )
 
-    item["external_job_id"] = submit_grok_video_extension(
-        video_url=video_url,
-        prompt=str(chain.get("prompt") or ""),
-        duration=extend_sec,
-    )
-    item["message"] = (
-        f"Grok remix extending {extend_sec}s more "
-        f"({chain['current_sec']:.0f}/{target_sec:.0f}s)…"
-    )
-    _save(item)
+    extend_sec = next_chain_extend_seconds(chain)
+    if extend_sec <= 0:
+        item.pop("grok_chain", None)
+        return complete_from_remote_url(
+            item,
+            video_url,
+            content_type="video/mp4",
+            ext="mp4",
+            output_type="video",
+        )
+
+    item["grok_chain"] = chain
+    _submit_grok_extend_hop(item, chain, video_url=video_url, extend_sec=extend_sec)
     return item
 
 

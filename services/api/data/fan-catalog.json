@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updatedAt": "2026-06-18T13:25:31Z",
+  "updatedAt": "2026-06-20T08:52:17Z",
   "assets": {
     "stills": [
       {
@@ -36637,7 +36637,7 @@
     "pass": 0,
     "mode": "stub",
     "hero_target": 32,
-    "hero_bootstrapped_at": "2026-06-18T13:23:36Z",
+    "hero_bootstrapped_at": "2026-06-20T08:44:09Z",
     "hero_reviewed": 1,
     "note": "Auto hero stub \u2014 refine titles/tags in Ops \u203a Hero scenes"
   }

@@ -81,6 +81,8 @@ def download_placement_asset(asset: BundleAsset) -> tuple[bytes, str]:
     key = (asset.s3_key or "").lstrip("/")
     if ".." in key or key.startswith("/"):
         raise ValueError("Invalid asset key")
+    if not s3_object_exists(bucket, key):
+        raise ValueError(f"Placement asset missing in S3: {key}")
     client = _s3_client()
     response = client.get_object(Bucket=bucket, Key=key)
     body = response["Body"].read()

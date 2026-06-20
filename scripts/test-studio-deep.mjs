@@ -21,6 +21,9 @@ async function state(label) {
     const promptCustom = document.getElementById("custom-text-field");
     const resQuick = document.getElementById("quick-gen-advanced");
     const resCustom = document.getElementById("custom-gen-advanced");
+    const quickStyleField = document.getElementById("quick-style-field");
+    const quickStyle = document.getElementById("quick-style");
+    const customStyle = document.getElementById("custom-style");
     const visibleOpts = (sel) =>
       sel
         ? Array.from(sel.options)
@@ -40,6 +43,13 @@ async function state(label) {
       customPromptHidden: promptCustom?.hidden,
       quickResHidden: resQuick?.hidden,
       customResHidden: resCustom?.hidden,
+      quickStyleHidden: quickStyleField?.hidden,
+      quickStyleOpts: quickStyle
+        ? Array.from(quickStyle.options).map((o) => o.value)
+        : [],
+      customStyleOpts: customStyle
+        ? Array.from(customStyle.options).map((o) => o.value)
+        : [],
       sceneCount: document.querySelectorAll(".asset-card").length,
       createDisabled: document.getElementById("custom-create-btn")?.disabled,
       quickSceneOpts: document.getElementById("quick-scene")?.options?.length || 0,
@@ -65,6 +75,10 @@ results.push(await state("custom-model-bar-visible"));
 await page.click('.source-tab[data-type="scene"]');
 await page.waitForTimeout(15000);
 results.push(await state("custom-movie-grok"));
+
+await page.selectOption("#custom-output-mode", "animated");
+await page.waitForTimeout(400);
+results.push(await state("custom-scene-animated-styles"));
 
 const modelIds = await page.evaluate(() =>
   Array.from(document.getElementById("studio-gen-model")?.options || []).map((o) => o.value)
@@ -105,6 +119,8 @@ const customBar = results.find((r) => r.label === "custom-model-bar-visible");
 const grokAnimatedLabel = (opts) =>
   (opts || []).some((o) => o.v === "animated" && /grok/i.test(o.t));
 
+const customAnimated = results.find((r) => r.label === "custom-scene-animated-styles");
+
 const bad =
   pageErrors.length ||
   results.some((r) => r.modelCount === 0) ||
@@ -114,9 +130,13 @@ const bad =
   customBar?.modelBarHidden ||
   !grokAnimatedLabel(quickScene?.quickOut) ||
   !grokAnimatedLabel(quickAfter?.quickOut) ||
+  quickScene?.quickStyleHidden ||
+  !(quickScene?.quickStyleOpts || []).includes("psychedelic") ||
+  !(customAnimated?.customStyleOpts || []).includes("psychedelic") ||
   (initial?.customStatus || "").includes("Gallery could not load") ||
   (initial?.customStatus || "").includes("Could not load assets") ||
   results.some((r) => r.label.startsWith("custom-movie") && r.sceneCount === 0) ||
+  results.some((r) => r.label === "custom-movie-grok" && r.createDisabled) ||
   (sceneClick?.error && !sceneClick?.status);
 
 process.exitCode = bad ? 1 : 0;

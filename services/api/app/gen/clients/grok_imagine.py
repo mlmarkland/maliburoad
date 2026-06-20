@@ -1,7 +1,8 @@
-"""xAI Grok Imagine live dispatch — image/video in, video out."""
+"""xAI Grok Imagine live dispatch — image/video in, image or video out."""
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import httpx
@@ -16,9 +17,24 @@ from app.gen.clients.common import (
 
 XAI_BASE = "https://api.x.ai/v1"
 VIDEO_MODEL = "grok-imagine-video"
+IMAGE_MODEL = "grok-imagine-image"
+
 GROK_EDIT_MAX_SEC = 8.7
 GROK_EXTEND_MAX_SEC = 15
-GROK_REMIX_TARGET_CAP_SEC = 60
+GROK_VIDEO_MAX_API_CALLS = 5
+GROK_EXTENDER_MAX_ADD_SEC = 45
+GROK_SHORT_MAX_OUTPUT_SEC = 10
+GROK_ANIMATED_DEFAULT_SEC = 8
+GROK_ANIMATED_MIN_SEC = 6
+GROK_ANIMATED_MAX_SEC = 10
+GROK_MAX_EXTEND_HOPS = 4
+
+GROK_FAIL_TOO_LONG = (
+    "Your settings are too long for Grok Imagine — try shortening your duration."
+)
+GROK_FAIL_TRIM = (
+    "Your clip trim is too long for Grok Imagine — shorten the trim to 8 seconds or less."
+)
 
 
 def _api_key() -> str:
@@ -40,7 +56,7 @@ def _headers(*, json_body: bool = True) -> dict[str, str]:
     return headers
 
 
-def _post_video_endpoint(endpoint: str, body: dict[str, Any]) -> str:
+def _post_json_endpoint(endpoint: str, body: dict[str, Any]) -> str:
     with httpx.Client(timeout=60.0) as client:
         response = client.post(endpoint, headers=_headers(), json=body)
         if response.status_code >= 400:
@@ -49,27 +65,170 @@ def _post_video_endpoint(endpoint: str, body: dict[str, Any]) -> str:
         data = response.json()
 
     request_id = data.get("request_id")
-    if not request_id:
-        raise ValueError("Grok Imagine API did not return a request_id")
-    return str(request_id)
+    if request_id:
+        return str(request_id)
+    url = (data.get("url") or (data.get("data") or [{}])[0].get("url") if data.get("data") else None)
+    if url:
+        return f"sync:{url}"
+    raise ValueError("Grok Imagine API did not return a request_id or url")
 
 
-def remix_target_sec(payload: dict[str, Any]) -> int:
-    raw = payload.get("duration_sec")
-    try:
-        target = int(float(raw)) if raw is not None else 15
-    except (TypeError, ValueError):
-        target = 15
-    return max(3, min(target, GROK_REMIX_TARGET_CAP_SEC))
+def source_clip_sec(payload: dict[str, Any]) -> int:
+    """Mezzanine slice or extract duration in whole seconds."""
+    return clip_duration_sec(payload, default=5, cap=int(GROK_EDIT_MAX_SEC))
 
 
-def build_remix_chain(payload: dict[str, Any]) -> dict[str, Any]:
-    return {
+def _trim_sec_from_payload(payload: dict[str, Any]) -> int:
+    return source_clip_sec(payload)
+
+
+def _is_scene_video_payload(payload: dict[str, Any]) -> bool:
+    return bool(payload.get("input_video_url")) or (
+        payload.get("source_type") in {"scene", "trailer", "film"}
+        and payload.get("start_tc")
+        and payload.get("end_tc")
+    )
+
+
+def plan_grok_video_chain(payload: dict[str, Any]) -> dict[str, Any]:
+    """Pre-flight: how many xAI video API submits this job will need."""
+    output_mode = payload.get("output_mode", "animated")
+    trim_sec = _trim_sec_from_payload(payload)
+    planned_calls = 1
+
+    if output_mode == "animated" and (
+        _is_scene_video_payload(payload)
+        or payload.get("source_type") in {"scene", "trailer", "film"}
+    ):
+        target = payload.get("gen_target_sec")
+        try:
+            target_int = int(target) if target not in (None, 0) else 0
+        except (TypeError, ValueError):
+            target_int = 0
+        if target_int > trim_sec:
+            planned_calls += math.ceil((target_int - trim_sec) / GROK_EXTEND_MAX_SEC)
+    elif output_mode == "long_remix":
+        try:
+            add_sec = int(payload.get("gen_extend_sec") or 0)
+        except (TypeError, ValueError):
+            add_sec = 0
+        if add_sec > 0:
+            planned_calls += math.ceil(add_sec / GROK_EXTEND_MAX_SEC)
+
+    return {"planned_calls": planned_calls, "trim_sec": trim_sec}
+
+
+def validate_grok_job_fields(item: dict[str, Any]) -> None:
+    """Fail-friendly validation before any xAI spend."""
+    if item.get("gen_adapter") not in {None, "grok_imagine"}:
+        return
+
+    output_mode = item.get("output_mode") or "static"
+    source_type = item.get("source_type") or ""
+
+    if output_mode == "static" and source_type in {"still", "onesheet"}:
+        return
+
+    if output_mode in {"animated", "long_remix"} and source_type in {"scene", "trailer", "film"}:
+        trim_sec = float(item.get("duration_sec") or 0)
+        if trim_sec <= 0 and item.get("start_tc") and item.get("end_tc"):
+            trim_sec = float(_trim_sec_from_payload(item))
+        if trim_sec > GROK_EDIT_MAX_SEC + 0.05:
+            raise ValueError(GROK_FAIL_TRIM)
+
+    if output_mode == "animated" and source_type in {"scene", "trailer", "film"}:
+        target = item.get("gen_target_sec")
+        if target not in (None, 0):
+            try:
+                target_int = int(target)
+            except (TypeError, ValueError):
+                raise ValueError(GROK_FAIL_TOO_LONG) from None
+            if target_int > GROK_SHORT_MAX_OUTPUT_SEC:
+                raise ValueError(GROK_FAIL_TOO_LONG)
+
+    if output_mode == "long_remix":
+        try:
+            add_sec = int(item.get("gen_extend_sec") or 0)
+        except (TypeError, ValueError):
+            raise ValueError(GROK_FAIL_TOO_LONG) from None
+        if add_sec > GROK_EXTENDER_MAX_ADD_SEC:
+            raise ValueError(GROK_FAIL_TOO_LONG)
+
+    if output_mode in {"animated", "long_remix"} and source_type in {"scene", "trailer", "film"}:
+        plan = plan_grok_video_chain(item)
+        if plan["planned_calls"] > GROK_VIDEO_MAX_API_CALLS:
+            raise ValueError(GROK_FAIL_TOO_LONG)
+
+
+def grok_still_animated_duration(payload: dict[str, Any]) -> int:
+    raw = payload.get("gen_target_sec")
+    if raw is not None:
+        try:
+            target = int(raw)
+        except (TypeError, ValueError):
+            target = 0
+        else:
+            return max(GROK_ANIMATED_MIN_SEC, min(target, GROK_ANIMATED_MAX_SEC))
+    return GROK_ANIMATED_DEFAULT_SEC
+
+
+def build_grok_video_chain(payload: dict[str, Any]) -> dict[str, Any]:
+    output_mode = payload.get("output_mode", "animated")
+    plan = plan_grok_video_chain(payload)
+    chain: dict[str, Any] = {
+        "mode": "extender" if output_mode == "long_remix" else "short",
         "phase": "edit",
-        "target_sec": remix_target_sec(payload),
+        "api_calls_used": 0,
+        "extend_hops_used": 0,
+        "extend_added_sec": 0,
+        "current_sec": 0,
+        "edit_sec": 0,
         "prompt": build_prompt(payload),
-        "current_sec": 0.0,
+        "planned_calls": plan["planned_calls"],
+        "last_request_id": None,
+        "staged_edit_key": None,
     }
+    if output_mode == "long_remix":
+        chain["extend_add_sec"] = int(payload.get("gen_extend_sec") or 0)
+    else:
+        raw_target = payload.get("gen_target_sec")
+        if raw_target in (None, 0):
+            chain["target_output_sec"] = None
+        else:
+            chain["target_output_sec"] = int(raw_target)
+    return chain
+
+
+def next_chain_extend_seconds(chain: dict[str, Any]) -> int:
+    """Seconds to request on the next /videos/extensions hop."""
+    if chain.get("mode") == "extender":
+        add_target = int(chain.get("extend_add_sec") or 0)
+        added = int(chain.get("extend_added_sec") or 0)
+        remaining = add_target - added
+    else:
+        target = chain.get("target_output_sec")
+        if target in (None, 0):
+            return 0
+        current = int(chain.get("current_sec") or 0)
+        remaining = int(target) - current
+
+    if remaining <= 0:
+        return 0
+    return max(1, min(int(remaining), GROK_EXTEND_MAX_SEC))
+
+
+def chain_extend_complete(chain: dict[str, Any]) -> bool:
+    if chain.get("phase") == "edit":
+        return False
+    if chain.get("mode") == "extender":
+        add_target = int(chain.get("extend_add_sec") or 0)
+        if add_target <= 0:
+            return True
+        return int(chain.get("extend_added_sec") or 0) >= add_target
+    target = chain.get("target_output_sec")
+    if target in (None, 0):
+        return True
+    return int(chain.get("current_sec") or 0) >= int(target) - 0.5
 
 
 def submit_grok_video_edit(*, video_url: str, prompt: str) -> str:
@@ -78,7 +237,7 @@ def submit_grok_video_edit(*, video_url: str, prompt: str) -> str:
         "prompt": prompt,
         "video": {"url": video_url},
     }
-    return _post_video_endpoint(f"{XAI_BASE}/videos/edits", body)
+    return _post_json_endpoint(f"{XAI_BASE}/videos/edits", body)
 
 
 def submit_grok_video_extension(*, video_url: str, prompt: str, duration: int) -> str:
@@ -89,7 +248,16 @@ def submit_grok_video_extension(*, video_url: str, prompt: str, duration: int) -
         "duration": extend_sec,
         "video": {"url": video_url},
     }
-    return _post_video_endpoint(f"{XAI_BASE}/videos/extensions", body)
+    return _post_json_endpoint(f"{XAI_BASE}/videos/extensions", body)
+
+
+def submit_grok_image_edit(*, image_url: str, prompt: str) -> str:
+    body = {
+        "model": IMAGE_MODEL,
+        "prompt": prompt,
+        "image": {"url": image_url, "type": "image_url"},
+    }
+    return _post_json_endpoint(f"{XAI_BASE}/images/edits", body)
 
 
 def submit_grok_imagine_job(
@@ -97,21 +265,26 @@ def submit_grok_imagine_job(
     fan_job_id: str,
     payload: dict[str, Any],
 ) -> str:
-    del fan_job_id  # poll path uses request_id only; fan_job_id reserved for future webhooks
+    del fan_job_id
     output_mode = payload.get("output_mode", "animated")
     prompt = build_prompt(payload)
 
-    if output_mode == "long_remix":
+    if output_mode == "static":
+        image_url = payload.get("input_image_url")
+        if not image_url:
+            raise ValueError("Grok static image requires a source image URL")
+        return submit_grok_image_edit(image_url=image_url, prompt=prompt)
+
+    if output_mode in {"long_remix", "animated"}:
         video_url = payload.get("input_video_url")
-        if not video_url:
-            raise ValueError("Grok Imagine long remix requires a mezzanine video URL")
-        return submit_grok_video_edit(video_url=video_url, prompt=prompt)
+        if video_url:
+            return submit_grok_video_edit(video_url=video_url, prompt=prompt)
 
     if output_mode == "animated":
         image_url = payload.get("input_image_url")
         if not image_url:
-            raise ValueError("Grok Imagine animated generation requires an image URL")
-        duration = clip_duration_sec(payload, default=5, cap=GROK_EXTEND_MAX_SEC)
+            raise ValueError("Grok Imagine animated generation requires an image or video URL")
+        duration = grok_still_animated_duration(payload)
         body = {
             "model": VIDEO_MODEL,
             "prompt": prompt,
@@ -120,16 +293,16 @@ def submit_grok_imagine_job(
             "aspect_ratio": map_aspect(payload.get("aspect", "9:16")),
             "resolution": map_grok_resolution(payload.get("gen_resolution")),
         }
-        return _post_video_endpoint(f"{XAI_BASE}/videos/generations", body)
+        return _post_json_endpoint(f"{XAI_BASE}/videos/generations", body)
 
     body = {
         "model": VIDEO_MODEL,
         "prompt": prompt,
-        "duration": clip_duration_sec(payload, default=5, cap=GROK_EXTEND_MAX_SEC),
+        "duration": grok_still_animated_duration(payload),
         "aspect_ratio": map_aspect(payload.get("aspect", "9:16")),
         "resolution": map_grok_resolution(payload.get("gen_resolution")),
     }
-    return _post_video_endpoint(f"{XAI_BASE}/videos/generations", body)
+    return _post_json_endpoint(f"{XAI_BASE}/videos/generations", body)
 
 
 def fetch_grok_video(request_id: str) -> dict[str, Any]:
@@ -140,6 +313,17 @@ def fetch_grok_video(request_id: str) -> dict[str, Any]:
         )
         if response.status_code >= 400:
             raise ValueError(f"Grok Imagine status error ({response.status_code})")
+        return response.json()
+
+
+def fetch_grok_image(request_id: str) -> dict[str, Any]:
+    with httpx.Client(timeout=30.0) as client:
+        response = client.get(
+            f"{XAI_BASE}/images/{request_id}",
+            headers=_headers(json_body=False),
+        )
+        if response.status_code >= 400:
+            raise ValueError(f"Grok Imagine image status error ({response.status_code})")
         return response.json()
 
 
@@ -154,10 +338,61 @@ def parse_grok_video_result(data: dict[str, Any]) -> tuple[str | None, float]:
     return (str(url) if url else None, duration)
 
 
+def parse_grok_image_result(data: dict[str, Any]) -> str | None:
+    if data.get("url"):
+        return str(data["url"])
+    items = data.get("data") or []
+    if items and isinstance(items[0], dict) and items[0].get("url"):
+        return str(items[0]["url"])
+    image = data.get("image") or {}
+    if image.get("url"):
+        return str(image["url"])
+    return None
+
+
+def grok_fan_error_message(err: dict[str, Any] | None) -> str:
+    err = err or {}
+    code = str(err.get("code") or "")
+    if code == "service_unavailable":
+        return "Grok Imagine is busy — wait a moment and try again."
+    if code == "invalid_argument":
+        return (
+            "Grok Imagine couldn't process this clip — try shortening your duration "
+            "or simplifying your prompt."
+        )
+    message = err.get("message")
+    if message:
+        return str(message)
+    return "Grok Imagine generation failed"
+
+
+# Back-compat aliases for tests migrating gradually
+def build_remix_chain(payload: dict[str, Any]) -> dict[str, Any]:
+    return build_grok_video_chain(payload)
+
+
 def next_extension_seconds(chain: dict[str, Any]) -> int:
-    target = int(chain.get("target_sec") or GROK_REMIX_TARGET_CAP_SEC)
-    current = float(chain.get("current_sec") or 0.0)
-    remaining = target - current
-    if remaining <= 0.5:
+    return next_chain_extend_seconds(chain)
+
+
+def extension_add_seconds(*, source_sec: int, target_total_sec: int) -> int:
+    remaining = int(target_total_sec) - int(source_sec)
+    if remaining <= 0:
         return 0
-    return max(1, min(int(round(remaining)), GROK_EXTEND_MAX_SEC))
+    return max(1, min(remaining, GROK_EXTEND_MAX_SEC))
+
+
+def grok_target_sec(payload: dict[str, Any], *, output_mode: str) -> int:
+    if output_mode == "animated" and not _is_scene_video_payload(payload):
+        return grok_still_animated_duration(payload)
+    raw = payload.get("gen_target_sec")
+    if raw not in (None, 0):
+        try:
+            return int(raw)
+        except (TypeError, ValueError):
+            pass
+    return int(_trim_sec_from_payload(payload))
+
+
+def remix_target_sec(payload: dict[str, Any]) -> int:
+    return int(payload.get("gen_extend_sec") or 0)

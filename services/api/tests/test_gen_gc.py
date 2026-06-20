@@ -66,7 +66,8 @@ def test_external_job_timed_out_fails_poll():
 
     result = maybe_poll_external_job(item)
     assert result["status"] == FanJobStatus.FAILED.value
-    assert "timed out" in (result.get("message") or "").lower()
+    msg = (result.get("message") or "").lower()
+    assert "timed out" in msg or "took too long" in msg
 
 
 def test_fail_external_job_gc_clears_chain():

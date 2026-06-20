@@ -11,7 +11,8 @@
 <body>
   <header class="site-header">
     <a class="logo" href="/">Malibu <span>Road</span></a>
-    <nav class="nav">
+    <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav-drawer" aria-label="Open menu">☰</button>
+    <nav class="nav" aria-label="Primary">
       <a href="/">Home</a>
       <a href="/watch.html">Watch</a>
       <a href="/decode.html">Decode</a>
@@ -20,6 +21,16 @@
       <a href="/review.html" class="active">Review</a>
     </nav>
   </header>
+  <div id="site-nav-backdrop" class="site-nav-backdrop" hidden></div>
+  <nav id="site-nav-drawer" class="site-nav-drawer" aria-label="Mobile menu" hidden>
+    <a href="/">Home</a>
+    <a href="/watch.html">Watch</a>
+    <a href="/decode.html">Decode</a>
+    <a href="/studio.html">Studio</a>
+    <a href="/about.html">About</a>
+    <a href="/review.html" class="active">Review</a>
+    <a href="/watch.html" class="site-nav-drawer__watch" data-watch="tubi">Watch Free on Tubi</a>
+  </nav>
 
   <section class="content">
     <h1 style="font-weight:300; letter-spacing:0.12em; text-transform:uppercase;">Leave a Review</h1>
@@ -60,7 +71,9 @@
   </footer>
 
   <script src="/js/config.js"></script>
+  <script src="/js/nav.js"></script>
   <script src="/js/analytics.js"></script>
+  <script src="/js/router.js"></script>
   <script>
     document.querySelectorAll("[data-review]").forEach((el) => {
       el.addEventListener("click", () => {

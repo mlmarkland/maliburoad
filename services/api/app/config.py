@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     use_dynamodb: bool = False
     validate_source_assets: bool = False
     placement_mode: str = "stub"
+    place_workflow_mode: str = "sync"
+    place_workflow_arn: str = ""
+    place_workflow_lambda_arn: str = ""
     ses_from_email: str = ""
     ses_reply_to: str = ""
     ses_recipients: str = ""

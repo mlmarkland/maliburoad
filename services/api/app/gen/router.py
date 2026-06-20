@@ -17,7 +17,15 @@ from app.gen.adapters import (
 EXTERNAL_OUTPUT_MODES = frozenset({"animated", "long_remix"})
 
 
-def needs_external_gen(output_mode: str | None) -> bool:
+def needs_external_gen(item_or_mode: str | dict | None) -> bool:
+    if isinstance(item_or_mode, dict):
+        output_mode = item_or_mode.get("output_mode")
+        return (output_mode or "static") in EXTERNAL_OUTPUT_MODES or bool(
+            output_mode == "static"
+            and item_or_mode.get("gen_adapter")
+            and (item_or_mode.get("source_type") or "") in {"still", "onesheet"}
+        )
+    output_mode = item_or_mode
     return (output_mode or "static") in EXTERNAL_OUTPUT_MODES
 
 
@@ -65,6 +73,8 @@ def build_external_job_payload(item: dict[str, Any], adapter_id: str) -> dict[st
         "aspect": item.get("aspect", "9:16"),
         "user_text": item.get("user_text"),
         "gen_resolution": item.get("gen_resolution"),
+        "gen_target_sec": item.get("gen_target_sec"),
+        "gen_extend_sec": item.get("gen_extend_sec"),
         "source_type": item.get("source_type"),
         "catalog_asset_id": item.get("catalog_asset_id"),
         "scene_id": item.get("scene_id"),
@@ -188,9 +198,14 @@ def dispatch_external_job(item: dict[str, Any]) -> dict[str, Any]:
 
         apply_external_gc_deadline(item)
         timeout_sec = item.get("external_timeout_sec")
-        item["message"] = (
-            f"Queued on {adapter_id} ({provider_job_id}) — poll budget {timeout_sec}s."
-        )
+        if adapter_id == "grok_imagine" and item.get("message"):
+            pass
+        elif adapter_id == "grok_imagine" and (item.get("output_mode") or "") == "static":
+            item["message"] = "Grok is restyling your image…"
+        else:
+            item["message"] = (
+                f"Queued on {adapter_id} ({provider_job_id}) — poll budget {timeout_sec}s."
+            )
         if warning:
             item["message"] = f"{item['message']} {warning}"
     except Exception as exc:

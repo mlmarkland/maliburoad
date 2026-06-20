@@ -1,0 +1,97 @@
+from decimal import Decimal
+
+import pytest
+
+from app.fan.jobs import _serialize
+from app.gen.clients.grok_imagine import (
+    build_grok_video_chain,
+    extension_add_seconds,
+    grok_still_animated_duration,
+    grok_target_sec,
+    plan_grok_video_chain,
+    validate_grok_job_fields,
+)
+
+
+def test_plan_short_remix_match_trim_one_call():
+    plan = plan_grok_video_chain(
+        {"output_mode": "animated", "duration_sec": 5, "source_type": "scene"}
+    )
+    assert plan["planned_calls"] == 1
+
+
+def test_plan_short_remix_longer_output_two_calls():
+    plan = plan_grok_video_chain(
+        {
+            "output_mode": "animated",
+            "duration_sec": 3,
+            "gen_target_sec": 8,
+            "source_type": "scene",
+        }
+    )
+    assert plan["planned_calls"] == 2
+
+
+def test_plan_extender_add_zero_one_call():
+    plan = plan_grok_video_chain(
+        {"output_mode": "long_remix", "duration_sec": 5, "gen_extend_sec": 0}
+    )
+    assert plan["planned_calls"] == 1
+
+
+def test_plan_extender_add_ten_two_calls():
+    plan = plan_grok_video_chain(
+        {"output_mode": "long_remix", "duration_sec": 5, "gen_extend_sec": 10}
+    )
+    assert plan["planned_calls"] == 2
+
+
+def test_validate_rejects_extend_over_cap():
+    with pytest.raises(ValueError, match="too long for Grok Imagine"):
+        validate_grok_job_fields(
+            {
+                "gen_adapter": "grok_imagine",
+                "output_mode": "long_remix",
+                "source_type": "scene",
+                "duration_sec": 5,
+                "gen_extend_sec": 50,
+            }
+        )
+
+
+def test_animated_still_duration_defaults():
+    assert grok_still_animated_duration({}) == 8
+
+
+def test_extension_add_seconds_is_additive():
+    assert extension_add_seconds(source_sec=3, target_total_sec=8) == 5
+    assert extension_add_seconds(source_sec=10, target_total_sec=8) == 0
+
+
+def test_build_grok_video_chain_short_mode():
+    chain = build_grok_video_chain(
+        {"output_mode": "animated", "duration_sec": 5, "gen_target_sec": 8, "style_id": "psychedelic"}
+    )
+    assert chain["mode"] == "short"
+    assert chain["phase"] == "edit"
+    assert chain["current_sec"] == 0
+    assert chain["target_output_sec"] == 8
+
+
+def test_serialize_grok_chain_converts_floats_for_dynamodb():
+    item = {
+        "fan_job_id": "job-1",
+        "template_id": "scene_clip",
+        "style_id": "raw",
+        "status": "queued_external",
+        "created_at": "2026-06-20T00:00:00Z",
+        "grok_chain": {"phase": "edit", "current_sec": 0.0, "extend_add_sec": 10.0},
+    }
+    serialized = _serialize(item)
+    assert isinstance(serialized["grok_chain"]["current_sec"], Decimal)
+    assert isinstance(serialized["grok_chain"]["extend_add_sec"], Decimal)
+
+
+def test_grok_target_sec_scene_uses_gen_target():
+    payload = {"duration_sec": 5, "gen_target_sec": 8, "source_type": "scene", "start_tc": "00:00:00", "end_tc": "00:00:05"}
+    assert grok_target_sec(payload, output_mode="animated") == 8

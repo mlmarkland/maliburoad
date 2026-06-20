@@ -31,8 +31,20 @@ from app.gen.adapters import _load_capabilities
 _EXTERNAL_GEN_OUTPUT_MODES = frozenset({"animated", "long_remix"})
 
 
-def _needs_external_gen(output_mode: str | None) -> bool:
-    return (output_mode or "static") in _EXTERNAL_GEN_OUTPUT_MODES
+def _needs_external_gen(
+    output_mode: str | None,
+    *,
+    gen_adapter: str | None = None,
+    source_type: str | None = None,
+) -> bool:
+    mode = output_mode or "static"
+    if mode in _EXTERNAL_GEN_OUTPUT_MODES:
+        return True
+    return bool(
+        mode == "static"
+        and gen_adapter
+        and (source_type or "") in {"still", "onesheet"}
+    )
 
 _memory_jobs: dict[str, dict] = {}
 
@@ -60,6 +72,8 @@ class FanJobIn(BaseModel):
     audio_mode: Literal["retain_if_supported", "generate"] | None = "retain_if_supported"
     gen_adapter: str | None = None
     gen_resolution: Literal["720p", "480p"] | None = None
+    gen_target_sec: int | None = None
+    gen_extend_sec: int | None = None
     start_tc: str | None = None
     end_tc: str | None = None
     utm_source: str | None = None
@@ -133,12 +147,27 @@ def _short_url(share_id: str) -> str:
     return _share_url(share_id)
 
 
+def _validate_grok_fields(fields: dict) -> None:
+    adapter = fields.get("gen_adapter")
+    if adapter not in {None, "grok_imagine"}:
+        return
+    if fields.get("gen_adapter") == "grok_imagine" or fields.get("source_type") in {
+        "still",
+        "onesheet",
+    }:
+        from app.gen.clients.grok_imagine import validate_grok_job_fields
+
+        validate_grok_job_fields(fields)
+
+
 def _validate_gen_prompt(
     user_text: str | None,
     output_mode: str | None,
     gen_adapter: str | None,
 ) -> None:
-    if not user_text or not _needs_external_gen(output_mode):
+    if not user_text or not _needs_external_gen(
+        output_mode, gen_adapter=gen_adapter
+    ):
         return
     if not gen_adapter:
         return
@@ -158,13 +187,27 @@ def _validate_template_fields(
     user_text: str | None,
     *,
     output_mode: str | None = None,
+    gen_adapter: str | None = None,
+    source_type: str | None = None,
 ) -> None:
     template = get_template(template_id)
     if not template:
         raise ValueError(f"Unknown template: {template_id}")
     styles = {style["id"] for style in template.get("styles", [])}
     if style_id not in styles:
-        raise ValueError(f"Invalid style_id for template {template_id}")
+        if _needs_external_gen(
+            output_mode,
+            gen_adapter=gen_adapter,
+            source_type=source_type,
+        ):
+            from app.gen.clients.common import style_prompt_fragment
+
+            if style_prompt_fragment(style_id):
+                pass
+            else:
+                raise ValueError(f"Invalid style_id for template {template_id}")
+        else:
+            raise ValueError(f"Invalid style_id for template {template_id}")
     aspects = set(template.get("aspects", []))
     if aspects and aspect not in aspects:
         raise ValueError(f"Invalid aspect. Allowed: {', '.join(sorted(aspects))}")
@@ -173,10 +216,14 @@ def _validate_template_fields(
         user_text_cfg
         and user_text_cfg.get("required")
         and not user_text
-        and not _needs_external_gen(output_mode)
+        and not _needs_external_gen(
+            output_mode, gen_adapter=gen_adapter, source_type=source_type
+        )
     ):
         raise ValueError("user_text is required for this template")
-    if user_text_cfg and user_text and not _needs_external_gen(output_mode):
+    if user_text_cfg and user_text and not _needs_external_gen(
+        output_mode, gen_adapter=gen_adapter, source_type=source_type
+    ):
         max_len = int(user_text_cfg.get("maxLength", 200))
         if len(user_text) > max_len:
             raise ValueError(f"user_text exceeds {max_len} characters")
@@ -208,10 +255,15 @@ def _validate_request(
             fields["aspect"],
             user_text,
             output_mode=fields.get("output_mode"),
+            gen_adapter=fields.get("gen_adapter"),
+            source_type=fields.get("source_type"),
         )
         _validate_gen_prompt(user_text, fields.get("output_mode"), fields.get("gen_adapter"))
         fields["user_text"] = user_text
         fields["gen_resolution"] = body.gen_resolution
+        fields["gen_target_sec"] = body.gen_target_sec
+        fields["gen_extend_sec"] = body.gen_extend_sec
+        _validate_grok_fields(fields)
         return fields
 
     if body.workflow in {"custom", "quick"}:
@@ -225,21 +277,33 @@ def _validate_request(
             output_mode=body.output_mode,
             audio_mode=body.audio_mode,
             gen_adapter=body.gen_adapter,
+            gen_target_sec=body.gen_target_sec,
+            gen_extend_sec=body.gen_extend_sec,
             start_tc=body.start_tc,
             end_tc=body.end_tc,
             decoder_unlocked=unlocked,
             workflow=body.workflow or "custom",
         )
+        if fields.get("source_type") in {"still", "onesheet"} and fields.get("output_mode") in {
+            "static",
+            "animated",
+        }:
+            fields["gen_adapter"] = body.gen_adapter or "grok_imagine"
         _validate_template_fields(
             fields["template_id"],
             fields["style_id"],
             fields["aspect"],
             user_text,
             output_mode=fields.get("output_mode"),
+            gen_adapter=fields.get("gen_adapter"),
+            source_type=fields.get("source_type"),
         )
         _validate_gen_prompt(user_text, fields.get("output_mode"), fields.get("gen_adapter"))
         fields["user_text"] = user_text
         fields["gen_resolution"] = body.gen_resolution
+        fields["gen_target_sec"] = body.gen_target_sec
+        fields["gen_extend_sec"] = body.gen_extend_sec
+        _validate_grok_fields(fields)
         return fields
 
     template_id = body.template_id or ""
@@ -282,6 +346,10 @@ def _validate_request(
 def _dynamo_value(value):
     if isinstance(value, float):
         return Decimal(str(value))
+    if isinstance(value, dict):
+        return {key: _dynamo_value(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_dynamo_value(item) for item in value]
     return value
 
 
@@ -312,6 +380,8 @@ def _serialize(item: dict) -> dict:
         "audio_mode": item.get("audio_mode"),
         "gen_adapter": item.get("gen_adapter"),
         "gen_resolution": item.get("gen_resolution"),
+        "gen_target_sec": item.get("gen_target_sec"),
+        "gen_extend_sec": item.get("gen_extend_sec"),
         "start_tc": item.get("start_tc"),
         "end_tc": item.get("end_tc"),
         "duration_sec": _dynamo_value(item.get("duration_sec")),
@@ -322,8 +392,8 @@ def _serialize(item: dict) -> dict:
         "external_timeout_sec": item.get("external_timeout_sec"),
         "external_started_at": item.get("external_started_at"),
         "external_deadline_at": item.get("external_deadline_at"),
-        "grok_chain": item.get("grok_chain"),
-        "kling_chain": item.get("kling_chain"),
+        "grok_chain": _dynamo_value(item.get("grok_chain")),
+        "kling_chain": _dynamo_value(item.get("kling_chain")),
     }
 
 
@@ -453,8 +523,7 @@ def _maybe_process(item: dict) -> dict:
         _save(item)
         return item
 
-    output_mode = item.get("output_mode", "static")
-    if needs_external_gen(output_mode):
+    if needs_external_gen(item):
         item["status"] = FanJobStatus.RUNNING.value
         item["message"] = "Preparing source media and submitting to gen adapter…"
         _save(item)

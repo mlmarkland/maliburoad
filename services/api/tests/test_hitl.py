@@ -156,12 +156,17 @@ def test_bundle_retry_from_placed_with_errors():
     )
 
     with patch("app.place.hitl.get_bundle", return_value=bundle), patch(
-        "app.place.hitl._save_bundle"
-    ) as mock_save, patch("app.place.adapters.place_bundle_channels") as mock_place:
-        mock_place.return_value = {
-            "x": "x:posted:999",
-            "email": "ses:sent:abc",
-        }
+        "app.place.workflow.get_bundle", return_value=bundle
+    ), patch("app.place.hitl._save_bundle") as mock_save, patch(
+        "app.place.workflow.run_place_workflow_sync"
+    ) as mock_run:
+        mock_run.return_value = PlacementBundleOut(
+            **{
+                **bundle.model_dump(),
+                "placement_results": {"x": "x:posted:999", "email": "ses:sent:abc"},
+                "status": BundleStatus.PLACED,
+            }
+        )
         result = approve_and_push("retry-placed-bundle")
         assert result.status == BundleStatus.PLACED
         assert result.placement_results["x"] == "x:posted:999"

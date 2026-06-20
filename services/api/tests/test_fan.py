@@ -78,6 +78,53 @@ def test_fan_short_link_serves_landing():
     assert "api.montgomerymarkland.com" not in response.text
 
 
+def test_fan_share_card_not_found():
+    response = client.get("/fan/share/missing-id/card")
+    assert response.status_code == 404
+
+
+@patch("app.fan.share.stream_derived_download")
+@patch("app.fan.share.get_fan_job_record")
+def test_fan_share_card_streams_media(mock_record, mock_stream):
+    mock_record.return_value = {
+        "fan_job_id": "job-card-1",
+        "share_id": "sharecard1",
+        "status": "complete",
+        "outputs": ["fan/jobs/job-card-1/out.png"],
+        "output_type": "image",
+    }
+    mock_stream.return_value = (lambda: iter([b"card-bytes"]), "image/png", "malibu-road-job-card-1.png")
+
+    response = client.get("/fan/share/sharecard1/card")
+    assert response.status_code == 200
+    assert response.content == b"card-bytes"
+    assert response.headers.get("content-type") == "image/png"
+    assert response.headers.get("cache-control", "").startswith("public")
+    assert response.headers.get("content-disposition") == "inline"
+
+
+@patch("app.fan.share.stream_derived_download")
+@patch("app.fan.share.get_fan_job_record")
+def test_fan_share_page_uses_stable_card_url(mock_record, mock_stream):
+    mock_record.return_value = {
+        "fan_job_id": "job-card-2",
+        "share_id": "sharecard2",
+        "status": "complete",
+        "outputs": ["fan/jobs/job-card-2/out.png"],
+        "output_type": "image",
+        "message": "Test fan creation",
+    }
+    mock_stream.return_value = (lambda: iter([b"x"]), "image/png", "out.png")
+
+    with patch.object(settings, "api_public_url", "https://api.montgomerymarkland.com"):
+        response = client.get("/fan/share/sharecard2")
+        assert response.status_code == 200
+        assert "og:image" in response.text
+        assert "https://api.montgomerymarkland.com/fan/share/sharecard2/card" in response.text
+        assert "amazonaws.com" not in response.text
+        assert "example.com/preview" not in response.text
+
+
 @patch("app.fan.worker._put_derived_object")
 @patch("app.fan.jobs.presigned_preview_url", return_value="https://example.com/preview.png")
 @patch("app.fan.worker._load_source_bytes")

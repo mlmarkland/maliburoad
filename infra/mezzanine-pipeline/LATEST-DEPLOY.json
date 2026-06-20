@@ -1,0 +1,18 @@
+{
+  "clusterArn": "arn:aws:ecs:us-east-1:371397508650:cluster/maliburoad-mezzanine",
+  "mediaconvertRoleArn": "arn:aws:iam::371397508650:role/maliburoad-mediaconvert",
+  "subnetIds": [
+    "subnet-092062d9c787a5345",
+    "subnet-0b3a67b90677adf37",
+    "subnet-0c48c111cc41ab069",
+    "subnet-0c71b53530c1e1d9d",
+    "subnet-0110e8c2478f16994",
+    "subnet-08d276c9950fa8bee"
+  ],
+  "driveImage": "371397508650.dkr.ecr.us-east-1.amazonaws.com/maliburoad-drive-ingest:latest",
+  "sceneImage": "371397508650.dkr.ecr.us-east-1.amazonaws.com/maliburoad-scene-detect:latest",
+  "securityGroupId": "sg-0adc994acf230477d",
+  "stateMachineArn": "arn:aws:states:us-east-1:371397508650:stateMachine:maliburoad-mezzanine-pipeline",
+  "sourceBucket": "maliburoad-creatives-source-371397508650",
+  "deployedAt": "2026-06-20T02:57:48Z"
+}

@@ -40,7 +40,7 @@ from app.fan.catalog_api import (
     list_presets,
 )
 from app.fan.jobs import FanJobIn, FanJobOut, enqueue_fan_job, get_fan_job, prepare_fan_job_download
-from app.fan.share import share_landing_html
+from app.fan.share import prepare_fan_share_card, share_landing_html
 from app.scorecard import compute_scorecard
 from app.router import build_redirect
 
@@ -780,6 +780,22 @@ def fan_job_download(fan_job_id: str):
     )
 
 
+@app.get("/fan/share/{share_id}/card")
+def fan_share_card(share_id: str):
+    prepared = prepare_fan_share_card(share_id)
+    if not prepared:
+        raise HTTPException(status_code=404, detail="Share card not found")
+    stream_factory, content_type = prepared
+    return StreamingResponse(
+        stream_factory(),
+        media_type=content_type,
+        headers={
+            "Cache-Control": "public, max-age=86400, stale-while-revalidate=3600",
+            "Content-Disposition": "inline",
+        },
+    )
+
+
 @app.get("/fan/share/{share_id}", response_class=HTMLResponse)
 def fan_share_page(share_id: str):
     return HTMLResponse(content=share_landing_html(share_id))
@@ -824,11 +840,17 @@ except ImportError:
 
 
 def handler(event, context):
-    if isinstance(event, dict) and event.get("maliburoad_action") == "process_fan_job":
-        from app.fan.jobs import process_fan_job_by_id
+    if isinstance(event, dict):
+        action = event.get("maliburoad_action")
+        if action == "process_fan_job":
+            from app.fan.jobs import process_fan_job_by_id
 
-        process_fan_job_by_id(str(event.get("fan_job_id", "")))
-        return {"ok": True}
+            process_fan_job_by_id(str(event.get("fan_job_id", "")))
+            return {"ok": True}
+        if action in {"place_channel", "finalize_placement"}:
+            from app.place.workflow import handle_place_workflow_action
+
+            return handle_place_workflow_action(event)
     if _mangum_handler is None:
         raise RuntimeError("Mangum handler is not available")
     return _mangum_handler(event, context)

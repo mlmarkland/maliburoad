@@ -1,6 +1,6 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-06-18
+**Updated:** 2026-06-20
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
 **Branch:** `pr-11-fan-catalog-design`  
@@ -69,19 +69,21 @@ Studio: https://www.montgomerymarkland.com/studio.html
 
 ---
 
-## Where we are (2026-06-18)
+## Where we are (2026-06-20)
 
 | Item | Status |
 |------|--------|
 | Hub + API + Ops | **Live** on green `371397508650` — DNS 2f complete |
-| Mezzanine + 886 scenes | **Complete** (PR-11i) |
-| Fan track (Track 1) | **Complete** — Download, Watch CTA, Quick simplify, PR-10d, no-watermark |
+| Mezzanine + 886 scenes | **Complete** (PR-11i) · v1-hls-standard parity encode active |
+| Fan track (Track 1) | **Complete** — Download, Watch CTA, Quick simplify, PR-10d, mobile UX v1, X share embed |
+| Grok Advanced v1 | **Live verified** — 26/26 checklist (`npm run test:grok-live`) · 7 workflows enqueue on prod |
 | Ops thin (Track 2) | **Live** — PR-11f-acts, hero 40 auto, facet stubs, enrichment tab |
 | Phase 2 parallel stack | **2f_complete** — `infra/green/LATEST-PHASE2.json` |
+| Phase 1b placement | **Smoke complete** — `ses:sent:*`, `x:posted:*`, `telegram:sent:*` · **Next:** PR-1b-f PlaceWorkflow |
 | Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge |
-| Dual SES exit | **Complete** — Malibu `ses:sent:*` + Harness EPS weekly send |
-| **Next** | Phase 1b X/Telegram placement live (HITL test bundles) |
-| **Deferred** | PR-11h v2 Pika · advanced studio uploads · blue teardown (HITL) |
+| Dual SES exit | **Complete** — Malibu HITL + Harness EPS weekly send |
+| **Next** | PR-1b-f PlaceWorkflow → hero curation → GSC sitemap |
+| **Deferred** | PR-11h v2 Pika · sourceless toggle · casual Quick defaults · blue teardown (HITL) |
 | **EPS (corporate)** | Makato Harness ingests `LATEST-SESSION.json` + green pointers → weekly SEE/READ/TACTILE brief |
 
 ### Live URLs
@@ -102,10 +104,12 @@ Studio: https://www.montgomerymarkland.com/studio.html
 
 ```
 DONE: PR-11a–d, PR-11e browse, PR-11g decoder, PR-11h v1, PR-11i mezzanine, studio stability
-DONE (fan): PR-11d2 Download, PR-11j Watch CTA, Quick simplify, PR-10d FFmpeg, no-watermark policy
+DONE (fan): PR-11d2 Download, PR-11j Watch CTA, Quick simplify, PR-10d FFmpeg, mobile UX v1, X share embed
 DONE (ops thin): PR-11f-acts, PR-11f-hero (40 auto), PR-11e-browse-c facets, PR-11f-full enrichment tab
-NEXT: phase-1b-placement-live (X/SES/Telegram)
-DEFER: PR-11h v2, advanced upload/reference, blue stack teardown (HITL)
+DONE (placement smoke): Phase 1b X/SES/Telegram HITL test sends
+DONE: Grok Advanced v1 live checklist (26/26)
+NEXT: PR-1b-f PlaceWorkflow → hero curation → GSC sitemap
+DEFER: PR-11h v2, sourceless toggle, casual Quick defaults, blue stack teardown (HITL)
 ```
 
 ### Fan output policy (locked 2026-06-16)

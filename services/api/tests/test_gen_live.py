@@ -202,6 +202,33 @@ def test_submit_grok_video_extension(mock_key):
 
 
 @patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
+def test_submit_grok_scene_short_uses_edit(mock_key):
+    from app.gen.clients.grok_imagine import submit_grok_imagine_job
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"request_id": "xai-edit-scene-1"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.grok_imagine.httpx.Client", return_value=mock_client):
+        job_id = submit_grok_imagine_job(
+            fan_job_id="fan-1",
+            payload={
+                "output_mode": "animated",
+                "input_video_url": "https://example.com/slice.mp4",
+                "user_text": "psychedelic remix",
+                "duration_sec": 3,
+                "gen_target_sec": 8,
+            },
+        )
+
+    assert job_id == "xai-edit-scene-1"
+    assert mock_client.post.call_args.args[0].endswith("/videos/edits")
+
+
+@patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
 def test_submit_grok_long_remix_uses_edit(mock_key):
     from app.gen.clients.grok_imagine import submit_grok_imagine_job
 
@@ -370,16 +397,24 @@ def test_poll_grok_remix_chains_extension(mock_fetch, mock_extend):
         "style_id": "raw",
         "status": FanJobStatus.QUEUED_EXTERNAL.value,
         "gen_adapter": "grok_imagine",
+        "output_mode": "long_remix",
         "created_at": "2026-06-14T00:00:00Z",
         "grok_chain": {
+            "mode": "extender",
             "phase": "edit",
-            "target_sec": 20,
+            "extend_add_sec": 20,
+            "extend_added_sec": 0,
+            "planned_calls": 2,
             "prompt": "psychedelic remix",
-            "current_sec": 0.0,
+            "current_sec": 0,
+            "api_calls_used": 1,
+            "extend_hops_used": 0,
+            "last_request_id": "xai-edit-req-1",
         },
     }
 
-    result = _poll_grok_imagine(item, "xai-edit-req-1")
+    with patch("app.gen.live_dispatch._stage_remote_video_to_s3", return_value="fan/fan-3/remix-edit.mp4"):
+        result = _poll_grok_imagine(item, "xai-edit-req-1")
     assert result["status"] == FanJobStatus.QUEUED_EXTERNAL.value
     assert result["external_job_id"] == "xai-extend-req-9"
     assert result["grok_chain"]["phase"] == "extend"

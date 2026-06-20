@@ -18,13 +18,16 @@ def _parse_created_at(value: str) -> datetime:
 
 
 def fan_job_has_integrity(item: dict[str, Any]) -> bool:
-    if item.get("preview_url"):
-        return True
     outputs = item.get("outputs") or []
     if not outputs or not isinstance(outputs[0], str):
         return False
     key = outputs[0].lstrip("/")
-    return key.startswith("fan/") and ".." not in key
+    if not key.startswith("fan/") or ".." in key:
+        return False
+    bucket = settings.fan_derived_bucket
+    if bucket:
+        return s3_object_exists(bucket, key)
+    return bool(item.get("preview_url"))
 
 
 def infer_has_audio(item: dict[str, Any]) -> bool:

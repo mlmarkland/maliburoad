@@ -106,6 +106,8 @@ class PlacementBundleOut(BaseModel):
     private_channels: list[str] = Field(default_factory=list)
     schedule_at: str | None = None
     placement_results: dict[str, str] = Field(default_factory=dict)
+    placement_workflow_execution_arn: str | None = None
+    placement_workflow_started_at: str | None = None
     rejection_reason: str | None = None
     placed_at: str | None = None
     provenance: Literal["team", "fan_curated", "swarm", "agent_draft"] | None = None
@@ -209,6 +211,10 @@ def _serialize_bundle(bundle: PlacementBundleOut) -> dict:
         "private_channels": bundle.private_channels,
         "placement_results": bundle.placement_results or {},
     }
+    if bundle.placement_workflow_execution_arn:
+        item["placement_workflow_execution_arn"] = bundle.placement_workflow_execution_arn
+    if bundle.placement_workflow_started_at:
+        item["placement_workflow_started_at"] = bundle.placement_workflow_started_at
     if bundle.schedule_at:
         item["schedule_at"] = bundle.schedule_at
     if bundle.rejection_reason:
@@ -254,6 +260,8 @@ def _deserialize_bundle(item: dict) -> PlacementBundleOut:
         private_channels=item.get("private_channels", []),
         schedule_at=item.get("schedule_at"),
         placement_results=item.get("placement_results", {}),
+        placement_workflow_execution_arn=item.get("placement_workflow_execution_arn"),
+        placement_workflow_started_at=item.get("placement_workflow_started_at"),
         rejection_reason=item.get("rejection_reason"),
         placed_at=item.get("placed_at"),
         provenance=item.get("provenance"),
@@ -418,42 +426,12 @@ def approve_and_push(bundle_id: str) -> PlacementBundleOut:
     if not bundle.social_channels and not bundle.private_channels:
         raise ValueError("Bundle has no channels selected")
 
-    from app.place.adapters import place_bundle_channels
-    from app.place.live_common import placement_succeeded
-
     bundle.status = BundleStatus.COMMITTED
-    bundle.placement_results = place_bundle_channels(bundle)
-
-    channels = bundle.social_channels + bundle.private_channels
-    channel_results = [bundle.placement_results.get(channel_id, "") for channel_id in channels]
-    if channel_results and not all(":error:" in result for result in channel_results):
-        bundle.status = BundleStatus.PLACED
-        bundle.placed_at = bundle.placed_at or _now()
     _save_bundle(bundle)
 
-    from app.events import log_event
+    from app.place.workflow import dispatch_place_workflow
 
-    email_result = (bundle.placement_results or {}).get("email", "")
-    if email_result.startswith("ses:sent:"):
-        log_event(
-            {
-                "event_type": "placement_ses_live",
-                "segment": "hitl_placement",
-                "utm_medium": "ses",
-                "bundle_id": bundle.bundle_id,
-                "placement_result": email_result,
-            }
-        )
-    elif email_result.startswith("ses:dry-run:"):
-        log_event(
-            {
-                "event_type": "placement_ses_dry_run",
-                "segment": "hitl_placement",
-                "utm_medium": "ses",
-                "bundle_id": bundle.bundle_id,
-            }
-        )
-    return bundle
+    return dispatch_place_workflow(bundle_id)
 
 
 def reject_bundle(bundle_id: str, reason: str) -> PlacementBundleOut:

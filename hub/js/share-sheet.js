@@ -167,9 +167,48 @@
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
-  function shareToX(text, url, extra) {
-    const params = new URLSearchParams({ text, url });
-    openIntent(`https://twitter.com/intent/tweet?${params}`, "x", extra);
+  async function fetchShareFile({ jobId, previewUrl, outputType }) {
+    const url = apiDownloadUrl(jobId) || (isSafePreviewUrl(previewUrl) ? previewUrl : null);
+    if (!url) return null;
+    const response = await fetch(url, { mode: "cors", credentials: "omit" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const blob = await response.blob();
+    const filename = downloadFilename(jobId, previewUrl || url, outputType);
+    return new File([blob], filename, { type: blob.type || "application/octet-stream" });
+  }
+
+  async function shareToX(text, shareUrl, extra, { jobId, previewUrl, outputType } = {}) {
+    trackShare("x", extra);
+
+    try {
+      const file = await fetchShareFile({ jobId, previewUrl, outputType });
+      if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
+        setShareStatus("Opening share sheet…");
+        await navigator.share({ text, files: [file] });
+        return;
+      }
+
+      if (file && file.type.startsWith("image/") && navigator.clipboard?.write) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]);
+          const params = new URLSearchParams({ text });
+          window.open(`https://twitter.com/intent/tweet?${params}`, "_blank", "noopener,noreferrer");
+          return "Image copied — paste into your post (Ctrl+V)";
+        } catch {
+          /* fall through to link share */
+        }
+      }
+    } catch {
+      /* fall through to link share */
+    }
+
+    if (shareUrl) {
+      const params = new URLSearchParams({ text, url: shareUrl });
+      window.open(`https://twitter.com/intent/tweet?${params}`, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    setShareStatus("Share unavailable for this creation.");
   }
 
   function shareToWhatsApp(text, url, extra) {
@@ -238,13 +277,10 @@
   async function nativeShare({ title, text, url, fileUrl, extra, jobId, outputType }) {
     trackShare("native", extra);
     const payload = { title, text, url };
-    if (navigator.canShare && fileUrl && isSafePreviewUrl(fileUrl)) {
+    if (navigator.canShare) {
       try {
-        const response = await fetch(fileUrl);
-        const blob = await response.blob();
-        const filename = downloadFilename(jobId, fileUrl, outputType);
-        const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
-        if (navigator.canShare({ files: [file] })) {
+        const file = await fetchShareFile({ jobId, previewUrl: fileUrl, outputType });
+        if (file && navigator.canShare({ files: [file] })) {
           payload.files = [file];
         }
       } catch {
@@ -523,7 +559,15 @@
             outputType,
           }),
       });
-      buttons.push({ label: "X", action: () => shareToX(text, shareUrl, extra) });
+      buttons.push({
+        label: "X",
+        action: () =>
+          shareToX(text, shareUrl, extra, {
+            jobId,
+            previewUrl,
+            outputType,
+          }),
+      });
       buttons.push({ label: "WhatsApp", action: () => shareToWhatsApp(text, shareUrl, extra) });
       buttons.push({ label: "Telegram", action: () => shareToTelegram(text, shareUrl, extra) });
       buttons.push({ label: "Facebook", action: () => shareToFacebook(shareUrl, extra) });

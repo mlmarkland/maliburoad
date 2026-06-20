@@ -491,6 +491,8 @@ def resolve_custom_job(
     output_mode: str | None = None,
     audio_mode: str | None = None,
     gen_adapter: str | None = None,
+    gen_target_sec: int | None = None,
+    gen_extend_sec: int | None = None,
     start_tc: str | None = None,
     end_tc: str | None = None,
     decoder_unlocked: bool = False,
@@ -523,6 +525,8 @@ def resolve_custom_job(
         "output_mode": output_mode or "static",
         "audio_mode": audio_mode or "retain_if_supported",
         "gen_adapter": gen_adapter,
+        "gen_target_sec": gen_target_sec,
+        "gen_extend_sec": gen_extend_sec,
         "user_text": user_text,
     }
     if source_type in {"scene", "trailer", "film"}:

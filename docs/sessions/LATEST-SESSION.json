@@ -2,12 +2,15 @@
   "sessionId": "019edabd-379b-7301-ace4-4945178060f4",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "pr-11-fan-catalog-design",
-  "updatedAt": "2026-06-20T04:00:00Z",
-  "title": "Dual SES exit complete — Malibu HITL + Harness EPS weekly live",
+  "updatedAt": "2026-06-20T18:00:00Z",
+  "title": "Mobile UX v1 + X share embed + Grok live checklist complete",
   "summaryFile": "docs/sessions/2026-06-18-hero-facets-ops-thin.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
-  "lastCommit": "f0af6df",
+  "mobileUxSpec": "docs/superpowers/specs/2026-06-20-mobile-ux-v1-design.md",
+  "mobileUxPlan": "docs/superpowers/plans/2026-06-20-mobile-ux-v1-plan.md",
+  "grokAdvancedSpec": "docs/superpowers/specs/2026-06-20-studio-advanced-grok-v1-design.md",
+  "lastCommit": "16707dc",
   "liveUrls": {
     "hub": "https://www.montgomerymarkland.com",
     "studio": "https://www.montgomerymarkland.com/studio.html",
@@ -17,7 +20,13 @@
   "reevaluation2Spec": "markland-makato-harness/docs/superpowers/specs/2026-06-19-mid-roadmap-reevaluation-2-platform-v1.md",
   "reevaluation2Plan": "markland-makato-harness/docs/superpowers/plans/2026-06-19-reevaluation-2-platform-v1.md",
   "rankingDoctrine": "conversion_eligible_post_gate_8",
-  "workstreamId": "green-mezzanine-factory",
+  "workstreamId": "placement-place-workflow",
+  "grokLiveChecklist": {
+    "script": "scripts/test-grok-live-checklist.mjs",
+    "passedAt": "2026-06-20T18:00:00Z",
+    "checks": 26,
+    "workflows": 7
+  },
   "mezzanineFactorySpec": "docs/superpowers/specs/2026-06-20-green-mezzanine-factory-design.md",
   "mezzanineFactoryPlan": "docs/superpowers/plans/2026-06-20-green-mezzanine-factory-pr.md",
   "emailPlanes": "infra/green/EMAIL-PLANES.json",
@@ -25,7 +34,8 @@
   "phase1bPlacement": {
     "email": "ses:sent:90413d7f-6744-4efa-a0e2-ff607f69e9d7",
     "telegram": "telegram:sent:5",
-    "x": "x:posted:2068149692651720893"
+    "x": "x:posted:2068149692651720893",
+    "placeWorkflow": "implemented-sfn-deploy-pending"
   },
   "swarmPhase1": {
     "stateMachine": "maliburoad-swarm-mission",
@@ -42,7 +52,7 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "phase-1b-x-telegram-live-hitl",
+  "nextStep": "hero-curation-facet-enrichment",
   "mezzanineParityEncode": {
     "profile": "v1-hls-standard",
     "run_id": "20260620T025757Z",
@@ -56,8 +66,9 @@
   "connectivityLive": true,
   "dualSesExitComplete": true,
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
-  "lastGreenDeploy": "2026-06-18T14:38:36Z",
+  "lastGreenDeploy": "2026-06-20T17:50:56Z",
   "roadmapMode": "dual-track-fan-weighted",
+  "track1FanStatus": "mobile-ux-v1-x-share-embed-complete",
   "track2OpsThinStatus": "hero-facets-enrichment-live",
   "genSecretsMigration": {
     "status": "complete",
@@ -66,25 +77,18 @@
     "replicate_script": "scripts/replicate-gen-secrets-to-green.ps1"
   },
   "completedThisSession": [
+    "pr-1b-f-place-workflow",
+    "grok-advanced-live-checklist-26-26",
+    "mobile-ux-v1-seven-pr-stack",
+    "x-share-media-embed-native-share",
+    "fan-share-card-og-endpoint",
+    "studio-deep-review-github-issues",
     "pr-11f-hero-auto-bootstrap",
     "pr-11e-browse-c-facet-stubs",
     "pr-11f-full-enrichment-tab",
-    "full-throttle-skill-command",
-    "green-deploy-2026-06-18",
-    "phase-1b-pr-plan",
-    "swarm-phase1-design",
-    "aws-inventory-json",
-    "spaceship-secret-sm",
-    "ses-cross-account-role-live",
-    "eventbridge-bus-rule-live",
-    "lambda-env-synced",
-    "green-deploy-connectivity",
-    "corporate-s3-mirror",
     "dual-ses-exit-malibu-hitl",
     "dual-ses-exit-harness-eps",
     "swarm-phase1-deploy-smoke",
-    "god-account-allowlist-c4",
-    "portfolio-gate-g4-g7-closed",
     "portfolio-gate-flipped-g5-principal",
     "gen-secrets-replicated-to-green-sm",
     "grok-imagine-green-sm-live",
@@ -95,18 +99,22 @@
   "deferred": [
     "pr-11h-v2-pika-fps",
     "pr-11-advanced-studio-uploads",
+    "studio-advanced-sourceless",
+    "casual-quick-three-defaults",
     "blue-stack-teardown"
   ],
   "weekPr": "docs/superpowers/plans/2026-06-18-week-pr-ses-production-gate.md",
   "resumeCommands": [
-    "pwsh scripts/git-workspace-status.ps1",
-    "pwsh scripts/deploy-aws-green.ps1",
-    "cd services/api && python -m pytest tests/test_ops_hero.py tests/test_ops_enrichment.py tests/test_adapters.py -q"
+    "node scripts/test-grok-live-checklist.mjs",
+    "node scripts/test-studio-mobile.mjs",
+    "node scripts/test-studio-deep.mjs",
+    "cd services/api && python -m pytest tests/test_grok_imagine_duration.py tests/test_gen_live.py -q"
   ],
   "bootstrapCommand": "/maliburoad-bootstrap",
   "fullThrottleCommand": "/full-throttle",
   "infraPointers": {
     "green": "infra/green/LATEST-PHASE2.json",
+    "status": "infra/green/LATEST-STATUS.json",
     "inventory": "infra/AWS-INVENTORY.json"
   },
   "epsCrossRef": "markland-makato-harness/docs/superpowers/specs/2026-06-18-executive-proprioception-agentic-engineering-design.md",

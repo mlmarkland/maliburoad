@@ -69,7 +69,9 @@ def test_ops_fan_job_preview_video_metadata(mock_presign):
     from app.fan import jobs as fan_jobs
 
     fan_jobs._memory_jobs["fan-video-1"]["outputs"] = ["fan/fan-video-1/clip.mp4"]
-    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"), patch(
+        "app.ops.fan_gallery.s3_object_exists", return_value=True
+    ):
         response = client.get("/ops/fan-jobs/fan-video-1/preview")
     assert response.status_code == 200
     data = response.json()
@@ -82,7 +84,9 @@ def test_ops_fan_job_preview_video_metadata(mock_presign):
 @patch("app.ops.fan_gallery.presigned_preview_url", return_value="https://example.com/presigned.png")
 def test_create_bundle_from_fan_job(mock_presign):
     _seed_complete_fan_job(fan_job_id="fan-feature-1")
-    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"), patch(
+        "app.ops.fan_gallery.s3_object_exists", return_value=True
+    ):
         response = client.post(
             "/place/bundles/from-fan-job",
             json={"fan_job_id": "fan-feature-1"},

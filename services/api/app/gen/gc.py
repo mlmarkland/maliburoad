@@ -29,7 +29,25 @@ def _prompt_for_item(item: dict[str, Any]) -> str:
         return (item.get("user_text") or "").strip()
 
 
+def _planned_grok_hops(item: dict[str, Any]) -> int:
+    if item.get("gen_adapter") != "grok_imagine":
+        return 0
+    output_mode = item.get("output_mode") or "animated"
+    if output_mode not in {"animated", "long_remix"}:
+        return 0
+    from app.gen.clients.grok_imagine import plan_grok_video_chain
+
+    payload = dict(item.get("external_payload") or item)
+    payload.setdefault("gen_extend_sec", item.get("gen_extend_sec"))
+    payload.setdefault("gen_target_sec", item.get("gen_target_sec"))
+    payload.setdefault("duration_sec", item.get("duration_sec"))
+    return int(plan_grok_video_chain(payload).get("planned_calls") or 1)
+
+
 def _extension_hops(item: dict[str, Any]) -> int:
+    grok_hops = _planned_grok_hops(item)
+    if grok_hops:
+        return max(0, grok_hops - 1)
     output_mode = item.get("output_mode") or "animated"
     if output_mode != "long_remix":
         return 0
@@ -57,11 +75,12 @@ def compute_external_timeout_sec(item: dict[str, Any]) -> int:
     prompt = _prompt_for_item(item)
     prompt_bonus = min(240, len(prompt) // 2)
 
-    chain_bonus = _extension_hops(item) * 540
+    planned = _planned_grok_hops(item) or (_extension_hops(item) + 1)
+    chain_bonus = max(0, planned - 1) * 540
 
     adapter = item.get("gen_adapter") or ""
     adapter_bonus = 0
-    if adapter in {"grok_imagine", "kling"} and output_mode == "long_remix":
+    if adapter in {"grok_imagine", "kling"} and output_mode in {"animated", "long_remix"}:
         adapter_bonus = 180
 
     total = int((ingest_base + slice_bonus + prompt_bonus + chain_bonus + adapter_bonus) * mode_factor)
@@ -103,15 +122,18 @@ def external_job_timed_out(item: dict[str, Any], *, now: datetime | None = None)
 
 def fail_external_job_gc(item: dict[str, Any]) -> dict[str, Any]:
     timeout_sec = int(item.get("external_timeout_sec") or compute_external_timeout_sec(item))
-    source_type = item.get("source_type") or "still"
-    output_mode = item.get("output_mode") or "animated"
     adapter = item.get("gen_adapter") or "gen adapter"
+    if adapter == "grok_imagine":
+        item["message"] = "Grok Imagine took too long — try a shorter clip or simpler style."
+    else:
+        source_type = item.get("source_type") or "still"
+        output_mode = item.get("output_mode") or "animated"
+        item["message"] = (
+            f"{adapter} timed out after {timeout_sec}s "
+            f"(ingest: {source_type}, mode: {output_mode}). "
+            "Stopped polling — try a shorter slice, simpler prompt, or 480p."
+        )
     item["status"] = FanJobStatus.FAILED.value
-    item["message"] = (
-        f"{adapter} timed out after {timeout_sec}s "
-        f"(ingest: {source_type}, mode: {output_mode}). "
-        "Stopped polling — try a shorter slice, simpler prompt, or 480p."
-    )
     item.pop("grok_chain", None)
     item.pop("kling_chain", None)
     _save(item)

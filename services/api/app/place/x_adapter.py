@@ -13,6 +13,8 @@ from app.place.x_oauth1 import oauth1_auth_header, oauth1_auth_header_urlencoded
 _UPLOAD_URL = "https://upload.twitter.com/1.1/media/upload.json"
 _TWEET_URL = "https://api.twitter.com/2/tweets"
 _CHUNK_SIZE = 4 * 1024 * 1024
+_MAX_VIDEO_BYTES = 512 * 1024 * 1024
+_MAX_VIDEO_PROCESS_WAIT_SEC = 120
 
 
 class XAdapter:
@@ -104,9 +106,13 @@ class XAdapter:
         finalize_response = httpx.post(_UPLOAD_URL, headers=finalize_headers, data=finalize_params, timeout=60.0)
         finalize_response.raise_for_status()
         processing_info = finalize_response.json().get("processing_info")
+        waited = 0
         while processing_info and processing_info.get("state") in {"pending", "in_progress"}:
             wait_sec = int(processing_info.get("check_after_secs", 2))
             time.sleep(wait_sec)
+            waited += wait_sec
+            if waited >= _MAX_VIDEO_PROCESS_WAIT_SEC:
+                raise RuntimeError("X video processing timed out before tweet could post")
             status_params = {"command": "STATUS", "media_id": media_id}
             status_headers = oauth1_auth_header_urlencoded(
                 method="POST",
@@ -122,7 +128,13 @@ class XAdapter:
         return media_id
 
     def _upload_media(self, media_bytes: bytes, mime: str) -> str:
+        if not media_bytes:
+            raise ValueError("Media upload payload is empty")
         if mime.startswith("video/"):
+            if len(media_bytes) > _MAX_VIDEO_BYTES:
+                raise ValueError(
+                    f"Video is {len(media_bytes) // (1024 * 1024)}MB — X limit is 512MB"
+                )
             return self._upload_media_chunked(media_bytes, mime)
         return self._upload_media_simple(media_bytes, mime)
 
@@ -149,7 +161,7 @@ class XAdapter:
                 body=body,
                 **self._oauth1_creds(),
             )
-            response = httpx.post(_TWEET_URL, headers=headers, json=body, timeout=20.0)
+            response = httpx.post(_TWEET_URL, headers=headers, json=body, timeout=60.0)
         else:
             response = httpx.post(
                 _TWEET_URL,
@@ -158,7 +170,7 @@ class XAdapter:
                     "Content-Type": "application/json",
                 },
                 json=body,
-                timeout=20.0,
+                timeout=60.0,
             )
 
         response.raise_for_status()
