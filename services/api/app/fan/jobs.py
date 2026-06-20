@@ -255,8 +255,8 @@ def _validate_request(
         from app.fan.guided_remix import resolve_guided_job
 
         guided_prompt = (body.guided_prompt or "").strip() or None
-        if guided_prompt and len(guided_prompt) > 500:
-            raise ValueError("guided_prompt exceeds 500 characters")
+        if guided_prompt and len(guided_prompt) > 380:
+            raise ValueError("guided_prompt exceeds 380 characters")
         fields = resolve_guided_job(
             body.guided_preset_id or "",
             scope_id=body.guided_scope,

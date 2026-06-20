@@ -14,8 +14,8 @@ from app.fan.guided_remix import build_guided_job_plan, get_guided_remix_preset,
 
 XAI_BASE = "https://api.x.ai/v1"
 PROMPT_MODEL = "grok-4-fast"
-PROMPT_MAX_LEN = 500
-PROMPT_TARGET_LEN = 480
+PROMPT_MAX_LEN = 360
+PROMPT_TARGET_LEN = 320
 
 
 def _api_key() -> str:
@@ -100,7 +100,7 @@ def _build_instruction(
         "(film noir, anime cel shading, VHS, dream logic, etc. as appropriate). "
         "Do not copy prior prompts.\n\n"
         "Output rules:\n"
-        f"- Single dense English paragraph, max {PROMPT_TARGET_LEN} characters\n"
+        f"- Single dense English paragraph, max {PROMPT_TARGET_LEN} characters (hard cap for Grok video edit)\n"
         "- No markdown, quotes, labels, or preamble\n"
         "- Concrete visuals: lighting, motion, texture, color, camera feel\n"
         "- Spoiler-safe — no plot reveals\n"

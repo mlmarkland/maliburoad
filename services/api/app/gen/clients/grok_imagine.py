@@ -9,6 +9,7 @@ import httpx
 
 from app.gen.adapters import get_api_key
 from app.gen.clients.common import (
+    GROK_VIDEO_PROMPT_MAX,
     build_prompt,
     clip_duration_sec,
     map_aspect,
@@ -158,6 +159,13 @@ def validate_grok_job_fields(item: dict[str, Any]) -> None:
         plan = plan_grok_video_chain(item)
         if plan["planned_calls"] > GROK_VIDEO_MAX_API_CALLS:
             raise ValueError(GROK_FAIL_TOO_LONG)
+
+    if output_mode in {"animated", "long_remix"}:
+        prompt = build_prompt(item)
+        if len(prompt) > GROK_VIDEO_PROMPT_MAX:
+            raise ValueError(
+                "Grok Imagine prompt is too long — shorten your text or pick a simpler style."
+            )
 
 
 def grok_still_animated_duration(payload: dict[str, Any]) -> int:

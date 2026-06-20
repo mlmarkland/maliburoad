@@ -33,24 +33,42 @@ def style_prompt_fragment(style_id: str | None) -> str | None:
     return _load_style_prompts().get(style_id)
 
 
+GROK_VIDEO_PROMPT_MAX = 380
+
+
+def cap_grok_prompt(text: str, *, max_len: int = GROK_VIDEO_PROMPT_MAX) -> str:
+    cleaned = " ".join((text or "").split()).strip()
+    if len(cleaned) <= max_len:
+        return cleaned
+    truncated = cleaned[:max_len].rsplit(" ", 1)[0].strip()
+    return truncated or cleaned[:max_len].strip()
+
+
 def build_prompt(payload: dict[str, Any]) -> str:
     """Compose adapter prompt text. style_id is always woven in when known (not a Grok API field)."""
+    workflow = (payload.get("workflow") or "").strip()
+    guided_prompt = (payload.get("guided_prompt") or "").strip()
     user_text = (payload.get("user_text") or "").strip()
-    style_id = (payload.get("style_id") or "").strip()
-    style_frag = style_prompt_fragment(style_id)
     output_mode = (payload.get("output_mode") or "static").replace("_", " ")
 
+    if workflow == "guided" or guided_prompt:
+        prompt = user_text or guided_prompt
+        return cap_grok_prompt(prompt)
+
+    style_id = (payload.get("style_id") or "").strip()
+    style_frag = style_prompt_fragment(style_id)
+
     if user_text and style_frag:
-        return f"Malibu Road independent film — {style_frag}. {user_text}"
+        return cap_grok_prompt(f"Malibu Road independent film — {style_frag}. {user_text}")
     if user_text and style_id:
-        return f"Malibu Road · {style_id} style — {user_text}"
+        return cap_grok_prompt(f"Malibu Road · {style_id} style — {user_text}")
     if user_text:
-        return user_text
+        return cap_grok_prompt(user_text)
     if style_frag:
-        return f"Malibu Road · {style_frag} · {output_mode}"
+        return cap_grok_prompt(f"Malibu Road · {style_frag} · {output_mode}")
     if style_id:
-        return f"Malibu Road · {style_id} · {output_mode}"
-    return f"Malibu Road · {output_mode}"
+        return cap_grok_prompt(f"Malibu Road · {style_id} · {output_mode}")
+    return cap_grok_prompt(f"Malibu Road · {output_mode}")
 
 
 GROK_ASPECT_RATIOS = frozenset({"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"})

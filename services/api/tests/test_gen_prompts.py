@@ -30,3 +30,33 @@ def test_map_cinemascope_to_grok_16_9():
 def test_map_grok_resolution():
     assert map_grok_resolution("480p") == "480p"
     assert map_grok_resolution(None) == "720p"
+
+
+def test_build_prompt_guided_skips_style_prefix():
+    guided = (
+        "Grainy VHS Malibu night, neon fog, dream-logic jump cuts, symbolic doubles drifting "
+        "along Pacific Coast Highway."
+    )
+    prompt = build_prompt(
+        {
+            "workflow": "guided",
+            "style_id": "psychedelic",
+            "user_text": guided,
+            "output_mode": "animated",
+        }
+    )
+    assert prompt == guided
+    assert "Malibu Road independent film" not in prompt
+    assert len(prompt) <= 380
+
+
+def test_build_prompt_caps_long_custom_prompt():
+    long_text = "neon " * 120
+    prompt = build_prompt(
+        {
+            "user_text": long_text,
+            "style_id": "neo_noir",
+            "output_mode": "animated",
+        }
+    )
+    assert len(prompt) <= 380

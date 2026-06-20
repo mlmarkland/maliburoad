@@ -72,6 +72,8 @@ def build_external_job_payload(item: dict[str, Any], adapter_id: str) -> dict[st
         "style_id": item.get("style_id"),
         "aspect": item.get("aspect", "9:16"),
         "user_text": item.get("user_text"),
+        "workflow": item.get("workflow"),
+        "guided_prompt": item.get("guided_prompt"),
         "gen_resolution": item.get("gen_resolution"),
         "gen_target_sec": item.get("gen_target_sec"),
         "gen_extend_sec": item.get("gen_extend_sec"),

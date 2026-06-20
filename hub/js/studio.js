@@ -215,6 +215,8 @@
   let guidedPromptNonce = null;
   let guidedPromptController = null;
   const GUIDED_STEPS = ["style", "scope", "create"];
+  const GUIDED_PROMPT_MAX = 380;
+  const GUIDED_TWEAK_MAX = 80;
   const GUIDED_STEP_LABELS = {
     style: "Pick style",
     scope: "Pick scope",
@@ -1599,12 +1601,12 @@
     }
 
     const userText = (els.guidedUserText?.value || "").trim();
-    if (userText.length > 500) {
-      setStatus(els.guidedStatus, "Optional tweak exceeds 500 characters.");
+    if (userText.length > GUIDED_TWEAK_MAX) {
+      setStatus(els.guidedStatus, `Optional tweak exceeds ${GUIDED_TWEAK_MAX} characters.`);
       return;
     }
-    if ((guidedPromptText + (userText ? `. ${userText}` : "")).length > 500) {
-      setStatus(els.guidedStatus, "Prompt plus tweak exceeds 500 characters — shorten your tweak.");
+    if ((guidedPromptText + (userText ? `. ${userText}` : "")).length > GUIDED_PROMPT_MAX) {
+      setStatus(els.guidedStatus, "Prompt plus tweak exceeds Grok limit — shorten your tweak.");
       return;
     }
 

@@ -198,8 +198,8 @@ def _compose_guided_user_text(
     extra = (user_text or "").strip()
     if base and extra:
         combined = f"{base}. {extra}"
-        if len(combined) > 500:
-            raise ValueError("Combined guided prompt and tweak exceed 500 characters")
+        if len(combined) > 380:
+            raise ValueError("Combined guided prompt and tweak exceed 380 characters")
         return combined
     return base or extra or None
 
