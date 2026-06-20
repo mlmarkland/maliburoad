@@ -1777,7 +1777,6 @@
         : `nonce-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
     showGuidedPromptLoading(true);
-    guidedPromptText = null;
     renderGuidedPromptPreview();
 
     try {
@@ -1824,6 +1823,8 @@
     } finally {
       showGuidedPromptLoading(false);
       guidedPromptController = null;
+      syncGuidedCreateState();
+      window.MalibuStudioMobile?.refreshGuidedBar?.();
     }
   }
 
@@ -1917,6 +1918,7 @@
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_guided_scope_pick", { guided_scope: scopeId });
     }
+    window.MalibuStudioMobile?.refreshGuidedBar?.();
   }
 
   function applyGuidedStepVisibility() {
@@ -3246,7 +3248,6 @@
         validateGuidedStep: (step) => {
           if (step === "style" && !selectedGuidedPreset) return "Pick a remix style to continue.";
           if (step === "scope" && !selectedGuidedScope) return "Pick a scope to continue.";
-          if (step === "scope" && !guidedPromptText) return "Crafting your style prompt — wait a moment.";
           if (step === "create") {
             if (!guidedPromptText) return "Crafting your style prompt — wait a moment.";
             if (guidedSteerOutOfSync()) return "Still weaving your tweak — wait a moment.";

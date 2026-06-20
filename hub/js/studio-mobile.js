@@ -395,6 +395,11 @@
     updateBar();
   }
 
+  function refreshGuidedBar() {
+    if (!inGuided || !isMobile()) return;
+    updateBar();
+  }
+
   function onEnterAdvanced() {
     if (!isMobile()) return;
     inAdvanced = true;
@@ -438,14 +443,14 @@
     if (inGuided && ui.guidedPanel && !ui.guidedPanel.hidden) {
       setBarVisible(true);
       updateWizardChrome();
-      if (guidedStep === "create") {
-        syncGuidedStatus();
-        if (ui.actionPrimary && core?.guidedCreateBtn) {
+      if (ui.actionPrimary) {
+        if (guidedStep === "create" && core?.guidedCreateBtn) {
           ui.actionPrimary.disabled = core.guidedCreateBtn.disabled;
+        } else {
+          ui.actionPrimary.disabled = false;
         }
-      } else if (ui.actionPrimary) {
-        ui.actionPrimary.disabled = false;
       }
+      if (guidedStep === "create") syncGuidedStatus();
       return;
     }
 
@@ -567,6 +572,7 @@
     onEnterGuided,
     onLeaveGuided,
     onGuidedStepChange,
+    refreshGuidedBar,
     onPickRefresh,
     onSourceTypeChange,
     showStep,
