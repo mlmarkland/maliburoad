@@ -396,6 +396,47 @@ a:hover {
   color: var(--muted);
 }
 
+.legal-doc {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.legal-doc h1 {
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 1.5rem;
+}
+
+.legal-doc h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+  color: var(--text);
+}
+
+.legal-doc p,
+.legal-doc li {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.legal-doc ul {
+  padding-left: 1.25rem;
+}
+
+.legal-meta {
+  font-size: 0.8rem !important;
+  opacity: 0.85;
+}
+
+.legal-back {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(196, 77, 255, 0.12);
+}
+
 @media (max-width: 800px) {
   .page-with-sidebar {
     grid-template-columns: 1fr;

@@ -25,6 +25,8 @@
     { "file": "review.html", "path": "/review.html", "priority": "0.7", "changefreq": "monthly" },
     { "file": "studio.html", "path": "/studio.html", "priority": "0.8", "changefreq": "weekly" },
     { "file": "like/mulholland-drive.html", "path": "/like/mulholland-drive.html", "priority": "0.85", "changefreq": "monthly" },
-    { "file": "like/fear-and-loathing.html", "path": "/like/fear-and-loathing.html", "priority": "0.85", "changefreq": "monthly" }
+    { "file": "like/fear-and-loathing.html", "path": "/like/fear-and-loathing.html", "priority": "0.85", "changefreq": "monthly" },
+    { "file": "privacy.html", "path": "/privacy.html", "priority": "0.3", "changefreq": "yearly" },
+    { "file": "terms.html", "path": "/terms.html", "priority": "0.3", "changefreq": "yearly" }
   ]
 }
