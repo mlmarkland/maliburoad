@@ -69,7 +69,7 @@ Awareness (20M trailers)
 | Segment ID | Description | Primary hook |
 |------------|-------------|--------------|
 | `psychedelic` | Psych culture, festivals, r/psychedelicrock | "First Americans on LSD — New Year's 1960" |
-| `cult-indie` | Tubi roulette, Letterboxd lists, microbudget fans | "Lynch on a C-movie budget" |
+| `cult-indie` | Tubi roulette, Letterboxd lists, microbudget fans | "Lynch on a B-movie budget" |
 | `neo-noir` | Mulholland Drive / Big Sleep searchers | "If you liked Mulholland Drive…" |
 | `mkultra` | Conspiracy / true-story curious | "CIA mind control — the backstory" |
 | `la-60s` | Hollywood golden-era nostalgia | "Malibu hotel, 1960 — the other side of Paradise" |
