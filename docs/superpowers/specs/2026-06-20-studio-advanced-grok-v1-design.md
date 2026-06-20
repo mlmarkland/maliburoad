@@ -381,7 +381,7 @@ Rename `<option>` text only; keep `value="animated"` etc.
 | Reference-to-video | v2 |
 | Multi-image edit (≤3 refs) | v2 |
 | Files API `file_id` | v2 |
-| Casual Quick redesign (3 defaults) | Follow-on |
+| Casual Quick redesign (3 defaults) | Superseded by Guided Remix — `2026-06-21-guided-remix-persona-roadmap-design.md` |
 | Non-Grok still/one-sheet static | v2 |
 | Blue prod deploy | HITL gate |
 

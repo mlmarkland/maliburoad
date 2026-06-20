@@ -10,6 +10,7 @@
   "mobileUxSpec": "docs/superpowers/specs/2026-06-20-mobile-ux-v1-design.md",
   "mobileUxPlan": "docs/superpowers/plans/2026-06-20-mobile-ux-v1-plan.md",
   "grokAdvancedSpec": "docs/superpowers/specs/2026-06-20-studio-advanced-grok-v1-design.md",
+  "guidedRemixSpec": "docs/superpowers/specs/2026-06-21-guided-remix-persona-roadmap-design.md",
   "lastCommit": "16707dc",
   "liveUrls": {
     "hub": "https://www.montgomerymarkland.com",
@@ -103,6 +104,15 @@
     "studio-advanced-sourceless",
     "casual-quick-three-defaults",
     "blue-stack-teardown"
+  ],
+  "fanTrackAfterHero": [
+    "PR-studio-trim-preview",
+    "PR-studio-grok-stepper",
+    "PR-studio-rate-ux",
+    "PR-guided-remix-presets",
+    "PR-guided-remix-ui",
+    "PR-studio-remix-history",
+    "PR-full-film-remix-mvp"
   ],
   "weekPr": "docs/superpowers/plans/2026-06-18-week-pr-ses-production-gate.md",
   "resumeCommands": [
