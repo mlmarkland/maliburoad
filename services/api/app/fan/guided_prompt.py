@@ -16,6 +16,11 @@ XAI_BASE = "https://api.x.ai/v1"
 PROMPT_MODEL = "grok-4-fast"
 PROMPT_MAX_LEN = 360
 PROMPT_TARGET_LEN = 320
+_UUID_RE = re.compile(
+    r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b",
+    re.IGNORECASE,
+)
+_VARIATION_SUFFIX_RE = re.compile(r"\s*Variation\s+[a-zA-Z0-9]{6,}\.?\s*$", re.IGNORECASE)
 
 
 def _api_key() -> str:
@@ -53,7 +58,10 @@ def _extract_response_text(data: dict[str, Any]) -> str:
 def _sanitize_prompt(text: str) -> str:
     cleaned = (text or "").strip()
     cleaned = re.sub(r"^['\"]+|['\"]+$", "", cleaned)
-    cleaned = re.sub(r"\s+", " ", cleaned)
+    cleaned = _UUID_RE.sub("", cleaned)
+    cleaned = _VARIATION_SUFFIX_RE.sub("", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    cleaned = re.sub(r"[.\s,;:]+$", "", cleaned).strip()
     if len(cleaned) > PROMPT_MAX_LEN:
         cleaned = cleaned[:PROMPT_MAX_LEN].rsplit(" ", 1)[0].strip()
     return cleaned
@@ -70,12 +78,8 @@ def _fallback_prompt(
     fragment = preset.get("prompt_fragment", "")
     scope = resolve_guided_scope(scope_id)
     scope_hint = (scope or {}).get("label", scope_id)
-    base = f"Malibu Road independent film — {style_frag}. {fragment}. {scope_hint}."
-    suffix = f" Variation {nonce[:8]}."
-    text = _sanitize_prompt(base + suffix)
-    if len(text) > PROMPT_MAX_LEN:
-        text = _sanitize_prompt(base)
-    return text
+    del nonce  # uniqueness handled server-side; never surface in fan-facing prompt
+    return _sanitize_prompt(f"Malibu Road independent film — {style_frag}. {fragment}. {scope_hint}.")
 
 
 def _build_instruction(
@@ -95,13 +99,13 @@ def _build_instruction(
         f"Seed fragment: {preset.get('prompt_fragment')}\n"
         f"Style pack: {style_id} ({style_frag})\n"
         f"Scope: {scope.get('label', scope_id)} · output_mode {plan.get('output_mode')}\n"
-        f"Uniqueness nonce: {nonce}\n\n"
+        f"Uniqueness nonce (internal only — never include in output): {nonce}\n\n"
         "Use web_search and x_search to gather fresh visual references for this style "
         "(film noir, anime cel shading, VHS, dream logic, etc. as appropriate). "
         "Do not copy prior prompts.\n\n"
         "Output rules:\n"
         f"- Single dense English paragraph, max {PROMPT_TARGET_LEN} characters (hard cap for Grok video edit)\n"
-        "- No markdown, quotes, labels, or preamble\n"
+        "- No markdown, quotes, labels, preamble, UUIDs, or metadata\n"
         "- Concrete visuals: lighting, motion, texture, color, camera feel\n"
         "- Spoiler-safe — no plot reveals\n"
         "- Must differ from the seed fragment while staying on-style"
