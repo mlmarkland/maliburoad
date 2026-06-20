@@ -449,6 +449,23 @@ def ops_fan_job_preview(fan_job_id: str):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
+@app.get("/ops/fan-jobs/{fan_job_id}/thumb")
+def ops_fan_job_thumb(fan_job_id: str):
+    from fastapi.responses import Response
+
+    from app.ops.fan_gallery import stream_ops_fan_job_thumb
+
+    try:
+        body, mime = stream_ops_fan_job_thumb(fan_job_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return Response(
+        content=body,
+        media_type=mime,
+        headers={"Cache-Control": "private, max-age=300"},
+    )
+
+
 # --- Creative plane (GenAI transform stubs) ---
 
 

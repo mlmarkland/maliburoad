@@ -325,14 +325,9 @@
   }
 
   function fanJobThumbMarkup(job) {
-    const thumb = job.thumb_url || (job.output_type !== "video" ? job.preview_url : null);
-    if (thumb) {
-      return `<img src="${thumb}" alt="" class="fan-thumb" loading="lazy" referrerpolicy="no-referrer">`;
-    }
-    if (job.output_type === "video") {
-      return '<span class="fan-thumb fan-thumb--video">▶ video</span>';
-    }
-    return `<span class="fan-thumb fan-thumb--empty">${job.output_type || "?"}</span>`;
+    const thumbPath = job.thumb_api_path || `/ops/fan-jobs/${encodeURIComponent(job.fan_job_id)}/thumb`;
+    const thumbSrc = `${API}${thumbPath}`;
+    return `<img src="${thumbSrc}" alt="" class="fan-thumb" loading="lazy">`;
   }
 
   function renderFanJobList() {

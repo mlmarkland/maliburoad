@@ -7,7 +7,7 @@ from app.config import settings
 from app.place.assets import download_placement_asset, placement_media_for_channel
 from app.place.channel_text import channel_text
 from app.place.hitl import PlacementBundleOut
-from app.place.live_common import dry_run_result
+from app.place.live_common import dry_run_result, placement_error
 from app.place.x_oauth1 import oauth1_auth_header, oauth1_auth_header_urlencoded
 
 _UPLOAD_URL = "https://upload.twitter.com/1.1/media/upload.json"
@@ -122,7 +122,7 @@ class XAdapter:
         return media_id
 
     def _upload_media(self, media_bytes: bytes, mime: str) -> str:
-        if mime.startswith("video/") and len(media_bytes) > 5 * 1024 * 1024:
+        if mime.startswith("video/"):
             return self._upload_media_chunked(media_bytes, mime)
         return self._upload_media_simple(media_bytes, mime)
 
@@ -139,11 +139,8 @@ class XAdapter:
                 media_bytes, mime = download_placement_asset(asset)
                 media_id = self._upload_media(media_bytes, mime)
                 body["media"] = {"media_ids": [media_id]}
-            except Exception:
-                share_url = asset.share_url
-                if share_url and share_url not in text:
-                    text = f"{text}\n{share_url}"[:280]
-                    body["text"] = text
+            except Exception as exc:
+                return placement_error("x", exc)
 
         if self._oauth1_configured():
             headers = oauth1_auth_header(

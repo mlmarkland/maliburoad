@@ -9,6 +9,8 @@ from typing import Any
 from app.config import settings
 from app.fan.jobs import FanJobStatus, _load_item
 from app.fan.worker import _guess_content_type, presigned_preview_url
+from app.place.assets import s3_object_exists
+from app.place.channel_text import build_enriched_email_html
 
 
 def _parse_created_at(value: str) -> datetime:
@@ -52,16 +54,65 @@ def _poster_key_for_video(output_key: str) -> str | None:
     return None
 
 
-def _thumb_url_for_item(item: dict[str, Any], output_key: str | None) -> str | None:
-    if not output_key:
+def _resolve_thumb_key(item: dict[str, Any], output_key: str | None) -> str | None:
+    if not output_key or not settings.fan_derived_bucket:
         return None
     output_type = item.get("output_type") or "image"
-    if output_type == "video":
-        poster_key = _poster_key_for_video(output_key)
-        if poster_key:
-            return _fresh_media_url(poster_key)
-        return None
-    return _fresh_media_url(output_key)
+    bucket = settings.fan_derived_bucket
+    if output_type != "video":
+        return output_key if s3_object_exists(bucket, output_key) else None
+    poster_key = _poster_key_for_video(output_key)
+    if poster_key and s3_object_exists(bucket, poster_key):
+        return poster_key
+    for extra in (
+        str(PurePosixPath(output_key).parent / "clip-preview.png"),
+        str(PurePosixPath(output_key).with_suffix(".jpg")),
+    ):
+        if s3_object_exists(bucket, extra):
+            return extra
+    return output_key if s3_object_exists(bucket, output_key) else None
+
+
+def _thumb_api_path(fan_job_id: str) -> str:
+    return f"/ops/fan-jobs/{fan_job_id}/thumb"
+
+
+VIDEO_THUMB_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">'
+    '<rect width="120" height="120" fill="#120a1c"/>'
+    '<circle cx="60" cy="60" r="28" fill="none" stroke="#00ffd5" stroke-width="3"/>'
+    '<polygon points="52,44 52,76 78,60" fill="#c44dff"/>'
+    "</svg>"
+)
+
+
+def stream_ops_fan_job_thumb(fan_job_id: str) -> tuple[bytes, str]:
+    item = _load_item(fan_job_id)
+    if not item or item.get("status") != FanJobStatus.COMPLETE.value:
+        raise ValueError("Fan job not found or not complete")
+    if not fan_job_has_integrity(item):
+        raise ValueError("Fan job failed integrity check")
+
+    outputs = item.get("outputs") or []
+    output_key = outputs[0] if outputs else None
+    thumb_key = _resolve_thumb_key(item, output_key)
+    if not thumb_key:
+        return VIDEO_THUMB_SVG.encode("utf-8"), "image/svg+xml"
+
+    from app.place.assets import download_placement_asset
+    from app.place.hitl import BundleAsset
+
+    asset = BundleAsset(
+        asset_id="thumb",
+        kind="image",
+        s3_bucket=settings.fan_derived_bucket,
+        s3_key=thumb_key,
+        mime=_guess_content_type(thumb_key, "image"),
+    )
+    body, mime = download_placement_asset(asset)
+    if mime.startswith("video/"):
+        return VIDEO_THUMB_SVG.encode("utf-8"), "image/svg+xml"
+    return body, mime
 
 
 def _list_memory_fan_jobs() -> list[dict[str, Any]]:
@@ -111,7 +162,8 @@ def _gallery_row(item: dict[str, Any]) -> dict[str, Any]:
     output_key = outputs[0] if outputs else None
     output_type = item.get("output_type") or "image"
     media_url = _fresh_media_url(output_key)
-    thumb_url = _thumb_url_for_item(item, output_key)
+    thumb_key = _resolve_thumb_key(item, output_key)
+    thumb_url = _fresh_media_url(thumb_key) if thumb_key else None
 
     return {
         "fan_job_id": item["fan_job_id"],
@@ -125,6 +177,7 @@ def _gallery_row(item: dict[str, Any]) -> dict[str, Any]:
         "has_audio": infer_has_audio(item),
         "preview_url": media_url,
         "thumb_url": thumb_url,
+        "thumb_api_path": _thumb_api_path(item["fan_job_id"]),
         "share_url": item.get("share_url"),
         "output_key": output_key,
     }
@@ -252,14 +305,6 @@ def create_bundle_from_fan_job(fan_job_id: str):
     email_text = default_share_text("email")
     if share_url:
         email_text = f"{email_text}\n{share_url}"
-    email_html = (
-        f"<p>{email_text.replace(chr(10), '<br/>')}</p>"
-        f'<p><a href="{share_url}">Watch Malibu Road</a></p>'
-        if share_url
-        else f"<p>{email_text.replace(chr(10), '<br/>')}</p>"
-    )
-    if asset.preview_url and kind == "image":
-        email_html += f'<p><img src="{asset.preview_url}" alt="Malibu Road fan creation" style="max-width:100%;"/></p>'
 
     channel_payloads = ChannelPayloads(
         x=XChannelPayload(text=x_text, media_asset_id=asset_id),
@@ -267,7 +312,7 @@ def create_bundle_from_fan_job(fan_job_id: str):
         email=EmailChannelPayload(
             subject="Malibu Road — fan creation",
             body_text=email_text,
-            body_html=email_html,
+            body_html="",
             format="enriched",
         ),
     )
@@ -282,4 +327,10 @@ def create_bundle_from_fan_job(fan_job_id: str):
         social_channels=["x"],
         private_channels=["telegram", "email"],
     )
-    return create_bundle(body)
+    bundle = create_bundle(body)
+    if bundle.channel_payloads and bundle.channel_payloads.email:
+        bundle.channel_payloads.email.body_html = build_enriched_email_html(bundle)
+        from app.place.hitl import _save_bundle
+
+        _save_bundle(bundle)
+    return bundle

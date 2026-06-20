@@ -18,6 +18,22 @@ def _s3_client():
     return boto3.client("s3", region_name=settings.aws_region)
 
 
+def s3_object_exists(bucket: str, key: str) -> bool:
+    from botocore.exceptions import ClientError
+
+    key = (key or "").lstrip("/")
+    if not bucket or not key or ".." in key:
+        return False
+    try:
+        _s3_client().head_object(Bucket=bucket, Key=key)
+        return True
+    except ClientError as exc:
+        code = exc.response.get("Error", {}).get("Code", "")
+        if code in {"404", "NoSuchKey", "NotFound"}:
+            return False
+        raise
+
+
 def resolve_primary_asset(bundle: PlacementBundleOut) -> BundleAsset | None:
     assets = bundle.assets or []
     return assets[0] if assets else None

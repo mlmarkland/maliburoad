@@ -46,7 +46,9 @@ def test_ops_fan_jobs_lists_complete_integrity_passing(mock_presign):
 
     fan_jobs._memory_jobs["fan-job-bad"]["outputs"] = []
 
-    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"), patch(
+        "app.ops.fan_gallery.s3_object_exists", return_value=True
+    ):
         response = client.get("/ops/fan-jobs", params={"days": 30, "limit": 10})
     assert response.status_code == 200
     data = response.json()
@@ -117,14 +119,29 @@ def test_ops_fan_jobs_video_thumb_uses_poster():
             return "https://example.com/poster.png"
         return "https://example.com/clip.mp4"
 
+    def _exists(bucket: str, key: str) -> bool:
+        return key.endswith(".png") or key.endswith(".mp4")
+
     with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"), patch(
         "app.ops.fan_gallery.presigned_preview_url", side_effect=_presign
-    ):
+    ), patch("app.ops.fan_gallery.s3_object_exists", side_effect=_exists):
         response = client.get("/ops/fan-jobs", params={"days": 30, "limit": 10})
     assert response.status_code == 200
     job = next(j for j in response.json()["jobs"] if j["fan_job_id"] == "fan-video-thumb")
     assert job["preview_url"] == "https://example.com/clip.mp4"
     assert job["thumb_url"] == "https://example.com/poster.png"
+    assert job["thumb_api_path"] == "/ops/fan-jobs/fan-video-thumb/thumb"
+
+
+@patch("app.place.assets.download_placement_asset", return_value=(b"png-bytes", "image/png"))
+@patch("app.ops.fan_gallery.s3_object_exists", return_value=True)
+def test_ops_fan_job_thumb_endpoint(mock_exists, mock_download):
+    _seed_complete_fan_job(fan_job_id="fan-thumb-endpoint", output_type="image")
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
+        response = client.get("/ops/fan-jobs/fan-thumb-endpoint/thumb")
+    assert response.status_code == 200
+    assert response.content == b"png-bytes"
+    assert "image/png" in response.headers.get("content-type", "")
 
 
 @patch("app.place.hitl._dynamodb_table")

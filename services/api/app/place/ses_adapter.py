@@ -29,8 +29,8 @@ class SesEmailAdapter:
         body_html = email_body_html(bundle, share_url=share_url, image_url=image_url)
 
         if settings.placement_mode != "live" or not self.is_configured():
-            suffix = ":multipart" if body_html else ""
-            return dry_run_result("ses", bundle.bundle_id, body_text) + suffix
+            dry_suffix = ":video" if asset and asset.kind == "video" else (":multipart" if body_html else "")
+            return dry_run_result("ses", bundle.bundle_id, body_text) + dry_suffix
 
         from app.place.ses_sender import send_placement_email
 

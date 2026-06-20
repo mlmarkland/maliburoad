@@ -192,6 +192,83 @@ def test_telegram_adapter_live_send_photo(mock_post, mock_download):
     assert "files" in mock_post.call_args.kwargs
 
 
+def _video_bundle() -> PlacementBundleOut:
+    asset = BundleAsset(
+        asset_id="asset-vid",
+        kind="video",
+        s3_bucket="maliburoad-fan-derived-test",
+        s3_key="fan/job-v/clip.mp4",
+        mime="video/mp4",
+        poster_url="https://example.com/poster.png",
+        share_url="https://www.montgomerymarkland.com/s/vid1",
+    )
+    return PlacementBundleOut(
+        bundle_id="video-bundle-id",
+        status=BundleStatus.PENDING_REVIEW,
+        created_at="2026-06-20T12:00:00+00:00",
+        updated_at="2026-06-20T12:00:00+00:00",
+        social_channels=["x"],
+        private_channels=["email"],
+        provenance="fan_curated",
+        source_ref={"fan_job_id": "job-v"},
+        assets=[asset],
+        channel_payloads=ChannelPayloads(
+            x=XChannelPayload(text="Fan video", media_asset_id="asset-vid"),
+            email=EmailChannelPayload(
+                subject="Fan video",
+                body_text="Plain",
+                body_html="<p>old html</p>",
+                format="enriched",
+            ),
+        ),
+    )
+
+
+@patch("app.place.channel_text.presigned_asset_url", return_value="https://example.com/video.mp4")
+def test_enriched_email_html_includes_video_player(mock_presign):
+    from app.place.channel_text import build_enriched_email_html
+
+    html_out = build_enriched_email_html(_video_bundle())
+    assert "<video" in html_out
+    assert "video.mp4" in html_out
+    assert "Direct video link" in html_out
+
+
+@patch("app.place.x_adapter.XAdapter._upload_media_chunked", return_value="vid-media-9")
+@patch("app.place.x_adapter.download_placement_asset", return_value=(b"mp4-bytes", "video/mp4"))
+@patch("app.place.x_adapter.httpx.post")
+def test_x_adapter_live_video_uses_chunked_upload(mock_post, mock_download, mock_chunked):
+    mock_post.return_value = MagicMock(
+        status_code=201,
+        raise_for_status=MagicMock(),
+        json=MagicMock(return_value={"data": {"id": "tweet-vid-1"}}),
+    )
+    bundle = _video_bundle()
+    with patch.object(settings, "placement_mode", "live"), patch.object(
+        settings, "x_api_key", "ck"
+    ), patch.object(settings, "x_api_secret", "cs"), patch.object(
+        settings, "x_access_token", "at"
+    ), patch.object(settings, "x_access_token_secret", "ats"):
+        result = XAdapter().place(bundle, None)
+    assert result == "x:posted:tweet-vid-1"
+    mock_chunked.assert_called_once()
+    mock_post.call_args.kwargs["json"]["media"]["media_ids"] == ["vid-media-9"]
+
+
+@patch("app.place.x_adapter.XAdapter._upload_media_chunked", side_effect=RuntimeError("upload failed"))
+@patch("app.place.x_adapter.download_placement_asset", return_value=(b"mp4-bytes", "video/mp4"))
+def test_x_adapter_video_upload_failure_returns_error(mock_download, mock_chunked):
+    bundle = _video_bundle()
+    with patch.object(settings, "placement_mode", "live"), patch.object(
+        settings, "x_api_key", "ck"
+    ), patch.object(settings, "x_api_secret", "cs"), patch.object(
+        settings, "x_access_token", "at"
+    ), patch.object(settings, "x_access_token_secret", "ats"):
+        result = XAdapter().place(bundle, None)
+    assert result.startswith("x:error:")
+    assert "upload failed" in result
+
+
 @patch("app.place.ses_sender.send_placement_email")
 def test_ses_adapter_live_multipart(mock_send):
     mock_send.return_value = {"MessageId": "ses-msg-2"}
@@ -203,14 +280,15 @@ def test_ses_adapter_live_multipart(mock_send):
         "ses_cross_account_role_arn",
         "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
     ), patch(
-        "app.place.ses_adapter.presigned_asset_url",
+        "app.place.channel_text.presigned_asset_url",
         return_value="https://example.com/image.png",
     ):
         result = SesEmailAdapter().place(bundle, None)
     assert result == "ses:sent:ses-msg-2"
     kwargs = mock_send.call_args.kwargs
     assert kwargs["body_text"].startswith("Plain email")
-    assert kwargs["body_html"] == "<p>Rich email</p>"
+    assert "<img" in kwargs["body_html"]
+    assert "Rich email" not in kwargs["body_html"]
     assert kwargs["subject"] == "Fan creation"
 
 
