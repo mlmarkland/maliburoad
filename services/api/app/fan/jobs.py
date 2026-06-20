@@ -59,7 +59,9 @@ class FanJobStatus(str, Enum):
 
 class FanJobIn(BaseModel):
     preset_id: str | None = None
-    workflow: Literal["custom", "quick"] | None = None
+    workflow: Literal["custom", "quick", "guided"] | None = None
+    guided_preset_id: str | None = None
+    guided_scope: str | None = None
     source_type: Literal["still", "onesheet", "scene", "trailer", "film"] | None = None
     asset_id: str | None = None
     template_id: str | None = None
@@ -88,9 +90,15 @@ class FanJobIn(BaseModel):
 
     @model_validator(mode="after")
     def validate_job_mode(self):
+        if self.workflow == "guided":
+            if not self.guided_preset_id:
+                raise ValueError("guided workflow requires guided_preset_id")
+            if self.preset_id:
+                raise ValueError("preset_id and guided workflow are mutually exclusive")
+            return self
         if self.preset_id:
-            if self.workflow in {"custom", "quick"}:
-                raise ValueError("preset_id and custom/quick workflow are mutually exclusive")
+            if self.workflow in {"custom", "quick", "guided"}:
+                raise ValueError("preset_id and workflow modes are mutually exclusive")
             return self
         if self.workflow in {"custom", "quick"}:
             if not self.source_type or not self.asset_id or not self.template_id or not self.style_id:
@@ -98,7 +106,9 @@ class FanJobIn(BaseModel):
             return self
         if self.template_id and self.style_id:
             return self
-        raise ValueError("Provide exactly one of: preset_id, workflow=custom|quick, or template_id+style_id")
+        raise ValueError(
+            "Provide exactly one of: preset_id, workflow=custom|quick|guided, or template_id+style_id"
+        )
 
 
 class FanJobOut(BaseModel):
@@ -115,6 +125,8 @@ class FanJobOut(BaseModel):
     message: str | None = None
     preset_id: str | None = None
     workflow: str | None = None
+    guided_preset_id: str | None = None
+    guided_scope: str | None = None
     output_mode: str | None = None
     audio_mode: str | None = None
     start_tc: str | None = None
@@ -237,6 +249,32 @@ def _validate_request(
 ) -> dict:
     unlocked = decoder_unlocked(cookie_header=cookie_header, decoder_header=decoder_header)
     user_text = validate_user_text(body.user_text)
+
+    if body.workflow == "guided":
+        from app.fan.guided_remix import resolve_guided_job
+
+        fields = resolve_guided_job(
+            body.guided_preset_id or "",
+            scope_id=body.guided_scope,
+            scene_id=body.scene_id,
+            aspect=body.aspect,
+            user_text=user_text,
+            audio_mode=body.audio_mode,
+            gen_resolution=body.gen_resolution,
+            decoder_unlocked=unlocked,
+        )
+        _validate_template_fields(
+            fields["template_id"],
+            fields["style_id"],
+            fields["aspect"],
+            fields.get("user_text"),
+            output_mode=fields.get("output_mode"),
+            gen_adapter=fields.get("gen_adapter"),
+            source_type=fields.get("source_type"),
+        )
+        _validate_gen_prompt(user_text, fields.get("output_mode"), fields.get("gen_adapter"))
+        _validate_grok_fields(fields)
+        return fields
 
     if body.preset_id:
         fields = resolve_preset_job(
@@ -373,6 +411,8 @@ def _serialize(item: dict) -> dict:
         "message": item.get("message"),
         "preset_id": item.get("preset_id"),
         "workflow": item.get("workflow"),
+        "guided_preset_id": item.get("guided_preset_id"),
+        "guided_scope": item.get("guided_scope"),
         "source_type": item.get("source_type"),
         "catalog_asset_id": item.get("catalog_asset_id"),
         "source_key": item.get("source_key"),
@@ -485,6 +525,8 @@ def _to_out(item: dict) -> FanJobOut:
         message=item.get("message"),
         preset_id=item.get("preset_id"),
         workflow=item.get("workflow"),
+        guided_preset_id=item.get("guided_preset_id"),
+        guided_scope=item.get("guided_scope"),
         output_mode=item.get("output_mode"),
         audio_mode=item.get("audio_mode"),
         start_tc=item.get("start_tc"),

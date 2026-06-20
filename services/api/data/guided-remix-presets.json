@@ -1,0 +1,97 @@
+{
+  "version": "1",
+  "scopes": [
+    {
+      "id": "short",
+      "label": "Short clip (~6–10s)",
+      "description": "A punchy reimagined moment — great for X and Stories.",
+      "enabled": true
+    },
+    {
+      "id": "longer",
+      "label": "Longer scene (~30–60s)",
+      "description": "Reimagine a scene, then add time for a slower burn.",
+      "enabled": true
+    },
+    {
+      "id": "whole_film",
+      "label": "Whole movie remix",
+      "description": "Async full-film remix — coming soon.",
+      "enabled": false
+    }
+  ],
+  "presets": [
+    {
+      "id": "dream-logic",
+      "label": "Dream logic",
+      "description": "Surreal jumps, symbolic doubles, Lynch-adjacent drift.",
+      "prompt_fragment": "dream logic, non-linear symbolism, subconscious neo-noir",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "default_output_mode": "animated",
+      "default_gen_target_sec": 8,
+      "default_trim_sec": 6,
+      "decoder_only": false
+    },
+    {
+      "id": "remix-anime",
+      "label": "Remix as anime",
+      "description": "Cel shading, heightened motion, stylized eyes.",
+      "prompt_fragment": "anime-inspired cel shading, dramatic motion lines, expressive eyes",
+      "style_id": "vertical",
+      "default_scope": "short",
+      "default_output_mode": "animated",
+      "default_gen_target_sec": 8,
+      "default_trim_sec": 6,
+      "decoder_only": false
+    },
+    {
+      "id": "vhs-neo-noir",
+      "label": "VHS neo-noir",
+      "description": "Grain, scan lines, 80s Malibu decay.",
+      "prompt_fragment": "VHS aesthetic, analog noise, faded chroma, retro neo-noir",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "default_output_mode": "animated",
+      "default_gen_target_sec": 6,
+      "default_trim_sec": 6,
+      "decoder_only": false
+    },
+    {
+      "id": "mkultra-fever",
+      "label": "MK-Ultra fever",
+      "description": "CIA psychedelia, conspiracy texture, period paranoia.",
+      "prompt_fragment": "MK-Ultra psychedelic paranoia, period lab mood, conspiracy noir",
+      "style_id": "psychedelic",
+      "default_scope": "longer",
+      "default_output_mode": "long_remix",
+      "default_gen_extend_sec": 15,
+      "default_trim_sec": 8,
+      "decoder_only": true
+    },
+    {
+      "id": "neo-noir-glitch",
+      "label": "Neo-noir glitch",
+      "description": "Digital corruption, neon rupture.",
+      "prompt_fragment": "glitch art neo-noir, datamosh accents, electric corruption",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "default_output_mode": "animated",
+      "default_gen_target_sec": 10,
+      "default_trim_sec": 6,
+      "decoder_only": false
+    },
+    {
+      "id": "slow-burn-dread",
+      "label": "Slow-burn dread",
+      "description": "Long tension, minimal cuts, atmospheric hold.",
+      "prompt_fragment": "slow-burn dread, extended atmospheric hold, creeping suspense",
+      "style_id": "raw",
+      "default_scope": "longer",
+      "default_output_mode": "long_remix",
+      "default_gen_extend_sec": 10,
+      "default_trim_sec": 8,
+      "decoder_only": false
+    }
+  ]
+}

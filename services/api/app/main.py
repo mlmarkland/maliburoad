@@ -636,6 +636,18 @@ def fan_presets():
     return list_presets()
 
 
+@app.get("/fan/guided-remix/presets")
+def fan_guided_remix_presets(request: Request):
+    from app.fan.catalog_api import decoder_unlocked
+    from app.fan.guided_remix import list_guided_remix_presets
+
+    unlocked = decoder_unlocked(
+        cookie_header=request.headers.get("cookie"),
+        decoder_header=request.headers.get("x-decoder"),
+    )
+    return list_guided_remix_presets(decoder_unlocked=unlocked)
+
+
 @app.get("/fan/browse/summary")
 def fan_browse_summary(request: Request):
     from app.fan.catalog_api import decoder_unlocked

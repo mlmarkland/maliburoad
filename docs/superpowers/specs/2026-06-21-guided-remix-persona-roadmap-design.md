@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Date** | 2026-06-21 |
-| **Status** | Draft — principal review |
+| **Status** | Approved — 2026-06-21 (principal) |
 | **Owner** | Montgomery Markland |
 | **Scope** | Fan Studio (`hub/studio.html`, `hub/js/*`, `services/api/app/gen/*`, `services/api/app/fan/*`) |
 | **Authority** | Synthesizes Grok red-team review (2026-06-21) against shipped state + `2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`, `2026-06-20-studio-advanced-grok-v1-design.md`, `2026-06-20-mobile-ux-v1-design.md` |

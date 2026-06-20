@@ -1,0 +1,250 @@
+"""Guided Remix presets — intent-first Studio persona (PR-guided-remix-presets)."""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from app.config import settings
+from app.fan.catalog import load_fan_catalog
+from app.fan.catalog_api import get_asset
+from app.fan.timecode import format_tc, parse_tc, validate_fan_slice
+
+_PRESETS_FILE = "guided-remix-presets.json"
+
+
+def _data_dir() -> Path:
+    base = Path(settings.fan_data_dir)
+    if base.is_absolute():
+        return base
+    return Path(__file__).resolve().parent.parent.parent / base
+
+
+@lru_cache
+def _load_presets_doc() -> dict[str, Any]:
+    path = _data_dir() / _PRESETS_FILE
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def list_guided_remix_presets(*, decoder_unlocked: bool = False) -> dict[str, Any]:
+    doc = _load_presets_doc()
+    scopes = [
+        {
+            "id": scope["id"],
+            "label": scope.get("label", ""),
+            "description": scope.get("description", ""),
+            "enabled": bool(scope.get("enabled", True)),
+        }
+        for scope in doc.get("scopes", [])
+    ]
+    presets = []
+    for preset in doc.get("presets", []):
+        if preset.get("decoder_only") and not decoder_unlocked:
+            continue
+        presets.append(
+            {
+                "id": preset["id"],
+                "label": preset["label"],
+                "description": preset.get("description", ""),
+                "default_scope": preset.get("default_scope", "short"),
+                "decoder_only": bool(preset.get("decoder_only")),
+            }
+        )
+    return {
+        "version": doc.get("version", "1"),
+        "scopes": scopes,
+        "presets": presets,
+    }
+
+
+def get_guided_remix_preset(preset_id: str, *, decoder_unlocked: bool = False) -> dict[str, Any] | None:
+    for preset in _load_presets_doc().get("presets", []):
+        if preset.get("id") == preset_id:
+            if preset.get("decoder_only") and not decoder_unlocked:
+                return None
+            return preset
+    return None
+
+
+def resolve_guided_scope(scope_id: str) -> dict[str, Any] | None:
+    for scope in _load_presets_doc().get("scopes", []):
+        if scope.get("id") == scope_id:
+            return scope
+    return None
+
+
+def build_guided_job_plan(
+    preset_id: str,
+    scope_id: str | None = None,
+    *,
+    decoder_unlocked: bool = False,
+    user_text: str | None = None,
+) -> dict[str, Any]:
+    preset = get_guided_remix_preset(preset_id, decoder_unlocked=decoder_unlocked)
+    if not preset:
+        raise ValueError(f"Unknown or locked guided remix preset: {preset_id}")
+
+    scope_key = (scope_id or preset.get("default_scope") or "short").strip()
+    scope = resolve_guided_scope(scope_key)
+    if not scope:
+        raise ValueError(f"Unknown guided remix scope: {scope_key}")
+    if not scope.get("enabled", True):
+        raise ValueError(f"Guided remix scope not available yet: {scope_key}")
+
+    output_mode = preset.get("default_output_mode", "animated")
+    if scope_key == "longer" and output_mode == "animated":
+        output_mode = "long_remix"
+
+    plan: dict[str, Any] = {
+        "workflow": "guided",
+        "guided_preset_id": preset_id,
+        "guided_scope": scope_key,
+        "style_id": preset.get("style_id", "psychedelic"),
+        "output_mode": output_mode,
+        "gen_adapter": "grok_imagine",
+        "source_type": "scene",
+        "user_text": (user_text or "").strip() or None,
+        "prompt_fragment": preset.get("prompt_fragment", ""),
+        "default_trim_sec": preset.get("default_trim_sec", 6),
+    }
+    if output_mode == "long_remix":
+        plan["gen_extend_sec"] = preset.get("default_gen_extend_sec", 10)
+    else:
+        plan["gen_target_sec"] = preset.get("default_gen_target_sec", 8)
+    return plan
+
+
+def _guided_scene_candidates(*, decoder_unlocked: bool) -> list[dict[str, Any]]:
+    scenes = load_fan_catalog().get("assets", {}).get("scenes", [])
+    visible = [s for s in scenes if decoder_unlocked or not s.get("is_spoiler", False)]
+    heroes = [s for s in visible if (s.get("ops") or {}).get("hero_scene")]
+    if heroes:
+        return sorted(
+            heroes,
+            key=lambda scene: (
+                (scene.get("ops") or {}).get("hero_rank") or 9999,
+                scene.get("id", ""),
+            ),
+        )
+    return sorted(visible, key=lambda scene: scene.get("id", ""))
+
+
+def _pick_guided_scene(
+    scope_id: str,
+    preset_id: str,
+    *,
+    decoder_unlocked: bool,
+    scene_id: str | None = None,
+) -> dict[str, Any]:
+    if scene_id:
+        asset = get_asset(scene_id, include_spoilers=decoder_unlocked)
+        if not asset:
+            raise ValueError(f"Unknown scene_id: {scene_id}")
+        if asset.get("is_spoiler") and not decoder_unlocked:
+            raise PermissionError("Decoder unlock required for this scene")
+        return asset
+
+    candidates = _guided_scene_candidates(decoder_unlocked=decoder_unlocked)
+    if not candidates:
+        raise ValueError("No scenes available for guided remix")
+    if scope_id == "longer":
+        candidates = sorted(
+            candidates,
+            key=lambda scene: (-(scene.get("duration_sec") or 0), scene.get("id", "")),
+        )
+    idx = sum(ord(char) for char in preset_id) % len(candidates)
+    return candidates[idx]
+
+
+def _guided_trim_slice(
+    asset: dict[str, Any],
+    *,
+    scope_id: str,
+    trim_sec: float,
+    film_duration_sec: float | None,
+) -> dict[str, str | float]:
+    start_tc = asset.get("start_tc")
+    end_tc = asset.get("end_tc")
+    if not start_tc or not end_tc:
+        raise ValueError(f"Scene {asset.get('id')} has no timecode range")
+
+    if scope_id == "longer":
+        return validate_fan_slice(
+            start_tc,
+            end_tc,
+            film_duration_sec=film_duration_sec,
+        )
+
+    start = parse_tc(start_tc)
+    end = parse_tc(end_tc)
+    slice_end = min(start + max(1.0, float(trim_sec)), end)
+    return validate_fan_slice(
+        format_tc(start),
+        format_tc(slice_end),
+        film_duration_sec=film_duration_sec,
+    )
+
+
+def _compose_guided_user_text(plan: dict[str, Any], user_text: str | None) -> str | None:
+    fragment = (plan.get("prompt_fragment") or "").strip()
+    extra = (user_text or "").strip()
+    if fragment and extra:
+        return f"{fragment}. {extra}"
+    return fragment or extra or None
+
+
+def resolve_guided_job(
+    preset_id: str,
+    *,
+    scope_id: str | None = None,
+    scene_id: str | None = None,
+    aspect: str = "2.39:1",
+    user_text: str | None = None,
+    audio_mode: str | None = None,
+    gen_resolution: str | None = None,
+    decoder_unlocked: bool = False,
+) -> dict[str, Any]:
+    plan = build_guided_job_plan(
+        preset_id,
+        scope_id,
+        decoder_unlocked=decoder_unlocked,
+        user_text=user_text,
+    )
+    from app.fan.catalog_api import film_duration_sec
+
+    asset = _pick_guided_scene(
+        plan["guided_scope"],
+        preset_id,
+        decoder_unlocked=decoder_unlocked,
+        scene_id=scene_id,
+    )
+    slice_info = _guided_trim_slice(
+        asset,
+        scope_id=plan["guided_scope"],
+        trim_sec=plan.get("default_trim_sec", 6),
+        film_duration_sec=film_duration_sec(),
+    )
+
+    fields: dict[str, Any] = {
+        "workflow": "guided",
+        "guided_preset_id": preset_id,
+        "guided_scope": plan["guided_scope"],
+        "template_id": "scene_clip",
+        "style_id": plan["style_id"],
+        "aspect": aspect,
+        "source_type": "scene",
+        "catalog_asset_id": asset["id"],
+        "scene_id": asset["id"],
+        "output_mode": plan["output_mode"],
+        "audio_mode": audio_mode or "retain_if_supported",
+        "gen_adapter": plan["gen_adapter"],
+        "gen_target_sec": plan.get("gen_target_sec"),
+        "gen_extend_sec": plan.get("gen_extend_sec"),
+        "gen_resolution": gen_resolution,
+        "user_text": _compose_guided_user_text(plan, user_text),
+        **slice_info,
+    }
+    return fields

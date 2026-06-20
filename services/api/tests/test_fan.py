@@ -781,6 +781,45 @@ def test_lambda_handler_process_fan_job_event():
     mock_process.assert_called_once()
 
 
+def test_fan_guided_remix_presets():
+    response = client.get("/fan/guided-remix/presets")
+    assert response.status_code == 200
+    data = response.json()
+    ids = {preset["id"] for preset in data["presets"]}
+    assert "dream-logic" in ids
+    assert "mkultra-fever" not in ids
+    assert any(scope["id"] == "short" for scope in data["scopes"])
+    assert any(scope["id"] == "whole_film" and not scope["enabled"] for scope in data["scopes"])
+
+
+def test_fan_guided_remix_presets_decoder_unlocked():
+    response = client.get("/fan/guided-remix/presets", headers={"x-decoder": "1"})
+    assert response.status_code == 200
+    ids = {preset["id"] for preset in response.json()["presets"]}
+    assert "mkultra-fever" in ids
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_job_guided_workflow(mock_count):
+    created = client.post(
+        "/fan/jobs",
+        json={
+            "workflow": "guided",
+            "guided_preset_id": "dream-logic",
+            "guided_scope": "short",
+            "aspect": "2.39:1",
+            "gen_resolution": "720p",
+        },
+    )
+    assert created.status_code == 200
+    data = created.json()
+    assert data["workflow"] == "guided"
+    assert data["guided_preset_id"] == "dream-logic"
+    assert data["guided_scope"] == "short"
+    assert data["output_mode"] == "animated"
+    assert data["status"] == "queued"
+
+
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
 def test_fan_job_quick_workflow(mock_count):
     created = client.post(
