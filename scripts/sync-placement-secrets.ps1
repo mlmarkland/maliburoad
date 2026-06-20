@@ -8,6 +8,7 @@ param(
     [string]$SesCrossAccountRole = "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
     [string]$PlacementMode = "stub",
     [string]$Profile = $(if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { "markland-deploy" }),
+    [string]$SecretsProfile = "",
     [string]$SecretsRegion = "us-east-1"
 )
 
@@ -15,11 +16,15 @@ $ErrorActionPreference = "Stop"
 if ($Profile) { $env:AWS_PROFILE = $Profile }
 
 function Get-SecretValueIfExists {
-    param([string]$SecretId)
+    param([string]$SecretId, [string]$UseProfile = $(if ($SecretsProfile) { $SecretsProfile } else { $Profile }))
+    $prev = $env:AWS_PROFILE
     try {
-        aws secretsmanager get-secret-value --secret-id $SecretId --region $SecretsRegion --query SecretString --output text 2>$null
-    } catch {
-        $null
+        if ($UseProfile) { $env:AWS_PROFILE = $UseProfile } else { Remove-Item Env:AWS_PROFILE -ErrorAction SilentlyContinue }
+        $out = aws secretsmanager get-secret-value --secret-id $SecretId --region $SecretsRegion --query SecretString --output text 2>$null
+        if ($LASTEXITCODE -ne 0) { return $null }
+        $out
+    } finally {
+        if ($prev) { $env:AWS_PROFILE = $prev } else { Remove-Item Env:AWS_PROFILE -ErrorAction SilentlyContinue }
     }
 }
 
@@ -32,9 +37,35 @@ function Resolve-PlacementSecret {
     return $null
 }
 
+function Resolve-TelegramSecrets {
+    $bot = [Environment]::GetEnvironmentVariable("TELEGRAM_BOT_TOKEN")
+    $chat = [Environment]::GetEnvironmentVariable("TELEGRAM_CHAT_ID")
+    if ($bot -and $chat) { return @{ Bot = $bot; Chat = $chat } }
+
+    $bundleRaw = Get-SecretValueIfExists -SecretId "TG-Malibu-Road-Ops-Bot"
+    if (-not $bundleRaw) {
+        $bundleRaw = Get-SecretValueIfExists -SecretId "TG-Malibu-Road-Ops-Bot" -UseProfile "default"
+    }
+    if ($bundleRaw -and $bundleRaw -ne "None") {
+        try {
+            $bundle = $bundleRaw | ConvertFrom-Json
+            if ($bundle.TELEGRAM_BOT_TOKEN -and $bundle.TELEGRAM_CHAT_ID) {
+                return @{ Bot = $bundle.TELEGRAM_BOT_TOKEN; Chat = $bundle.TELEGRAM_CHAT_ID }
+            }
+            if ($bundle.TELEGRAM_BOT_TOKEN) { $bot = $bundle.TELEGRAM_BOT_TOKEN }
+            if ($bundle.TELEGRAM_CHAT_ID) { $chat = $bundle.TELEGRAM_CHAT_ID }
+        } catch { }
+    }
+
+    if (-not $bot) { $bot = Resolve-PlacementSecret -SmName "maliburoad/placement/telegram_bot_token" -EnvName "TELEGRAM_BOT_TOKEN" }
+    if (-not $chat) { $chat = Resolve-PlacementSecret -SmName "maliburoad/placement/telegram_chat_id" -EnvName "TELEGRAM_CHAT_ID" }
+    return @{ Bot = $bot; Chat = $chat }
+}
+
 $xBearer = Resolve-PlacementSecret -SmName "maliburoad/placement/x_bearer_token" -EnvName "X_BEARER_TOKEN"
-$telegramBot = Resolve-PlacementSecret -SmName "maliburoad/placement/telegram_bot_token" -EnvName "TELEGRAM_BOT_TOKEN"
-$telegramChat = Resolve-PlacementSecret -SmName "maliburoad/placement/telegram_chat_id" -EnvName "TELEGRAM_CHAT_ID"
+$telegram = Resolve-TelegramSecrets
+$telegramBot = $telegram.Bot
+$telegramChat = $telegram.Chat
 
 $roleArn = "arn:aws:iam::${GreenAccount}:role/OrganizationAccountAccessRole"
 $creds = aws sts assume-role --role-arn $roleArn --role-session-name "sync-placement-secrets" --output json | ConvertFrom-Json
