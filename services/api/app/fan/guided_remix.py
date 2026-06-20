@@ -145,6 +145,7 @@ def _pick_guided_scene(
     *,
     decoder_unlocked: bool,
     scene_id: str | None = None,
+    min_trim_sec: float = 6,
 ) -> dict[str, Any]:
     if scene_id:
         asset = get_asset(scene_id, include_spoilers=decoder_unlocked)
@@ -162,6 +163,16 @@ def _pick_guided_scene(
             candidates,
             key=lambda scene: (-(scene.get("duration_sec") or 0), scene.get("id", "")),
         )
+    elif scope_id == "short":
+        min_dur = max(4.0, float(min_trim_sec))
+        eligible = [s for s in candidates if (s.get("duration_sec") or 0) >= min_dur]
+        if eligible:
+            candidates = eligible
+        else:
+            candidates = sorted(
+                candidates,
+                key=lambda scene: (-(scene.get("duration_sec") or 0), scene.get("id", "")),
+            )
     idx = sum(ord(char) for char in preset_id) % len(candidates)
     return candidates[idx]
 
@@ -225,18 +236,26 @@ def resolve_guided_job(
     )
     from app.fan.catalog_api import film_duration_sec
 
+    trim_sec = float(plan.get("default_trim_sec", 6))
     asset = _pick_guided_scene(
         plan["guided_scope"],
         preset_id,
         decoder_unlocked=decoder_unlocked,
         scene_id=scene_id,
+        min_trim_sec=trim_sec,
     )
     slice_info = _guided_trim_slice(
         asset,
         scope_id=plan["guided_scope"],
-        trim_sec=plan.get("default_trim_sec", 6),
+        trim_sec=trim_sec,
         film_duration_sec=film_duration_sec(),
     )
+
+    gen_target_sec = plan.get("gen_target_sec")
+    if plan["output_mode"] == "animated" and slice_info.get("duration_sec") is not None:
+        trim_dur = int(float(slice_info["duration_sec"]))
+        if gen_target_sec is not None and int(gen_target_sec) > trim_dur:
+            gen_target_sec = trim_dur
 
     fields: dict[str, Any] = {
         "workflow": "guided",
@@ -251,7 +270,7 @@ def resolve_guided_job(
         "output_mode": plan["output_mode"],
         "audio_mode": audio_mode or "retain_if_supported",
         "gen_adapter": plan["gen_adapter"],
-        "gen_target_sec": plan.get("gen_target_sec"),
+        "gen_target_sec": gen_target_sec,
         "gen_extend_sec": plan.get("gen_extend_sec"),
         "gen_resolution": gen_resolution,
         "user_text": _compose_guided_user_text(plan, user_text, guided_prompt=guided_prompt),

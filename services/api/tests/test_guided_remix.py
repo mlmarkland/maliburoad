@@ -54,7 +54,19 @@ def test_resolve_guided_job_short_scope_trims_scene():
     assert fields["output_mode"] == "animated"
     assert fields["scene_id"]
     assert fields["duration_sec"] <= 8
+    assert fields["duration_sec"] >= 4
+    assert fields["gen_target_sec"] <= int(fields["duration_sec"])
     assert "dream logic" in (fields.get("user_text") or "")
+
+
+def test_resolve_guided_job_short_scope_clamps_target_to_trim():
+    fields = resolve_guided_job("remix-anime", scope_id="short", scene_id="scene-231")
+    assert fields["duration_sec"] <= 4
+    assert fields["gen_target_sec"] == int(fields["duration_sec"])
+    validate_grok_job_fields(fields)
+    from app.gen.clients.grok_imagine import plan_grok_video_chain
+
+    assert plan_grok_video_chain(fields)["planned_calls"] == 1
 
 
 def test_resolve_guided_job_longer_scope():
