@@ -87,6 +87,12 @@
     guidedPanel: document.getElementById("guided-panel"),
     customPanel: document.getElementById("custom-panel"),
     guidedQuickPicks: document.getElementById("guided-quick-picks"),
+    guidedLayerStack: document.getElementById("guided-layer-stack"),
+    guidedBucketView: document.getElementById("guided-bucket-view"),
+    guidedPresetView: document.getElementById("guided-preset-view"),
+    guidedBucketBack: document.getElementById("guided-bucket-back"),
+    guidedBucketTitle: document.getElementById("guided-bucket-title"),
+    guidedBucketDesc: document.getElementById("guided-bucket-desc"),
     guidedPresetGrid: document.getElementById("guided-preset-grid"),
     guidedScopeGrid: document.getElementById("guided-scope-grid"),
     guidedCreateSummary: document.getElementById("guided-create-summary"),
@@ -207,7 +213,8 @@
   let timelineDrag = null;
   let timelineLoadGen = 0;
   let genCapabilities = { adapters: [], fallback_chain: [], gen_mode: "stub" };
-  let guidedCatalog = { presets: [], scopes: [] };
+  let guidedCatalog = { layers: [], buckets: [], presets: [], scopes: [] };
+  let selectedGuidedBucket = null;
   let selectedGuidedPreset = null;
   let selectedGuidedScope = null;
   let guidedStep = "style";
@@ -1262,14 +1269,14 @@
 
   async function loadGuidedPresets() {
     if (!API) {
-      guidedCatalog = { presets: [], scopes: [] };
+      guidedCatalog = { layers: [], buckets: [], presets: [], scopes: [] };
       return;
     }
     try {
       guidedCatalog = await fetchJson(`${API}/fan/guided-remix/presets`, "guided presets");
     } catch (error) {
       console.warn("Guided presets unavailable:", error);
-      guidedCatalog = { presets: [], scopes: [] };
+      guidedCatalog = { layers: [], buckets: [], presets: [], scopes: [] };
     }
   }
 
@@ -1277,16 +1284,135 @@
     return (guidedCatalog.scopes || []).find((scope) => scope.id === scopeId) || null;
   }
 
-  function renderGuidedPresetCards() {
-    if (!els.guidedPresetGrid) return;
-    els.guidedPresetGrid.replaceChildren();
-    const presets = guidedCatalog.presets || [];
-    if (!presets.length) {
+  function guidedBucketById(bucketId) {
+    return (guidedCatalog.buckets || []).find((bucket) => bucket.id === bucketId) || null;
+  }
+
+  function presetsForBucket(bucketId) {
+    return (guidedCatalog.presets || []).filter((preset) => preset.bucket_id === bucketId);
+  }
+
+  function showGuidedBucketView() {
+    if (els.guidedBucketView) els.guidedBucketView.hidden = false;
+    if (els.guidedPresetView) els.guidedPresetView.hidden = true;
+  }
+
+  function showGuidedPresetView(bucket) {
+    if (els.guidedBucketView) els.guidedBucketView.hidden = true;
+    if (els.guidedPresetView) els.guidedPresetView.hidden = false;
+    if (els.guidedBucketTitle) els.guidedBucketTitle.textContent = bucket?.label || "";
+    if (els.guidedBucketDesc) els.guidedBucketDesc.textContent = bucket?.description || "";
+  }
+
+  function renderGuidedBucketGrid() {
+    if (!els.guidedLayerStack) return;
+    els.guidedLayerStack.replaceChildren();
+    const layers = guidedCatalog.layers || [];
+    const buckets = guidedCatalog.buckets || [];
+    if (!layers.length || !buckets.length) {
       const empty = document.createElement("p");
       empty.className = "studio-hint";
       empty.textContent = API
-        ? "Guided styles are loading — try refreshing."
+        ? "Guided style buckets are loading — try refreshing."
         : "Connect API to load guided remix styles.";
+      els.guidedLayerStack.appendChild(empty);
+      return;
+    }
+    layers.forEach((layer) => {
+      const layerBuckets = buckets
+        .filter((bucket) => bucket.layer_id === layer.id)
+        .sort((a, b) => a.grid_col - b.grid_col);
+      if (!layerBuckets.length) return;
+
+      const block = document.createElement("div");
+      block.className = "guided-layer-block";
+      block.dataset.layerId = layer.id;
+
+      const label = document.createElement("h3");
+      label.className = "guided-layer-label";
+      label.textContent = layer.label;
+      block.appendChild(label);
+
+      const grid = document.createElement("div");
+      grid.className = "guided-bucket-grid";
+      grid.setAttribute("role", "listbox");
+      grid.setAttribute("aria-label", `${layer.label} buckets`);
+
+      layerBuckets.forEach((bucket) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "guided-bucket-card";
+        btn.dataset.bucketId = bucket.id;
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", String(selectedGuidedBucket?.id === bucket.id));
+        if (selectedGuidedBucket?.id === bucket.id) btn.classList.add("active");
+
+        const title = document.createElement("span");
+        title.className = "guided-bucket-card-title";
+        title.textContent = bucket.short_label || bucket.label;
+        btn.appendChild(title);
+
+        const count = document.createElement("span");
+        count.className = "guided-bucket-card-count";
+        count.textContent = `${bucket.preset_count || presetsForBucket(bucket.id).length} styles`;
+        btn.appendChild(count);
+
+        btn.addEventListener("click", () => selectGuidedBucket(bucket));
+        grid.appendChild(btn);
+      });
+
+      block.appendChild(grid);
+      els.guidedLayerStack.appendChild(block);
+    });
+  }
+
+  function selectGuidedBucket(bucket) {
+    selectedGuidedBucket = bucket;
+    selectedGuidedPreset = null;
+    resetGuidedPrompt();
+    showGuidedPresetView(bucket);
+    renderGuidedBucketGrid();
+    renderGuidedPresetCards();
+    updateGuidedStepChrome();
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_guided_bucket_pick", { bucket_id: bucket.id });
+    }
+  }
+
+  function backToGuidedBuckets() {
+    selectedGuidedBucket = null;
+    selectedGuidedPreset = null;
+    resetGuidedPrompt();
+    showGuidedBucketView();
+    renderGuidedBucketGrid();
+    renderGuidedPresetCards();
+    updateGuidedStepChrome();
+  }
+
+  function renderGuidedStyleStep() {
+    renderGuidedBucketGrid();
+    if (selectedGuidedBucket) {
+      showGuidedPresetView(selectedGuidedBucket);
+      renderGuidedPresetCards();
+    } else {
+      showGuidedBucketView();
+    }
+  }
+
+  function renderGuidedPresetCards() {
+    if (!els.guidedPresetGrid) return;
+    els.guidedPresetGrid.replaceChildren();
+    const presets = selectedGuidedBucket
+      ? presetsForBucket(selectedGuidedBucket.id)
+      : guidedCatalog.presets || [];
+    if (!presets.length) {
+      const empty = document.createElement("p");
+      empty.className = "studio-hint";
+      empty.textContent = selectedGuidedBucket
+        ? "No styles in this bucket yet."
+        : API
+          ? "Pick a bucket to browse styles."
+          : "Connect API to load guided remix styles.";
       els.guidedPresetGrid.appendChild(empty);
       return;
     }
@@ -1308,6 +1434,13 @@
       desc.className = "guided-card-desc";
       desc.textContent = preset.description || "";
       btn.appendChild(desc);
+
+      if (preset.decoder_only) {
+        const badge = document.createElement("span");
+        badge.className = "guided-card-badge";
+        badge.textContent = "Decoder";
+        btn.appendChild(badge);
+      }
 
       btn.addEventListener("click", () => selectGuidedPreset(preset));
       els.guidedPresetGrid.appendChild(btn);
@@ -1499,6 +1632,10 @@
 
   function selectGuidedPreset(preset) {
     selectedGuidedPreset = preset;
+    if (preset.bucket_id) {
+      selectedGuidedBucket = guidedBucketById(preset.bucket_id) || selectedGuidedBucket;
+      showGuidedPresetView(selectedGuidedBucket);
+    }
     resetGuidedPrompt();
     if (!selectedGuidedScope && preset.default_scope) {
       const scope = guidedScopeById(preset.default_scope);
@@ -1548,6 +1685,7 @@
     if (!GUIDED_STEPS.includes(step)) return;
     guidedStep = step;
     applyGuidedStepVisibility();
+    if (step === "style") renderGuidedStyleStep();
     window.MalibuStudioMobile?.onGuidedStepChange?.();
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_guided_step", { step });
@@ -1558,6 +1696,10 @@
     const preset = (guidedCatalog.presets || []).find((item) => item.id === presetId);
     if (!preset) return;
     setMode("guided");
+    if (preset.bucket_id) {
+      selectedGuidedBucket = guidedBucketById(preset.bucket_id);
+      if (selectedGuidedBucket) showGuidedPresetView(selectedGuidedBucket);
+    }
     selectGuidedPreset(preset);
     if (scopeId) selectGuidedScope(scopeId);
     if (scopeId || preset.default_scope) {
@@ -2624,9 +2766,10 @@
       setMode("custom");
     });
 
+    els.guidedBucketBack?.addEventListener("click", backToGuidedBuckets);
     els.guidedStyleNext?.addEventListener("click", () => {
       if (!selectedGuidedPreset) {
-        setStatus(els.guidedStatus, "Pick a remix style first.");
+        setStatus(els.guidedStatus, "Pick a bucket, then a style preset.");
         return;
       }
       setGuidedStep("scope");
@@ -2635,7 +2778,10 @@
       const idx = GUIDED_STEPS.indexOf(guidedStep);
       if (idx > 0) setGuidedStep(GUIDED_STEPS[idx - 1]);
     });
-    els.guidedScopeBack?.addEventListener("click", () => setGuidedStep("style"));
+    els.guidedScopeBack?.addEventListener("click", () => {
+      setGuidedStep("style");
+      renderGuidedStyleStep();
+    });
     els.guidedScopeNext?.addEventListener("click", () => {
       if (!selectedGuidedScope) {
         setStatus(els.guidedStatus, "Pick a scope first.");
@@ -2761,7 +2907,7 @@
       seedStudioModels();
       await loadData();
       await loadGuidedPresets();
-      renderGuidedPresetCards();
+      renderGuidedStyleStep();
       renderGuidedScopeCards();
       populateStudioModels();
       populateStylePacks();

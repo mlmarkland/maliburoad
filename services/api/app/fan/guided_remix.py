@@ -40,6 +40,17 @@ def _load_presets_doc() -> dict[str, Any]:
         return json.load(handle)
 
 
+def _public_preset(preset: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": preset["id"],
+        "bucket_id": preset.get("bucket_id"),
+        "label": preset["label"],
+        "description": preset.get("description", ""),
+        "default_scope": preset.get("default_scope", "short"),
+        "decoder_only": bool(preset.get("decoder_only")),
+    }
+
+
 def list_guided_remix_presets(*, decoder_unlocked: bool = False) -> dict[str, Any]:
     doc = _load_presets_doc()
     scopes = [
@@ -55,17 +66,41 @@ def list_guided_remix_presets(*, decoder_unlocked: bool = False) -> dict[str, An
     for preset in doc.get("presets", []):
         if preset.get("decoder_only") and not decoder_unlocked:
             continue
-        presets.append(
+        presets.append(_public_preset(preset))
+
+    layers = [
+        {
+            "id": layer["id"],
+            "label": layer.get("label", ""),
+            "order": int(layer.get("order", 0)),
+        }
+        for layer in doc.get("layers", [])
+    ]
+    layers.sort(key=lambda row: row.get("order", 0))
+
+    buckets = []
+    for bucket in doc.get("buckets", []):
+        bucket_presets = [p for p in presets if p.get("bucket_id") == bucket["id"]]
+        if not bucket_presets:
+            continue
+        buckets.append(
             {
-                "id": preset["id"],
-                "label": preset["label"],
-                "description": preset.get("description", ""),
-                "default_scope": preset.get("default_scope", "short"),
-                "decoder_only": bool(preset.get("decoder_only")),
+                "id": bucket["id"],
+                "layer_id": bucket.get("layer_id"),
+                "grid_row": int(bucket.get("grid_row", 1)),
+                "grid_col": int(bucket.get("grid_col", 1)),
+                "label": bucket.get("label", ""),
+                "short_label": bucket.get("short_label", ""),
+                "description": bucket.get("description", ""),
+                "preset_count": len(bucket_presets),
             }
         )
+    buckets.sort(key=lambda row: (row.get("grid_row", 0), row.get("grid_col", 0)))
+
     return {
         "version": doc.get("version", "1"),
+        "layers": layers,
+        "buckets": buckets,
         "scopes": scopes,
         "presets": presets,
     }

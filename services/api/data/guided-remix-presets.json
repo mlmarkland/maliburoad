@@ -1,5 +1,105 @@
 {
-  "version": "1",
+  "version": "2",
+  "layers": [
+    {
+      "id": "visual",
+      "label": "Visual Layer",
+      "order": 1
+    },
+    {
+      "id": "atmosphere",
+      "label": "Atmosphere Layer",
+      "order": 2
+    },
+    {
+      "id": "genre",
+      "label": "Genre & Approach Layer",
+      "order": 3
+    }
+  ],
+  "buckets": [
+    {
+      "id": "visual-aesthetic",
+      "layer_id": "visual",
+      "grid_row": 1,
+      "grid_col": 1,
+      "label": "Visual Aesthetic",
+      "short_label": "Aesthetic",
+      "description": "Surface look, texture, and material world"
+    },
+    {
+      "id": "color-lighting",
+      "layer_id": "visual",
+      "grid_row": 1,
+      "grid_col": 2,
+      "label": "Color & Lighting",
+      "short_label": "Color",
+      "description": "Palette, contrast, and light behavior"
+    },
+    {
+      "id": "framing-composition",
+      "layer_id": "visual",
+      "grid_row": 1,
+      "grid_col": 3,
+      "label": "Framing & Composition",
+      "short_label": "Framing",
+      "description": "Camera distance, angle, and spatial design"
+    },
+    {
+      "id": "cinematic-tone",
+      "layer_id": "atmosphere",
+      "grid_row": 2,
+      "grid_col": 1,
+      "label": "Cinematic Tone & Mood",
+      "short_label": "Tone",
+      "description": "Emotional temperature and suspense curve"
+    },
+    {
+      "id": "psychedelic-surreal",
+      "layer_id": "atmosphere",
+      "grid_row": 2,
+      "grid_col": 2,
+      "label": "Psychedelic / Surreal",
+      "short_label": "Psychedelic",
+      "description": "Altered perception and dream rupture"
+    },
+    {
+      "id": "narrative-perspective",
+      "layer_id": "atmosphere",
+      "grid_row": 2,
+      "grid_col": 3,
+      "label": "Narrative Perspective",
+      "short_label": "Perspective",
+      "description": "Whose eyes — intimacy, distance, unreliability"
+    },
+    {
+      "id": "era-influence",
+      "layer_id": "genre",
+      "grid_row": 3,
+      "grid_col": 1,
+      "label": "Era Influence",
+      "short_label": "Era",
+      "description": "Decade texture and period mood"
+    },
+    {
+      "id": "filmic-genre",
+      "layer_id": "genre",
+      "grid_row": 3,
+      "grid_col": 2,
+      "label": "Filmic / Genre Reference",
+      "short_label": "Genre",
+      "description": "Cinema lineage and thriller grammar"
+    },
+    {
+      "id": "experimental-wildcard",
+      "layer_id": "genre",
+      "grid_row": 3,
+      "grid_col": 3,
+      "label": "Experimental / Wildcard",
+      "short_label": "Wildcard",
+      "description": "Rule-breaking form and avant-garde play"
+    }
+  ],
   "scopes": [
     {
       "id": "short",
@@ -22,75 +122,563 @@
   ],
   "presets": [
     {
+      "id": "sun-bleached-noir",
+      "bucket_id": "visual-aesthetic",
+      "label": "Sun-Bleached Noir",
+      "description": "Faded coastal glare, washed highlights, dry Malibu decay",
+      "prompt_fragment": "sun-bleached noir, faded coastal highlights, dry decay texture",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "velvet-shadow",
+      "bucket_id": "visual-aesthetic",
+      "label": "Velvet Shadow",
+      "description": "Soft deep shadows, tactile darkness, intimate luxury noir",
+      "prompt_fragment": "velvet shadow texture, soft deep blacks, intimate luxury noir",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "acid-dream",
+      "bucket_id": "visual-aesthetic",
+      "label": "Acid Dream",
+      "description": "Liquid color bleed, hallucinatory surface shimmer",
+      "prompt_fragment": "acid dream surfaces, liquid color bleed, hallucinatory shimmer",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "retro-futurism",
+      "bucket_id": "visual-aesthetic",
+      "label": "Retro Futurism",
+      "description": "Past-forward tech, analog sci-fi sheen, nostalgic tomorrow",
+      "prompt_fragment": "retro futurism, analog sci-fi sheen, nostalgic tomorrow aesthetic",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "minimalist-decay",
+      "bucket_id": "visual-aesthetic",
+      "label": "Minimalist Decay",
+      "description": "Sparse frames, elegant ruin, negative space dread",
+      "prompt_fragment": "minimalist decay, sparse frames, elegant ruin, negative space",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "hyper-real",
+      "bucket_id": "visual-aesthetic",
+      "label": "Hyper-Real",
+      "description": "Crisp hyper-detail, tactile skin and fabric, almost too vivid",
+      "prompt_fragment": "hyper-real detail, tactile textures, vivid independent film realism",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "neon-drift",
+      "bucket_id": "color-lighting",
+      "label": "Neon Drift",
+      "description": "Electric magenta-teal drift, night-city glow bleeding into fog",
+      "prompt_fragment": "neon drift lighting, electric magenta-teal, night fog glow",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "golden-hour-dread",
+      "bucket_id": "color-lighting",
+      "label": "Golden Hour Dread",
+      "description": "Warm sunset beauty with ominous undercurrent",
+      "prompt_fragment": "golden hour dread, warm sunset light with ominous undertone",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "high-contrast-noir",
+      "bucket_id": "color-lighting",
+      "label": "High Contrast Noir",
+      "description": "Crushed blacks, razor highlights, classic noir separation",
+      "prompt_fragment": "high contrast noir lighting, crushed blacks, razor highlights",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "acid-wash",
+      "bucket_id": "color-lighting",
+      "label": "Acid Wash",
+      "description": "Chemically saturated color flood, unstable chroma tides",
+      "prompt_fragment": "acid wash color, saturated unstable chroma, psychedelic flood",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "cool-blue-melancholy",
+      "bucket_id": "color-lighting",
+      "label": "Cool Blue Melancholy",
+      "description": "Moonlit blue wash, lonely cool tones, suspended grief",
+      "prompt_fragment": "cool blue melancholy, moonlit wash, lonely suspended grief",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "overexposed-heat",
+      "bucket_id": "color-lighting",
+      "label": "Overexposed Heat",
+      "description": "Blown highlights, desert glare, sweaty overexposed tension",
+      "prompt_fragment": "overexposed heat, blown highlights, desert glare tension",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "tight-intimate",
+      "bucket_id": "framing-composition",
+      "label": "Tight Intimate",
+      "description": "Close faces, shallow space, confessional proximity",
+      "prompt_fragment": "tight intimate framing, close faces, confessional proximity",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "wide-epic",
+      "bucket_id": "framing-composition",
+      "label": "Wide Epic",
+      "description": "Landscape scale, small figures, fate in the frame",
+      "prompt_fragment": "wide epic composition, landscape scale, small figures in fate",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "dutch-angle-paranoia",
+      "bucket_id": "framing-composition",
+      "label": "Dutch Angle Paranoia",
+      "description": "Tilted horizons, unstable world, creeping wrongness",
+      "prompt_fragment": "dutch angle paranoia, tilted horizons, unstable world",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "symmetry-obsession",
+      "bucket_id": "framing-composition",
+      "label": "Symmetry Obsession",
+      "description": "Centered obsessive symmetry, Kubrickian unease",
+      "prompt_fragment": "symmetry obsession, centered frames, Kubrickian unease",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "handheld-unsteady",
+      "bucket_id": "framing-composition",
+      "label": "Handheld Unsteady",
+      "description": "Breathing camera, documentary urgency, raw chase energy",
+      "prompt_fragment": "handheld unsteady camera, documentary urgency, raw chase",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "seductive-danger",
+      "bucket_id": "cinematic-tone",
+      "label": "Seductive Danger",
+      "description": "Alluring threat, heat and risk intertwined",
+      "prompt_fragment": "seductive danger tone, alluring threat, heat and risk",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "quiet-tension",
+      "bucket_id": "cinematic-tone",
+      "label": "Quiet Tension",
+      "description": "Held breath silence, micro-movements, imminent snap",
+      "prompt_fragment": "quiet tension, held breath silence, imminent snap",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "melancholic-heat",
+      "bucket_id": "cinematic-tone",
+      "label": "Melancholic Heat",
+      "description": "Sad warmth, nostalgic ache under sun",
+      "prompt_fragment": "melancholic heat, sad warmth, nostalgic ache",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "paranoia-rising",
+      "bucket_id": "cinematic-tone",
+      "label": "Paranoia Rising",
+      "description": "Escalating suspicion, eyes everywhere, trust collapsing",
+      "prompt_fragment": "paranoia rising, escalating suspicion, trust collapsing",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "dreamlike-detachment",
+      "bucket_id": "cinematic-tone",
+      "label": "Dreamlike Detachment",
+      "description": "Floating emotional distance, Lynch-adjacent drift",
+      "prompt_fragment": "dream logic, non-linear symbolism, subconscious neo-noir drift",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "oppressive-atmosphere",
+      "bucket_id": "cinematic-tone",
+      "label": "Oppressive Atmosphere",
+      "description": "Heavy air, claustrophobic mood, slow crushing dread",
+      "prompt_fragment": "oppressive atmosphere, claustrophobic mood, slow crushing dread",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "lsd-cathedral",
+      "bucket_id": "psychedelic-surreal",
+      "label": "LSD Cathedral",
+      "description": "Sacred psychedelic architecture, stained-glass motion",
+      "prompt_fragment": "LSD cathedral, sacred psychedelic architecture, stained-glass motion",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "fractured-reality",
+      "bucket_id": "psychedelic-surreal",
+      "label": "Fractured Reality",
+      "description": "Splintered space, broken continuity, shard worlds",
+      "prompt_fragment": "fractured reality, splintered space, broken continuity",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "melting-paradise",
+      "bucket_id": "psychedelic-surreal",
+      "label": "Melting Paradise",
+      "description": "Malibu paradise liquefying, beauty dissolving",
+      "prompt_fragment": "melting paradise, Malibu beauty liquefying, surreal dissolve",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "eternal-loop",
+      "bucket_id": "psychedelic-surreal",
+      "label": "Eternal Loop",
+      "description": "Recursive time, déjà vu loops, trapped recurrence",
+      "prompt_fragment": "eternal loop, recursive time, déjà vu trapped recurrence",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "distorted-memory",
+      "bucket_id": "psychedelic-surreal",
+      "label": "Distorted Memory",
+      "description": "Unreliable recall, warped flashback texture",
+      "prompt_fragment": "distorted memory, warped flashback texture, unreliable recall",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "hallucinatory-logic",
+      "bucket_id": "psychedelic-surreal",
+      "label": "Hallucinatory Logic",
+      "description": "Dream cause-effect, impossible connections feel true",
+      "prompt_fragment": "hallucinatory logic, impossible connections, dream cause-effect",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "intimate-confession",
+      "bucket_id": "narrative-perspective",
+      "label": "Intimate Confession",
+      "description": "First-person emotional spill, vulnerable direct address",
+      "prompt_fragment": "intimate confession perspective, vulnerable direct emotional address",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "detached-observer",
+      "bucket_id": "narrative-perspective",
+      "label": "Detached Observer",
+      "description": "Cool surveillance distance, clinical watching",
+      "prompt_fragment": "detached observer perspective, cool surveillance distance",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "unreliable-narrator",
+      "bucket_id": "narrative-perspective",
+      "label": "Unreliable Narrator",
+      "description": "Shifting truth, contradictory POV, doubt the frame",
+      "prompt_fragment": "unreliable narrator perspective, shifting truth, doubtful frame",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "voyeuristic-gaze",
+      "bucket_id": "narrative-perspective",
+      "label": "Voyeuristic Gaze",
+      "description": "Peering through barriers, forbidden watching",
+      "prompt_fragment": "voyeuristic gaze, peering through barriers, forbidden watching",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "first-person-fragmented",
+      "bucket_id": "narrative-perspective",
+      "label": "First-Person Fragmented",
+      "description": "Splintered POV shards, identity in pieces",
+      "prompt_fragment": "first-person fragmented perspective, splintered POV shards",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "1960s-psychedelia",
+      "bucket_id": "era-influence",
+      "label": "1960s Psychedelia",
+      "description": "Acid-era palette, period paranoia, analog warmth",
+      "prompt_fragment": "1960s psychedelia era, acid-era palette, period paranoia",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "1970s-sleaze",
+      "bucket_id": "era-influence",
+      "label": "1970s Sleaze",
+      "description": "Grainy seventies grit, sun-faded sleaze, analog unease",
+      "prompt_fragment": "1970s sleaze era, grainy grit, sun-faded analog unease",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "1980s-neon",
+      "bucket_id": "era-influence",
+      "label": "1980s Neon",
+      "description": "Neon-soaked eighties, chrome night, VHS glow",
+      "prompt_fragment": "1980s neon era, chrome night, VHS glow aesthetic",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "timeless-dream",
+      "bucket_id": "era-influence",
+      "label": "Timeless Dream",
+      "description": "Era-less dreamscape, floating outside history",
+      "prompt_fragment": "timeless dream era, era-less dreamscape, floating outside history",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "modern-decay",
+      "bucket_id": "era-influence",
+      "label": "Modern Decay",
+      "description": "Contemporary rot, present-day unease, digital grime",
+      "prompt_fragment": "modern decay era, contemporary rot, digital grime unease",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "retro-futurist-era",
+      "bucket_id": "era-influence",
+      "label": "Retro Futurist",
+      "description": "Yesterday's tomorrow, vintage sci-fi optimism gone sour",
+      "prompt_fragment": "retro futurist era, vintage sci-fi optimism gone sour",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "hitchcockian",
+      "bucket_id": "filmic-genre",
+      "label": "Hitchcockian",
+      "description": "Suspense architecture, elegant dread, formal precision",
+      "prompt_fragment": "Hitchcockian suspense, elegant dread, formal precision",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "1970s-thriller",
+      "bucket_id": "filmic-genre",
+      "label": "1970s Thriller",
+      "description": "New Hollywood tension, paranoid pacing, gritty thriller",
+      "prompt_fragment": "1970s thriller genre, New Hollywood tension, gritty pacing",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "1980s-action",
+      "bucket_id": "filmic-genre",
+      "label": "1980s Action",
+      "description": "High-energy eighties pulse, kinetic neon momentum",
+      "prompt_fragment": "1980s action genre, kinetic neon momentum, high energy",
+      "style_id": "vertical",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "neo-noir-glitch",
+      "bucket_id": "filmic-genre",
+      "label": "Neo-Noir Glitch",
+      "description": "Digital corruption rupturing noir — electric datamosh",
+      "prompt_fragment": "glitch art neo-noir, datamosh accents, electric corruption",
+      "style_id": "neo_noir",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "david-lynch-surreal",
+      "bucket_id": "filmic-genre",
+      "label": "David Lynch Surreal",
+      "description": "Uncanny Americana, subconscious dread, red-curtain logic",
+      "prompt_fragment": "David Lynch surreal, uncanny Americana, subconscious dread",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "french-new-wave",
+      "bucket_id": "filmic-genre",
+      "label": "French New Wave",
+      "description": "Jump-cut poetry, playful form, intellectual cool",
+      "prompt_fragment": "French New Wave reference, jump-cut poetry, intellectual cool",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "slow-cinema",
+      "bucket_id": "experimental-wildcard",
+      "label": "Slow Cinema",
+      "description": "Long holds, minimal cuts, meditative temporal stretch",
+      "prompt_fragment": "slow cinema, long holds, minimal cuts, meditative stretch",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "hyper-edited-montage",
+      "bucket_id": "experimental-wildcard",
+      "label": "Hyper-Edited Montage",
+      "description": "Rapid associative cuts, rhythmic visual percussion",
+      "prompt_fragment": "hyper-edited montage, rapid associative cuts, visual percussion",
+      "style_id": "vertical",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "music-video-logic",
+      "bucket_id": "experimental-wildcard",
+      "label": "Music Video Logic",
+      "description": "Beat-driven visuals, stylized performance energy",
+      "prompt_fragment": "music video logic, beat-driven visuals, stylized performance",
+      "style_id": "vertical",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "documentary-intrusion",
+      "bucket_id": "experimental-wildcard",
+      "label": "Documentary Intrusion",
+      "description": "Raw factual texture breaking fiction's wall",
+      "prompt_fragment": "documentary intrusion, raw factual texture breaking fiction",
+      "style_id": "raw",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
+      "id": "abstract-expression",
+      "bucket_id": "experimental-wildcard",
+      "label": "Abstract Expression",
+      "description": "Non-literal color-motion, pure visual emotion",
+      "prompt_fragment": "abstract expression, non-literal color-motion, pure visual emotion",
+      "style_id": "psychedelic",
+      "default_scope": "short",
+      "decoder_only": false
+    },
+    {
       "id": "dream-logic",
-      "label": "Dream logic",
-      "description": "Surreal jumps, symbolic doubles, Lynch-adjacent drift.",
+      "bucket_id": "cinematic-tone",
+      "label": "Dream Logic",
+      "description": "Surreal jumps, symbolic doubles — classic pick",
       "prompt_fragment": "dream logic, non-linear symbolism, subconscious neo-noir",
       "style_id": "psychedelic",
       "default_scope": "short",
-      "default_output_mode": "animated",
-      "default_gen_target_sec": 8,
-      "default_trim_sec": 6,
       "decoder_only": false
     },
     {
       "id": "remix-anime",
-      "label": "Remix as anime",
-      "description": "Cel shading, heightened motion, stylized eyes.",
+      "bucket_id": "filmic-genre",
+      "label": "Remix as Anime",
+      "description": "Cel shading, heightened motion — classic pick",
       "prompt_fragment": "anime-inspired cel shading, dramatic motion lines, expressive eyes",
       "style_id": "vertical",
       "default_scope": "short",
-      "default_output_mode": "animated",
-      "default_gen_target_sec": 8,
-      "default_trim_sec": 6,
       "decoder_only": false
     },
     {
       "id": "vhs-neo-noir",
-      "label": "VHS neo-noir",
-      "description": "Grain, scan lines, 80s Malibu decay.",
+      "bucket_id": "era-influence",
+      "label": "VHS Neo-Noir",
+      "description": "Grain, scan lines, 80s Malibu decay — classic pick",
       "prompt_fragment": "VHS aesthetic, analog noise, faded chroma, retro neo-noir",
       "style_id": "neo_noir",
       "default_scope": "short",
-      "default_output_mode": "animated",
-      "default_gen_target_sec": 6,
-      "default_trim_sec": 6,
       "decoder_only": false
     },
     {
       "id": "mkultra-fever",
-      "label": "MK-Ultra fever",
-      "description": "CIA psychedelia, conspiracy texture, period paranoia.",
+      "bucket_id": "psychedelic-surreal",
+      "label": "MK-Ultra Fever",
+      "description": "CIA psychedelia, conspiracy texture — Decoder",
       "prompt_fragment": "MK-Ultra psychedelic paranoia, period lab mood, conspiracy noir",
       "style_id": "psychedelic",
-      "default_scope": "longer",
-      "default_output_mode": "long_remix",
-      "default_gen_extend_sec": 15,
-      "default_trim_sec": 8,
+      "default_scope": "short",
       "decoder_only": true
     },
     {
-      "id": "neo-noir-glitch",
-      "label": "Neo-noir glitch",
-      "description": "Digital corruption, neon rupture.",
-      "prompt_fragment": "glitch art neo-noir, datamosh accents, electric corruption",
-      "style_id": "neo_noir",
-      "default_scope": "short",
-      "default_output_mode": "animated",
-      "default_gen_target_sec": 8,
-      "default_trim_sec": 6,
-      "decoder_only": false
-    },
-    {
       "id": "slow-burn-dread",
-      "label": "Slow-burn dread",
-      "description": "Long tension, minimal cuts, atmospheric hold.",
+      "bucket_id": "cinematic-tone",
+      "label": "Slow-Burn Dread",
+      "description": "Long tension, atmospheric hold — classic pick",
       "prompt_fragment": "slow-burn dread, extended atmospheric hold, creeping suspense",
       "style_id": "raw",
-      "default_scope": "longer",
-      "default_output_mode": "long_remix",
-      "default_gen_extend_sec": 10,
-      "default_trim_sec": 8,
+      "default_scope": "short",
       "decoder_only": false
     }
   ]

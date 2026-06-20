@@ -190,7 +190,18 @@
 
         <div class="guided-step" data-guided-step="style">
           <h2 class="guided-step-title">Pick a style</h2>
-          <div class="guided-preset-grid" id="guided-preset-grid" role="listbox" aria-label="Remix style"></div>
+          <p class="studio-hint guided-style-hint">Nine creative buckets in a 3×3 grid — scope sets length, not style.</p>
+          <div class="guided-bucket-view" id="guided-bucket-view">
+            <div class="guided-layer-stack" id="guided-layer-stack" role="navigation" aria-label="Style buckets"></div>
+          </div>
+          <div class="guided-preset-view" id="guided-preset-view" hidden>
+            <div class="guided-preset-view-header">
+              <button type="button" class="btn btn-ghost guided-bucket-back-btn" id="guided-bucket-back">← All buckets</button>
+              <h3 class="guided-bucket-title" id="guided-bucket-title"></h3>
+              <p class="guided-bucket-desc studio-hint" id="guided-bucket-desc"></p>
+            </div>
+            <div class="guided-preset-grid" id="guided-preset-grid" role="listbox" aria-label="Remix presets"></div>
+          </div>
           <div class="guided-step-nav guided-step-nav--desktop">
             <button type="button" class="btn btn-primary" id="guided-style-next" disabled>Next</button>
           </div>

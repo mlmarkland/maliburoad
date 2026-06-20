@@ -11,9 +11,22 @@ def test_list_guided_presets_hides_decoder_only_by_default():
     ids = {p["id"] for p in data["presets"]}
     assert "dream-logic" in ids
     assert "mkultra-fever" not in ids
+    assert len(data["buckets"]) == 9
+    assert len(data["layers"]) == 3
+    assert data["version"] == "2"
     assert any(s["id"] == "short" for s in data["scopes"])
     whole_film = next(s for s in data["scopes"] if s["id"] == "whole_film")
     assert whole_film["enabled"] is False
+
+
+def test_list_guided_presets_bucket_grid_metadata():
+    data = list_guided_remix_presets(decoder_unlocked=True)
+    visual = next(b for b in data["buckets"] if b["id"] == "visual-aesthetic")
+    assert visual["layer_id"] == "visual"
+    assert visual["grid_row"] == 1
+    assert visual["grid_col"] == 1
+    assert visual["preset_count"] >= 5
+    assert all(p.get("bucket_id") for p in data["presets"])
 
 
 def test_list_guided_presets_includes_decoder_presets_when_unlocked():

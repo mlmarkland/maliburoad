@@ -231,6 +231,96 @@ html[data-studio-mode="quick"] .studio-model-bar {
   color: var(--neon);
 }
 
+.guided-style-hint {
+  margin: 0 0 1rem;
+}
+
+.guided-layer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.guided-layer-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.guided-layer-label {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.guided-bucket-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.guided-bucket-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 5.5rem;
+  padding: 0.65rem 0.55rem;
+  border: 1px solid rgba(196, 77, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(12, 8, 22, 0.85);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.guided-bucket-card:hover,
+.guided-bucket-card:focus-visible {
+  border-color: var(--neon);
+  background: rgba(0, 255, 213, 0.06);
+  outline: none;
+}
+
+.guided-bucket-card.active {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 1px rgba(0, 255, 213, 0.35);
+}
+
+.guided-bucket-card-title {
+  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.guided-bucket-card-count {
+  margin-top: auto;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.guided-preset-view-header {
+  margin-bottom: 0.85rem;
+}
+
+.guided-bucket-back-btn {
+  margin-bottom: 0.35rem;
+  padding-left: 0;
+}
+
+.guided-bucket-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  color: var(--neon);
+}
+
+.guided-bucket-desc {
+  margin: 0 0 0.75rem;
+}
+
 .guided-preset-grid,
 .guided-scope-grid {
   display: grid;
@@ -239,7 +329,7 @@ html[data-studio-mode="quick"] .studio-model-bar {
 }
 
 .guided-preset-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
 
 .guided-scope-grid {
@@ -1568,6 +1658,19 @@ body.result-sheet-open {
     padding: 0.75rem 0.5rem;
     font-size: 0.78rem;
     max-width: none;
+  }
+
+  .guided-bucket-grid {
+    gap: 0.4rem;
+  }
+
+  .guided-bucket-card {
+    min-height: 4.25rem;
+    padding: 0.5rem 0.4rem;
+  }
+
+  .guided-bucket-card-title {
+    font-size: 0.72rem;
   }
 
   .guided-preset-grid {
