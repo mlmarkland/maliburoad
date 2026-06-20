@@ -1718,7 +1718,46 @@
 
   function showPreview(url, job) {
     hideFailureToast();
+
+    const template = getTemplate(job.template_id);
+    const shareUrl = normalizeShareUrl(job);
     const aspectId = job.aspect || activeAspectId();
+
+    if (
+      window.MalibuShareSheet?.openResultSheet?.({
+        shareUrl: shareUrl || "",
+        previewUrl: url,
+        templateName: template?.name,
+        templateId: job.template_id,
+        jobId: job.fan_job_id,
+        outputType: job.output_type,
+        aspect: aspectId,
+      })
+    ) {
+      if (typeof window.maliburoadTrack === "function") {
+        window.maliburoadTrack("fan_job_complete", {
+          template_id: job.template_id,
+          segment: job.style_id,
+          workflow: job.workflow || "quick",
+        });
+      }
+      if (API) {
+        fetch(`${API}/fan/events`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event_type: "fan_job_complete",
+            fan_job_id: job.fan_job_id,
+            template_id: job.template_id,
+            workflow: job.workflow,
+            ...utmParams(),
+          }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+      return;
+    }
+
     if (job.aspect && els.preview) {
       const css = PREVIEW_ASPECT_CSS[aspectId] || "1";
       els.preview.style.setProperty("--preview-aspect", css);
@@ -1733,8 +1772,6 @@
     renderPreviewMedia(url, job);
     els.shareSheet.classList.add("visible");
 
-    const template = getTemplate(job.template_id);
-    const shareUrl = normalizeShareUrl(job);
     if (window.MalibuShareSheet && url) {
       window.MalibuShareSheet.renderShareButtons(els.shareGrid, {
         shareUrl: shareUrl || "",

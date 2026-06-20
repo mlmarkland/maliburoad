@@ -6,7 +6,13 @@
     return `I made this ${templateName || "fan art"} for Malibu Road — psychedelic neo-noir. Watch free on Tubi.`;
   }
 
+  let resultSheetOpen = false;
+
   function shareStatusEl() {
+    if (resultSheetOpen) {
+      const sheetStatus = document.getElementById("result-sheet-status");
+      if (sheetStatus) return sheetStatus;
+    }
     const customPanel = document.getElementById("custom-panel");
     const custom = document.getElementById("custom-status");
     const quick = document.getElementById("quick-status");
@@ -252,9 +258,213 @@
     return false;
   }
 
+  const PREVIEW_ASPECT_CSS = {
+    "1:1": "1",
+    "4:5": "4/5",
+    "9:16": "9/16",
+    "2.39:1": "2.39/1",
+  };
+
+  function previewIsVideo(url, outputType) {
+    if (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(url)) return false;
+    return outputType === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(url);
+  }
+
+  function appendShareButton(container, btn) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = [
+      "share-btn",
+      btn.primary ? "share-btn--primary" : "",
+      btn.watch ? "share-btn--watch" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    el.textContent = btn.label;
+    el.addEventListener("click", async () => {
+      const result = await btn.action();
+      if (typeof result === "string") {
+        setShareStatus(result);
+      }
+    });
+    container.appendChild(el);
+  }
+
+  function renderFunnelRow(container, { previewUrl, templateId, jobId, outputType }) {
+    if (!container) return;
+    container.replaceChildren();
+    const extra = { template_id: templateId, fan_job_id: jobId };
+
+    if (previewUrl) {
+      appendShareButton(container, {
+        label: "Download",
+        primary: true,
+        action: () =>
+          downloadPreview(previewUrl, {
+            jobId,
+            outputType,
+            extra,
+          }),
+      });
+    }
+
+    appendShareButton(container, {
+      label: "Watch on Tubi",
+      watch: true,
+      action: () =>
+        openWatch("tubi", {
+          jobId,
+          templateId,
+          extra,
+        }),
+    });
+  }
+
+  function renderResultSheetPreview(host, previewUrl, { outputType, aspect }) {
+    if (!host) return;
+    host.replaceChildren();
+
+    const sourcePreview = document.getElementById("preview-frame");
+    const existingMedia = sourcePreview?.querySelector("video, img");
+    if (existingMedia) {
+      const frame = document.createElement("div");
+      frame.className = "preview-frame";
+      if (sourcePreview.dataset.aspect) {
+        frame.dataset.aspect = sourcePreview.dataset.aspect;
+        const css = sourcePreview.style.getPropertyValue("--preview-aspect");
+        if (css) frame.style.setProperty("--preview-aspect", css);
+      }
+      frame.appendChild(existingMedia.cloneNode(true));
+      host.appendChild(frame);
+      return;
+    }
+
+    if (!previewUrl || !isSafePreviewUrl(previewUrl)) {
+      const note = document.createElement("p");
+      note.className = "gallery-empty";
+      note.textContent = "Preview unavailable.";
+      host.appendChild(note);
+      return;
+    }
+
+    const frame = document.createElement("div");
+    frame.className = "preview-frame";
+    if (aspect) {
+      frame.dataset.aspect = aspect;
+      frame.style.setProperty("--preview-aspect", PREVIEW_ASPECT_CSS[aspect] || "1");
+    }
+
+    if (previewIsVideo(previewUrl, outputType)) {
+      const video = document.createElement("video");
+      video.src = previewUrl;
+      video.controls = true;
+      video.playsInline = true;
+      frame.appendChild(video);
+    } else {
+      const img = document.createElement("img");
+      img.src = previewUrl;
+      img.alt = "Fan creation preview";
+      frame.appendChild(img);
+    }
+    host.appendChild(frame);
+  }
+
+  function closeResultSheet() {
+    const sheet = document.getElementById("result-sheet");
+    const backdrop = document.getElementById("result-sheet-backdrop");
+    const status = document.getElementById("result-sheet-status");
+    if (!sheet || !resultSheetOpen) return;
+
+    resultSheetOpen = false;
+    sheet.classList.remove("open");
+    document.body.classList.remove("result-sheet-open");
+
+    let finished = false;
+    const finishClose = () => {
+      if (finished) return;
+      finished = true;
+      sheet.hidden = true;
+      if (backdrop) {
+        backdrop.hidden = true;
+        backdrop.setAttribute("aria-hidden", "true");
+      }
+      sheet.setAttribute("aria-hidden", "true");
+      if (status) status.textContent = "";
+    };
+
+    const onTransitionEnd = (event) => {
+      if (event.target !== sheet || event.propertyName !== "transform") return;
+      sheet.removeEventListener("transitionend", onTransitionEnd);
+      finishClose();
+    };
+
+    sheet.addEventListener("transitionend", onTransitionEnd);
+    window.setTimeout(finishClose, 300);
+  }
+
+  function openResultSheet({
+    shareUrl,
+    previewUrl,
+    templateName,
+    templateId,
+    jobId,
+    outputType,
+    aspect,
+  }) {
+    const mq = window.matchMedia("(max-width: 640px)");
+    if (!mq.matches) return false;
+
+    const sheet = document.getElementById("result-sheet");
+    const backdrop = document.getElementById("result-sheet-backdrop");
+    const previewHost = document.getElementById("result-sheet-preview");
+    const funnel = document.getElementById("result-sheet-funnel");
+    const grid = document.getElementById("result-sheet-grid");
+    const status = document.getElementById("result-sheet-status");
+    if (!sheet || !previewHost) return false;
+
+    if (status) status.textContent = "";
+
+    renderResultSheetPreview(previewHost, previewUrl, { outputType, aspect });
+    renderFunnelRow(funnel, { previewUrl, templateId, jobId, outputType });
+    renderShareButtons(grid, {
+      shareUrl,
+      previewUrl,
+      templateName,
+      templateId,
+      jobId,
+      outputType,
+      skipFunnel: true,
+    });
+
+    resultSheetOpen = true;
+    sheet.hidden = false;
+    sheet.removeAttribute("aria-hidden");
+    if (backdrop) {
+      backdrop.hidden = false;
+      backdrop.removeAttribute("aria-hidden");
+    }
+    document.body.classList.add("result-sheet-open");
+
+    requestAnimationFrame(() => sheet.classList.add("open"));
+
+    const closeBtn = document.getElementById("result-sheet-close");
+    closeBtn?.addEventListener("click", closeResultSheet, { once: true });
+    backdrop?.addEventListener("click", closeResultSheet, { once: true });
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape" && resultSheetOpen) {
+        document.removeEventListener("keydown", onKeyDown);
+        closeResultSheet();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    return true;
+  }
+
   function renderShareButtons(
     container,
-    { shareUrl, previewUrl, templateName, templateId, jobId, outputType }
+    { shareUrl, previewUrl, templateName, templateId, jobId, outputType, skipFunnel }
   ) {
     const text = shareText(templateName);
     const extra = { template_id: templateId, fan_job_id: jobId };
@@ -262,7 +472,7 @@
 
     const buttons = [];
 
-    if (previewUrl) {
+    if (previewUrl && !skipFunnel) {
       buttons.push({
         label: "Download",
         primary: true,
@@ -275,16 +485,18 @@
       });
     }
 
-    buttons.push({
-      label: "Watch on Tubi",
-      watch: true,
-      action: () =>
-        openWatch("tubi", {
-          jobId,
-          templateId,
-          extra,
-        }),
-    });
+    if (!skipFunnel) {
+      buttons.push({
+        label: "Watch on Tubi",
+        watch: true,
+        action: () =>
+          openWatch("tubi", {
+            jobId,
+            templateId,
+            extra,
+          }),
+      });
+    }
     buttons.push({
       label: "Rent on Amazon",
       action: () =>
@@ -323,29 +535,14 @@
       });
     }
 
-    buttons.forEach((btn) => {
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = [
-        "share-btn",
-        btn.primary ? "share-btn--primary" : "",
-        btn.watch ? "share-btn--watch" : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
-      el.textContent = btn.label;
-      el.addEventListener("click", async () => {
-        const result = await btn.action();
-        if (typeof result === "string") {
-          setShareStatus(result);
-        }
-      });
-      container.appendChild(el);
-    });
+    buttons.forEach((btn) => appendShareButton(container, btn));
   }
 
   window.MalibuShareSheet = {
     renderShareButtons,
+    renderFunnelRow,
+    openResultSheet,
+    closeResultSheet,
     downloadPreview,
     shareToX,
     shareToWhatsApp,
