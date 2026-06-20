@@ -121,10 +121,7 @@
       const idx = guidedStepIndex(guidedStep);
       if (ui.guidedStepHeader) ui.guidedStepHeader.hidden = false;
       if (ui.stepHeader) ui.stepHeader.hidden = true;
-      if (ui.guidedStepLabel) {
-        ui.guidedStepLabel.textContent = `${idx + 1}/${GUIDED_STEPS.length} ${GUIDED_STEP_LABELS[guidedStep]}`;
-      }
-      if (ui.guidedStepBack) ui.guidedStepBack.hidden = idx === 0;
+      if (ui.guidedStepBack) ui.guidedStepBack.hidden = true;
       if (ui.actionBack) ui.actionBack.hidden = idx === 0;
       if (ui.actionPrimary) {
         ui.actionPrimary.textContent = guidedStep === "create" ? "Create" : "Next";
@@ -355,6 +352,7 @@
   function onEnterGuided() {
     if (!isMobile()) {
       guidedHooks.setGuidedStep?.(guidedStep || "style");
+      if (ui.guidedStepHeader) ui.guidedStepHeader.hidden = false;
       updateBar();
       return;
     }

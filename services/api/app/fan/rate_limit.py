@@ -52,3 +52,21 @@ def check_rate_limit(client_ip: str) -> None:
     limit = settings.fan_rate_limit_per_hour
     if count_recent_jobs_for_ip(client_ip) >= limit:
         raise ValueError(f"Rate limit exceeded: {limit} fan jobs per hour")
+
+
+_guided_prompt_hits: dict[str, list[float]] = {}
+_GUIDED_PROMPT_LIMIT = 40
+_GUIDED_PROMPT_WINDOW_SEC = 3600
+
+
+def check_guided_prompt_rate_limit(client_ip: str) -> None:
+    import time
+
+    if not client_ip:
+        return
+    now = time.time()
+    hits = [ts for ts in _guided_prompt_hits.get(client_ip, []) if now - ts < _GUIDED_PROMPT_WINDOW_SEC]
+    if len(hits) >= _GUIDED_PROMPT_LIMIT:
+        raise ValueError(f"Rate limit exceeded: {_GUIDED_PROMPT_LIMIT} guided prompts per hour")
+    hits.append(now)
+    _guided_prompt_hits[client_ip] = hits

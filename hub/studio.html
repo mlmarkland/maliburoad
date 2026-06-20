@@ -176,12 +176,17 @@
       </section>
 
       <section class="workflow-panel" id="guided-panel" role="tabpanel" aria-labelledby="mode-guided" hidden>
-        <div id="guided-step-header" class="mobile-step-header" hidden>
-          <button type="button" class="btn btn-ghost" id="guided-step-back">Back</button>
-          <span id="guided-step-label" aria-live="polite">1/3 Pick style</span>
+        <div id="guided-step-header" class="guided-step-header">
+          <button type="button" class="btn btn-ghost guided-step-back-btn" id="guided-step-back" hidden>Back</button>
+          <div class="guided-step-progress" id="guided-step-progress" aria-hidden="true">
+            <span class="guided-step-dot active" data-step="style"></span>
+            <span class="guided-step-dot" data-step="scope"></span>
+            <span class="guided-step-dot" data-step="create"></span>
+          </div>
+          <span id="guided-step-label" class="guided-step-label" aria-live="polite">1/3 · Pick style</span>
         </div>
 
-        <p class="workflow-intro">Pick a remix style and length — we choose the scene and trim. Grok Imagine powers every guided remix.</p>
+        <p class="workflow-intro">Pick a remix style and length — we craft a fresh Grok prompt (web + X search) and pick the scene for you.</p>
 
         <div class="guided-step" data-guided-step="style">
           <h2 class="guided-step-title">Pick a style</h2>
@@ -203,6 +208,12 @@
         <div class="guided-step" data-guided-step="create" hidden>
           <h2 class="guided-step-title">Create</h2>
           <div class="guided-create-summary" id="guided-create-summary" aria-live="polite"></div>
+          <div class="guided-prompt-preview" id="guided-prompt-preview" hidden>
+            <p class="guided-prompt-preview-label">Your remix prompt</p>
+            <p class="guided-prompt-preview-text" id="guided-prompt-text"></p>
+            <p class="studio-hint" id="guided-prompt-hint">Fresh each time — refined with live web and X search.</p>
+          </div>
+          <p class="studio-hint guided-prompt-loading" id="guided-prompt-loading" hidden>Crafting your style prompt…</p>
           <div class="studio-field">
             <label for="guided-user-text">Optional tweak</label>
             <textarea id="guided-user-text" name="user_text" maxlength="500" placeholder="One line to steer the vibe…"></textarea>

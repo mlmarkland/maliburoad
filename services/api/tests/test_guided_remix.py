@@ -65,3 +65,16 @@ def test_resolve_guided_job_longer_scope():
 def test_resolve_guided_job_honors_explicit_scene():
     fields = resolve_guided_job("dream-logic", scope_id="short", scene_id="scene-002")
     assert fields["scene_id"] == "scene-002"
+
+
+def test_resolve_guided_job_uses_generated_prompt():
+    custom = "Fresh neon Malibu dreamscape with symbolic doubles and slow drift."
+    fields = resolve_guided_job(
+        "dream-logic",
+        scope_id="short",
+        guided_prompt=custom,
+        user_text="extra beat",
+    )
+    assert custom in fields["user_text"]
+    assert "extra beat" in fields["user_text"]
+    assert fields["guided_prompt"] == custom

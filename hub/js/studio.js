@@ -98,6 +98,14 @@
     guidedScopeBack: document.getElementById("guided-scope-back"),
     guidedScopeNext: document.getElementById("guided-scope-next"),
     guidedCreateBack: document.getElementById("guided-create-back"),
+    guidedStepHeader: document.getElementById("guided-step-header"),
+    guidedStepLabel: document.getElementById("guided-step-label"),
+    guidedStepProgress: document.getElementById("guided-step-progress"),
+    guidedStepBack: document.getElementById("guided-step-back"),
+    guidedPromptPreview: document.getElementById("guided-prompt-preview"),
+    guidedPromptText: document.getElementById("guided-prompt-text"),
+    guidedPromptHint: document.getElementById("guided-prompt-hint"),
+    guidedPromptLoading: document.getElementById("guided-prompt-loading"),
     quickStill: document.getElementById("quick-still"),
     quickOnesheet: document.getElementById("quick-onesheet"),
     quickScene: document.getElementById("quick-scene"),
@@ -202,7 +210,16 @@
   let selectedGuidedPreset = null;
   let selectedGuidedScope = null;
   let guidedStep = "style";
+  let guidedPromptText = null;
+  let guidedPromptSource = null;
+  let guidedPromptNonce = null;
+  let guidedPromptController = null;
   const GUIDED_STEPS = ["style", "scope", "create"];
+  const GUIDED_STEP_LABELS = {
+    style: "Pick style",
+    scope: "Pick scope",
+    create: "Create",
+  };
   const EXTERNAL_GEN_MODES = ["animated", "long_remix"];
   const VIDEO_OUTPUT_MODES = ["animated", "short_video", "long_remix"];
   const ASPECT_LABELS = {
@@ -1353,8 +1370,133 @@
     els.guidedCreateSummary.innerHTML = `You chose <strong>${preset.label}</strong> · ${scope.label}. We pick a hero scene and trim server-side.`;
   }
 
+  function isGuidedMobileLayout() {
+    return window.MalibuStudioMobile?.isMobile?.() ?? window.matchMedia("(max-width: 640px)").matches;
+  }
+
+  function resetGuidedPrompt() {
+    guidedPromptText = null;
+    guidedPromptSource = null;
+    if (guidedPromptController) {
+      guidedPromptController.abort();
+      guidedPromptController = null;
+    }
+    if (els.guidedPromptPreview) els.guidedPromptPreview.hidden = true;
+    if (els.guidedPromptText) els.guidedPromptText.textContent = "";
+    if (els.guidedPromptLoading) els.guidedPromptLoading.hidden = true;
+    syncGuidedCreateState();
+  }
+
+  function showGuidedPromptLoading(visible) {
+    if (els.guidedPromptLoading) els.guidedPromptLoading.hidden = !visible;
+    syncGuidedCreateState();
+  }
+
+  function renderGuidedPromptPreview() {
+    if (!els.guidedPromptPreview || !els.guidedPromptText) return;
+    if (!guidedPromptText) {
+      els.guidedPromptPreview.hidden = true;
+      return;
+    }
+    els.guidedPromptText.textContent = guidedPromptText;
+    els.guidedPromptPreview.hidden = guidedStep !== "create";
+    if (els.guidedPromptHint) {
+      const sourceNote =
+        guidedPromptSource === "xai"
+          ? "Fresh each time — refined with live web and X search."
+          : "Using cached style seed — live search unavailable.";
+      els.guidedPromptHint.textContent = sourceNote;
+    }
+    syncGuidedCreateState();
+  }
+
+  async function fetchGuidedPrompt({ presetId, scopeId } = {}) {
+    const preset = presetId || selectedGuidedPreset?.id;
+    if (!API || !preset) return;
+    const scope = scopeId || selectedGuidedScope || selectedGuidedPreset?.default_scope || "short";
+
+    if (guidedPromptController) guidedPromptController.abort();
+    guidedPromptController = new AbortController();
+    guidedPromptNonce =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `nonce-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+    showGuidedPromptLoading(true);
+    guidedPromptText = null;
+    renderGuidedPromptPreview();
+
+    try {
+      const response = await fetch(`${API}/fan/guided-remix/prompt`, {
+        method: "POST",
+        headers: apiHeaders(),
+        credentials: "include",
+        signal: guidedPromptController.signal,
+        body: JSON.stringify({
+          preset_id: preset,
+          scope_id: scope,
+          nonce: guidedPromptNonce,
+        }),
+      });
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(`Invalid prompt response (HTTP ${response.status})`);
+      }
+      if (!response.ok) {
+        throw new Error(data.detail || "Could not craft style prompt");
+      }
+      guidedPromptText = data.prompt;
+      guidedPromptSource = data.source;
+      renderGuidedPromptPreview();
+      if (typeof window.maliburoadTrack === "function") {
+        window.maliburoadTrack("fan_guided_prompt_ready", {
+          preset_id: preset,
+          guided_scope: scope,
+          source: data.source,
+        });
+      }
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      setStatus(els.guidedStatus, error?.message || "Could not craft style prompt.");
+    } finally {
+      showGuidedPromptLoading(false);
+      guidedPromptController = null;
+    }
+  }
+
+  function syncGuidedCreateState() {
+    const loading = Boolean(els.guidedPromptLoading && !els.guidedPromptLoading.hidden);
+    const canCreate = Boolean(guidedPromptText) && !loading;
+    if (els.guidedCreateBtn) els.guidedCreateBtn.disabled = !canCreate;
+    if (els.guidedStyleNext) els.guidedStyleNext.disabled = !selectedGuidedPreset;
+    if (els.guidedScopeNext) els.guidedScopeNext.disabled = !selectedGuidedScope;
+  }
+
+  function updateGuidedStepChrome() {
+    const idx = GUIDED_STEPS.indexOf(guidedStep);
+    if (els.guidedStepLabel) {
+      els.guidedStepLabel.textContent = `${idx + 1}/${GUIDED_STEPS.length} · ${GUIDED_STEP_LABELS[guidedStep]}`;
+    }
+    if (els.guidedStepBack) {
+      els.guidedStepBack.hidden = idx === 0 || !isGuidedMobileLayout();
+    }
+    if (els.guidedStepProgress) {
+      els.guidedStepProgress.querySelectorAll(".guided-step-dot").forEach((dot) => {
+        const step = dot.dataset.step;
+        const stepIdx = GUIDED_STEPS.indexOf(step);
+        dot.classList.toggle("active", step === guidedStep);
+        dot.classList.toggle("complete", stepIdx >= 0 && stepIdx < idx);
+      });
+    }
+    renderGuidedPromptPreview();
+    syncGuidedCreateState();
+  }
+
   function selectGuidedPreset(preset) {
     selectedGuidedPreset = preset;
+    resetGuidedPrompt();
     if (!selectedGuidedScope && preset.default_scope) {
       const scope = guidedScopeById(preset.default_scope);
       if (scope?.enabled !== false) selectedGuidedScope = preset.default_scope;
@@ -1362,6 +1504,8 @@
     renderGuidedPresetCards();
     renderGuidedScopeCards();
     updateGuidedCreateSummary();
+    updateGuidedStepChrome();
+    void fetchGuidedPrompt({ presetId: preset.id, scopeId: selectedGuidedScope });
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_guided_preset_pick", { preset_id: preset.id });
     }
@@ -1373,6 +1517,13 @@
     selectedGuidedScope = scopeId;
     renderGuidedScopeCards();
     updateGuidedCreateSummary();
+    updateGuidedStepChrome();
+    if (selectedGuidedPreset) {
+      void fetchGuidedPrompt({
+        presetId: selectedGuidedPreset.id,
+        scopeId: scopeId,
+      });
+    }
     if (typeof window.maliburoadTrack === "function") {
       window.maliburoadTrack("fan_guided_scope_pick", { guided_scope: scopeId });
     }
@@ -1380,14 +1531,14 @@
 
   function applyGuidedStepVisibility() {
     if (!els.guidedPanel) return;
-    const isMobileWizard = els.guidedPanel.dataset.mobileWizard === "on";
     GUIDED_STEPS.forEach((step) => {
       const section = els.guidedPanel.querySelector(`[data-guided-step="${step}"]`);
       if (!section) return;
-      section.hidden = isMobileWizard ? step !== guidedStep : false;
+      section.hidden = step !== guidedStep;
     });
     els.guidedPanel.dataset.guidedStep = guidedStep;
     updateGuidedCreateSummary();
+    updateGuidedStepChrome();
   }
 
   function setGuidedStep(step) {
@@ -1442,9 +1593,18 @@
       return;
     }
 
+    if (!guidedPromptText) {
+      setStatus(els.guidedStatus, "Still crafting your style prompt — wait a moment.");
+      return;
+    }
+
     const userText = (els.guidedUserText?.value || "").trim();
     if (userText.length > 500) {
       setStatus(els.guidedStatus, "Optional tweak exceeds 500 characters.");
+      return;
+    }
+    if ((guidedPromptText + (userText ? `. ${userText}` : "")).length > 500) {
+      setStatus(els.guidedStatus, "Prompt plus tweak exceeds 500 characters — shorten your tweak.");
       return;
     }
 
@@ -1453,6 +1613,7 @@
         workflow: "guided",
         guided_preset_id: selectedGuidedPreset.id,
         guided_scope: selectedGuidedScope,
+        guided_prompt: guidedPromptText,
         aspect: els.guidedAspect?.value || "2.39:1",
         gen_resolution: els.guidedResolution?.value || "720p",
         user_text: userText || undefined,
@@ -2448,6 +2609,10 @@
       }
       setGuidedStep("scope");
     });
+    els.guidedStepBack?.addEventListener("click", () => {
+      const idx = GUIDED_STEPS.indexOf(guidedStep);
+      if (idx > 0) setGuidedStep(GUIDED_STEPS[idx - 1]);
+    });
     els.guidedScopeBack?.addEventListener("click", () => setGuidedStep("style"));
     els.guidedScopeNext?.addEventListener("click", () => {
       if (!selectedGuidedScope) {
@@ -2638,8 +2803,11 @@
         validateGuidedStep: (step) => {
           if (step === "style" && !selectedGuidedPreset) return "Pick a remix style to continue.";
           if (step === "scope" && !selectedGuidedScope) return "Pick a scope to continue.";
+          if (step === "scope" && !guidedPromptText) return "Crafting your style prompt — wait a moment.";
+          if (step === "create" && !guidedPromptText) return "Crafting your style prompt — wait a moment.";
           return null;
         },
+        isGuidedPromptReady: () => Boolean(guidedPromptText),
       };
       if (window.MalibuStudioMobile) {
         window.MalibuStudioMobile.init({

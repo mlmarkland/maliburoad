@@ -62,6 +62,7 @@ class FanJobIn(BaseModel):
     workflow: Literal["custom", "quick", "guided"] | None = None
     guided_preset_id: str | None = None
     guided_scope: str | None = None
+    guided_prompt: str | None = None
     source_type: Literal["still", "onesheet", "scene", "trailer", "film"] | None = None
     asset_id: str | None = None
     template_id: str | None = None
@@ -253,12 +254,16 @@ def _validate_request(
     if body.workflow == "guided":
         from app.fan.guided_remix import resolve_guided_job
 
+        guided_prompt = (body.guided_prompt or "").strip() or None
+        if guided_prompt and len(guided_prompt) > 500:
+            raise ValueError("guided_prompt exceeds 500 characters")
         fields = resolve_guided_job(
             body.guided_preset_id or "",
             scope_id=body.guided_scope,
             scene_id=body.scene_id,
             aspect=body.aspect,
             user_text=user_text,
+            guided_prompt=guided_prompt,
             audio_mode=body.audio_mode,
             gen_resolution=body.gen_resolution,
             decoder_unlocked=unlocked,

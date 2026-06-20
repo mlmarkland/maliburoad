@@ -648,6 +648,39 @@ def fan_guided_remix_presets(request: Request):
     return list_guided_remix_presets(decoder_unlocked=unlocked)
 
 
+class GuidedPromptIn(BaseModel):
+    preset_id: str
+    scope_id: str | None = None
+    nonce: str | None = None
+
+
+@app.post("/fan/guided-remix/prompt")
+def fan_guided_remix_prompt(body: GuidedPromptIn, request: Request):
+    from app.fan.catalog_api import decoder_unlocked
+    from app.fan.guided_prompt import generate_guided_remix_prompt
+    from app.fan.rate_limit import check_guided_prompt_rate_limit
+
+    client_ip = _client_ip(request)
+    try:
+        check_guided_prompt_rate_limit(client_ip or "")
+        unlocked = decoder_unlocked(
+            cookie_header=request.headers.get("cookie"),
+            decoder_header=request.headers.get("x-decoder"),
+        )
+        return generate_guided_remix_prompt(
+            body.preset_id,
+            scope_id=body.scope_id,
+            nonce=body.nonce,
+            decoder_unlocked=unlocked,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        detail = str(exc)
+        status = 429 if "Rate limit" in detail else 400
+        raise HTTPException(status_code=status, detail=detail) from exc
+
+
 @app.get("/fan/browse/summary")
 def fan_browse_summary(request: Request):
     from app.fan.catalog_api import decoder_unlocked

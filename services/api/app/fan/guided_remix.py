@@ -188,12 +188,20 @@ def _guided_trim_slice(
     )
 
 
-def _compose_guided_user_text(plan: dict[str, Any], user_text: str | None) -> str | None:
-    fragment = (plan.get("prompt_fragment") or "").strip()
+def _compose_guided_user_text(
+    plan: dict[str, Any],
+    user_text: str | None,
+    *,
+    guided_prompt: str | None = None,
+) -> str | None:
+    base = (guided_prompt or plan.get("prompt_fragment") or "").strip()
     extra = (user_text or "").strip()
-    if fragment and extra:
-        return f"{fragment}. {extra}"
-    return fragment or extra or None
+    if base and extra:
+        combined = f"{base}. {extra}"
+        if len(combined) > 500:
+            raise ValueError("Combined guided prompt and tweak exceed 500 characters")
+        return combined
+    return base or extra or None
 
 
 def resolve_guided_job(
@@ -203,6 +211,7 @@ def resolve_guided_job(
     scene_id: str | None = None,
     aspect: str = "2.39:1",
     user_text: str | None = None,
+    guided_prompt: str | None = None,
     audio_mode: str | None = None,
     gen_resolution: str | None = None,
     decoder_unlocked: bool = False,
@@ -244,7 +253,8 @@ def resolve_guided_job(
         "gen_target_sec": plan.get("gen_target_sec"),
         "gen_extend_sec": plan.get("gen_extend_sec"),
         "gen_resolution": gen_resolution,
-        "user_text": _compose_guided_user_text(plan, user_text),
+        "user_text": _compose_guided_user_text(plan, user_text, guided_prompt=guided_prompt),
+        "guided_prompt": (guided_prompt or "").strip() or None,
         **slice_info,
     }
     return fields
