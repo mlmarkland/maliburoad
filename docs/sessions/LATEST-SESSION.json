@@ -16,7 +16,7 @@
   "grokUnificationSpec": "docs/superpowers/specs/2026-06-20-studio-imagine-unification-design.md",
   "guidedRemixSpec": "docs/superpowers/specs/2026-06-21-guided-remix-persona-roadmap-design.md",
   "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
-  "lastCommit": "cceaa72",
+  "lastCommit": "210bf1b",
   "overnightWave1": {
     "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
     "prState": "ready_for_review",
