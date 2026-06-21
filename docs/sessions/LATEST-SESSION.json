@@ -14,7 +14,7 @@
   "grokAdvancedSpec": "docs/superpowers/specs/2026-06-20-studio-advanced-grok-v1-design.md",
   "grokUnificationSpec": "docs/superpowers/specs/2026-06-20-studio-imagine-unification-design.md",
   "guidedRemixSpec": "docs/superpowers/specs/2026-06-21-guided-remix-persona-roadmap-design.md",
-  "lastCommit": "994ba8c",
+  "lastCommit": "29ccef5",
   "ci": {
     "workflow": ".github/workflows/ci.yml",
     "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690",

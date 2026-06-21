@@ -4,7 +4,7 @@
 |-------|-------|
 | **Date** | 2026-06-21 |
 | **Branch** | `master` |
-| **Head** | `994ba8c` (pre-docs) → this commit |
+| **Head** | `29ccef5` |
 | **Session** | `019ee773-3aba-77b3-a082-313797bd14d1` |
 
 ---
