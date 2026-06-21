@@ -36,11 +36,11 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = du
 
 | Track | Status | Next |
 |-------|--------|------|
-| **Done** | Fan track, Guided Remix, Grok Advanced v1 + unification, mobile deep CI | Green `371397508650` live |
+| **Done** | Fan track, Guided Remix, Grok Advanced v1 + unification, Phase A trim/stepper/rate | Green `371397508650` live |
 | **Fan (P0)** | **Complete** | Download · Watch CTA · Quick simplify · PR-10d · no-watermark |
 | **Ops thin** | **Live** | Hero 40 auto · facet stubs · Enrichment 886 queue |
-| **Eng** | **CI green** | api (249 pytest) + hub-mobile (11 smoke + 18 deep) on `master` |
-| **Next** | Hero curation | GSC sitemap |
+| **Eng** | **CI green** | api (265 pytest) + hub-mobile (14 smoke + 21 deep) on `master` |
+| **Next** | Hero curation | GSC sitemap · PR-studio-prompt-visibility |
 | **Defer** | — | PR-11h v2 · advanced studio · blue teardown (HITL) · CI grok-live scheduled |
 
 **Branch:** `master`  

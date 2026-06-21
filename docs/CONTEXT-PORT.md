@@ -5,7 +5,7 @@
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
 **Branch:** `master`  
 **Latest session:** `019ee773-3aba-77b3-a082-313797bd14d1` — see `docs/sessions/LATEST-SESSION.json`  
-**Session summary:** `docs/sessions/2026-06-21-master-merge-ci-mobile-grok.md`  
+**Session summary:** `docs/sessions/2026-06-21-trim-preview-phase-a-complete.md`  
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
@@ -37,8 +37,8 @@ Hard rules:
 - Conversion scorecard: 60% Tubi / 40% Amazon.
 - HITL before public outreach. Run commands yourself. Full-bundle deploy only.
 
-Fan track + Guided Remix + Grok Advanced on master. CI green (api + hub-mobile).
-Next: hero curation → GSC sitemap.
+Fan track + Guided Remix + Grok Advanced on master. Phase A polish live (trim preview, Grok stepper, rate meter). CI green (api + hub-mobile).
+Next: hero curation → GSC sitemap · then PR-studio-prompt-visibility.
 
 Say: "Continue Malibu Road — [task]"
 ```
@@ -50,10 +50,10 @@ Say: "Continue Malibu Road — [task]"
 ```
 /maliburoad-bootstrap
 Branch: master
-Read: LATEST-SESSION.json → 2026-06-21-master-merge-ci-mobile-grok.md → UX spec 2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md
-Fan track: DONE · Guided Remix live · Grok unified · Mobile deep CI 18/18 — green 371397508650
-CI: .github/workflows/ci.yml — api (249 pytest) + hub-mobile smoke/deep on prod studio
-Next: hero curation → GSC sitemap · EPS feeds LATEST-SESSION + infra/green/LATEST-PHASE2.json
+Read: LATEST-SESSION.json → 2026-06-21-trim-preview-phase-a-complete.md → UX spec 2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md
+Fan track: DONE · Guided Remix live · Phase A: trim preview + Grok stepper + rate UX — green 371397508650
+CI: .github/workflows/ci.yml — api (265 pytest) + hub-mobile (14 smoke + 21 deep) on prod studio
+Next: hero curation → GSC sitemap · PR-studio-prompt-visibility · EPS feeds LATEST-SESSION + infra/green/LATEST-PHASE2.json
 Studio: https://www.montgomerymarkland.com/studio.html
 ```
 
@@ -75,13 +75,15 @@ Studio: https://www.montgomerymarkland.com/studio.html
 |------|--------|
 | Hub + API + Ops | **Live** on green `371397508650` — DNS 2f complete |
 | **master branch** | **Merged** — `pr-11-fan-catalog-design` fast-forward (~140 commits) |
-| **GitHub Actions CI** | **Green** — `api` (249 pytest) + `hub-mobile` (smoke 11 + deep 18) on `master` push/PR |
+| **GitHub Actions CI** | **Green** — `api` (265 pytest) + `hub-mobile` (smoke 14 + deep 21) on `master` push/PR |
 | Mezzanine + 886 scenes | **Complete** (PR-11i) · v1-hls-standard parity encode active |
 | Fan track (Track 1) | **Complete** — Download, Watch CTA, Quick simplify, PR-10d, mobile UX v1, X share embed |
 | **Guided Remix** | **Live** — 3-step mobile wizard · presets API · Grok prompt engineer |
 | **Grok Advanced v1** | **Live verified** — 26/26 checklist · 7 workflows · chain logging |
 | **Grok unification** | **Live** — Guided + Advanced shared prompts; second extend hop trim fix |
-| **Mobile studio** | **Operational** — action bar layering, gallery pick flow, deep test harness |
+| **Mobile studio** | **Operational** — action bar layering, gallery pick flow, deep test harness (21 checks) |
+| **Trim preview** | **Live** — `GET /fan/assets/{id}/preview-clip` · fan-extract Lambda FFmpeg · Studio `#timeline-preview` |
+| **Phase A polish** | **Partial** — trim preview ✓ · Grok stepper ✓ · rate meter ✓ · prompt visibility next |
 | Ops thin (Track 2) | **Live** — PR-11f-acts, hero 40 auto, facet stubs, enrichment tab |
 | Phase 1b placement | **PlaceWorkflow live** — smoke X/SES/Telegram complete |
 | Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge |
@@ -115,7 +117,8 @@ DONE (grok): Advanced v1 live (26/26), unification spec, chain logging, second e
 DONE (ops thin): PR-11f-acts, PR-11f-hero (40 auto), PR-11e-browse-c facets, PR-11f-full enrichment tab
 DONE (placement): Phase 1b smoke + PR-1b-f PlaceWorkflow SFN live
 DONE (eng): master merge, GitHub Actions CI (api + hub-mobile)
-NEXT: hero curation → GSC sitemap
+DONE (phase A): PR-studio-trim-preview (a/b/c), PR-studio-grok-stepper, PR-studio-rate-ux
+NEXT: hero curation → GSC sitemap · PR-studio-prompt-visibility
 DEFER: PR-11h v2, sourceless toggle, casual Quick defaults, blue stack teardown (HITL)
 ```
 
@@ -149,7 +152,7 @@ gh run list --limit 3
 
 1. `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 2. `docs/sessions/LATEST-SESSION.json`
-3. Session summary: `docs/sessions/2026-06-21-master-merge-ci-mobile-grok.md`
+3. Session summary: `docs/sessions/2026-06-21-trim-preview-phase-a-complete.md`
 4. Grok transcript (local): `docs/sessions/LATEST-SESSION.json` → `grokTranscript`
 
 ## EPS cross-ref (corporate — read-only from this repo)

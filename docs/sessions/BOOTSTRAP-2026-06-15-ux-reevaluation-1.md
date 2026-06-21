@@ -16,7 +16,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 
 ## One-line state
 
-**Branch** `master` · **Green prod** `371397508650` · **CI green** (api + hub-mobile) · **Fan track complete** (Guided Remix + Grok unified + mobile deep) · **Ops thin live** · **Next: hero curation → GSC sitemap**.
+**Branch** `master` · **Green prod** `371397508650` · **CI green** (api 265 + hub-mobile 14/21) · **Phase A polish live** (trim preview, Grok stepper, rate UX) · **Ops thin live** · **Next: hero curation → GSC sitemap · PR-studio-prompt-visibility**.
 
 ---
 
@@ -26,7 +26,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 |-------|-------|
 | **Session ID** | `019ee773-3aba-77b3-a082-313797bd14d1` |
 | **Updated** | 2026-06-21 |
-| **Summary** | `docs/sessions/2026-06-21-master-merge-ci-mobile-grok.md` |
+| **Summary** | `docs/sessions/2026-06-21-trim-preview-phase-a-complete.md` |
 | **Pointer** | `docs/sessions/LATEST-SESSION.json` |
 | **Transcript** | `C:\Users\19727\.grok\sessions\C%3A%5Cdev%5Cmaliburoad\019ee773-3aba-77b3-a082-313797bd14d1\updates.jsonl` |
 | **EPS** | Makato `LATEST-EPS.json` — Malibu feeds SESSION + `infra/green/LATEST-PHASE2.json` |
@@ -40,7 +40,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 2. `docs/CONTEXT-PORT.md`
 3. `docs/sessions/LATEST-SESSION.json`
 4. `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md` ← **authoritative UX sequencing**
-5. `docs/sessions/2026-06-21-master-merge-ci-mobile-grok.md` ← **latest shipped work**
+5. `docs/sessions/2026-06-21-trim-preview-phase-a-complete.md` ← **latest shipped work**
 
 Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md` (DAG + backlog)
 
@@ -91,11 +91,20 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 | Malibu HITL | Bundle `90413d7f-6744-4efa-a0e2-ff607f69e9d7` → `ses:sent:0100019edcb14135-...` |
 | Harness EPS | `eps-20260618` sent `eps@marklandmakato.one` → `montgomery@marklandmakato.one` |
 
+## Shipped 2026-06-21 (Phase A polish)
+
+| PR | Commit | Status |
+|----|--------|--------|
+| PR-studio-trim-preview (a/b/c) | `43c9dce` … `d4d239f` | Live — preview-clip API + Studio video + mobile deep |
+| PR-studio-grok-stepper | `72e74a6` | Live — pre-flight plan + in-job phases |
+| PR-studio-rate-ux | `7a32e4d` | Live — hourly remix quota meter |
+
 ## Current priority
 
 1. **Hero curation** → GSC sitemap (ops catalog enrichment queue)
-2. Phase 1b placement production cadence (PlaceWorkflow live — X / SES / Telegram)
-3. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
+2. **PR-studio-prompt-visibility** (Phase A4 — prompt + length UX)
+3. Phase 1b placement production cadence (PlaceWorkflow live — X / SES / Telegram)
+4. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
 
 **Not from Malibu:** RINX PAC (`C:\dev\rinx`) — separate repo; use `/rinx-pac` in RINX workspace only.
 

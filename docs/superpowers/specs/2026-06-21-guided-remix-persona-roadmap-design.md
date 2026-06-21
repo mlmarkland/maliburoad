@@ -105,9 +105,9 @@ Phase C before B: Guided Remix delivers visible product win without Dynamo histo
 
 | ID | Deliverable | Files (indicative) |
 |----|-------------|-------------------|
-| A1 | Mezzanine trim scrubber (low-res, in/out sync) | `studio.js`, `studio.css`, optional `GET /fan/scenes/{id}/preview-clip` |
-| A2 | Grok stepper + pre-flight chip | `studio.js`, `POST /fan/jobs` dry-run or `plan_grok_video_chain` expose |
-| A3 | Rate-limit meter | `rate_limit.py`, `GET /fan/rate-limit`, `studio.js` |
+| A1 | Mezzanine trim scrubber (low-res, in/out sync) | **Done** `2026-06-21` — `GET /fan/assets/{id}/preview-clip`, `studio.js`, mobile deep |
+| A2 | Grok stepper + pre-flight chip | **Done** `2026-06-21` — `POST /fan/jobs/plan`, `#studio-grok-progress` |
+| A3 | Rate-limit meter | **Done** `2026-06-21` — `GET /fan/rate-limit`, `#studio-rate-limit` |
 | A4 | Prompt + length UX pass | `studio.html`, `studio.js`, `studio-mobile.js` |
 | A5 | Sample prompt chips (feeds Guided) | Reuse §6.2 preset strings |
 
@@ -280,10 +280,10 @@ Guided scene resolution quality improves as Track 2 ships:
 | PR | Phase | Depends | Outcome |
 |----|-------|---------|---------|
 | *(current)* hero + facets + sitemap | Ops | — | Better scene truth for Guided |
-| `PR-studio-trim-preview` | A | mezzanine active | Live trim scrubber |
-| `PR-studio-grok-stepper` | A | — | Stepper + pre-flight chip |
-| `PR-studio-rate-ux` | A | — | Remaining jobs meter |
-| `PR-studio-prompt-visibility` | A | — | Prompt + length polish |
+| `PR-studio-trim-preview` | A | mezzanine active | **Done** — live trim scrubber (`d4d239f`) |
+| `PR-studio-grok-stepper` | A | — | **Done** — stepper + pre-flight chip (`72e74a6`) |
+| `PR-studio-rate-ux` | A | — | **Done** — remaining jobs meter (`7a32e4d`) |
+| `PR-studio-prompt-visibility` | A | — | **Next** — prompt + length polish |
 | `PR-guided-remix-presets` | C | — | `guided-remix-presets.json` + resolver |
 | `PR-guided-remix-ui` | C | presets | Third tab + wizard |
 | `PR-decode-guided-funnel` | C | guided UI | Decode → Guided CTA |

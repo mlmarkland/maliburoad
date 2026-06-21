@@ -41,7 +41,7 @@ Read at session start:
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step:** **master merged** · **CI green** (api 249 pytest + hub-mobile smoke/deep) · Guided Remix + Grok unified + mobile deep operational. Green prod `371397508650`. Next: **hero curation** → GSC sitemap. Branch: `master`. Commands: `/maliburoad-bootstrap` · `/full-throttle`.
+**Current step:** **master** · **CI green** (api 265 pytest + hub-mobile 14 smoke / 21 deep) · Trim preview live · Grok stepper + rate UX shipped. Green prod `371397508650`. Next: **hero curation** → GSC sitemap · **PR-studio-prompt-visibility**. Branch: `master`. Commands: `/maliburoad-bootstrap` · `/full-throttle`.
 
 ## AWS
 
