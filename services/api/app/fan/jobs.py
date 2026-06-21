@@ -127,6 +127,9 @@ class GrokProgressOut(BaseModel):
 
 class FanJobPlanOut(BaseModel):
     grok_progress: GrokProgressOut | None = None
+    resolved_prompt: str | None = None
+    prompt_source: str | None = None
+    prompt_max_length: int | None = None
 
 
 class FanJobOut(BaseModel):
@@ -543,6 +546,39 @@ def _grok_progress_out(item: dict) -> GrokProgressOut | None:
     return GrokProgressOut(**snapshot)
 
 
+def infer_prompt_source(fields: dict) -> str:
+    from app.gen.clients.common import style_prompt_fragment
+
+    workflow = (fields.get("workflow") or "").strip()
+    if workflow == "guided" or (fields.get("guided_prompt") or "").strip():
+        return "guided"
+    user_text = (fields.get("user_text") or "").strip()
+    style_id = (fields.get("style_id") or "").strip()
+    style_frag = style_prompt_fragment(style_id) if style_id else None
+    if user_text and not style_frag:
+        return "user_text"
+    if style_id and not user_text:
+        return "style_pack"
+    if fields.get("template_id"):
+        return "template"
+    return "default"
+
+
+def _resolved_prompt_for_plan(fields: dict) -> tuple[str | None, str | None, int | None]:
+    adapter = fields.get("gen_adapter")
+    if adapter not in {None, "grok_imagine"}:
+        return None, None, None
+    mode = fields.get("output_mode")
+    if mode not in {"animated", "long_remix", "static"}:
+        return None, None, None
+    from app.gen.clients.common import build_prompt
+
+    prompt = build_prompt(fields)
+    source = infer_prompt_source(fields)
+    max_len = 500 if mode == "static" else 380
+    return prompt, source, max_len
+
+
 def plan_fan_job(
     body: FanJobIn,
     *,
@@ -554,7 +590,13 @@ def plan_fan_job(
         cookie_header=cookie_header,
         decoder_header=decoder_header,
     )
-    return FanJobPlanOut(grok_progress=_grok_progress_out(fields) or GrokProgressOut(applicable=False))
+    prompt, source, max_len = _resolved_prompt_for_plan(fields)
+    return FanJobPlanOut(
+        grok_progress=_grok_progress_out(fields) or GrokProgressOut(applicable=False),
+        resolved_prompt=prompt,
+        prompt_source=source,
+        prompt_max_length=max_len,
+    )
 
 
 def _to_out(item: dict) -> FanJobOut:

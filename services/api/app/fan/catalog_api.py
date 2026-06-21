@@ -54,9 +54,10 @@ def _public_asset(asset: dict[str, Any]) -> dict[str, Any]:
 def _sort_scenes(scenes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     def key(scene: dict[str, Any]) -> tuple:
         ops = scene.get("ops") or {}
+        hero = 0 if ops.get("hero_scene") and not ops.get("needs_review") else 1
+        hero_rank = ops.get("hero_rank") if hero == 0 else 9999
         order = ops.get("sort_order")
-        created = (scene.get("metadata") or {}).get("created_at", "")
-        return (order is None, order or 9999, created, scene.get("id", ""))
+        return (hero, hero_rank, order is None, order or 9999, scene.get("id", ""))
 
     return sorted(scenes, key=key)
 

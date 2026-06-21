@@ -196,6 +196,9 @@
     grokProgress: document.getElementById("studio-grok-progress"),
     grokSteps: document.getElementById("studio-grok-steps"),
     grokSummary: document.getElementById("studio-grok-summary"),
+    advancedPromptPreview: document.getElementById("advanced-prompt-preview"),
+    advancedPromptText: document.getElementById("advanced-prompt-text"),
+    advancedPromptHint: document.getElementById("advanced-prompt-hint"),
     timelinePanel: document.getElementById("timeline-panel"),
     timelineMeta: document.getElementById("timeline-meta"),
     timelineTrack: document.getElementById("timeline-track"),
@@ -467,6 +470,32 @@
     }, 60000);
   }
 
+  function hideAdvancedPromptPreview() {
+    if (els.advancedPromptPreview) els.advancedPromptPreview.hidden = true;
+    if (els.advancedPromptText) els.advancedPromptText.textContent = "";
+    if (els.advancedPromptHint) els.advancedPromptHint.textContent = "";
+  }
+
+  function renderAdvancedPromptPreview(data) {
+    if (!els.advancedPromptPreview || activeStudioContext().panel !== "custom") {
+      hideAdvancedPromptPreview();
+      return;
+    }
+    const prompt = data?.resolved_prompt;
+    if (!prompt) {
+      hideAdvancedPromptPreview();
+      return;
+    }
+    els.advancedPromptPreview.hidden = false;
+    if (els.advancedPromptText) els.advancedPromptText.textContent = prompt;
+    if (els.advancedPromptHint) {
+      const maxLen = data.prompt_max_length;
+      const source = data.prompt_source || "default";
+      const lenNote = maxLen ? `${prompt.length}/${maxLen} chars` : "";
+      els.advancedPromptHint.textContent = [source, lenNote].filter(Boolean).join(" · ");
+    }
+  }
+
   function hideGrokProgress() {
     if (els.grokProgress) {
       els.grokProgress.hidden = true;
@@ -577,6 +606,7 @@
     const payload = buildPlanPayload();
     if (!payload || !isExternalGenOutput(payload.output_mode)) {
       hideGrokProgress();
+      hideAdvancedPromptPreview();
       return;
     }
     try {
@@ -591,15 +621,19 @@
         data = await response.json();
       } catch {
         hideGrokProgress();
+        hideAdvancedPromptPreview();
         return;
       }
       if (!response.ok) {
         hideGrokProgress();
+        hideAdvancedPromptPreview();
         return;
       }
       renderGrokProgress(data.grok_progress, { active: false });
+      renderAdvancedPromptPreview(data);
     } catch {
       hideGrokProgress();
+      hideAdvancedPromptPreview();
     }
   }
 
