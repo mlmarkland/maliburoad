@@ -364,6 +364,18 @@
             <span class="timeline-title">Trim clip</span>
             <span class="timeline-meta" id="timeline-meta">—</span>
           </div>
+          <div class="timeline-preview-wrap" id="timeline-preview-wrap" hidden>
+            <video
+              id="timeline-preview"
+              class="timeline-preview"
+              playsinline
+              muted
+              loop
+              preload="metadata"
+              aria-label="Trim preview"
+            ></video>
+            <p class="timeline-preview-status" id="timeline-preview-status" hidden aria-live="polite"></p>
+          </div>
           <div class="timeline-track" id="timeline-track" role="group" aria-label="Clip in and out points">
             <div class="timeline-range" id="timeline-range">
               <button type="button" class="timeline-handle timeline-handle--in" id="timeline-handle-in" role="slider" aria-label="In point" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></button>
@@ -377,7 +389,7 @@
             <button type="button" class="btn btn-ghost timeline-nudge-btn" id="timeline-nudge-out-minus">Out −1s</button>
             <button type="button" class="btn btn-ghost timeline-nudge-btn" id="timeline-nudge-out-plus">Out +1s</button>
           </div>
-          <p class="timeline-hint">Drag handles to trim within this scene (max 60s). Preview uses the scene thumb — mezzanine stream stays server-side.</p>
+          <p class="timeline-hint">Drag handles to trim within this scene (max 60s). Release to refresh the low-res mezzanine preview above.</p>
         </div>
 
         <div id="mobile-create-summary" class="mobile-create-summary" hidden>

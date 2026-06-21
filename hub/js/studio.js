@@ -13,6 +13,7 @@
   const MAX_SLICE_SEC = 60;
   const GROK_SHORT_VIDEO_MAX_SEC = 8.7;
   const MIN_SLICE_SEC = 1;
+  const PREVIEW_CLIP_DEBOUNCE_MS = 450;
 
   function normalizeShareUrl(job) {
     if (!job) return null;
@@ -206,6 +207,9 @@
     timelineNudgeInPlus: document.getElementById("timeline-nudge-in-plus"),
     timelineNudgeOutMinus: document.getElementById("timeline-nudge-out-minus"),
     timelineNudgeOutPlus: document.getElementById("timeline-nudge-out-plus"),
+    timelinePreviewWrap: document.getElementById("timeline-preview-wrap"),
+    timelinePreview: document.getElementById("timeline-preview"),
+    timelinePreviewStatus: document.getElementById("timeline-preview-status"),
   };
 
   let templates = { templates: [] };
@@ -233,6 +237,10 @@
   let sliceOutSec = 0;
   let timelineDrag = null;
   let timelineLoadGen = 0;
+  let previewClipGen = 0;
+  let previewClipTimer = null;
+  let previewClipDragging = false;
+  let previewClipLastKey = "";
   let genCapabilities = { adapters: [], fallback_chain: [], gen_mode: "stub" };
   let guidedCatalog = { layers: [], buckets: [], presets: [], scopes: [] };
   let selectedGuidedBucket = null;
@@ -2336,6 +2344,140 @@
   function hideTimeline() {
     if (els.timelinePanel) els.timelinePanel.hidden = true;
     timelineData = null;
+    resetPreviewClip();
+  }
+
+  function previewClipKey(assetId, startTc, endTc) {
+    return `${assetId}|${startTc}|${endTc}`;
+  }
+
+  function setPreviewClipStatus(message, { visible = true } = {}) {
+    if (!els.timelinePreviewStatus) return;
+    if (!visible || !message) {
+      els.timelinePreviewStatus.hidden = true;
+      els.timelinePreviewStatus.textContent = "";
+      return;
+    }
+    els.timelinePreviewStatus.hidden = false;
+    els.timelinePreviewStatus.textContent = message;
+  }
+
+  function setPreviewClipWrapState(state) {
+    if (!els.timelinePreviewWrap) return;
+    els.timelinePreviewWrap.classList.remove(
+      "timeline-preview-wrap--loading",
+      "timeline-preview-wrap--error"
+    );
+    if (state) els.timelinePreviewWrap.classList.add(`timeline-preview-wrap--${state}`);
+  }
+
+  function resetPreviewClip() {
+    previewClipGen += 1;
+    if (previewClipTimer) window.clearTimeout(previewClipTimer);
+    previewClipTimer = null;
+    previewClipDragging = false;
+    previewClipLastKey = "";
+    if (els.timelinePreviewWrap) els.timelinePreviewWrap.hidden = true;
+    if (els.timelinePreview) {
+      els.timelinePreview.pause?.();
+      els.timelinePreview.removeAttribute("src");
+      els.timelinePreview.load?.();
+    }
+    setPreviewClipWrapState(null);
+    setPreviewClipStatus("", { visible: false });
+  }
+
+  function showPreviewClipShell() {
+    if (!els.timelinePreviewWrap || !timelineData || customSourceType !== "scene") return;
+    els.timelinePreviewWrap.hidden = false;
+  }
+
+  function applyPreviewClip(data) {
+    if (!els.timelinePreview) return;
+    const url = data?.url;
+    if (!url) {
+      setPreviewClipWrapState("error");
+      setPreviewClipStatus("Preview unavailable — try again.");
+      return;
+    }
+    setPreviewClipWrapState(null);
+    setPreviewClipStatus("", { visible: false });
+    if (els.timelinePreview.src !== url) {
+      els.timelinePreview.src = url;
+      els.timelinePreview.load();
+    }
+    const playPromise = els.timelinePreview.play?.();
+    if (playPromise?.catch) playPromise.catch(() => {});
+  }
+
+  async function refreshPreviewClip() {
+    if (
+      !timelineData ||
+      !selectedCustomAsset ||
+      customSourceType !== "scene" ||
+      !API ||
+      !els.timelinePreview
+    ) {
+      resetPreviewClip();
+      return;
+    }
+
+    const assetId = selectedCustomAsset.id;
+    const startTc = formatTc(sliceInSec);
+    const endTc = formatTc(sliceOutSec);
+    const key = previewClipKey(assetId, startTc, endTc);
+    if (key === previewClipLastKey && els.timelinePreview.src) return;
+
+    const gen = ++previewClipGen;
+    showPreviewClipShell();
+    setPreviewClipWrapState("loading");
+    setPreviewClipStatus("Loading trim preview…");
+
+    try {
+      const params = new URLSearchParams({ start_tc: startTc, end_tc: endTc });
+      const response = await fetch(
+        `${API}/fan/assets/${encodeURIComponent(assetId)}/preview-clip?${params}`,
+        fetchOpts()
+      );
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = {};
+      }
+      if (gen !== previewClipGen || selectedCustomAsset?.id !== assetId) return;
+      if (!response.ok) {
+        const detail = data.detail || `Preview unavailable (${response.status})`;
+        setPreviewClipWrapState("error");
+        setPreviewClipStatus(detail);
+        return;
+      }
+      previewClipLastKey = key;
+      applyPreviewClip(data);
+    } catch {
+      if (gen !== previewClipGen) return;
+      setPreviewClipWrapState("error");
+      setPreviewClipStatus("Preview unavailable — try again.");
+    }
+  }
+
+  function schedulePreviewClipRefresh() {
+    if (!timelineData || customSourceType !== "scene" || previewClipDragging) return;
+    showPreviewClipShell();
+    const pendingKey = previewClipKey(
+      selectedCustomAsset?.id || "",
+      formatTc(sliceInSec),
+      formatTc(sliceOutSec)
+    );
+    if (pendingKey !== previewClipLastKey || !els.timelinePreview?.src) {
+      setPreviewClipWrapState("loading");
+      setPreviewClipStatus("Loading trim preview…");
+    }
+    if (previewClipTimer) window.clearTimeout(previewClipTimer);
+    previewClipTimer = window.setTimeout(() => {
+      previewClipTimer = null;
+      void refreshPreviewClip();
+    }, PREVIEW_CLIP_DEBOUNCE_MS);
   }
 
   function updateTimelineMeta() {
@@ -2392,6 +2534,7 @@
     sliceInSec = next.inSec;
     sliceOutSec = next.outSec;
     renderTimelineRange();
+    schedulePreviewClipRefresh();
   }
 
   function clampSlice(inSec, outSec) {
@@ -2431,6 +2574,7 @@
     }
     timelineDrag = null;
     renderTimelineRange();
+    schedulePreviewClipRefresh();
   }
 
   function bindTimelineNudge() {
@@ -2451,6 +2595,12 @@
     const onPointerDown = (handle) => (event) => {
       if (!timelineData) return;
       timelineDrag = handle;
+      previewClipDragging = true;
+      if (previewClipTimer) window.clearTimeout(previewClipTimer);
+      previewClipTimer = null;
+      showPreviewClipShell();
+      setPreviewClipWrapState("loading");
+      setPreviewClipStatus("Adjusting trim…");
       event.preventDefault();
       if (event.currentTarget.setPointerCapture) {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -2473,7 +2623,10 @@
     };
 
     const onPointerUp = () => {
+      if (!timelineDrag) return;
       timelineDrag = null;
+      previewClipDragging = false;
+      schedulePreviewClipRefresh();
     };
 
     els.timelineHandleIn.addEventListener("pointerdown", onPointerDown("in"));
@@ -2497,6 +2650,7 @@
       sliceOutSec = parseTc(data.default.end_tc);
       els.timelinePanel.hidden = false;
       renderTimelineRange();
+      schedulePreviewClipRefresh();
     } catch {
       if (gen !== timelineLoadGen || selectedCustomAsset?.id !== assetId) return;
       hideTimeline();
@@ -3622,5 +3776,6 @@
     clearPollTimer();
     if (rateLimitRefreshTimer) window.clearInterval(rateLimitRefreshTimer);
     if (grokPlanTimer) window.clearTimeout(grokPlanTimer);
+    if (previewClipTimer) window.clearTimeout(previewClipTimer);
   });
 })();

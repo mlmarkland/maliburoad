@@ -88,6 +88,10 @@ try {
   if (trimLabel.includes("Trim")) pass(`advanced: trim step (${trimLabel.trim()})`);
   else fail(`advanced: expected trim step (got "${trimLabel.trim()}")`);
 
+  const hasPreviewVideo = await page.evaluate(() => Boolean(document.getElementById("timeline-preview")));
+  if (hasPreviewVideo) pass("advanced: trim preview video element on trim step");
+  else fail("advanced: #timeline-preview missing on trim step");
+
   await clickActionPrimary(page);
   await page.waitForTimeout(500);
   const outputLabel = (await page.locator("#mobile-step-label").textContent()) || "";

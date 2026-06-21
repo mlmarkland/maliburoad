@@ -1349,6 +1349,48 @@ body.movie-browse-filter-open {
   font-variant-numeric: tabular-nums;
 }
 
+.timeline-preview-wrap {
+  position: relative;
+  margin-bottom: 0.75rem;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(196, 77, 255, 0.15);
+  aspect-ratio: 16 / 9;
+}
+
+.timeline-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.timeline-preview-wrap--loading .timeline-preview {
+  opacity: 0.45;
+}
+
+.timeline-preview-wrap--error .timeline-preview {
+  opacity: 0.2;
+}
+
+.timeline-preview-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+  background: rgba(10, 6, 18, 0.55);
+  pointer-events: none;
+}
+
 .timeline-track {
   position: relative;
   height: 2.5rem;
