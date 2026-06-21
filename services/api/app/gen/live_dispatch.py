@@ -124,11 +124,11 @@ def _stage_edit_for_extend(chain: dict[str, Any], item: dict[str, Any], video_ur
 
 
 def _extend_video_source(chain: dict[str, Any], fallback_url: str) -> tuple[str | None, str | None]:
-    """Prefer xAI file_id, then fresh Grok-hosted URL — never presigned S3 for extend."""
+    """Prefer fresh xAI file_id from last hop, else Grok-hosted URL — never presigned S3."""
+    grok_url = chain.get("last_grok_video_url") or fallback_url
     file_id = chain.get("staged_edit_file_id")
     if file_id:
         return None, str(file_id)
-    grok_url = chain.get("last_grok_video_url") or fallback_url
     if grok_url:
         return str(grok_url), None
     return None, None
@@ -376,17 +376,31 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     if status == "pending":
         return item
     if status in {"failed", "expired"}:
-        if chain.get("staged_edit_key") and chain.get("phase") == "extend":
-            try:
-                return _complete_from_staged_edit(
+        if chain.get("phase") == "extend":
+            last_url = chain.get("last_grok_video_url")
+            edit_sec = int(chain.get("edit_sec") or 0)
+            current_sec = int(chain.get("current_sec") or 0)
+            if last_url and current_sec > edit_sec:
+                item.pop("grok_chain", None)
+                item["message"] = GROK_EXTEND_STALLED_MESSAGE
+                return complete_from_remote_url(
                     item,
-                    chain,
-                    message=(
-                        "Grok Imagine could not extend this clip — delivering your reimagined edit instead."
-                    ),
+                    str(last_url),
+                    content_type="video/mp4",
+                    ext="mp4",
+                    output_type="video",
                 )
-            except Exception:
-                pass
+            if chain.get("staged_edit_key"):
+                try:
+                    return _complete_from_staged_edit(
+                        item,
+                        chain,
+                        message=(
+                            "Grok Imagine could not extend this clip — delivering your reimagined edit instead."
+                        ),
+                    )
+                except Exception:
+                    pass
         item["status"] = FanJobStatus.FAILED.value
         item["message"] = grok_fan_error_message(data.get("error"))
         item.pop("grok_chain", None)
@@ -458,6 +472,7 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
                 _stage_edit_for_extend(chain, item, video_url)
             except Exception:
                 chain["last_grok_video_url"] = video_url
+                chain.pop("staged_edit_file_id", None)
 
     if chain_extend_complete(chain):
         item.pop("grok_chain", None)

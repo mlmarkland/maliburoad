@@ -4,10 +4,12 @@ import pytest
 
 from app.fan.jobs import _serialize
 from app.gen.clients.grok_imagine import (
+    GROK_EXTEND_MAX_INPUT_SEC,
     build_grok_video_chain,
     extension_add_seconds,
     grok_still_animated_duration,
     grok_target_sec,
+    next_chain_extend_seconds,
     normalize_grok_target_for_edit_only,
     plan_grok_video_chain,
     validate_grok_job_fields,
@@ -108,6 +110,39 @@ def test_normalize_grok_target_clears_edit_only_target():
     normalize_grok_target_for_edit_only(fields)
     assert fields["gen_target_sec"] is None
     assert plan_grok_video_chain(fields)["planned_calls"] == 1
+
+
+def test_next_chain_extend_paces_first_hop_for_follow_on():
+    chain = {
+        "mode": "extender",
+        "extend_add_sec": 20,
+        "extend_added_sec": 0,
+        "current_sec": 8,
+        "edit_sec": 8,
+    }
+    assert next_chain_extend_seconds(chain) == GROK_EXTEND_MAX_INPUT_SEC - 8
+
+
+def test_next_chain_extend_blocks_when_input_over_cap():
+    chain = {
+        "mode": "extender",
+        "extend_add_sec": 20,
+        "extend_added_sec": 9,
+        "current_sec": 17,
+        "edit_sec": 8,
+    }
+    assert next_chain_extend_seconds(chain) == 0
+
+
+def test_next_chain_extend_allows_hop_from_fifteen_second_input():
+    chain = {
+        "mode": "extender",
+        "extend_add_sec": 20,
+        "extend_added_sec": 7,
+        "current_sec": 15,
+        "edit_sec": 8,
+    }
+    assert next_chain_extend_seconds(chain) == 10
 
 
 def test_normalize_grok_target_keeps_longer_output_request():

@@ -23,10 +23,11 @@ IMAGE_MODEL = "grok-imagine-image-quality"
 
 # xAI video/editing caps (docs.x.ai/developers/model-capabilities/video/*).
 GROK_EDIT_MAX_SEC = 8.7  # edit output inherits input duration, capped at 8.7s
-GROK_EXTEND_MIN_SEC = 2  # /videos/extensions duration floor (live API rejects below 2)
-GROK_EXTEND_MAX_SEC = 10  # /videos/extensions duration ceiling (live API rejects above 10)
-GROK_VIDEO_MAX_API_CALLS = 5  # 1 edit + up to 4 extend hops
-GROK_EXTENDER_MAX_ADD_SEC = 40  # product cap: 4×10s extend hops within call budget
+GROK_EXTEND_MIN_SEC = 2  # /videos/extensions added-seconds floor (live API)
+GROK_EXTEND_MAX_SEC = 10  # /videos/extensions added-seconds ceiling (live API)
+GROK_EXTEND_MAX_INPUT_SEC = 15  # /videos/extensions input video must be ≤15s (live API)
+GROK_VIDEO_MAX_API_CALLS = 5  # 1 edit + up to 4 extend hops (each hop = 1 API call)
+GROK_EXTENDER_MAX_ADD_SEC = 20  # ~2 paced hops after edit (7s+10s from 8s base → ~25s total)
 GROK_SHORT_MAX_OUTPUT_SEC = 10
 GROK_ANIMATED_DEFAULT_SEC = 8
 GROK_ANIMATED_MIN_SEC = 6
@@ -228,8 +229,17 @@ def build_grok_video_chain(payload: dict[str, Any]) -> dict[str, Any]:
     return chain
 
 
+def chain_input_sec(chain: dict[str, Any]) -> int:
+    """Current combined video length fed into the next /videos/extensions hop."""
+    return int(chain.get("current_sec") or chain.get("edit_sec") or 0)
+
+
 def next_chain_extend_seconds(chain: dict[str, Any]) -> int:
-    """Seconds to request on the next /videos/extensions hop."""
+    """Seconds to request on the next /videos/extensions hop (one API call per hop)."""
+    current = chain_input_sec(chain)
+    if current > GROK_EXTEND_MAX_INPUT_SEC:
+        return 0
+
     if chain.get("mode") == "extender":
         add_target = int(chain.get("extend_add_sec") or 0)
         added = int(chain.get("extend_added_sec") or 0)
@@ -238,12 +248,22 @@ def next_chain_extend_seconds(chain: dict[str, Any]) -> int:
         target = chain.get("target_output_sec")
         if target in (None, 0):
             return 0
-        current = int(chain.get("current_sec") or 0)
         remaining = int(target) - current
 
     if remaining < GROK_EXTEND_MIN_SEC:
         return 0
-    return min(int(remaining), GROK_EXTEND_MAX_SEC)
+
+    hop = min(int(remaining), GROK_EXTEND_MAX_SEC)
+    # xAI rejects extend input >15s — pace earlier hops so another hop can still run.
+    if (
+        remaining > hop
+        and current < GROK_EXTEND_MAX_INPUT_SEC
+        and (current + hop) > GROK_EXTEND_MAX_INPUT_SEC
+    ):
+        hop = GROK_EXTEND_MAX_INPUT_SEC - current
+    if hop < GROK_EXTEND_MIN_SEC:
+        return 0
+    return hop
 
 
 def chain_extend_complete(chain: dict[str, Any]) -> bool:
@@ -428,11 +448,8 @@ def grok_fan_error_message(err: dict[str, Any] | None) -> str:
         return "Grok Imagine is busy — wait a moment and try again."
     if code == "invalid_argument":
         detail = str(err.get("message") or "").lower()
-        if "duration" in detail:
-            return (
-                "Grok Imagine could not extend this clip at the requested length — "
-                "delivering your reimagined edit when possible."
-            )
+        if "duration" in detail or "exceed" in detail:
+            return GROK_EXTEND_STALLED_MESSAGE
         return (
             "Grok Imagine couldn't process this clip — try shortening your duration "
             "or simplifying your prompt."
