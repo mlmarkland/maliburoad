@@ -15,7 +15,8 @@
     "grokUnification": "guided-advanced-shared-prompts-2026-06-21",
     "trimPreview": "live-2026-06-21",
     "grokStepper": "live-2026-06-21",
-    "rateUx": "live-2026-06-21"
+    "rateUx": "live-2026-06-21",
+    "desktopDeep": "live-2026-06-21-7-checks"
   },
   "ci": {
     "workflow": ".github/workflows/ci.yml",
@@ -24,10 +25,12 @@
     "apiTests": 265,
     "mobileSmokeChecks": 14,
     "mobileDeepChecks": 21,
+    "desktopDeepChecks": 7,
     "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690"
   },
   "awsRegion": "us-east-1",
-  "nextStep": "hero-curation-gsc-sitemap",
+  "nextStep": "PR-0-director-cuts-PR-1-hero-curation",
+  "conversionPhaseDesign": "docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md",
   "fanJobsTable": "maliburoad-fan-jobs",
   "project": "maliburoad",
   "updatedAt": "2026-06-21",
@@ -39,7 +42,7 @@
   "creativeJobsTable": "maliburoad-creative-jobs",
   "apiUrl": "https://api.montgomerymarkland.com",
   "domainRegistered": true,
-  "version": "1.0.0-trim-preview-phase-a",
+  "version": "1.0.0-conversion-phase-design-rev4",
   "canonicalDomain": "montgomerymarkland.com",
   "roadmap": {
     "completed": [
@@ -64,12 +67,14 @@
       "master-merge-ci-green",
       "pr-studio-trim-preview",
       "pr-studio-grok-stepper",
-      "pr-studio-rate-ux"
+      "pr-studio-rate-ux",
+      "pr-studio-desktop-deep-qa",
+      "conversion-phase-design-rev4"
     ],
     "deferredEnd": [
       "pr5-ai-caption-translation-lane"
     ],
-    "next": "hero-curation-gsc-sitemap"
+    "next": "PR-0-director-cuts-PR-1-hero-curation"
   },
   "canonicalUrl": "https://www.montgomerymarkland.com",
   "phase": "green_stack_live",

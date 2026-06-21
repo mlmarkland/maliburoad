@@ -35,13 +35,14 @@ Read at session start:
 - `docs/CONTEXT-PORT.md`
 - `docs/sessions/LATEST-SESSION.json`
 - `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
+- `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md`
 - `infra/green/LATEST-STATUS.json` (prod truth; `infra/LATEST-STATUS.json` = blue legacy)
 
 **Bootstrap command:** `/maliburoad-bootstrap`  
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step:** **master** · **CI green** (api 265 pytest + hub-mobile 14 smoke / 21 deep) · Trim preview live · Grok stepper + rate UX shipped. Green prod `371397508650`. Next: **hero curation** → GSC sitemap · **PR-studio-prompt-visibility**. Branch: `master`. Commands: `/maliburoad-bootstrap` · `/full-throttle`.
+**Current step:** **master** · **CI green** (api 265 pytest + hub-mobile 14 smoke / 21 deep + desktop deep 7) · Phase A complete · Conversion phase design rev 4 approved. Green prod `371397508650`. Next: **PR-0** director cuts · **PR-1** + **PR-2** hero curation (parallel). Branch: `master`. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
 
 ## AWS
 

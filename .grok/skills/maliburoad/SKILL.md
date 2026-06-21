@@ -11,7 +11,8 @@ description: Bootstrap and continue work on Malibu Road Swarm Platform — agent
 2. Read `C:\dev\maliburoad\docs\CONTEXT-PORT.md`
 3. Read `C:\dev\maliburoad\docs\sessions\LATEST-SESSION.json`
 4. Read `C:\dev\maliburoad\docs\superpowers\specs\2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
-5. If resuming interrupted work: `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md` + `summaryFile` in LATEST-SESSION.json
+5. Read `C:\dev\maliburoad\docs\superpowers\specs\2026-06-21-malibu-road-conversion-phase-design.md` (conversion phase PR plan)
+6. If resuming interrupted work: `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md` + `summaryFile` in LATEST-SESSION.json
 
 Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = dual-track fan-weighted (persona D).
 
@@ -36,11 +37,12 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = du
 
 | Track | Status | Next |
 |-------|--------|------|
-| **Done** | Fan track, Guided Remix, Grok Advanced v1 + unification, Phase A trim/stepper/rate | Green `371397508650` live |
+| **Done** | Fan track, Guided Remix, Grok Advanced v1 + unification, Phase A complete | Green `371397508650` live |
 | **Fan (P0)** | **Complete** | Download · Watch CTA · Quick simplify · PR-10d · no-watermark |
-| **Ops thin** | **Live** | Hero 40 auto · facet stubs · Enrichment 886 queue |
-| **Eng** | **CI green** | api (265 pytest) + hub-mobile (14 smoke + 21 deep) on `master` |
-| **Next** | Hero curation | GSC sitemap · PR-studio-prompt-visibility |
+| **Ops thin** | **Live** | Hero **32** auto-stub (1 reviewed) · facet stubs · Enrichment 886 queue |
+| **Eng** | **CI green** | api (265) + hub-mobile (14/21) + desktop deep (7) on `master` |
+| **Design** | **Approved rev 4** | `2026-06-21-malibu-road-conversion-phase-design.md` |
+| **Next** | PR-0 + PR-1 + PR-2 | Director cuts · hero Ops SEO · browse sort → PR-3 SEO landers |
 | **Defer** | — | PR-11h v2 · advanced studio · blue teardown (HITL) · CI grok-live scheduled |
 
 **Branch:** `master`  
@@ -74,5 +76,5 @@ gh run list --limit 3
 
 - Bootstrap: `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 - Pointer: `docs/sessions/LATEST-SESSION.json`
-- Latest summary: `docs/sessions/2026-06-21-master-merge-ci-mobile-grok.md`
+- Latest summary: `docs/sessions/2026-06-21-conversion-phase-design-complete.md`
 - Grok transcript: `grokTranscript` field in LATEST-SESSION.json (local)

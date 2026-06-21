@@ -2,24 +2,27 @@
   "sessionId": "019ee773-3aba-77b3-a082-313797bd14d1",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
-  "updatedAt": "2026-06-21T05:00:00Z",
-  "title": "Trim preview complete + Phase A polish (rate UX, Grok stepper)",
-  "summaryFile": "docs/sessions/2026-06-21-trim-preview-phase-a-complete.md",
+  "updatedAt": "2026-06-21T12:00:00Z",
+  "title": "Conversion phase design (rev 4) + desktop deep QA",
+  "summaryFile": "docs/sessions/2026-06-21-conversion-phase-design-complete.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
+  "conversionPhaseDesign": "docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md",
+  "conversionPhaseCodeReview": "docs/superpowers/reviews/2026-06-21-malibu-road-conversion-phase-code-review.md",
   "mobileUxSpec": "docs/superpowers/specs/2026-06-20-mobile-ux-v1-design.md",
   "mobileUxPlan": "docs/superpowers/plans/2026-06-20-mobile-ux-v1-plan.md",
   "grokAdvancedSpec": "docs/superpowers/specs/2026-06-20-studio-advanced-grok-v1-design.md",
   "grokUnificationSpec": "docs/superpowers/specs/2026-06-20-studio-imagine-unification-design.md",
   "guidedRemixSpec": "docs/superpowers/specs/2026-06-21-guided-remix-persona-roadmap-design.md",
-  "lastCommit": "d4d239f",
+  "lastCommit": "994ba8c",
   "ci": {
     "workflow": ".github/workflows/ci.yml",
     "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690",
     "jobs": ["api", "hub-mobile"],
     "apiTests": 265,
     "mobileSmokeChecks": 14,
-    "mobileDeepChecks": 21
+    "mobileDeepChecks": 21,
+    "desktopDeepChecks": 7
   },
   "liveUrls": {
     "hub": "https://www.montgomerymarkland.com",
@@ -63,12 +66,23 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "hero-curation-gsc-sitemap",
+  "nextStep": "PR-0-director-cuts-PR-1-hero-curation",
+  "conversionPhasePrOrder": [
+    "PR-0-ops-film-director-cuts",
+    "PR-1-hero-curation-ops-seo-fields",
+    "PR-2-hero-studio-browse-sort",
+    "PR-3-hero-seo-landers-sitemap",
+    "PR-6a-prep-fan-dynamo-scan-hardening",
+    "PR-5-studio-prompt-visibility",
+    "PR-6a-studio-remix-history-api",
+    "PR-9-scorecard-fan-funnel"
+  ],
   "phaseAPolish": {
-    "trimPreview": { "status": "live", "commits": ["43c9dce", "6cbb217", "1ba3514", "d4d239f"] },
+    "trimPreview": { "status": "live", "commits": ["43c9dce", "6cbb217", "1ba3514", "d4d239f", "994ba8c"] },
     "grokStepper": { "status": "live", "commit": "72e74a6" },
     "rateUx": { "status": "live", "commit": "7a32e4d" },
-    "promptVisibility": { "status": "next" }
+    "promptVisibility": { "status": "planned", "pr": "PR-5" },
+    "desktopDeep": { "status": "live", "commit": "994ba8c", "checks": 7 }
   },
   "mezzanineParityEncode": {
     "profile": "v1-hls-standard",
@@ -83,10 +97,10 @@
   "connectivityLive": true,
   "dualSesExitComplete": true,
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
-  "lastGreenDeploy": "2026-06-21T05:00:00Z",
+  "lastGreenDeploy": "2026-06-21T12:00:00Z",
   "roadmapMode": "dual-track-fan-weighted",
-  "track1FanStatus": "phase-a-polish-trim-stepper-rate-live",
-  "track2OpsThinStatus": "hero-facets-enrichment-live",
+  "track1FanStatus": "conversion-phase-design-approved-pr0-pr1-next",
+  "track2OpsThinStatus": "hero-32-stub-1-reviewed-facets-enrichment-live",
   "genSecretsMigration": {
     "status": "complete",
     "green_secrets": ["maliburoad-imagine", "maliburoad/gen/luma_api_key", "maliburoad-luma"],
@@ -99,7 +113,10 @@
     "PR-studio-trim-preview-b-studio-video",
     "PR-studio-trim-preview-c-mobile-deep-test",
     "PR-studio-grok-stepper",
-    "PR-studio-rate-ux"
+    "PR-studio-rate-ux",
+    "PR-studio-desktop-deep-qa",
+    "conversion-phase-design-rev4",
+    "conversion-phase-code-review"
   ],
   "deferredUntilSesLive": [],
   "deferred": [
@@ -111,20 +128,24 @@
     "ci-grok-live-scheduled"
   ],
   "fanTrackAfterHero": [
-    "PR-studio-prompt-visibility",
-    "PR-studio-remix-history",
-    "PR-full-film-remix-mvp"
+    "PR-5-studio-prompt-visibility",
+    "PR-6a-prep-fan-dynamo-scan-hardening",
+    "PR-6a-studio-remix-history-api",
+    "PR-8-studio-extend-remix",
+    "PR-10-full-film-remix-mvp"
   ],
   "weekPr": "docs/superpowers/plans/2026-06-18-week-pr-ses-production-gate.md",
   "resumeCommands": [
     "npm run test:studio-mobile",
     "npm run test:studio-mobile-deep",
+    "npm run test:studio-deep",
     "npm run test:api",
     "node scripts/test-grok-live-checklist.mjs",
     "gh run list --limit 3"
   ],
   "bootstrapCommand": "/maliburoad-bootstrap",
   "fullThrottleCommand": "/full-throttle",
+  "executePlanCommand": "/execute-plan",
   "infraPointers": {
     "green": "infra/green/LATEST-PHASE2.json",
     "status": "infra/green/LATEST-STATUS.json",

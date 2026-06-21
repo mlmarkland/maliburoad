@@ -16,7 +16,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 
 ## One-line state
 
-**Branch** `master` · **Green prod** `371397508650` · **CI green** (api 265 + hub-mobile 14/21) · **Phase A polish live** (trim preview, Grok stepper, rate UX) · **Ops thin live** · **Next: hero curation → GSC sitemap · PR-studio-prompt-visibility**.
+**Branch** `master` · **Green prod** `371397508650` · **CI green** (api 265 + hub-mobile 14/21 + desktop deep 7) · **Phase A complete** · **Conversion phase design rev 4** · **Ops thin live** (32 heroes, 1 reviewed) · **Next: PR-0 + PR-1 + PR-2** per `2026-06-21-malibu-road-conversion-phase-design.md`.
 
 ---
 
@@ -99,12 +99,22 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 | PR-studio-grok-stepper | `72e74a6` | Live — pre-flight plan + in-job phases |
 | PR-studio-rate-ux | `7a32e4d` | Live — hourly remix quota meter |
 
+## Shipped 2026-06-21 (desktop deep + design)
+
+| Item | Status |
+|------|--------|
+| Desktop deep QA | `npm run test:studio-deep` — 7 checks (`994ba8c`) |
+| Conversion phase design | rev 4 approved — `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` |
+| Code review | `docs/superpowers/reviews/2026-06-21-malibu-road-conversion-phase-code-review.md` |
+
 ## Current priority
 
-1. **Hero curation** → GSC sitemap (ops catalog enrichment queue)
-2. **PR-studio-prompt-visibility** (Phase A4 — prompt + length UX)
-3. Phase 1b placement production cadence (PlaceWorkflow live — X / SES / Telegram)
-4. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
+1. **PR-0** — Film director cuts (`PATCH /ops/catalog/film`)
+2. **PR-1 + PR-2** — Hero Ops SEO fields + Studio browse sort (parallel)
+3. **PR-3** — Hero SEO landers + sitemap + hub deploy gate
+4. **PR-6a-prep** — Dynamo scan hardening before remix history
+5. **PR-5** — Studio prompt visibility (Phase A4)
+6. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
 
 **Not from Malibu:** RINX PAC (`C:\dev\rinx`) — separate repo; use `/rinx-pac` in RINX workspace only.
 
