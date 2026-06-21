@@ -42,7 +42,8 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = du
 | **Ops thin** | **Live** | Hero **32** auto-stub (1 reviewed) · facet stubs · Enrichment 886 queue |
 | **Eng** | **CI green** | master 265 pytest · PR #4 274 pytest · hub-mobile 14/21 · desktop deep 7 |
 | **Wave 1** | **Deployed green** | PR-2 sort · PR-1 hero SEO · PR-5 prompt · PR-6a-prep · [PR #4](https://github.com/mlmarkland/maliburoad/pull/4) ready |
-| **Next** | Merge PR #4 → PR-0 → hero curation → PR-3 SEO landers |
+| **Char refs** | **Planned** | `2026-06-21-character-reference-factory` spec+plan · PR-CR-0..4 after PR #4 merge |
+| **Next** | Merge PR #4 → PR-0 → hero curation → PR-3 → PR-CR-0 |
 | **Defer** | — | PR-11h v2 · advanced studio · blue teardown (HITL) · CI grok-live scheduled |
 
 **Branch:** `master`  

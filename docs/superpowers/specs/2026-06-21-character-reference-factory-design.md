@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Date** | 2026-06-21 |
-| **Status** | Draft (brainstorm approved) |
+| **Status** | Approved (plan: `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`) |
 | **Repo** | `C:\dev\maliburoad` |
 | **AWS Green** | `371397508650` · `us-east-1` · prefix `maliburoad-*` |
 | **Consumer** | Fan Studio — Grok remix likeness consistency |
@@ -271,15 +271,36 @@ Primary edit still uses single mezzanine `input_image_url`. v1 consistency = **p
 
 ---
 
-## PR plan (sketch)
+## Implementation plan
 
-| PR | Scope |
-|----|-------|
-| PR-CR-0 | Schema + S3 layout + Ops manual anchor upload (prove A, 3–5 chars) |
-| PR-CR-1 | Mining assist + per-angle HITL + plan `character_refs` + prompt block |
-| PR-CR-2 | Synthetic batch Tier B + cast expansion |
-| PR-CR-3 | Tier C/D + lens-aware closeups + full cast |
-| PR-CR-4 | `on_demand` mode for reimagined characters |
+**Authority:** `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`
+
+### PR DAG
+
+```
+PR-CR-0 → PR-CR-1 → PR-CR-2 → PR-CR-3
+              └── PR-CR-4 (after CR-1; on_demand)
+```
+
+| PR | Scope | Prove exit |
+|----|-------|------------|
+| **PR-CR-0** | Taxonomy JSON, `assets.characters[]`, Ops tab shell, presign upload, manual Tier A anchors | 3–5 `draft` characters with assignable slots |
+| **PR-CR-1** | `character_refs` on plan, `build_prompt()` block, Studio preview strip, `publish_character` gate | ≥1 principal `live`; plan shows refs |
+| **PR-CR-2** | `character-ref-mine.mjs`, Tier B synthetic batch + batch HITL | 8–12 cast with Tier B optional |
+| **PR-CR-3** | Tier C elevation, Tier D lens closeups, full cast bootstrap | Full named cast batch complete |
+| **PR-CR-4** | `on_demand` mode for reimagined/new identities | Draft variant from job; same HITL tiers |
+
+### Resolved decisions
+
+| Question | Decision |
+|----------|----------|
+| Prove Tier A count | **6 required** before `live`; octagon **8** before cast expansion (PR-CR-2) |
+| Face detection v1 | **Offline scripts only** (`character-ref-mine.mjs`) |
+| Prove Tier D | **1 closeup per principal** encouraged; `lens_class` required on Tier D anchors |
+
+### Conversion phase relationship
+
+Start after **PR #4 merge**. Runs **parallel** with PR-0 and hero curation; reviewed hero scenes improve mining quality. Does not block PR-3 SEO landers.
 
 ---
 
@@ -302,8 +323,6 @@ Primary edit still uses single mezzanine `input_image_url`. v1 consistency = **p
 
 ---
 
-## Open questions
+## Montgomery runbook
 
-1. Prove phase: Tier A **6** or **8** slots required before first `live` character?
-2. Face detection model: on-Lambda vs offline script only for v1?
-3. Minimum Tier D coverage per principal at prove phase (0 vs 1 closeup)?
+See implementation plan § Montgomery runbook (post CR-1): bootstrap → link scenes → Tier A anchors → optional Tier D closeup with lens tag → publish → Studio smoke → Tier B batch after CR-2.

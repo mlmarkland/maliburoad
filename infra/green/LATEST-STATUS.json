@@ -91,7 +91,10 @@
     "deferredEnd": [
       "pr5-ai-caption-translation-lane"
     ],
-    "next": "merge-PR-4-then-PR-0-Montgomery-hero-review-PR-3"
+    "next": "merge-PR-4-then-PR-0-hero-curation-PR-3-then-PR-CR-0",
+    "planned": [
+      "character-reference-factory-pr-cr-0-through-cr-4"
+    ]
   },
   "canonicalUrl": "https://www.montgomerymarkland.com",
   "phase": "green_stack_live",

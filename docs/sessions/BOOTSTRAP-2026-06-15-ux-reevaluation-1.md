@@ -124,7 +124,8 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 3. **Montgomery hero curation** — Ops › Hero scenes (31/32 need review)
 4. **PR-3** — Hero SEO landers + sitemap
 5. **PR-6a** — Remix history API
-6. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
+6. **PR-CR-0..4** — Character reference factory (Fan Studio Grok consistency) — after PR #4 merge
+7. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
 
 **Not from Malibu:** RINX PAC (`C:\dev\rinx`) — separate repo; use `/rinx-pac` in RINX workspace only.
 

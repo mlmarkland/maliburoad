@@ -6,7 +6,8 @@
 **Branch:** `master` (`cceaa72`) · **PR #4:** `night/conversion-wave1` (`b6ff7a3`) — ready for review  
 **Latest session:** `019ee773-3aba-77b3-a082-313797bd14d1` — see `docs/sessions/LATEST-SESSION.json`  
 **Session summary:** `docs/sessions/2026-06-21-conversion-wave1-overnight.md`
-**Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)
+**Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)  
+**Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
@@ -55,7 +56,7 @@ Branch: master (cceaa72) · PR #4 night/conversion-wave1 (b6ff7a3) ready for rev
 Read: LATEST-SESSION.json → 2026-06-21-conversion-wave1-overnight.md → conversion-phase-design rev 4
 Fan track: DONE · Wave 1 deployed green (browse sort, hero SEO ops, prompt preview, dynamo scan prep)
 CI: master 265 pytest · PR #4 274 pytest · hub-mobile 14 smoke + 21 deep · desktop deep 7
-Next: merge PR #4 → PR-0 → hero curation → PR-3 · EPS feeds LATEST-SESSION + infra/green/LATEST-PHASE2.json
+Next: merge PR #4 → PR-0 → hero curation → PR-3 → PR-CR-0 char refs · EPS feeds LATEST-SESSION + infra/green/LATEST-PHASE2.json
 Studio: https://www.montgomerymarkland.com/studio.html
 ```
 
@@ -92,7 +93,8 @@ Studio: https://www.montgomerymarkland.com/studio.html
 | Phase 1b placement | **PlaceWorkflow live** — smoke X/SES/Telegram complete |
 | Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge |
 | Dual SES exit | **Complete** — Malibu HITL + Harness EPS weekly send |
-| **Next** | Merge PR #4 → PR-0 director cuts → Montgomery hero curation → PR-3 SEO landers |
+| **Char ref factory** | **Planned** — Fan Studio Grok consistency; batch cast A→B→D; plan `2026-06-21-character-reference-factory-pr.md` |
+| **Next** | Merge PR #4 → PR-0 director cuts → Montgomery hero curation → PR-3 SEO landers → PR-CR-0 |
 | **Deferred** | PR-11h v2 Pika · sourceless toggle · casual Quick defaults · blue teardown (HITL) · CI grok-live scheduled |
 | **EPS (corporate)** | Makato Harness ingests `LATEST-SESSION.json` + green pointers → weekly SEE/READ/TACTILE brief |
 
@@ -124,7 +126,7 @@ DONE (eng): master merge, GitHub Actions CI (api + hub-mobile)
 DONE (phase A): PR-studio-trim-preview (a/b/c), PR-studio-grok-stepper, PR-studio-rate-ux, desktop deep QA (994ba8c)
 DONE (wave 1, green): PR-2 browse sort, PR-1 hero SEO ops, PR-5 prompt visibility, PR-6a-prep dynamo scan — PR #4 open
 DESIGN: 2026-06-21-malibu-road-conversion-phase-design.md (rev 4) + code review
-NEXT: merge PR #4 → PR-0 → Montgomery hero curation → PR-3 → PR-6a + PR-9
+NEXT: merge PR #4 → PR-0 → Montgomery hero curation → PR-3 → PR-CR-0..4 → PR-6a + PR-9
 DEFER: PR-11h v2, sourceless toggle, casual Quick defaults, blue stack teardown (HITL)
 ```
 
