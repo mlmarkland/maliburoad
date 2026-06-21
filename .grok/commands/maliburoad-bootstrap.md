@@ -16,7 +16,7 @@ When `/maliburoad-bootstrap` is invoked:
 2. Read these files in order:
    - `C:\dev\maliburoad\AGENTS.md`
    - `C:\dev\maliburoad\docs\CONTEXT-PORT.md`
-   - `C:\dev\maliburoad\infra\LATEST-STATUS.json`
+   - `C:\dev\maliburoad\infra\green\LATEST-STATUS.json`
    - `C:\dev\maliburoad\docs\sessions\LATEST-SESSION.json`
    - `C:\dev\maliburoad\docs\superpowers\specs\2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
 3. If `summaryFile` exists in LATEST-SESSION.json, read that session log too
@@ -31,11 +31,11 @@ When `/maliburoad-bootstrap` is invoked:
    - Live URLs (hub, studio, API, ops)
    - What completed last session vs what is next
 7. If the user provided `$ARGUMENTS`, begin that task immediately
-8. Otherwise ask: "What should we tackle — PR-11d2 Download, PR-11j Watch CTA, or ops thin (PR-11f-acts)?"
+8. Otherwise ask: "What should we tackle — hero curation, GSC sitemap, or placement production cadence?"
 
 ## Hard rules (never violate)
 
 - Workspace: `C:\dev\maliburoad` only
 - Never touch `C:\dev\rinx`
-- AWS prefix `maliburoad-*`, account `100002491542`, region `us-east-1`
-- Run commands yourself; full-bundle deploy via `scripts/deploy-aws.ps1`
+- AWS prefix `maliburoad-*`, green prod `371397508650`, blue legacy `100002491542`, region `us-east-1`
+- Run commands yourself; full-bundle deploy via `scripts/deploy-aws-green.ps1`

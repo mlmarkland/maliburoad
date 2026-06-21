@@ -9,14 +9,25 @@
     ],
     "rateLimitPerHour": 50,
     "hubPage": "/studio.html",
-    "mobileUx": "v1-complete",
-    "grokAdvanced": "v1-live-verified-2026-06-20"
+    "mobileUx": "v1-deep-ci-complete",
+    "guidedRemix": "live-2026-06-21",
+    "grokAdvanced": "v1-live-verified-2026-06-20",
+    "grokUnification": "guided-advanced-shared-prompts-2026-06-21"
+  },
+  "ci": {
+    "workflow": ".github/workflows/ci.yml",
+    "branch": "master",
+    "jobs": ["api", "hub-mobile"],
+    "apiTests": 249,
+    "mobileSmokeChecks": 11,
+    "mobileDeepChecks": 18,
+    "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690"
   },
   "awsRegion": "us-east-1",
-  "nextStep": "hero-curation-facet-enrichment",
+  "nextStep": "hero-curation-gsc-sitemap",
   "fanJobsTable": "maliburoad-fan-jobs",
   "project": "maliburoad",
-  "updatedAt": "2026-06-20",
+  "updatedAt": "2026-06-21",
   "hubCloudFrontDistributionId": "E1CEMD37AH0RFZ",
   "opsBucket": "maliburoad-ops-static-371397508650",
   "opsUrl": "https://ops.montgomerymarkland.com",
@@ -25,7 +36,7 @@
   "creativeJobsTable": "maliburoad-creative-jobs",
   "apiUrl": "https://api.montgomerymarkland.com",
   "domainRegistered": true,
-  "version": "1.0.0-pr11-mobile-grok",
+  "version": "1.0.0-master-ci-mobile-grok",
   "canonicalDomain": "montgomerymarkland.com",
   "roadmap": {
     "completed": [
@@ -43,12 +54,16 @@
       "pr11-x-share-media-embed",
       "phase1b-smoke-x-ses-telegram",
       "pr11-grok-advanced-v1-live",
-      "pr-1b-f-place-workflow"
+      "pr-1b-f-place-workflow",
+      "pr11-guided-remix",
+      "pr11-grok-unification",
+      "pr11-mobile-deep-ci",
+      "master-merge-ci-green"
     ],
     "deferredEnd": [
       "pr5-ai-caption-translation-lane"
     ],
-    "next": "hero-curation-facet-enrichment"
+    "next": "hero-curation-gsc-sitemap"
   },
   "canonicalUrl": "https://www.montgomerymarkland.com",
   "phase": "green_stack_live",

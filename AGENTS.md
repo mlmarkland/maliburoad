@@ -35,17 +35,17 @@ Read at session start:
 - `docs/CONTEXT-PORT.md`
 - `docs/sessions/LATEST-SESSION.json`
 - `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
-- `infra/LATEST-STATUS.json`
+- `infra/green/LATEST-STATUS.json` (prod truth; `infra/LATEST-STATUS.json` = blue legacy)
 
 **Bootstrap command:** `/maliburoad-bootstrap`  
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step:** **PR-1b-f PlaceWorkflow live** (`maliburoad-place-workflow` SFN) · Grok + mobile UX + X share shipped. Green prod `371397508650`. Next: **hero curation** → GSC sitemap. Branch: `pr-11-fan-catalog-design`. Commands: `/maliburoad-bootstrap` · `/full-throttle`.
+**Current step:** **master merged** · **CI green** (api 249 pytest + hub-mobile smoke/deep) · Guided Remix + Grok unified + mobile deep operational. Green prod `371397508650`. Next: **hero curation** → GSC sitemap. Branch: `master`. Commands: `/maliburoad-bootstrap` · `/full-throttle`.
 
 ## AWS
 
-- Account: `100002491542` · Region: `us-east-1`
+- **Green prod:** `371397508650` · **Blue legacy:** `100002491542` · Region: `us-east-1`
 - Prefix: `maliburoad-*` for all resources
 - New VPC, IAM, Secrets (`maliburoad/*`), Terraform state, ECS — no RINX overlap
 - Agent stack: Bedrock multi-agent + AgentCore + Step Functions + Strands SDK

@@ -16,19 +16,19 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 
 ## One-line state
 
-**Branch** `pr-11-fan-catalog-design` · **Green prod** `371397508650` · **Fan track complete** · **Ops thin live** (hero/facets/enrichment) · **Next: Phase 1b placement live**.
+**Branch** `master` · **Green prod** `371397508650` · **CI green** (api + hub-mobile) · **Fan track complete** (Guided Remix + Grok unified + mobile deep) · **Ops thin live** · **Next: hero curation → GSC sitemap**.
 
 ---
 
-## Current session (2026-06-18)
+## Current session (2026-06-21)
 
 | Field | Value |
 |-------|-------|
-| **Session ID** | `019edabd-379b-7301-ace4-4945178060f4` |
-| **Updated** | 2026-06-18 |
-| **Summary** | `docs/sessions/2026-06-18-hero-facets-ops-thin.md` |
+| **Session ID** | `019ee773-3aba-77b3-a082-313797bd14d1` |
+| **Updated** | 2026-06-21 |
+| **Summary** | `docs/sessions/2026-06-21-master-merge-ci-mobile-grok.md` |
 | **Pointer** | `docs/sessions/LATEST-SESSION.json` |
-| **Transcript** | `C:\Users\19727\.grok\sessions\C%3A%5Cdev%5Cmaliburoad\019edabd-379b-7301-ace4-4945178060f4\updates.jsonl` |
+| **Transcript** | `C:\Users\19727\.grok\sessions\C%3A%5Cdev%5Cmaliburoad\019ee773-3aba-77b3-a082-313797bd14d1\updates.jsonl` |
 | **EPS** | Makato `LATEST-EPS.json` — Malibu feeds SESSION + `infra/green/LATEST-PHASE2.json` |
 | **Full throttle** | `.grok/skills/full-throttle/SKILL.md` — reversible work at max tempo; HITL on irreversible gates |
 
@@ -40,7 +40,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 2. `docs/CONTEXT-PORT.md`
 3. `docs/sessions/LATEST-SESSION.json`
 4. `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md` ← **authoritative UX sequencing**
-5. `docs/sessions/2026-06-18-hero-facets-ops-thin.md` ← **latest shipped work**
+5. `docs/sessions/2026-06-21-master-merge-ci-mobile-grok.md` ← **latest shipped work**
 
 Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md` (DAG + backlog)
 
@@ -93,8 +93,8 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 
 ## Current priority
 
-1. **Phase 1b** — X + Telegram placement live (HITL test bundles only)
-2. Principal review — Hero queue + act cuts (optional quality pass)
+1. **Hero curation** → GSC sitemap (ops catalog enrichment queue)
+2. Phase 1b placement production cadence (PlaceWorkflow live — X / SES / Telegram)
 3. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
 
 **Not from Malibu:** RINX PAC (`C:\dev\rinx`) — separate repo; use `/rinx-pac` in RINX workspace only.
@@ -116,12 +116,11 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 
 ```powershell
 cd C:\dev\maliburoad
-node scripts/test-studio-thumb-race.mjs
-node scripts/test-studio-thumbs.mjs
-node scripts/test-studio-deep.mjs
-node scripts/test-studio-browse.mjs
-node scripts/test-hub-paths.mjs
-cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
+npm run test:studio-mobile
+npm run test:studio-mobile-deep
+npm run test:api
+node scripts/test-grok-live-checklist.mjs
+gh run list --limit 3
 ```
 
 Deploy green: `pwsh scripts/deploy-aws-green.ps1` (full bundle; production `371397508650`)
@@ -133,7 +132,7 @@ AWS auth: `aws login` (complete browser prompt promptly — SSO expires if idle)
 ## Resume command
 
 ```
-Continue Malibu Road — Phase 1b placement live (X/SES/Telegram) per plan doc
+Continue Malibu Road — hero curation → GSC sitemap
 ```
 
 Or: `/maliburoad-bootstrap` then paste short bootstrap from `CONTEXT-PORT.md`.

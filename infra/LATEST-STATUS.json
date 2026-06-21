@@ -1,4 +1,5 @@
 {
+  "_note": "Blue legacy account snapshot. Prod truth: infra/green/LATEST-STATUS.json (371397508650).",
   "awsRegion": "us-east-1",
   "apiUrl": "https://api.montgomerymarkland.com",
   "version": "1.0.0-pr10-fan-studio",

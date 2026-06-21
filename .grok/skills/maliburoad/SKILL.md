@@ -36,27 +36,31 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = du
 
 | Track | Status | Next |
 |-------|--------|------|
-| **Done** | Fan track, PR-11f-acts/hero/facets/enrichment tab | Green `371397508650` live |
+| **Done** | Fan track, Guided Remix, Grok Advanced v1 + unification, mobile deep CI | Green `371397508650` live |
 | **Fan (P0)** | **Complete** | Download · Watch CTA · Quick simplify · PR-10d · no-watermark |
 | **Ops thin** | **Live** | Hero 40 auto · facet stubs · Enrichment 886 queue |
-| **Next** | Phase 1b | X + SES + Telegram placement live |
-| **Defer** | — | PR-11h v2 · advanced studio · blue teardown (HITL) |
+| **Eng** | **CI green** | api (249 pytest) + hub-mobile (11 smoke + 18 deep) on `master` |
+| **Next** | Hero curation | GSC sitemap |
+| **Defer** | — | PR-11h v2 · advanced studio · blue teardown (HITL) · CI grok-live scheduled |
 
-**Branch:** `pr-11-fan-catalog-design`  
+**Branch:** `master`  
 **Bootstrap:** `/maliburoad-bootstrap`
 
 ## Key commands
 
 ```powershell
 cd C:\dev\maliburoad
-git checkout pr-11-fan-catalog-design
-node scripts/test-studio-thumb-race.mjs
-node scripts/test-studio-thumbs.mjs
+git checkout master
+npm run test:studio-mobile
+npm run test:studio-mobile-deep
+npm run test:api
+node scripts/test-grok-live-checklist.mjs
 node scripts/test-studio-deep.mjs
 node scripts/test-studio-browse.mjs
 npm run build:hub
-pwsh scripts/deploy-aws.ps1
-cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
+pwsh scripts/deploy-hub-green.ps1
+pwsh scripts/deploy-aws-green.ps1
+gh run list --limit 3
 ```
 
 ## Conversion + guardrails
@@ -70,4 +74,5 @@ cd services/api && python -m pytest tests/test_fan.py tests/test_gen_live.py -q
 
 - Bootstrap: `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 - Pointer: `docs/sessions/LATEST-SESSION.json`
+- Latest summary: `docs/sessions/2026-06-21-master-merge-ci-mobile-grok.md`
 - Grok transcript: `grokTranscript` field in LATEST-SESSION.json (local)
