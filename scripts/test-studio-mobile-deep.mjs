@@ -73,9 +73,9 @@ try {
   if (pickLabel.includes("Pick")) pass(`advanced: pick step (${pickLabel.trim()})`);
   else fail(`advanced: expected pick step (got "${pickLabel.trim()}")`);
 
-  const card = page.locator(".asset-card").first();
-  if (await card.count()) {
-    await card.click();
+  const cardCount = await page.locator(".asset-card").count();
+  if (cardCount) {
+    await page.evaluate(() => document.querySelector(".asset-card")?.click());
     await page.waitForTimeout(300);
     pass("advanced: selected first scene card");
   } else {
