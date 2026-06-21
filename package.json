@@ -11,10 +11,14 @@
     "dev:hub": "pwsh -Command \"$env:MALIBUROAD_API_URL='https://api.montgomerymarkland.com'; npm run build:hub\" && npx --yes serve hub/dist -l 3000",
     "test:hub-paths": "node scripts/test-hub-paths.mjs",
     "test:studio-mobile": "node scripts/test-studio-mobile.mjs",
+    "test:studio-mobile-deep": "node scripts/test-studio-mobile-deep.mjs",
     "test:grok-live": "node scripts/test-grok-live-checklist.mjs",
     "dev:ops": "npm run build:ops && npx --yes serve ops/dist -l 3001",
     "dev:api": "cd services/api && python -m uvicorn app.main:app --reload --port 8000",
     "test:api": "cd services/api && python -m pytest -v",
     "deploy:aws": "pwsh -File scripts/deploy-aws.ps1"
+  },
+  "devDependencies": {
+    "playwright": "^1.52.0"
   }
 }
