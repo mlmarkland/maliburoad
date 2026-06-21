@@ -39,6 +39,7 @@ def chain_snapshot(
         "api_calls_used": chain.get("api_calls_used"),
         "extend_hops_used": chain.get("extend_hops_used"),
         "input_sec": _chain_input_sec(chain) if chain else None,
+        "staged_input_sec": chain.get("staged_input_sec"),
         "current_sec": chain.get("current_sec"),
         "edit_sec": chain.get("edit_sec"),
         "extend_add_sec": chain.get("extend_add_sec"),

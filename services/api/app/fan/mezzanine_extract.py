@@ -157,6 +157,65 @@ def _aspect_filter(aspect: str) -> str:
     return "scale=1080:-2,setsar=1"
 
 
+def trim_video_bytes(
+    video_bytes: bytes,
+    *,
+    max_duration_sec: float,
+    ffmpeg_bin: str,
+) -> tuple[bytes, float]:
+    """Trim from t=0 so Grok /videos/extensions input stays within xAI's 15s cap."""
+    if not video_bytes:
+        raise ValueError("trim_video_bytes received empty input")
+    if max_duration_sec <= 0:
+        raise ValueError("trim max_duration_sec must be positive")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        in_path = tmp_dir / "in.mp4"
+        out_path = tmp_dir / "out.mp4"
+        in_path.write_bytes(video_bytes)
+        cmd = [
+            ffmpeg_bin,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-i",
+            str(in_path),
+            "-t",
+            f"{max_duration_sec:.3f}",
+            "-map",
+            "0:v",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "fast",
+            "-crf",
+            "23",
+            "-pix_fmt",
+            "yuv420p",
+            "-map",
+            "0:a?",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
+            "-ar",
+            "48000",
+            "-movflags",
+            "+faststart",
+            "-y",
+            str(out_path),
+        ]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        if proc.returncode != 0:
+            detail = (proc.stderr or proc.stdout or "ffmpeg trim failed").strip()
+            raise ValueError(f"FFmpeg trim failed: {detail[:500]}")
+        trimmed = out_path.read_bytes()
+        if not trimmed:
+            raise ValueError("FFmpeg trim produced empty output")
+        return trimmed, float(max_duration_sec)
+
+
 def run_ffmpeg_extract(
     *,
     input_url: str,

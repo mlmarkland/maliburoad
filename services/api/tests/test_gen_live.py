@@ -617,9 +617,10 @@ def test_poll_grok_extend_poll_failed_delivers_edit_when_no_extend_growth(mock_f
     mock_complete_staged.assert_called_once()
 
 
-@patch("app.gen.live_dispatch.complete_from_remote_url")
+@patch("app.gen.live_dispatch._stage_edit_for_extend")
+@patch("app.gen.live_dispatch.submit_grok_video_extension", return_value="xai-extend-req-2")
 @patch("app.gen.live_dispatch.fetch_grok_video")
-def test_poll_grok_extend_stops_when_input_exceeds_cap(mock_fetch, mock_complete):
+def test_poll_grok_extend_chains_second_hop_after_overshoot(mock_fetch, mock_extend, mock_stage):
     from app.fan.jobs import FanJobStatus
     from app.gen.live_dispatch import _poll_grok_imagine
 
@@ -627,7 +628,12 @@ def test_poll_grok_extend_stops_when_input_exceeds_cap(mock_fetch, mock_complete
         "status": "done",
         "video": {"url": "https://example.com/combined-17s.mp4", "duration": 17},
     }
-    mock_complete.return_value = {"fan_job_id": "fan-cap", "status": FanJobStatus.COMPLETE.value}
+
+    def _fake_stage(chain, _item, _url, **kwargs):
+        chain["staged_input_sec"] = 15
+        chain["staged_edit_file_id"] = "file_trimmed_15"
+
+    mock_stage.side_effect = _fake_stage
     item = {
         "fan_job_id": "fan-cap",
         "template_id": "scene_clip",
@@ -648,17 +654,18 @@ def test_poll_grok_extend_stops_when_input_exceeds_cap(mock_fetch, mock_complete
             "api_calls_used": 2,
             "extend_hops_used": 1,
             "last_request_id": "xai-extend-req-1",
-            "last_grok_video_url": "https://example.com/edited.mp4",
+            "last_grok_video_url": "https://example.com/combined-15s.mp4",
             "staged_edit_file_id": "file_edit",
         },
     }
 
-    with patch("app.gen.live_dispatch._stage_edit_for_extend"):
-        result = _poll_grok_imagine(item, "xai-extend-req-1")
+    result = _poll_grok_imagine(item, "xai-extend-req-1")
 
-    assert result["status"] == FanJobStatus.COMPLETE.value
-    mock_complete.assert_called_once()
-    assert mock_complete.call_args[0][1] == "https://example.com/combined-17s.mp4"
+    assert result["status"] == FanJobStatus.QUEUED_EXTERNAL.value
+    assert result["external_job_id"] == "xai-extend-req-2"
+    mock_extend.assert_called_once()
+    assert mock_extend.call_args.kwargs["duration"] == 10
+    assert mock_extend.call_args.kwargs["video_file_id"] == "file_trimmed_15"
 
 
 @patch("app.gen.live_dispatch._stage_edit_for_extend")
@@ -694,9 +701,10 @@ def test_poll_grok_remix_chains_extension(mock_fetch, mock_extend, mock_stage_ed
         },
     }
 
-    def _fake_stage(chain, _item, _url):
+    def _fake_stage(chain, _item, _url, **kwargs):
         chain["staged_edit_key"] = "fan/fan-3/remix-edit.mp4"
         chain["staged_edit_file_id"] = "file_test_edit"
+        chain["staged_input_sec"] = 8
 
     mock_stage_edit.side_effect = _fake_stage
     result = _poll_grok_imagine(item, "xai-edit-req-1")

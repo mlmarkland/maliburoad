@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 from typing import Any
 
 import httpx
@@ -23,6 +24,7 @@ from app.gen.clients.kling import (
     task_status as kling_task_status,
 )
 from app.gen.clients.grok_imagine import (
+    GROK_EXTEND_MAX_INPUT_SEC,
     GROK_EXTEND_STALLED_MESSAGE,
     GROK_MAX_EXTEND_HOPS,
     GROK_VIDEO_MAX_API_CALLS,
@@ -115,22 +117,60 @@ def _stage_remote_video_to_s3(item: dict[str, Any], video_url: str, *, video_byt
     return key
 
 
-def _stage_edit_for_extend(chain: dict[str, Any], item: dict[str, Any], video_url: str) -> None:
+def _prepare_extend_stage_bytes(
+    video_bytes: bytes,
+    *,
+    reported_sec: float | None,
+) -> tuple[bytes, float]:
+    """Trim extend-chain staging input to xAI's 15s cap when Grok overshoots duration."""
+    from app.fan.mezzanine_extract import resolve_ffmpeg, trim_video_bytes
+
+    reported = float(reported_sec or 0.0)
+    if reported <= GROK_EXTEND_MAX_INPUT_SEC + 0.05:
+        return video_bytes, reported if reported > 0 else float(GROK_EXTEND_MAX_INPUT_SEC)
+
+    ffmpeg_bin = resolve_ffmpeg()
+    if not ffmpeg_bin:
+        raise ValueError(
+            "Grok extend output exceeded 15s and FFmpeg is unavailable to trim for the next hop"
+        )
+    trimmed, staged_sec = trim_video_bytes(
+        video_bytes,
+        max_duration_sec=float(GROK_EXTEND_MAX_INPUT_SEC),
+        ffmpeg_bin=ffmpeg_bin,
+    )
+    return trimmed, staged_sec
+
+
+def _stage_edit_for_extend(
+    chain: dict[str, Any],
+    item: dict[str, Any],
+    video_url: str,
+    *,
+    reported_sec: float | None = None,
+) -> None:
     """Persist edit output for extend hops — xAI file_id first, S3 for ops recovery."""
     fan_job_id = item.get("fan_job_id")
     video_bytes = _download_remote_video(video_url)
+    stage_bytes, staged_input_sec = _prepare_extend_stage_bytes(
+        video_bytes,
+        reported_sec=reported_sec if reported_sec is not None else chain.get("current_sec"),
+    )
     chain["last_grok_video_url"] = video_url
-    chain["staged_edit_file_id"] = upload_grok_video_file(video_bytes=video_bytes)
+    chain["staged_input_sec"] = staged_input_sec
+    chain["staged_edit_file_id"] = upload_grok_video_file(video_bytes=stage_bytes)
     chain["staged_edit_key"] = _stage_remote_video_to_s3(
         item,
         video_url,
-        video_bytes=video_bytes,
+        video_bytes=stage_bytes,
     )
     log_grok_chain(
         "stage_video",
         fan_job_id=fan_job_id,
         chain=chain,
-        video_bytes=len(video_bytes),
+        video_bytes=len(stage_bytes),
+        trimmed_from=len(video_bytes) if len(stage_bytes) != len(video_bytes) else None,
+        staged_input_sec=staged_input_sec,
     )
 
 
@@ -520,7 +560,8 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
         )
 
     prev_sec = int(chain.get("current_sec") or 0)
-    new_sec = int(round(max(float(prev_sec), video_duration)))
+    reported = float(video_duration or 0.0)
+    new_sec = int(math.ceil(max(float(prev_sec), reported))) if reported > 0 else prev_sec
     if chain.get("phase") == "extend" and new_sec <= prev_sec:
         log_grok_chain(
             "extend_stalled",
@@ -556,7 +597,7 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     if chain.get("phase") == "edit":
         chain["edit_sec"] = new_sec
         try:
-            _stage_edit_for_extend(chain, item, video_url)
+            _stage_edit_for_extend(chain, item, video_url, reported_sec=reported)
         except Exception as exc:
             log_grok_chain(
                 "stage_failed",
@@ -599,7 +640,7 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
         chain["extend_added_sec"] = prev_added + max(0, new_sec - prev_sec)
         if new_sec > prev_sec:
             try:
-                _stage_edit_for_extend(chain, item, video_url)
+                _stage_edit_for_extend(chain, item, video_url, reported_sec=reported)
             except Exception as exc:
                 log_grok_chain(
                     "restage_failed",

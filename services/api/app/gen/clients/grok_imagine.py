@@ -261,7 +261,10 @@ def build_grok_video_chain(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def chain_input_sec(chain: dict[str, Any]) -> int:
-    """Current combined video length fed into the next /videos/extensions hop."""
+    """Length of the staged clip fed into the next /videos/extensions hop (≤15s)."""
+    staged = chain.get("staged_input_sec")
+    if staged is not None:
+        return int(math.ceil(float(staged)))
     return int(chain.get("current_sec") or chain.get("edit_sec") or 0)
 
 
@@ -285,13 +288,11 @@ def next_chain_extend_seconds(chain: dict[str, Any]) -> int:
         return 0
 
     hop = min(int(remaining), GROK_EXTEND_MAX_SEC)
-    # xAI rejects extend input >15s — pace earlier hops so another hop can still run.
-    if (
-        remaining > hop
-        and current < GROK_EXTEND_MAX_INPUT_SEC
-        and (current + hop) > GROK_EXTEND_MAX_INPUT_SEC
-    ):
-        hop = GROK_EXTEND_MAX_INPUT_SEC - current
+    # xAI extend is additive — output becomes next input and must stay ≤15s for another hop.
+    if remaining > hop:
+        chainable = GROK_EXTEND_MAX_INPUT_SEC - current
+        if chainable >= GROK_EXTEND_MIN_SEC:
+            hop = min(hop, chainable)
     if hop < GROK_EXTEND_MIN_SEC:
         return 0
     return hop

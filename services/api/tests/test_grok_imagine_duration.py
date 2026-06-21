@@ -139,7 +139,21 @@ def test_next_chain_extend_allows_hop_from_fifteen_second_input():
         "mode": "extender",
         "extend_add_sec": 20,
         "extend_added_sec": 7,
-        "current_sec": 15,
+        "current_sec": 17,
+        "staged_input_sec": 15,
+        "edit_sec": 8,
+    }
+    assert next_chain_extend_seconds(chain) == 10
+
+
+def test_next_chain_extend_final_hop_when_chainable_cap_zero():
+    """At 15s staged input, one more +10s hop is allowed even if budget remains."""
+    chain = {
+        "mode": "extender",
+        "extend_add_sec": 20,
+        "extend_added_sec": 7,
+        "staged_input_sec": 15,
+        "current_sec": 17,
         "edit_sec": 8,
     }
     assert next_chain_extend_seconds(chain) == 10
