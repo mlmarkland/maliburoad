@@ -575,4 +575,8 @@ def resolve_custom_job(
     else:
         fields["source_key"] = asset.get("source_key", "")
         fields["source_id"] = asset_id
+
+    from app.fan.grok_job_plan import apply_grok_duration_plan
+
+    apply_grok_duration_plan(fields)
     return fields

@@ -12,21 +12,21 @@ from app.config import settings
 from app.fan.catalog import load_fan_catalog
 from app.fan.catalog_api import get_asset
 from app.fan.timecode import format_tc, parse_tc, validate_fan_slice
+from app.fan.grok_job_plan import (
+    GUIDED_LONGER_EXTEND_SEC,
+    GUIDED_LONGER_TRIM_SEC,
+    GUIDED_SHORT_TARGET_SEC,
+    GUIDED_SHORT_TRIM_SEC,
+    apply_grok_duration_plan,
+    guided_scope_duration,
+)
 from app.gen.clients.grok_imagine import (
     GROK_EDIT_MAX_SEC,
     GROK_EXTENDER_MAX_ADD_SEC,
     GROK_SHORT_MAX_OUTPUT_SEC,
-    normalize_grok_target_for_edit_only,
 )
 
 _PRESETS_FILE = "guided-remix-presets.json"
-
-# Scope drives ingest length and Grok chain — style preset must not override these.
-GUIDED_SHORT_TRIM_SEC = 6.0
-GUIDED_LONGER_TRIM_SEC = 8.0
-GUIDED_SHORT_TARGET_SEC = 8
-# Scope label "~30–60s": xAI extend input ≤15s/hop — paced chain ≈25s total from ~8s edit.
-GUIDED_LONGER_EXTEND_SEC = GROK_EXTENDER_MAX_ADD_SEC
 
 
 def _data_dir() -> Path:
@@ -150,16 +150,13 @@ def build_guided_job_plan(
     if not scope.get("enabled", True):
         raise ValueError(f"Guided remix scope not available yet: {scope_key}")
 
-    if scope_key == "short":
-        output_mode = "animated"
-        trim_sec = GUIDED_SHORT_TRIM_SEC
-        target_sec = min(GUIDED_SHORT_TARGET_SEC, GROK_SHORT_MAX_OUTPUT_SEC)
-        extend_sec = None
-    elif scope_key == "longer":
-        output_mode = "long_remix"
-        trim_sec = GUIDED_LONGER_TRIM_SEC
-        target_sec = None
-        extend_sec = min(GUIDED_LONGER_EXTEND_SEC, GROK_EXTENDER_MAX_ADD_SEC)
+    if scope_key in {"short", "longer"}:
+        output_mode, trim_sec, target_sec, extend_sec = guided_scope_duration(scope_key)
+        trim_sec = float(trim_sec)
+        if target_sec is not None:
+            target_sec = min(int(target_sec), GROK_SHORT_MAX_OUTPUT_SEC)
+        if extend_sec is not None:
+            extend_sec = min(int(extend_sec), GROK_EXTENDER_MAX_ADD_SEC)
     else:
         output_mode = preset.get("default_output_mode", "animated")
         trim_sec = float(preset.get("default_trim_sec", GUIDED_SHORT_TRIM_SEC))
@@ -411,6 +408,5 @@ def resolve_guided_job(
         "guided_prompt": (guided_prompt or "").strip() or None,
         **slice_info,
     }
-    if plan["output_mode"] == "animated":
-        normalize_grok_target_for_edit_only(fields)
+    apply_grok_duration_plan(fields)
     return fields

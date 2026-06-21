@@ -341,11 +341,12 @@ def _validate_request(
             gen_adapter=fields.get("gen_adapter"),
             source_type=fields.get("source_type"),
         )
-        _validate_gen_prompt(user_text, fields.get("output_mode"), fields.get("gen_adapter"))
-        fields["user_text"] = user_text
+        from app.fan.remix_prompt import enrich_custom_remix_prompt, needs_remix_llm
+
+        if needs_remix_llm(fields):
+            enrich_custom_remix_prompt(fields)
+        _validate_gen_prompt(fields.get("user_text"), fields.get("output_mode"), fields.get("gen_adapter"))
         fields["gen_resolution"] = body.gen_resolution
-        fields["gen_target_sec"] = body.gen_target_sec
-        fields["gen_extend_sec"] = body.gen_extend_sec
         _validate_grok_fields(fields)
         return fields
 

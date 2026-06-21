@@ -44,19 +44,40 @@ def cap_grok_prompt(text: str, *, max_len: int = GROK_VIDEO_PROMPT_MAX) -> str:
     return truncated or cleaned[:max_len].strip()
 
 
+def _is_grok_video_edit(payload: dict[str, Any]) -> bool:
+    return (
+        payload.get("output_mode") in {"animated", "long_remix"}
+        and payload.get("source_type") in {"scene", "trailer", "film"}
+        and bool(payload.get("start_tc") or payload.get("input_video_url"))
+    )
+
+
+def _fidelity_remix_prompt(core: str) -> str:
+    prefix = (
+        "Reimagine this existing Malibu Road clip — keep subjects, framing, blocking, "
+        "and motion recognizable. Apply: "
+    )
+    return cap_grok_prompt(f"{prefix}{core}")
+
+
 def build_prompt(payload: dict[str, Any]) -> str:
     """Compose adapter prompt text. style_id is always woven in when known (not a Grok API field)."""
     workflow = (payload.get("workflow") or "").strip()
     guided_prompt = (payload.get("guided_prompt") or "").strip()
+    remix_prompt = (payload.get("remix_prompt") or "").strip()
     user_text = (payload.get("user_text") or "").strip()
     output_mode = (payload.get("output_mode") or "static").replace("_", " ")
 
-    if workflow == "guided" or guided_prompt:
-        prompt = user_text or guided_prompt
+    if workflow == "guided" or guided_prompt or remix_prompt:
+        prompt = user_text or guided_prompt or remix_prompt
         return cap_grok_prompt(prompt)
 
     style_id = (payload.get("style_id") or "").strip()
     style_frag = style_prompt_fragment(style_id)
+
+    if _is_grok_video_edit(payload) and user_text:
+        core = f"{style_frag}. {user_text}" if style_frag else user_text
+        return _fidelity_remix_prompt(core)
 
     if user_text and style_frag:
         return cap_grok_prompt(f"Malibu Road independent film — {style_frag}. {user_text}")

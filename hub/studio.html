@@ -407,6 +407,27 @@
             </select>
             <p class="studio-hint" id="custom-gen-advanced-hint">Cinemascope (2.39:1) maps to Grok <code>16:9</code> on short video — widest landscape Grok supports. Long remix inherits slice aspect from mezzanine.</p>
           </div>
+          <div class="studio-field" id="custom-grok-target-field" hidden>
+            <label for="custom-grok-target">Output length</label>
+            <select id="custom-grok-target" name="gen_target_sec">
+              <option value="0" selected>Match trim (reimagine only)</option>
+              <option value="6">6 seconds</option>
+              <option value="8">8 seconds</option>
+              <option value="10">10 seconds</option>
+            </select>
+            <p class="studio-hint" id="custom-grok-target-hint">Reimagine your trimmed scene; extend only when output length exceeds trim.</p>
+          </div>
+          <div class="studio-field" id="custom-grok-extend-field" hidden>
+            <label for="custom-grok-extend">Add after reimagine</label>
+            <select id="custom-grok-extend" name="gen_extend_sec">
+              <option value="0" selected>0s (reimagine only)</option>
+              <option value="5">+5 seconds</option>
+              <option value="10">+10 seconds</option>
+              <option value="15">+15 seconds</option>
+              <option value="20">+20 seconds</option>
+            </select>
+            <p class="studio-hint" id="custom-grok-extend-hint">Optional seconds added after the reimagined edit (chained Grok extends).</p>
+          </div>
           <div class="studio-field" id="custom-text-field" hidden>
             <label for="custom-user-text" id="custom-text-label">Your text</label>
             <textarea id="custom-user-text" name="user_text" maxlength="180" placeholder="Your hook or quote…"></textarea>

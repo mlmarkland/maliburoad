@@ -166,6 +166,12 @@
     customGenAdvanced: document.getElementById("custom-gen-advanced"),
     customResolution: document.getElementById("custom-resolution"),
     customGenAdvancedHint: document.getElementById("custom-gen-advanced-hint"),
+    customGrokTargetField: document.getElementById("custom-grok-target-field"),
+    customGrokTarget: document.getElementById("custom-grok-target"),
+    customGrokTargetHint: document.getElementById("custom-grok-target-hint"),
+    customGrokExtendField: document.getElementById("custom-grok-extend-field"),
+    customGrokExtend: document.getElementById("custom-grok-extend"),
+    customGrokExtendHint: document.getElementById("custom-grok-extend-hint"),
     customTextField: document.getElementById("custom-text-field"),
     customTextLabel: document.getElementById("custom-text-label"),
     customTextHint: document.getElementById("custom-text-hint"),
@@ -490,12 +496,43 @@
     };
   }
 
-  function buildGenJobFields(outputMode, resolutionEl, userTextEl, modelId = selectedModel()) {
-    return {
+  function parseGrokDurationField(value) {
+    const parsed = parseInt(String(value ?? "0"), 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+  }
+
+  function buildGenJobFields(
+    outputMode,
+    resolutionEl,
+    userTextEl,
+    modelId = selectedModel(),
+    { targetEl, extendEl, lane } = {}
+  ) {
+    const fields = {
       gen_adapter: isExternalGenOutput(outputMode) ? modelId : undefined,
       gen_resolution: showsGrokResolution(outputMode, modelId) ? resolutionEl?.value : undefined,
       user_text: userTextEl?.value?.trim() || undefined,
     };
+    if (modelId === "grok_imagine" && (lane === "scene" || lane === "film")) {
+      if (outputMode === "animated" && targetEl) {
+        fields.gen_target_sec = parseGrokDurationField(targetEl.value);
+      }
+      if (outputMode === "long_remix" && extendEl) {
+        fields.gen_extend_sec = parseGrokDurationField(extendEl.value) ?? 0;
+      }
+    }
+    return fields;
+  }
+
+  function syncGrokDurationFields(outputMode, modelId, lane, { targetField, targetEl, extendField, extendEl } = {}) {
+    const sceneLane = lane === "scene" || lane === "film";
+    const grokScene = modelId === "grok_imagine" && sceneLane;
+    const showTarget = grokScene && outputMode === "animated";
+    const showExtend = grokScene && outputMode === "long_remix";
+    if (targetField) targetField.hidden = !showTarget;
+    if (extendField) extendField.hidden = !showExtend;
+    if (!showTarget && targetEl) targetEl.value = "0";
+    if (!showExtend && extendEl) extendEl.value = "0";
   }
 
   function modelResolutions(modelId) {
@@ -594,13 +631,13 @@
           ? "Stub mode returns a still preview until live mode + keys are set."
           : "Stub mode returns a still preview until live mode + keys are set.";
     } else if (modelId === "grok_imagine" && outputMode === "long_remix") {
-      hint += "Video edit on your mezzanine slice, then chained extensions.";
+      hint += "Reimagine your trimmed scene, then optionally add more seconds.";
     } else if (modelId === "kling" && outputMode === "long_remix") {
       hint += "Image-to-video from scene still, then Kling video extensions.";
     } else if (outputMode === "animated") {
       hint +=
         modelId === "grok_imagine"
-          ? "Grok short video — prompt, aspect, and 720p/480p. Source image from still or scene thumb."
+          ? "Grok short remix — reimagine trimmed scene; optional output length. Still sources use animated photo."
           : "Gen short video — prompt and aspect apply. Source image from still or scene thumb.";
     } else if (outputMode === "long_remix") {
       hint += "Generative remix — prompt applies; resolution inherits from mezzanine slice.";
@@ -848,12 +885,12 @@
 
   function outputModeOptionLabel(value, modelId) {
     if (value === "animated") {
-      if (modelId === "grok_imagine") return "Grok short video (prompt · 720p/480p)";
+      if (modelId === "grok_imagine") return "Grok short remix (reimagine scene)";
       if (modelOutputModes(modelId).includes("animated")) return "Gen short video (prompt)";
       return "Animated photo";
     }
     if (value === "long_remix") {
-      if (modelId === "grok_imagine") return "Grok long remix (edit + extend)";
+      if (modelId === "grok_imagine") return "Grok extender (reimagine + add time)";
       return "Long remix (prompt)";
     }
     if (value === "short_video") return "Mezzanine clip (original audio, no AI)";
@@ -960,6 +997,12 @@
       customModelId,
       customAspect
     );
+    syncGrokDurationFields(els.customOutputMode.value, customModelId, customLane, {
+      targetField: els.customGrokTargetField,
+      targetEl: els.customGrokTarget,
+      extendField: els.customGrokExtendField,
+      extendEl: els.customGrokExtend,
+    });
     syncQuickTextField();
     syncCustomTextField();
     syncPreviewAspect();
@@ -985,16 +1028,16 @@
       textareaEl.maxLength = promptMaxLength(modelId);
       textareaEl.required = false;
       if (outputMode === "long_remix") {
-        textareaEl.placeholder = "Describe remix mood, motion, or look for edit + extend…";
+        textareaEl.placeholder = "Optional steer — mood, lighting, or look for reimagine + extend…";
       } else {
-        textareaEl.placeholder = "Describe motion, mood, or style for Grok short video…";
+        textareaEl.placeholder = "Optional steer — mood, motion, or look for reimagine…";
       }
       if (hintEl) {
         hintEl.hidden = false;
         const styleNote =
           activeStudioContext().panel === "quick"
-            ? "Style pack shapes the default prompt when blank."
-            : "Template style shapes the default prompt when blank.";
+            ? "Style pack auto-crafts a remix prompt when blank."
+            : "Template style auto-crafts a remix prompt when blank — add text to steer.";
         hintEl.textContent = `Optional — ${styleNote} Mezzanine clip mode does not use this field.`;
       }
       return;
@@ -2984,7 +3027,11 @@
         aspect: els.customAspect.value,
         output_mode: outputMode,
         audio_mode: audioModeFromCheckbox(els.customRetainAudio.checked),
-        ...buildGenJobFields(outputMode, els.customResolution, els.customUserText),
+        ...buildGenJobFields(outputMode, els.customResolution, els.customUserText, selectedModel(), {
+          targetEl: els.customGrokTarget,
+          extendEl: els.customGrokExtend,
+          lane: sourceType,
+        }),
         ...currentSlicePayload(),
       },
       els.customStatus,

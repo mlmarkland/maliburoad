@@ -23,8 +23,9 @@ def test_build_system_prompt_tiered_steer_priority():
     modifier = "Strongly emphasize emotional atmosphere and psychological tone."
     with_steer = _build_system_prompt(bucket_modifier=modifier, has_steer=True)
     without_steer = _build_system_prompt(bucket_modifier=modifier, has_steer=False)
-    assert "primary subject" in with_steer
+    assert "Prioritize the user's creative text input" in with_steer
     assert "style preset and bucket modifier lead" in without_steer
+    assert "PRESERVE recognizable subjects" in with_steer
     assert modifier in with_steer
     assert modifier in without_steer
 
@@ -41,8 +42,8 @@ def test_build_request_body_includes_bucket_modifier_and_instructions():
     assert "(none — style preset and bucket lead)" in user_content
 
 
-@patch("app.fan.guided_prompt.get_api_key", return_value="test-xai-key")
-@patch("app.fan.guided_prompt.httpx.Client")
+@patch("app.fan.remix_prompt.get_api_key", return_value="test-xai-key")
+@patch("app.fan.remix_prompt.httpx.Client")
 def test_generate_guided_prompt_from_xai(mock_client_cls, _mock_key):
     mock_response = MagicMock()
     mock_response.status_code = 200
@@ -77,8 +78,8 @@ def test_generate_guided_prompt_from_xai(mock_client_cls, _mock_key):
     assert result["prompt_length"] <= 500
 
 
-@patch("app.fan.guided_prompt.get_api_key", return_value="test-xai-key")
-@patch("app.fan.guided_prompt.httpx.Client")
+@patch("app.fan.remix_prompt.get_api_key", return_value="test-xai-key")
+@patch("app.fan.remix_prompt.httpx.Client")
 def test_generate_guided_prompt_fallback_on_xai_error(mock_client_cls, _mock_key):
     mock_client_cls.return_value.__enter__.return_value.post.side_effect = RuntimeError("network")
 
@@ -90,8 +91,8 @@ def test_generate_guided_prompt_fallback_on_xai_error(mock_client_cls, _mock_key
     assert result["style_id"] == "vertical"
 
 
-@patch("app.fan.guided_prompt.get_api_key", return_value="test-xai-key")
-@patch("app.fan.guided_prompt.httpx.Client")
+@patch("app.fan.remix_prompt.get_api_key", return_value="test-xai-key")
+@patch("app.fan.remix_prompt.httpx.Client")
 def test_generate_guided_prompt_weaves_user_steer(mock_client_cls, _mock_key):
     mock_response = MagicMock()
     mock_response.status_code = 200
@@ -126,13 +127,13 @@ def test_generate_guided_prompt_weaves_user_steer(mock_client_cls, _mock_key):
     instructions = captured["body"]["instructions"]
     user_content = captured["body"]["input"][0]["content"]
     assert steer in user_content
-    assert "primary subject" in instructions
+    assert "Prioritize the user's creative text input" in instructions
     assert result["user_text"] == steer
     assert result["source"] == "xai"
 
 
-@patch("app.fan.guided_prompt.get_api_key", return_value="test-xai-key")
-@patch("app.fan.guided_prompt.httpx.Client")
+@patch("app.fan.remix_prompt.get_api_key", return_value="test-xai-key")
+@patch("app.fan.remix_prompt.httpx.Client")
 def test_generate_guided_prompt_fallback_appends_user_steer(mock_client_cls, _mock_key):
     mock_client_cls.return_value.__enter__.return_value.post.side_effect = RuntimeError("network")
 
