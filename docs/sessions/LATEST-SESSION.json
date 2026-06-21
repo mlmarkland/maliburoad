@@ -2,9 +2,10 @@
   "sessionId": "019ee773-3aba-77b3-a082-313797bd14d1",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
-  "updatedAt": "2026-06-21T12:00:00Z",
-  "title": "Conversion phase design (rev 4) + desktop deep QA",
-  "summaryFile": "docs/sessions/2026-06-21-conversion-phase-design-complete.md",
+  "featureBranch": "night/conversion-wave1",
+  "updatedAt": "2026-06-21T14:00:00Z",
+  "title": "Conversion wave 1 deployed green — PR #4 ready for review",
+  "summaryFile": "docs/sessions/2026-06-21-conversion-wave1-overnight.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
   "conversionPhaseDesign": "docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md",
@@ -14,12 +15,29 @@
   "grokAdvancedSpec": "docs/superpowers/specs/2026-06-20-studio-advanced-grok-v1-design.md",
   "grokUnificationSpec": "docs/superpowers/specs/2026-06-20-studio-imagine-unification-design.md",
   "guidedRemixSpec": "docs/superpowers/specs/2026-06-21-guided-remix-persona-roadmap-design.md",
-  "lastCommit": "29ccef5",
+  "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
+  "lastCommit": "cceaa72",
+  "overnightWave1": {
+    "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
+    "prState": "ready_for_review",
+    "branch": "night/conversion-wave1",
+    "branchHead": "b6ff7a3",
+    "implementationCommit": "cd2bc49",
+    "summaryFile": "docs/sessions/2026-06-21-conversion-wave1-overnight.md",
+    "deployedGreen": "2026-06-21T06:30:00Z",
+    "prsDelivered": ["PR-2", "PR-6a-prep", "PR-1", "PR-5"]
+  },
   "ci": {
     "workflow": ".github/workflows/ci.yml",
-    "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690",
+    "master": {
+      "apiTests": 265,
+      "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690"
+    },
+    "pr4": {
+      "apiTests": 274,
+      "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27895845004"
+    },
     "jobs": ["api", "hub-mobile"],
-    "apiTests": 265,
     "mobileSmokeChecks": 14,
     "mobileDeepChecks": 21,
     "desktopDeepChecks": 7
@@ -66,7 +84,7 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "PR-0-director-cuts-PR-1-hero-curation",
+  "nextStep": "merge-PR-4-then-PR-0-Montgomery-hero-review-PR-3",
   "conversionPhasePrOrder": [
     "PR-0-ops-film-director-cuts",
     "PR-1-hero-curation-ops-seo-fields",
@@ -77,11 +95,12 @@
     "PR-6a-studio-remix-history-api",
     "PR-9-scorecard-fan-funnel"
   ],
+  "conversionPhaseCompleted": ["PR-1", "PR-2", "PR-5", "PR-6a-prep"],
   "phaseAPolish": {
     "trimPreview": { "status": "live", "commits": ["43c9dce", "6cbb217", "1ba3514", "d4d239f", "994ba8c"] },
     "grokStepper": { "status": "live", "commit": "72e74a6" },
     "rateUx": { "status": "live", "commit": "7a32e4d" },
-    "promptVisibility": { "status": "planned", "pr": "PR-5" },
+    "promptVisibility": { "status": "live", "commit": "cd2bc49", "pr": "PR-5" },
     "desktopDeep": { "status": "live", "commit": "994ba8c", "checks": 7 }
   },
   "mezzanineParityEncode": {
@@ -97,10 +116,10 @@
   "connectivityLive": true,
   "dualSesExitComplete": true,
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
-  "lastGreenDeploy": "2026-06-21T12:00:00Z",
+  "lastGreenDeploy": "2026-06-21T06:30:00Z",
   "roadmapMode": "dual-track-fan-weighted",
-  "track1FanStatus": "conversion-phase-design-approved-pr0-pr1-next",
-  "track2OpsThinStatus": "hero-32-stub-1-reviewed-facets-enrichment-live",
+  "track1FanStatus": "conversion-wave1-deployed-awaiting-PR4-merge-and-montgomery-curation",
+  "track2OpsThinStatus": "hero-32-stub-1-reviewed-facets-enrichment-live-seo-panel-ready",
   "genSecretsMigration": {
     "status": "complete",
     "green_secrets": ["maliburoad-imagine", "maliburoad/gen/luma_api_key", "maliburoad-luma"],
@@ -116,7 +135,13 @@
     "PR-studio-rate-ux",
     "PR-studio-desktop-deep-qa",
     "conversion-phase-design-rev4",
-    "conversion-phase-code-review"
+    "conversion-phase-code-review",
+    "conversion-wave1-PR-2-browse-sort",
+    "conversion-wave1-PR-6a-prep-dynamo-scan",
+    "conversion-wave1-PR-1-hero-seo-ops",
+    "conversion-wave1-PR-5-prompt-visibility",
+    "conversion-wave1-green-deploy",
+    "PR-4-ready-for-review"
   ],
   "deferredUntilSesLive": [],
   "deferred": [
@@ -128,8 +153,6 @@
     "ci-grok-live-scheduled"
   ],
   "fanTrackAfterHero": [
-    "PR-5-studio-prompt-visibility",
-    "PR-6a-prep-fan-dynamo-scan-hardening",
     "PR-6a-studio-remix-history-api",
     "PR-8-studio-extend-remix",
     "PR-10-full-film-remix-mvp"
@@ -141,6 +164,7 @@
     "npm run test:studio-deep",
     "npm run test:api",
     "node scripts/test-grok-live-checklist.mjs",
+    "gh pr view 4",
     "gh run list --limit 3"
   ],
   "bootstrapCommand": "/maliburoad-bootstrap",

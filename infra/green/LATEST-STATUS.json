@@ -16,20 +16,33 @@
     "trimPreview": "live-2026-06-21",
     "grokStepper": "live-2026-06-21",
     "rateUx": "live-2026-06-21",
-    "desktopDeep": "live-2026-06-21-7-checks"
+    "desktopDeep": "live-2026-06-21-7-checks",
+    "heroBrowseSort": "live-2026-06-21-pr2",
+    "heroSeoOps": "live-2026-06-21-pr1",
+    "promptVisibility": "live-2026-06-21-pr5",
+    "dynamoScanPrep": "live-2026-06-21-pr6a-prep"
   },
   "ci": {
     "workflow": ".github/workflows/ci.yml",
     "branch": "master",
     "jobs": ["api", "hub-mobile"],
     "apiTests": 265,
+    "pr4ApiTests": 274,
     "mobileSmokeChecks": 14,
     "mobileDeepChecks": 21,
     "desktopDeepChecks": 7,
-    "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690"
+    "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690",
+    "pr4LastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27895845004"
+  },
+  "conversionWave1": {
+    "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
+    "prState": "ready_for_review",
+    "branch": "night/conversion-wave1",
+    "deployedGreen": "2026-06-21T06:30:00Z",
+    "prsDelivered": ["PR-2", "PR-6a-prep", "PR-1", "PR-5"]
   },
   "awsRegion": "us-east-1",
-  "nextStep": "PR-0-director-cuts-PR-1-hero-curation",
+  "nextStep": "merge-PR-4-then-PR-0-Montgomery-hero-review-PR-3",
   "conversionPhaseDesign": "docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md",
   "fanJobsTable": "maliburoad-fan-jobs",
   "project": "maliburoad",
@@ -42,7 +55,7 @@
   "creativeJobsTable": "maliburoad-creative-jobs",
   "apiUrl": "https://api.montgomerymarkland.com",
   "domainRegistered": true,
-  "version": "1.0.0-conversion-phase-design-rev4",
+  "version": "1.0.1-conversion-wave1-deployed",
   "canonicalDomain": "montgomerymarkland.com",
   "roadmap": {
     "completed": [
@@ -69,12 +82,16 @@
       "pr-studio-grok-stepper",
       "pr-studio-rate-ux",
       "pr-studio-desktop-deep-qa",
-      "conversion-phase-design-rev4"
+      "conversion-phase-design-rev4",
+      "conversion-wave1-pr2-browse-sort",
+      "conversion-wave1-pr1-hero-seo-ops",
+      "conversion-wave1-pr5-prompt-visibility",
+      "conversion-wave1-pr6a-prep-dynamo-scan"
     ],
     "deferredEnd": [
       "pr5-ai-caption-translation-lane"
     ],
-    "next": "PR-0-director-cuts-PR-1-hero-curation"
+    "next": "merge-PR-4-then-PR-0-Montgomery-hero-review-PR-3"
   },
   "canonicalUrl": "https://www.montgomerymarkland.com",
   "phase": "green_stack_live",

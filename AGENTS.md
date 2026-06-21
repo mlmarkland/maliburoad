@@ -42,7 +42,7 @@ Read at session start:
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step:** **master** · **CI green** (api 265 pytest + hub-mobile 14 smoke / 21 deep + desktop deep 7) · Phase A complete · Conversion phase design rev 4 approved. Green prod `371397508650`. Next: **PR-0** director cuts · **PR-1** + **PR-2** hero curation (parallel). Branch: `master`. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
+**Current step:** **master** (`cceaa72`) · **PR #4** `night/conversion-wave1` ready for review (274 pytest) · Wave 1 deployed green · Phase A complete. Green prod `371397508650`. Next: **merge PR #4** → **PR-0** director cuts → Montgomery hero curation → **PR-3** SEO landers. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
 
 ## AWS
 

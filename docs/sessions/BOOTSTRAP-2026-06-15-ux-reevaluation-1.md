@@ -16,7 +16,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 
 ## One-line state
 
-**Branch** `master` · **Green prod** `371397508650` · **CI green** (api 265 + hub-mobile 14/21 + desktop deep 7) · **Phase A complete** · **Conversion phase design rev 4** · **Ops thin live** (32 heroes, 1 reviewed) · **Next: PR-0 + PR-1 + PR-2** per `2026-06-21-malibu-road-conversion-phase-design.md`.
+**Branch** `master` (`cceaa72`) · **PR #4** `night/conversion-wave1` ready for review · **Green prod** `371397508650` · **Wave 1 deployed** (browse sort, hero SEO ops, prompt preview) · **CI** master 265 / PR #4 274 pytest · **Next: merge PR #4 → PR-0 → hero curation → PR-3**.
 
 ---
 
@@ -26,7 +26,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 |-------|-------|
 | **Session ID** | `019ee773-3aba-77b3-a082-313797bd14d1` |
 | **Updated** | 2026-06-21 |
-| **Summary** | `docs/sessions/2026-06-21-trim-preview-phase-a-complete.md` |
+| **Summary** | `docs/sessions/2026-06-21-conversion-wave1-overnight.md` |
 | **Pointer** | `docs/sessions/LATEST-SESSION.json` |
 | **Transcript** | `C:\Users\19727\.grok\sessions\C%3A%5Cdev%5Cmaliburoad\019ee773-3aba-77b3-a082-313797bd14d1\updates.jsonl` |
 | **EPS** | Makato `LATEST-EPS.json` — Malibu feeds SESSION + `infra/green/LATEST-PHASE2.json` |
@@ -40,7 +40,7 @@ Or paste the short bootstrap from `docs/CONTEXT-PORT.md` § Short bootstrap.
 2. `docs/CONTEXT-PORT.md`
 3. `docs/sessions/LATEST-SESSION.json`
 4. `docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md` ← **authoritative UX sequencing**
-5. `docs/sessions/2026-06-21-trim-preview-phase-a-complete.md` ← **latest shipped work**
+5. `docs/sessions/2026-06-21-conversion-wave1-overnight.md` ← **latest shipped work**
 
 Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows-plan.md` (DAG + backlog)
 
@@ -107,13 +107,23 @@ Optional: `docs/superpowers/plans/2026-06-14-fan-catalog-ingest-studio-workflows
 | Conversion phase design | rev 4 approved — `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` |
 | Code review | `docs/superpowers/reviews/2026-06-21-malibu-road-conversion-phase-code-review.md` |
 
+## Shipped 2026-06-21 (conversion wave 1 — green prod)
+
+| PR | Status |
+|----|--------|
+| PR-2 browse sort | Live — `_sort_scenes()` + hero badges (`cd2bc49`) |
+| PR-1 hero SEO ops | Live — marketing blurb, seo_slug, seo_published panel |
+| PR-5 prompt visibility | Live — `resolved_prompt` on plan + Advanced preview UI |
+| PR-6a-prep | Live — paginated Dynamo rate-limit scan |
+| PR #4 | Ready for review — https://github.com/mlmarkland/maliburoad/pull/4 |
+
 ## Current priority
 
-1. **PR-0** — Film director cuts (`PATCH /ops/catalog/film`)
-2. **PR-1 + PR-2** — Hero Ops SEO fields + Studio browse sort (parallel)
-3. **PR-3** — Hero SEO landers + sitemap + hub deploy gate
-4. **PR-6a-prep** — Dynamo scan hardening before remix history
-5. **PR-5** — Studio prompt visibility (Phase A4)
+1. **Merge PR #4** — brings wave 1 onto `master` (274 pytest)
+2. **PR-0** — Film director cuts (`PATCH /ops/catalog/film`)
+3. **Montgomery hero curation** — Ops › Hero scenes (31/32 need review)
+4. **PR-3** — Hero SEO landers + sitemap
+5. **PR-6a** — Remix history API
 6. **Blue teardown** — Principal HITL only (`hitl_gates: blue_stack_teardown`)
 
 **Not from Malibu:** RINX PAC (`C:\dev\rinx`) — separate repo; use `/rinx-pac` in RINX workspace only.
@@ -151,7 +161,7 @@ AWS auth: `aws login` (complete browser prompt promptly — SSO expires if idle)
 ## Resume command
 
 ```
-Continue Malibu Road — hero curation → GSC sitemap
+Continue Malibu Road — merge PR #4 → hero curation → PR-3 SEO landers
 ```
 
 Or: `/maliburoad-bootstrap` then paste short bootstrap from `CONTEXT-PORT.md`.

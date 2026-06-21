@@ -3,7 +3,7 @@
 Reference for expanding Grok Composer / Cursor agent capabilities around **memory**, **background elaboration**, **design consolidation**, and related tooling — inside and outside the Malibu Road repo.
 
 **Audience:** Principal + agents resuming work on `C:\dev\maliburoad`  
-**Last updated:** 2026-06-21  
+**Last updated:** 2026-06-21 (post conversion wave 1)  
 **Related:** `AGENTS.md` · `docs/CONTEXT-PORT.md` · `docs/sessions/LATEST-SESSION.json` · `/maliburoad-bootstrap`
 
 ---
