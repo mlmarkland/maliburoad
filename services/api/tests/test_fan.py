@@ -374,6 +374,62 @@ def test_fan_rate_limit_status_partial(mock_timestamps):
     assert data["resets_at"] is not None
 
 
+def test_sort_scenes_reviewed_heroes_first():
+    from app.fan.catalog_api import _sort_scenes
+
+    scenes = [
+        {"id": "regular", "ops": {}},
+        {"id": "hero-draft", "ops": {"hero_scene": True, "hero_rank": 1, "needs_review": True}},
+        {"id": "hero-live", "ops": {"hero_scene": True, "hero_rank": 2, "needs_review": False}},
+    ]
+    ordered = _sort_scenes(scenes)
+    assert [s["id"] for s in ordered] == ["hero-live", "hero-draft", "regular"]
+
+
+def test_fan_job_plan_resolved_prompt_advanced():
+    response = client.post(
+        "/fan/jobs/plan",
+        json={
+            "workflow": "custom",
+            "source_type": "scene",
+            "asset_id": "scene-002",
+            "template_id": "scene_clip",
+            "style_id": "raw",
+            "aspect": "2.39:1",
+            "output_mode": "long_remix",
+            "gen_adapter": "grok_imagine",
+            "user_text": "Neon rain on the coast highway",
+        },
+        headers={"Origin": "https://www.montgomerymarkland.com"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["resolved_prompt"]
+    assert "Neon rain" in data["resolved_prompt"]
+    assert data["prompt_source"] in {"user_text", "template", "default"}
+    assert data["prompt_max_length"] == 380
+
+
+def test_fan_job_plan_short_video_no_resolved_prompt():
+    response = client.post(
+        "/fan/jobs/plan",
+        json={
+            "workflow": "custom",
+            "source_type": "scene",
+            "asset_id": "scene-002",
+            "template_id": "scene_clip",
+            "style_id": "raw",
+            "aspect": "2.39:1",
+            "output_mode": "short_video",
+            "start_tc": "00:00:06",
+            "end_tc": "00:00:11",
+        },
+        headers={"Origin": "https://www.montgomerymarkland.com"},
+    )
+    assert response.status_code == 200
+    assert response.json()["resolved_prompt"] is None
+
+
 def test_fan_job_plan_grok_scene_extender():
     response = client.post(
         "/fan/jobs/plan",

@@ -771,6 +771,18 @@ html[data-studio-mode="quick"] .studio-model-bar {
   line-height: 1.3;
 }
 
+.hero-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: rgba(196, 77, 255, 0.18);
+  color: #d9a8ff;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .spoiler-badge {
   display: inline-block;
   margin-left: 0.35rem;

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 from typing import Any
 
@@ -20,6 +21,11 @@ from app.fan.facets import (
 from app.ops.catalog import load_mutable_catalog, publish_catalog
 
 CELL_KEYS = [f"A{a}.{s}" for a in range(1, 4) for s in range(1, 4)]
+
+
+def _slugify(title: str, asset_id: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", (title or "").lower()).strip("-")[:48]
+    return base or asset_id
 
 
 def _hero_scenes(catalog: dict[str, Any]) -> list[dict[str, Any]]:
@@ -162,9 +168,13 @@ def hero_summary(catalog: dict[str, Any] | None = None) -> dict[str, Any]:
                     "hero_rank": (s.get("ops") or {}).get("hero_rank"),
                     "needs_review": (s.get("ops") or {}).get("needs_review"),
                     "pinned_as_preset_scene": (s.get("ops") or {}).get("pinned_as_preset_scene"),
+                    "sort_order": (s.get("ops") or {}).get("sort_order"),
+                    "seo_slug": (s.get("ops") or {}).get("seo_slug"),
+                    "seo_published": (s.get("ops") or {}).get("seo_published"),
                 },
                 "metadata": {
                     "decode_blurb": (s.get("metadata") or {}).get("decode_blurb"),
+                    "marketing_blurb": (s.get("metadata") or {}).get("marketing_blurb"),
                     "mood_tags": (s.get("metadata") or {}).get("mood_tags") or [],
                     "locations": (s.get("metadata") or {}).get("locations") or [],
                     "characters": (s.get("metadata") or {}).get("characters") or [],
@@ -188,12 +198,27 @@ def patch_hero_scene(asset_id: str, patch: dict[str, Any]) -> dict[str, Any]:
 
     if patch.get("title"):
         asset["title"] = patch["title"].strip()
+        ops = asset.setdefault("ops", {})
+        if not ops.get("seo_published"):
+            ops["seo_slug"] = _slugify(asset["title"], asset_id)
 
     if patch.get("ops"):
         asset.setdefault("ops", {})
-        for key in ("needs_review", "hero_rank", "pinned_as_preset_scene"):
+        for key in (
+            "needs_review",
+            "hero_rank",
+            "pinned_as_preset_scene",
+            "sort_order",
+            "seo_slug",
+            "seo_published",
+        ):
             if key in patch["ops"] and patch["ops"][key] is not None:
                 asset["ops"][key] = patch["ops"][key]
+        if patch["ops"].get("seo_published") is True:
+            if asset.get("is_spoiler"):
+                raise ValueError("Cannot publish spoiler scenes to SEO")
+            if (asset.get("ops") or {}).get("needs_review"):
+                raise ValueError("Cannot publish hero scenes that still need review")
 
     if patch.get("metadata"):
         asset.setdefault("metadata", {})
@@ -216,6 +241,11 @@ def patch_hero_scene(asset_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     if patch.get("mark_reviewed"):
         asset.setdefault("ops", {})
         asset["ops"]["needs_review"] = False
+        if asset["ops"].get("hero_rank") is not None:
+            asset["ops"]["sort_order"] = asset["ops"]["hero_rank"]
+        asset["ops"].setdefault("pinned_as_preset_scene", True)
+        if not asset["ops"].get("seo_slug"):
+            asset["ops"]["seo_slug"] = _slugify(asset.get("title") or "", asset_id)
 
     catalog["assets"][collection][index] = asset
     heroes = _hero_scenes(catalog)

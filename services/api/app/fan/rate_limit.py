@@ -23,11 +23,19 @@ def _recent_job_timestamps_for_ip(client_ip: str, *, window_hours: int = 1) -> l
 
     if settings.use_dynamodb:
         table = _dynamodb_table()
+        items: list[dict] = []
         response = table.scan(
             FilterExpression="client_ip = :ip",
             ExpressionAttributeValues={":ip": client_ip},
         )
-        items = response.get("Items", [])
+        items.extend(response.get("Items", []))
+        while "LastEvaluatedKey" in response:
+            response = table.scan(
+                FilterExpression="client_ip = :ip",
+                ExpressionAttributeValues={":ip": client_ip},
+                ExclusiveStartKey=response["LastEvaluatedKey"],
+            )
+            items.extend(response.get("Items", []))
         for item in items:
             created_at = item.get("created_at")
             if not created_at:

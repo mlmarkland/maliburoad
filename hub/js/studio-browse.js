@@ -615,6 +615,12 @@
       if (asset.duration_sec) {
         caption.textContent += ` · ${Math.round(asset.duration_sec)}s`;
       }
+      if (asset.ops && asset.ops.hero_scene) {
+        const badge = document.createElement("span");
+        badge.className = "hero-badge";
+        badge.textContent = asset.ops.needs_review ? "Hero draft" : "Hero";
+        caption.appendChild(badge);
+      }
       if (asset.is_spoiler) {
         const badge = document.createElement("span");
         badge.className = "spoiler-badge";

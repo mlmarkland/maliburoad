@@ -173,6 +173,8 @@ class OpsFlagsPatch(BaseModel):
     needs_review: bool | None = None
     hero_scene: bool | None = None
     hero_rank: int | None = None
+    seo_slug: str | None = None
+    seo_published: bool | None = None
 
 
 class OpsAssetPatch(BaseModel):

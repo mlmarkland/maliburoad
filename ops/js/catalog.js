@@ -374,10 +374,11 @@
     const el = $("hero-summary");
     if (!el) return;
     const reviewed = data.hero_reviewed ?? 0;
-    const total = data.hero_count ?? 0;
+    const total = data.hero_count ?? data.hero_target ?? 0;
+    const target = data.hero_target ?? total;
     const mode = data.facets_mode || "stub";
     el.textContent =
-      `${total} hero scenes (${reviewed} reviewed) · facets ${mode} · enrichment pass ${data.enrichment_pass ?? 0}. ` +
+      `${reviewed}/${target} reviewed · ${total} heroes · facets ${mode} · enrichment pass ${data.enrichment_pass ?? 0}. ` +
       "Edit titles and tags; Mark reviewed advances the queue and upgrades Studio chips when half are done.";
   }
 
@@ -427,6 +428,13 @@
     $("hero-title").value = hero.title || "";
     const meta = hero.metadata || {};
     $("hero-decode").value = meta.decode_blurb || "";
+    const marketing = $("hero-marketing");
+    if (marketing) marketing.value = meta.marketing_blurb || "";
+    const ops = hero.ops || {};
+    const slugEl = $("hero-seo-slug");
+    if (slugEl) slugEl.textContent = ops.seo_slug || "—";
+    const seoPub = $("hero-seo-published");
+    if (seoPub) seoPub.checked = !!ops.seo_published;
     $("hero-mood-tags").value = joinCsv(meta.mood_tags);
     $("hero-locations").value = joinCsv(meta.locations);
     $("hero-characters").value = joinCsv(meta.characters);
@@ -464,9 +472,11 @@
       mark_reviewed: !!markReviewed,
       ops: {
         pinned_as_preset_scene: $("hero-pin-scene").checked,
+        seo_published: $("hero-seo-published") ? $("hero-seo-published").checked : false,
       },
       metadata: {
         decode_blurb: $("hero-decode").value.trim() || null,
+        marketing_blurb: $("hero-marketing") ? $("hero-marketing").value.trim() || null : null,
         mood_tags: splitCsv($("hero-mood-tags").value),
         locations: splitCsv($("hero-locations").value),
         characters: splitCsv($("hero-characters").value),

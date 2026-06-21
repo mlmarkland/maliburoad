@@ -67,6 +67,81 @@ def test_patch_hero_mark_reviewed_upgrades_enrichment(mock_publish):
         assert body["summary"]["hero_reviewed"] >= 1
 
 
+@patch("app.ops.hero.publish_catalog")
+def test_patch_hero_mark_reviewed_sets_seo_slug_and_sort(mock_publish):
+    stored = {}
+
+    def capture(catalog):
+        stored["catalog"] = catalog
+        return catalog
+
+    mock_publish.side_effect = capture
+    boot = bootstrap_hero_scenes(force=True, target=8)
+    hero_id = boot["heroes"][0]["id"]
+
+    with patch("app.ops.hero.load_mutable_catalog", return_value=stored["catalog"]):
+        response = client.patch(
+            f"/ops/catalog/hero/{hero_id}",
+            json={
+                "title": "Malibu Coastline Dawn",
+                "mark_reviewed": True,
+            },
+        )
+    assert response.status_code == 200
+    asset = response.json()["asset"]
+    assert asset["title"] == "Malibu Coastline Dawn"
+    assert asset["ops"]["sort_order"] == asset["ops"]["hero_rank"]
+    assert asset["ops"]["seo_slug"] == "malibu-coastline-dawn"
+    assert asset["ops"]["pinned_as_preset_scene"] is True
+
+
+@patch("app.ops.hero.publish_catalog")
+def test_patch_hero_rejects_seo_publish_while_needs_review(mock_publish):
+    stored = {}
+
+    def capture(catalog):
+        stored["catalog"] = catalog
+        return catalog
+
+    mock_publish.side_effect = capture
+    boot = bootstrap_hero_scenes(force=True, target=4)
+    hero_id = boot["heroes"][0]["id"]
+
+    with patch("app.ops.hero.load_mutable_catalog", return_value=stored["catalog"]):
+        response = client.patch(
+            f"/ops/catalog/hero/{hero_id}",
+            json={"ops": {"seo_published": True}},
+        )
+    assert response.status_code == 400
+
+
+@patch("app.ops.hero.publish_catalog")
+def test_hero_summary_includes_marketing_and_seo_fields(mock_publish):
+    stored = {}
+
+    def capture(catalog):
+        stored["catalog"] = catalog
+        return catalog
+
+    mock_publish.side_effect = capture
+    boot = bootstrap_hero_scenes(force=True, target=4)
+    hero_id = boot["heroes"][0]["id"]
+
+    with patch("app.ops.hero.load_mutable_catalog", return_value=stored["catalog"]):
+        client.patch(
+            f"/ops/catalog/hero/{hero_id}",
+            json={
+                "metadata": {"marketing_blurb": "A sun-bleached noir opener"},
+                "mark_reviewed": True,
+            },
+        )
+    summary = hero_summary(stored["catalog"])
+    hero = next(h for h in summary["heroes"] if h["id"] == hero_id)
+    assert hero["metadata"]["marketing_blurb"] == "A sun-bleached noir opener"
+    assert hero["ops"]["seo_slug"]
+    assert hero["ops"]["sort_order"] == hero["ops"]["hero_rank"]
+
+
 def test_fan_browse_facets_stub_mode():
     response = client.get("/fan/browse/facets")
     assert response.status_code == 200
