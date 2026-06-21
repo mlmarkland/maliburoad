@@ -499,6 +499,16 @@
   }
 
   function selectFirstInGallery(gallery, list) {
+    const selectedId = ctx.getSelectedAssetId?.() || null;
+    const keep = selectedId ? list.find((asset) => asset.id === selectedId) : null;
+    if (keep) {
+      const keepCard = gallery.querySelector(`[data-asset-id="${keep.id}"]`);
+      if (keepCard) {
+        ctx.onSelectAsset(keep, keepCard);
+        return;
+      }
+    }
+
     const firstAsset = list[0];
     const firstCard = gallery.querySelector(".asset-card");
     if (!firstAsset || !firstCard) return;
@@ -620,7 +630,7 @@
     });
 
     selectFirstInGallery(gallery, list);
-    await hydrateThumbs(cardRows, gen);
+    void hydrateThumbs(cardRows, gen);
   }
 
   async function renderSceneGrid() {

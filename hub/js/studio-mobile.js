@@ -191,7 +191,14 @@
       ui.customForm.hidden = !showForm;
 
       ui.customForm.querySelectorAll(".studio-field").forEach((field) => {
-        field.hidden = step !== "output";
+        if (step === "create") {
+          field.hidden = true;
+        } else if (step === "output") {
+          field.hidden = field.id === "custom-text-field" ? field.hidden : false;
+          hooks.refreshCustomPanel?.();
+        } else {
+          field.hidden = true;
+        }
       });
 
       const actions = ui.customForm.querySelector(".studio-actions");
@@ -227,6 +234,25 @@
     hooks.refreshCustomPanel?.();
   }
 
+  function grokDurationSummary() {
+    const outputMode = document.getElementById("custom-output-mode")?.value;
+    const targetField = document.getElementById("custom-grok-target-field");
+    const extendField = document.getElementById("custom-grok-extend-field");
+    const target = document.getElementById("custom-grok-target");
+    const extend = document.getElementById("custom-grok-extend");
+    if (outputMode === "animated" && targetField && !targetField.hidden && target) {
+      const label = target.selectedOptions?.[0]?.textContent?.trim() || "";
+      if (label && !/^match trim/i.test(label)) return ` · ${label}`;
+    }
+    if (outputMode === "long_remix" && extendField && !extendField.hidden && extend) {
+      const val = extend.value;
+      const label = extend.selectedOptions?.[0]?.textContent?.trim() || "";
+      if (val && val !== "0" && label) return ` · ${label}`;
+      if (label) return ` · ${label}`;
+    }
+    return "";
+  }
+
   function updateCreateSummary() {
     const asset = hooks.getSelectedAsset?.();
     if (!asset || !ui.createSummary) return;
@@ -244,7 +270,7 @@
     const outputSelect = document.getElementById("custom-output-mode");
     const outputMode =
       outputSelect?.selectedOptions?.[0]?.textContent?.trim() || outputSelect?.value || "";
-    if (outputEl) outputEl.textContent = outputMode;
+    if (outputEl) outputEl.textContent = `${outputMode}${grokDurationSummary()}`;
 
     if (thumbEl) {
       thumbEl.replaceChildren();
@@ -260,8 +286,10 @@
 
   function validateStep(step) {
     if (step === "pick") {
-      if (hooks.isGalleryLoading?.()) return "Gallery is still loading — wait a moment.";
       const asset = hooks.getSelectedAsset?.();
+      if (hooks.isGalleryLoading?.() && !asset) {
+        return "Gallery is still loading — wait a moment.";
+      }
       if (!asset) return "Select an asset to continue.";
       if (asset.virtual && asset.source_type !== "film") {
         return "This asset is not available for creation yet.";

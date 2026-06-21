@@ -2381,6 +2381,7 @@
       getThumbFromCache: (id) => thumbCache.get(id) || null,
       assetLabel,
       onSelectAsset: selectCustomAsset,
+      getSelectedAssetId: () => selectedCustomAsset?.id || null,
       els: {
         root: els.movieBrowse,
         matrix: els.movieBrowseMatrix,
