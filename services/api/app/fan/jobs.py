@@ -125,11 +125,29 @@ class GrokProgressOut(BaseModel):
     summary: str | None = None
 
 
+class CharacterRefViewOut(BaseModel):
+    slot_id: str
+    slot_label: str | None = None
+    tier: str | None = None
+    lens_class: str | None = None
+    framing: str | None = None
+    url: str
+    source_key: str | None = None
+
+
+class CharacterRefOut(BaseModel):
+    character_id: str
+    display_name: str
+    views: list[CharacterRefViewOut] = Field(default_factory=list)
+
+
 class FanJobPlanOut(BaseModel):
     grok_progress: GrokProgressOut | None = None
     resolved_prompt: str | None = None
     prompt_source: str | None = None
     prompt_max_length: int | None = None
+    character_refs: list[CharacterRefOut] | None = None
+    missing_live_characters: list[str] | None = None
 
 
 class FanJobOut(BaseModel):
@@ -461,6 +479,8 @@ def _serialize(item: dict) -> dict:
         "external_deadline_at": item.get("external_deadline_at"),
         "grok_chain": _dynamo_value(item.get("grok_chain")),
         "kling_chain": _dynamo_value(item.get("kling_chain")),
+        "visitor_id": item.get("visitor_id"),
+        "character_refs": item.get("character_refs"),
     }
 
 
@@ -579,6 +599,24 @@ def _resolved_prompt_for_plan(fields: dict) -> tuple[str | None, str | None, int
     return prompt, source, max_len
 
 
+def _missing_live_characters(fields: dict, refs: list[dict]) -> list[str]:
+    from app.fan.character_refs import _scene_character_names, _match_character
+    from app.fan.catalog import load_fan_catalog
+
+    names = _scene_character_names(fields)
+    if not names:
+        return []
+    catalog = load_fan_catalog()
+    characters = (catalog.get("assets") or {}).get("characters") or []
+    ref_ids = {r.get("character_id") for r in refs}
+    missing = []
+    for name in names:
+        character = _match_character(characters, name)
+        if not character or character.get("id") not in ref_ids:
+            missing.append(name)
+    return missing
+
+
 def plan_fan_job(
     body: FanJobIn,
     *,
@@ -590,12 +628,20 @@ def plan_fan_job(
         cookie_header=cookie_header,
         decoder_header=decoder_header,
     )
+    from app.fan.character_refs import resolve_character_refs_for_job
+
+    character_refs = resolve_character_refs_for_job(fields)
+    if character_refs:
+        fields["character_refs"] = character_refs
     prompt, source, max_len = _resolved_prompt_for_plan(fields)
+    missing = _missing_live_characters(fields, character_refs)
     return FanJobPlanOut(
         grok_progress=_grok_progress_out(fields) or GrokProgressOut(applicable=False),
         resolved_prompt=prompt,
         prompt_source=source,
         prompt_max_length=max_len,
+        character_refs=character_refs or None,
+        missing_live_characters=missing or None,
     )
 
 
@@ -696,8 +742,13 @@ def enqueue_fan_job(
     cookie_header: str | None = None,
     decoder_header: str | None = None,
 ) -> FanJobOut:
+    from app.fan.character_refs import resolve_character_refs_for_job
+    from app.fan.visitor import require_visitor_id
+
     check_rate_limit(client_ip or "")
+    visitor_id = require_visitor_id(cookie_header)
     fields = _validate_request(body, cookie_header=cookie_header, decoder_header=decoder_header)
+    character_refs = resolve_character_refs_for_job(fields)
 
     fan_job_id = str(uuid.uuid4())
     share_id = uuid.uuid4().hex[:12]
@@ -708,12 +759,25 @@ def enqueue_fan_job(
         "status": FanJobStatus.QUEUED.value,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "client_ip": client_ip or "",
+        "visitor_id": visitor_id,
         **fields,
         "outputs": [],
         "utm_source": body.utm_source,
         "utm_medium": body.utm_medium,
         "utm_campaign": body.utm_campaign,
     }
+    if character_refs:
+        item["character_refs"] = [
+            {
+                "character_id": ref["character_id"],
+                "display_name": ref["display_name"],
+                "views": [
+                    {k: v for k, v in view.items() if k != "url"}
+                    for view in ref.get("views", [])
+                ],
+            }
+            for ref in character_refs
+        ]
     _save(item)
     _schedule_fan_job_processing(fan_job_id)
     # Return immediately — studio polls GET /fan/jobs/{id}.
@@ -758,6 +822,90 @@ def get_fan_job(fan_job_id: str, *, process: bool = True) -> FanJobOut | None:
         }:
             item = _maybe_process(item)
     return _to_out(item)
+
+
+class FanJobHistoryItem(BaseModel):
+    fan_job_id: str
+    status: FanJobStatus
+    created_at: str
+    template_id: str
+    style_id: str
+    scene_id: str | None = None
+    output_mode: str | None = None
+    workflow: str | None = None
+    preview_url: str | None = None
+    share_url: str | None = None
+    source_job_id: str | None = None
+    root_job_id: str | None = None
+    chain_depth: int | None = None
+
+
+class FanJobHistoryOut(BaseModel):
+    jobs: list[FanJobHistoryItem] = Field(default_factory=list)
+    next_cursor: str | None = None
+
+
+def _history_row(item: dict) -> FanJobHistoryItem:
+    preview = item.get("preview_url")
+    if not preview and item.get("outputs"):
+        preview = presigned_preview_url(item["outputs"][0])
+    return FanJobHistoryItem(
+        fan_job_id=item["fan_job_id"],
+        status=FanJobStatus(item["status"]),
+        created_at=item["created_at"],
+        template_id=item.get("template_id") or "",
+        style_id=item.get("style_id") or "",
+        scene_id=item.get("scene_id"),
+        output_mode=item.get("output_mode"),
+        workflow=item.get("workflow"),
+        preview_url=preview,
+        share_url=item.get("share_url"),
+        source_job_id=item.get("source_job_id"),
+        root_job_id=item.get("root_job_id"),
+        chain_depth=item.get("chain_depth"),
+    )
+
+
+def _list_all_fan_jobs() -> list[dict]:
+    if settings.use_dynamodb:
+        table = _dynamodb_table()
+        items: list[dict] = []
+        response = table.scan()
+        items.extend(response.get("Items", []))
+        while "LastEvaluatedKey" in response:
+            response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"])
+            items.extend(response.get("Items", []))
+        return [_deserialize(item) for item in items]
+    return [_deserialize(item) for item in _memory_jobs.values()]
+
+
+def list_visitor_job_history(
+    visitor_id: str,
+    *,
+    limit: int = 20,
+    cursor: str | None = None,
+) -> FanJobHistoryOut:
+    limit = max(1, min(limit, 50))
+    items = [item for item in _list_all_fan_jobs() if item.get("visitor_id") == visitor_id]
+    items.sort(key=lambda row: row.get("created_at", ""), reverse=True)
+
+    start_index = 0
+    if cursor:
+        for index, item in enumerate(items):
+            if item["fan_job_id"] == cursor:
+                start_index = index + 1
+                break
+
+    page = items[start_index : start_index + limit]
+    next_cursor = (
+        page[-1]["fan_job_id"]
+        if len(page) == limit and start_index + limit < len(items)
+        else None
+    )
+    return FanJobHistoryOut(
+        jobs=[_history_row(item) for item in page],
+        next_cursor=next_cursor,
+    )
 
 
 def get_fan_job_record(share_id: str) -> dict | None:

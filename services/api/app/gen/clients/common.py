@@ -60,6 +60,19 @@ def _fidelity_remix_prompt(core: str) -> str:
     return cap_grok_prompt(f"{prefix}{core}")
 
 
+def build_character_consistency_block(refs: list[dict[str, Any]] | None) -> str:
+    from app.fan.character_refs import build_character_consistency_block as _block
+
+    return _block(refs or [])
+
+
+def _with_character_block(base: str, payload: dict[str, Any]) -> str:
+    char_block = build_character_consistency_block(payload.get("character_refs"))
+    if char_block:
+        return cap_grok_prompt(f"{base} {char_block}")
+    return cap_grok_prompt(base)
+
+
 def build_prompt(payload: dict[str, Any]) -> str:
     """Compose adapter prompt text. style_id is always woven in when known (not a Grok API field)."""
     workflow = (payload.get("workflow") or "").strip()
@@ -77,19 +90,22 @@ def build_prompt(payload: dict[str, Any]) -> str:
 
     if _is_grok_video_edit(payload) and user_text:
         core = f"{style_frag}. {user_text}" if style_frag else user_text
-        return _fidelity_remix_prompt(core)
+        return _with_character_block(_fidelity_remix_prompt(core), payload)
 
     if user_text and style_frag:
-        return cap_grok_prompt(f"Malibu Road independent film — {style_frag}. {user_text}")
+        return _with_character_block(
+            f"Malibu Road independent film — {style_frag}. {user_text}",
+            payload,
+        )
     if user_text and style_id:
-        return cap_grok_prompt(f"Malibu Road · {style_id} style — {user_text}")
+        return _with_character_block(f"Malibu Road · {style_id} style — {user_text}", payload)
     if user_text:
-        return cap_grok_prompt(user_text)
+        return _with_character_block(user_text, payload)
     if style_frag:
-        return cap_grok_prompt(f"Malibu Road · {style_frag} · {output_mode}")
+        return _with_character_block(f"Malibu Road · {style_frag} · {output_mode}", payload)
     if style_id:
-        return cap_grok_prompt(f"Malibu Road · {style_id} · {output_mode}")
-    return cap_grok_prompt(f"Malibu Road · {output_mode}")
+        return _with_character_block(f"Malibu Road · {style_id} · {output_mode}", payload)
+    return _with_character_block(f"Malibu Road · {output_mode}", payload)
 
 
 GROK_ASPECT_RATIOS = frozenset({"1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"})

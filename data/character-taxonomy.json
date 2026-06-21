@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "prove_required_slots": [
+    "front",
+    "three_quarter_left",
+    "profile_left",
+    "three_quarter_back_left",
+    "back",
+    "three_quarter_back_right"
+  ],
+  "slots": [
+    {"slot_id": "front", "tier": "A", "label": "Front", "azimuth_deg": 0, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "three_quarter_left", "tier": "A", "label": "¾ front left", "azimuth_deg": -45, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "profile_left", "tier": "A", "label": "Profile left", "azimuth_deg": -90, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "three_quarter_back_left", "tier": "A", "label": "¾ back left", "azimuth_deg": -135, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "back", "tier": "A", "label": "Back", "azimuth_deg": 180, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "three_quarter_back_right", "tier": "A", "label": "¾ back right", "azimuth_deg": 135, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "three_quarter_right", "tier": "A", "label": "¾ front right", "azimuth_deg": 45, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "profile_right", "tier": "A", "label": "Profile right", "azimuth_deg": 90, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "slight_left", "tier": "B", "label": "Slight left", "azimuth_deg": -22, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "slight_right", "tier": "B", "label": "Slight right", "azimuth_deg": 22, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "profile_left_mid", "tier": "B", "label": "Profile left mid", "azimuth_deg": -90, "elevation_deg": 0, "framing": "mid", "allowed_lens_classes": []},
+    {"slot_id": "profile_right_mid", "tier": "B", "label": "Profile right mid", "azimuth_deg": 90, "elevation_deg": 0, "framing": "mid", "allowed_lens_classes": []},
+    {"slot_id": "rear_slight_left", "tier": "B", "label": "Rear slight left", "azimuth_deg": -157, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "rear_slight_right", "tier": "B", "label": "Rear slight right", "azimuth_deg": 157, "elevation_deg": 0, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "high_front", "tier": "C", "label": "High front", "azimuth_deg": 0, "elevation_deg": 25, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "high_three_quarter_left", "tier": "C", "label": "High ¾ left", "azimuth_deg": -45, "elevation_deg": 25, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "low_front", "tier": "C", "label": "Low front", "azimuth_deg": 0, "elevation_deg": -15, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "low_three_quarter_right", "tier": "C", "label": "Low ¾ right", "azimuth_deg": 45, "elevation_deg": -15, "framing": "full", "allowed_lens_classes": []},
+    {"slot_id": "closeup_front", "tier": "D", "label": "Closeup front", "azimuth_deg": 0, "elevation_deg": 0, "framing": "closeup", "allowed_lens_classes": ["wide", "medium", "long"]},
+    {"slot_id": "closeup_three_quarter_left", "tier": "D", "label": "Closeup ¾ left", "azimuth_deg": -45, "elevation_deg": 0, "framing": "closeup", "allowed_lens_classes": ["medium", "long"]},
+    {"slot_id": "over_shoulder_left", "tier": "D", "label": "Over shoulder left", "azimuth_deg": -30, "elevation_deg": 0, "framing": "closeup", "allowed_lens_classes": []},
+    {"slot_id": "silhouette_profile", "tier": "D", "label": "Silhouette profile", "azimuth_deg": 90, "elevation_deg": 0, "framing": "silhouette", "allowed_lens_classes": []}
+  ]
+}

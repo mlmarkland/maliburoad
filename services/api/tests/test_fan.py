@@ -156,6 +156,44 @@ def test_fan_event_logged():
     )
     assert response.status_code == 200
     assert response.json()["event_type"] == "fan_studio_visit"
+    assert "maliburoad_visitor=" in response.headers.get("set-cookie", "")
+
+
+def test_fan_job_history_requires_visitor_cookie(monkeypatch):
+    from app.fan.visitor import parse_visitor_id
+
+    def strict_require(cookie_header):
+        visitor_id = parse_visitor_id(cookie_header)
+        if not visitor_id:
+            raise PermissionError("Visitor cookie required")
+        return visitor_id
+
+    monkeypatch.setattr("app.fan.visitor.require_visitor_id", strict_require)
+    isolated = TestClient(app)
+    response = isolated.get("/fan/jobs/history")
+    assert response.status_code == 401
+
+
+def test_fan_job_history_lists_visitor_jobs():
+    from tests.conftest import TEST_VISITOR_ID, visitor_headers
+
+    created = client.post(
+        "/fan/jobs",
+        headers=visitor_headers(),
+        json={
+            "template_id": "poster_style",
+            "style_id": "neo_noir",
+            "source_id": "onesheet",
+            "aspect": "1:1",
+        },
+    )
+    assert created.status_code == 200
+    job_id = created.json()["fan_job_id"]
+
+    history = client.get("/fan/jobs/history", headers=visitor_headers())
+    assert history.status_code == 200
+    data = history.json()
+    assert any(row["fan_job_id"] == job_id for row in data["jobs"])
 
 
 def test_fan_share_click_requires_fan_job_id():

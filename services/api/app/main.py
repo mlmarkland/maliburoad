@@ -2,7 +2,7 @@ import os
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.config import settings
@@ -40,11 +40,13 @@ from app.fan.catalog_api import (
     list_presets,
 )
 from app.fan.jobs import (
+    FanJobHistoryOut,
     FanJobIn,
     FanJobOut,
     FanJobPlanOut,
     enqueue_fan_job,
     get_fan_job,
+    list_visitor_job_history,
     plan_fan_job,
     prepare_fan_job_download,
 )
@@ -350,6 +352,72 @@ def ops_patch_catalog_hero(asset_id: str, body: OpsHeroPatch):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.get("/ops/catalog/characters")
+def ops_catalog_characters():
+    from app.ops.characters import list_characters
+
+    return list_characters()
+
+
+@app.post("/ops/catalog/characters/bootstrap")
+def ops_catalog_characters_bootstrap():
+    from app.ops.characters import bootstrap_characters_from_enrichment
+
+    return bootstrap_characters_from_enrichment()
+
+
+@app.get("/ops/catalog/characters/{character_id}")
+def ops_catalog_character(character_id: str):
+    from app.ops.characters import get_character
+
+    try:
+        return get_character(character_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+class OpsCharacterPatch(BaseModel):
+    action: str = Field(..., min_length=1)
+    slot_id: str | None = None
+    lens_class: str | None = None
+    source_key: str | None = None
+    scene_id: str | None = None
+    timecode: str | None = None
+    source_scenes: list[str] | None = None
+    source: str | None = None
+
+
+class OpsCharacterPresignIn(BaseModel):
+    slot_id: str = Field(..., min_length=1)
+    lens_class: str | None = None
+    content_type: str = "image/jpeg"
+
+
+@app.post("/ops/catalog/characters/{character_id}/presign-upload")
+def ops_character_presign_upload(character_id: str, body: OpsCharacterPresignIn):
+    from app.ops.characters import presign_character_upload
+
+    try:
+        return presign_character_upload(
+            character_id,
+            slot_id=body.slot_id,
+            lens_class=body.lens_class,
+            content_type=body.content_type,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.patch("/ops/catalog/characters/{character_id}")
+def ops_patch_catalog_character(character_id: str, body: OpsCharacterPatch):
+    from app.ops.characters import patch_character
+
+    try:
+        return patch_character(character_id, body.model_dump(exclude_none=True))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 class OpsEnrichmentStubIn(BaseModel):
     act: int | None = Field(None, ge=1, le=3)
     segment: int | None = Field(None, ge=1, le=3)
@@ -618,13 +686,33 @@ def _client_ip(request: Request) -> str:
     return ""
 
 
+ALLOWED_FAN_EVENTS = frozenset(
+    {
+        "fan_share_click",
+        "fan_download_click",
+        "fan_studio_watch_click",
+        "fan_job_complete",
+        "fan_studio_visit",
+        "fan_guided_create",
+        "fan_extend_remix",
+        "fan_full_film_remix_start",
+        "fan_full_film_remix_complete",
+        "fan_scene_lander_visit",
+        "fan_prompt_preview_view",
+    }
+)
+
+
 class FanEventIn(BaseModel):
-    event_type: str = Field(
-        ...,
-        pattern="^(fan_share_click|fan_download_click|fan_studio_watch_click|fan_job_complete|fan_studio_visit)$",
-    )
+    event_type: str = Field(..., min_length=1)
     fan_job_id: str | None = None
+    source_job_id: str | None = None
     channel: str | None = None
+    workflow: str | None = None
+    guided_preset_id: str | None = None
+    guided_scope: str | None = None
+    output_mode: str | None = None
+    scene_id: str | None = None
     template_id: str | None = None
     utm_source: str | None = None
     utm_medium: str | None = None
@@ -895,6 +983,21 @@ def create_fan_job(body: FanJobIn, request: Request):
         raise HTTPException(status_code=status, detail=detail) from exc
 
 
+@app.get("/fan/jobs/history", response_model=FanJobHistoryOut)
+def fan_job_history(
+    request: Request,
+    limit: int = Query(20, ge=1, le=50),
+    cursor: str | None = Query(None),
+):
+    from app.fan.visitor import require_visitor_id
+
+    try:
+        visitor_id = require_visitor_id(request.headers.get("cookie"))
+        return list_visitor_job_history(visitor_id, limit=limit, cursor=cursor)
+    except PermissionError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+
 @app.get("/fan/jobs/{fan_job_id}", response_model=FanJobOut)
 def fan_job(fan_job_id: str):
     job = get_fan_job(fan_job_id)
@@ -946,26 +1049,33 @@ def fan_short_link(share_id: str):
 
 
 @app.post("/fan/events", response_model=EventOut)
-def fan_event(body: FanEventIn):
+def fan_event(body: FanEventIn, request: Request):
+    from app.fan.visitor import new_visitor_id, parse_visitor_id, visitor_cookie_header
+
+    if body.event_type not in ALLOWED_FAN_EVENTS:
+        raise HTTPException(status_code=400, detail=f"Unknown event_type: {body.event_type}")
     if body.event_type == "fan_share_click" and not body.fan_job_id:
         raise HTTPException(status_code=400, detail="fan_job_id is required for fan_share_click")
-    record = log_event(
-        {
-            "event_type": body.event_type,
-            "page": "/studio.html",
-            "fan_job_id": body.fan_job_id,
-            "utm_source": body.utm_source,
-            "utm_medium": body.utm_medium,
-            "utm_campaign": body.utm_campaign,
-            "segment": body.channel,
-            "site": body.template_id,
+
+    payload = body.model_dump(exclude_none=True)
+    payload["page"] = "/studio.html"
+    if body.channel:
+        payload["segment"] = body.channel
+    if body.template_id:
+        payload["site"] = body.template_id
+    record = log_event(payload)
+
+    response = JSONResponse(
+        content={
+            "event_id": record["event_id"],
+            "timestamp": record["timestamp"],
+            "event_type": record["event_type"],
         }
     )
-    return EventOut(
-        event_id=record["event_id"],
-        timestamp=record["timestamp"],
-        event_type=record["event_type"],
-    )
+    if body.event_type == "fan_studio_visit":
+        visitor_id = parse_visitor_id(request.headers.get("cookie")) or new_visitor_id()
+        response.headers["Set-Cookie"] = visitor_cookie_header(visitor_id)
+    return response
 
 
 _mangum_handler = None

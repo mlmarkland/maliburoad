@@ -698,20 +698,26 @@
     const isFilm = mode === "film";
     const isHero = mode === "hero";
     const isEnrichment = mode === "enrichment";
+    const isCharacters = mode === "characters";
     const isIntegrations = mode === "integrations";
     $("tab-assets").classList.toggle("active", isAssets);
     $("tab-film").classList.toggle("active", isFilm);
     $("tab-hero").classList.toggle("active", isHero);
     $("tab-enrichment").classList.toggle("active", isEnrichment);
+    $("tab-characters")?.classList.toggle("active", isCharacters);
     $("tab-integrations").classList.toggle("active", isIntegrations);
     $("assets-panel").hidden = !isAssets;
     $("film-panel").hidden = !isFilm;
     $("hero-panel").hidden = !isHero;
     $("enrichment-panel").hidden = !isEnrichment;
+    $("characters-panel").hidden = !isCharacters;
     $("integrations-panel").hidden = !isIntegrations;
     if (isFilm) loadFilmStructure().catch((e) => showError(e.message));
     if (isHero) loadHeroQueue().catch((e) => showError(e.message));
     if (isEnrichment) loadEnrichmentQueue().catch((e) => showError(e.message));
+    if (isCharacters && window.MalibuOpsCharacters) {
+      window.MalibuOpsCharacters.refresh().catch((e) => showError(e.message));
+    }
     if (isIntegrations) loadIntegrations().catch((e) => showError(e.message));
   }
 
@@ -823,6 +829,7 @@
     $("tab-film")?.addEventListener("click", () => setMode("film"));
     $("tab-hero")?.addEventListener("click", () => setMode("hero"));
     $("tab-enrichment")?.addEventListener("click", () => setMode("enrichment"));
+    $("tab-characters")?.addEventListener("click", () => setMode("characters"));
     $("tab-integrations")?.addEventListener("click", () => setMode("integrations"));
     $("refresh-enrichment")?.addEventListener("click", () => {
       loadEnrichmentQueue().catch((e) => showError(e.message));

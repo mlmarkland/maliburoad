@@ -1,0 +1,365 @@
+"""Ops character reference factory — taxonomy, anchors, publish gates (PR-CR-0/1)."""
+
+from __future__ import annotations
+
+import json
+import re
+from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Literal
+
+from app.config import settings
+from app.ops.catalog import load_mutable_catalog, publish_catalog
+
+LENS_CLASSES = frozenset({"wide", "medium", "long"})
+ANCHOR_STATUSES = frozenset({"anchor_approved", "synthetic_approved"})
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[4]
+
+
+def load_character_taxonomy() -> dict[str, Any]:
+    candidates = [
+        _repo_root() / "data" / "character-taxonomy.json",
+        Path(__file__).resolve().parents[2] / "data" / "character-taxonomy.json",
+    ]
+    for path in candidates:
+        if path.exists():
+            with path.open(encoding="utf-8") as handle:
+                return json.load(handle)
+    raise FileNotFoundError("character-taxonomy.json not found")
+
+
+def _slot_index(taxonomy: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {slot["slot_id"]: slot for slot in taxonomy.get("slots", [])}
+
+
+def _slugify(name: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-")[:48]
+    return base or "character"
+
+
+def _characters(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    assets = catalog.setdefault("assets", {})
+    characters = assets.setdefault("characters", [])
+    if not isinstance(characters, list):
+        characters = []
+        assets["characters"] = characters
+    return characters
+
+
+def _find_character(catalog: dict[str, Any], character_id: str) -> dict[str, Any] | None:
+    for character in _characters(catalog):
+        if character.get("id") == character_id:
+            return character
+    return None
+
+
+def _view_key(slot_id: str, lens_class: str | None) -> str:
+    if lens_class:
+        return f"{slot_id}:{lens_class}"
+    return slot_id
+
+
+def _find_view(character: dict[str, Any], slot_id: str, lens_class: str | None = None) -> dict[str, Any] | None:
+    for view in character.get("views") or []:
+        if view.get("slot_id") != slot_id:
+            continue
+        if lens_class and view.get("lens_class") != lens_class:
+            continue
+        if not lens_class and view.get("lens_class"):
+            continue
+        return view
+    return None
+
+
+def _anchors_approved_count(character: dict[str, Any], required_slots: list[str]) -> int:
+    count = 0
+    for slot_id in required_slots:
+        view = _find_view(character, slot_id)
+        if view and view.get("status") == "anchor_approved":
+            count += 1
+    return count
+
+
+def _character_status(character: dict[str, Any], taxonomy: dict[str, Any]) -> str:
+    if character.get("status") == "live":
+        return "live"
+    required = taxonomy.get("prove_required_slots") or []
+    approved = _anchors_approved_count(character, required)
+    if approved >= len(required):
+        return "anchors_complete"
+    return "draft"
+
+
+def _character_summary(character: dict[str, Any], taxonomy: dict[str, Any]) -> dict[str, Any]:
+    required = taxonomy.get("prove_required_slots") or []
+    return {
+        "id": character.get("id"),
+        "display_name": character.get("display_name"),
+        "status": _character_status(character, taxonomy),
+        "anchors_approved_count": _anchors_approved_count(character, required),
+        "tier_a_required": len(required),
+        "pipeline_mode": character.get("pipeline_mode", "batch"),
+    }
+
+
+def bootstrap_characters_from_enrichment() -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    taxonomy = load_character_taxonomy()
+    existing_ids = {c.get("id") for c in _characters(catalog)}
+    names: set[str] = set()
+
+    for scene in (catalog.get("assets") or {}).get("scenes") or []:
+        for name in (scene.get("metadata") or {}).get("characters") or []:
+            cleaned = (name or "").strip()
+            if cleaned:
+                names.add(cleaned)
+
+    created = 0
+    for name in sorted(names):
+        char_id = _slugify(name)
+        if char_id in existing_ids:
+            continue
+        _characters(catalog).append(
+            {
+                "id": char_id,
+                "display_name": name,
+                "status": "draft",
+                "pipeline_mode": "batch",
+                "parent_character_id": None,
+                "source_scenes": [],
+                "views": [],
+            }
+        )
+        existing_ids.add(char_id)
+        created += 1
+
+    if created:
+        publish_catalog(catalog)
+
+    characters = _characters(catalog)
+    return {
+        "created": created,
+        "total": len(characters),
+        "characters": [_character_summary(c, taxonomy) for c in characters],
+    }
+
+
+def list_characters() -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    taxonomy = load_character_taxonomy()
+    characters = sorted(_characters(catalog), key=lambda c: (c.get("display_name") or c.get("id") or "").lower())
+    return {
+        "characters": [_character_summary(c, taxonomy) for c in characters],
+        "prove_required_slots": taxonomy.get("prove_required_slots") or [],
+    }
+
+
+def _merged_sheet(character: dict[str, Any], taxonomy: dict[str, Any]) -> dict[str, Any]:
+    slots = taxonomy.get("slots") or []
+    views_by_key: dict[str, dict[str, Any]] = {}
+    for view in character.get("views") or []:
+        key = _view_key(view.get("slot_id", ""), view.get("lens_class"))
+        views_by_key[key] = view
+
+    sheet_slots: list[dict[str, Any]] = []
+    for slot in slots:
+        slot_id = slot["slot_id"]
+        allowed = slot.get("allowed_lens_classes") or []
+        if allowed:
+            for lens in allowed:
+                key = _view_key(slot_id, lens)
+                view = views_by_key.get(key)
+                sheet_slots.append(
+                    {
+                        **slot,
+                        "lens_class": lens,
+                        "view": view,
+                        "status": (view or {}).get("status", "empty"),
+                    }
+                )
+        else:
+            view = views_by_key.get(slot_id)
+            sheet_slots.append(
+                {
+                    **slot,
+                    "lens_class": None,
+                    "view": view,
+                    "status": (view or {}).get("status", "empty"),
+                }
+            )
+
+    return {
+        "character": {
+            "id": character.get("id"),
+            "display_name": character.get("display_name"),
+            "status": _character_status(character, taxonomy),
+            "pipeline_mode": character.get("pipeline_mode", "batch"),
+            "source_scenes": character.get("source_scenes") or [],
+            "views": character.get("views") or [],
+        },
+        "slots": sheet_slots,
+        "prove_required_slots": taxonomy.get("prove_required_slots") or [],
+        "anchors_approved_count": _anchors_approved_count(
+            character, taxonomy.get("prove_required_slots") or []
+        ),
+    }
+
+
+def get_character(character_id: str) -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    taxonomy = load_character_taxonomy()
+    character = _find_character(catalog, character_id)
+    if not character:
+        raise ValueError(f"Unknown character: {character_id}")
+    return _merged_sheet(character, taxonomy)
+
+
+def _anchor_source_key(character_id: str, slot_id: str, lens_class: str | None) -> str:
+    if lens_class:
+        return f"fan/characters/{character_id}/anchors/{slot_id}_{lens_class}.jpg"
+    return f"fan/characters/{character_id}/anchors/{slot_id}.jpg"
+
+
+def presign_character_upload(
+    character_id: str,
+    *,
+    slot_id: str,
+    lens_class: str | None = None,
+    content_type: str = "image/jpeg",
+) -> dict[str, str]:
+    taxonomy = load_character_taxonomy()
+    slot = _slot_index(taxonomy).get(slot_id)
+    if not slot:
+        raise ValueError(f"Unknown slot_id: {slot_id}")
+    if slot.get("tier") == "D" and slot.get("allowed_lens_classes"):
+        if not lens_class or lens_class not in LENS_CLASSES:
+            raise ValueError("lens_class required for Tier D closeup upload")
+        allowed = slot.get("allowed_lens_classes") or []
+        if lens_class not in allowed:
+            raise ValueError(f"lens_class {lens_class} not allowed for {slot_id}")
+
+    if not settings.creative_source_bucket:
+        raise ValueError("Creative source bucket is not configured")
+
+    source_key = _anchor_source_key(character_id, slot_id, lens_class)
+    import boto3
+
+    client = boto3.client("s3", region_name=settings.aws_region)
+    upload_url = client.generate_presigned_url(
+        "put_object",
+        Params={
+            "Bucket": settings.creative_source_bucket,
+            "Key": source_key,
+            "ContentType": content_type,
+        },
+        ExpiresIn=3600,
+    )
+    return {"upload_url": upload_url, "source_key": source_key, "content_type": content_type}
+
+
+def _validate_anchor_source_key(character_id: str, source_key: str) -> None:
+    prefix = f"fan/characters/{character_id}/anchors/"
+    if not source_key.startswith(prefix):
+        raise ValueError("source_key must be under character anchors prefix")
+    if "/synthetic/" in source_key:
+        raise ValueError("Tier A anchors cannot use synthetic source keys")
+
+
+def patch_character(character_id: str, patch: dict[str, Any]) -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    taxonomy = load_character_taxonomy()
+    slot_map = _slot_index(taxonomy)
+    character = _find_character(catalog, character_id)
+    if not character:
+        raise ValueError(f"Unknown character: {character_id}")
+
+    action = patch.get("action")
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    if action == "link_scenes":
+        scenes = patch.get("source_scenes") or []
+        if not isinstance(scenes, list):
+            raise ValueError("source_scenes must be a list")
+        character["source_scenes"] = [str(s).strip() for s in scenes if str(s).strip()]
+
+    elif action == "assign_anchor":
+        slot_id = (patch.get("slot_id") or "").strip()
+        lens_class = (patch.get("lens_class") or "").strip() or None
+        source_key = (patch.get("source_key") or "").strip()
+        if not slot_id or not source_key:
+            raise ValueError("slot_id and source_key required for assign_anchor")
+
+        slot = slot_map.get(slot_id)
+        if not slot:
+            raise ValueError(f"Unknown slot_id: {slot_id}")
+        if slot.get("tier") == "A" and patch.get("source") == "synthetic":
+            raise ValueError("Tier A anchors must be real film frames, not synthetic")
+        _validate_anchor_source_key(character_id, source_key)
+
+        if slot.get("tier") == "D" and slot.get("allowed_lens_classes"):
+            if not lens_class or lens_class not in LENS_CLASSES:
+                raise ValueError("lens_class required for Tier D anchor")
+
+        view = _find_view(character, slot_id, lens_class) or {
+            "slot_id": slot_id,
+            "tier": slot.get("tier"),
+            "azimuth_deg": slot.get("azimuth_deg"),
+            "elevation_deg": slot.get("elevation_deg"),
+            "framing": slot.get("framing"),
+            "lens_class": lens_class,
+            "source": "frame",
+        }
+        view.update(
+            {
+                "source_key": source_key,
+                "status": "anchor_approved",
+                "scene_id": patch.get("scene_id"),
+                "timecode": patch.get("timecode"),
+                "approved_at": now,
+            }
+        )
+        views = character.setdefault("views", [])
+        replaced = False
+        for index, existing in enumerate(views):
+            if existing.get("slot_id") == slot_id and existing.get("lens_class") == lens_class:
+                views[index] = view
+                replaced = True
+                break
+        if not replaced:
+            views.append(view)
+        if character.get("status") != "live":
+            character["status"] = "draft"
+
+    elif action == "tag_lens_class":
+        slot_id = (patch.get("slot_id") or "").strip()
+        lens_class = (patch.get("lens_class") or "").strip()
+        if not slot_id or lens_class not in LENS_CLASSES:
+            raise ValueError("slot_id and valid lens_class required")
+        view = _find_view(character, slot_id)
+        if not view:
+            raise ValueError("No view to tag — assign anchor first")
+        view["lens_class"] = lens_class
+
+    elif action == "publish_character":
+        required = taxonomy.get("prove_required_slots") or []
+        for slot_id in required:
+            view = _find_view(character, slot_id)
+            if not view or view.get("status") != "anchor_approved":
+                raise ValueError(f"Missing anchor_approved for required slot: {slot_id}")
+        character["status"] = "live"
+        character["published_at"] = now
+
+    else:
+        raise ValueError(f"Unknown action: {action}")
+
+    publish_catalog(catalog)
+    return _merged_sheet(character, taxonomy)
+
+
+def list_live_characters() -> list[dict[str, Any]]:
+    catalog = load_mutable_catalog()
+    return [c for c in _characters(catalog) if c.get("status") == "live"]

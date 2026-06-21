@@ -199,6 +199,9 @@
     advancedPromptPreview: document.getElementById("advanced-prompt-preview"),
     advancedPromptText: document.getElementById("advanced-prompt-text"),
     advancedPromptHint: document.getElementById("advanced-prompt-hint"),
+    characterRefsPreview: document.getElementById("character-refs-preview"),
+    characterRefsStrip: document.getElementById("character-refs-strip"),
+    characterRefsWarn: document.getElementById("character-refs-warn"),
     timelinePanel: document.getElementById("timeline-panel"),
     timelineMeta: document.getElementById("timeline-meta"),
     timelineTrack: document.getElementById("timeline-track"),
@@ -474,6 +477,57 @@
     if (els.advancedPromptPreview) els.advancedPromptPreview.hidden = true;
     if (els.advancedPromptText) els.advancedPromptText.textContent = "";
     if (els.advancedPromptHint) els.advancedPromptHint.textContent = "";
+    hideCharacterRefsPreview();
+  }
+
+  function hideCharacterRefsPreview() {
+    if (els.characterRefsPreview) els.characterRefsPreview.hidden = true;
+    if (els.characterRefsStrip) els.characterRefsStrip.replaceChildren();
+    if (els.characterRefsWarn) {
+      els.characterRefsWarn.hidden = true;
+      els.characterRefsWarn.textContent = "";
+    }
+  }
+
+  function renderCharacterRefsPreview(data) {
+    if (!els.characterRefsPreview || activeStudioContext().panel !== "custom") {
+      hideCharacterRefsPreview();
+      return;
+    }
+    const refs = data?.character_refs;
+    const missing = data?.missing_live_characters;
+    if ((!refs || !refs.length) && (!missing || !missing.length)) {
+      hideCharacterRefsPreview();
+      return;
+    }
+    els.characterRefsPreview.hidden = false;
+    if (els.characterRefsStrip) {
+      els.characterRefsStrip.replaceChildren();
+      for (const ref of refs || []) {
+        for (const view of ref.views || []) {
+          const wrap = document.createElement("div");
+          wrap.className = "character-ref-thumb";
+          const img = document.createElement("img");
+          img.src = view.url;
+          img.alt = `${ref.display_name} ${view.slot_label || view.slot_id}`;
+          img.loading = "lazy";
+          const label = document.createElement("span");
+          const lens = view.lens_class ? ` · ${view.lens_class}` : "";
+          label.textContent = `${ref.display_name}: ${view.slot_label || view.slot_id}${lens}`;
+          wrap.append(img, label);
+          els.characterRefsStrip.appendChild(wrap);
+        }
+      }
+    }
+    if (els.characterRefsWarn) {
+      if (missing && missing.length) {
+        els.characterRefsWarn.hidden = false;
+        els.characterRefsWarn.textContent = `No live references yet for: ${missing.join(", ")}`;
+      } else {
+        els.characterRefsWarn.hidden = true;
+        els.characterRefsWarn.textContent = "";
+      }
+    }
   }
 
   function renderAdvancedPromptPreview(data) {
@@ -494,6 +548,7 @@
       const lenNote = maxLen ? `${prompt.length}/${maxLen} chars` : "";
       els.advancedPromptHint.textContent = [source, lenNote].filter(Boolean).join(" · ");
     }
+    renderCharacterRefsPreview(data);
   }
 
   function hideGrokProgress() {
@@ -3126,17 +3181,24 @@
           template_id: job.template_id,
           segment: job.style_id,
           workflow: job.workflow || "quick",
+          scene_id: job.scene_id,
+          output_mode: job.output_mode,
+          guided_preset_id: job.guided_preset_id,
         });
       }
       if (API) {
         fetch(`${API}/fan/events`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({
             event_type: "fan_job_complete",
             fan_job_id: job.fan_job_id,
             template_id: job.template_id,
             workflow: job.workflow,
+            scene_id: job.scene_id,
+            output_mode: job.output_mode,
+            guided_preset_id: job.guided_preset_id,
             ...utmParams(),
           }),
           keepalive: true,
@@ -3174,17 +3236,24 @@
         template_id: job.template_id,
         segment: job.style_id,
         workflow: job.workflow || "quick",
+        scene_id: job.scene_id,
+        output_mode: job.output_mode,
+        guided_preset_id: job.guided_preset_id,
       });
     }
     if (API) {
       fetch(`${API}/fan/events`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           event_type: "fan_job_complete",
           fan_job_id: job.fan_job_id,
           template_id: job.template_id,
           workflow: job.workflow,
+          scene_id: job.scene_id,
+          output_mode: job.output_mode,
+          guided_preset_id: job.guided_preset_id,
           ...utmParams(),
         }),
         keepalive: true,
