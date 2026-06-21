@@ -192,6 +192,9 @@
     rateTrack: document.getElementById("studio-rate-track"),
     rateFill: document.getElementById("studio-rate-fill"),
     rateLabel: document.getElementById("studio-rate-label"),
+    grokProgress: document.getElementById("studio-grok-progress"),
+    grokSteps: document.getElementById("studio-grok-steps"),
+    grokSummary: document.getElementById("studio-grok-summary"),
     timelinePanel: document.getElementById("timeline-panel"),
     timelineMeta: document.getElementById("timeline-meta"),
     timelineTrack: document.getElementById("timeline-track"),
@@ -293,6 +296,8 @@
   const POLL_NETWORK_RETRIES = 30;
   let rateLimitState = null;
   let rateLimitRefreshTimer = null;
+  let grokPlanTimer = null;
+  let activeGrokPolling = false;
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
@@ -452,6 +457,147 @@
     rateLimitRefreshTimer = window.setInterval(() => {
       if (document.visibilityState === "visible") void refreshRateLimit();
     }, 60000);
+  }
+
+  function hideGrokProgress() {
+    if (els.grokProgress) {
+      els.grokProgress.hidden = true;
+      els.grokProgress.classList.remove("is-active");
+    }
+    if (els.grokSteps) els.grokSteps.replaceChildren();
+    if (els.grokSummary) els.grokSummary.textContent = "";
+  }
+
+  function renderGrokProgress(progress, { active = false } = {}) {
+    if (!els.grokProgress || !progress?.applicable) {
+      hideGrokProgress();
+      return;
+    }
+    els.grokProgress.hidden = false;
+    els.grokProgress.classList.toggle("is-active", active);
+    const steps = progress.steps || [];
+    const current = progress.current_step;
+    if (els.grokSteps) {
+      els.grokSteps.replaceChildren();
+      steps.forEach((step, index) => {
+        const li = document.createElement("li");
+        li.className = "studio-grok-progress__step";
+        const stepNum = index + 1;
+        if (active && current != null && current > 0) {
+          if (stepNum < current) li.classList.add("is-done");
+          else if (stepNum === current) li.classList.add("is-active");
+        }
+        li.textContent = step.label;
+        els.grokSteps.appendChild(li);
+      });
+    }
+    if (els.grokSummary) {
+      if (active && progress.current_label) {
+        const base = progress.summary || "";
+        els.grokSummary.textContent = base
+          ? `${progress.current_label}… · ${base}`
+          : `${progress.current_label}…`;
+      } else {
+        els.grokSummary.textContent = progress.summary || "";
+      }
+    }
+  }
+
+  function buildPlanPayload() {
+    const ctx = activeStudioContext();
+    if (ctx.panel === "guided") {
+      if (!selectedGuidedPreset || !selectedGuidedScope || !guidedScenePick?.scene_id) return null;
+      const finalPrompt = resolvedGuidedPromptForJob();
+      if (!finalPrompt) return null;
+      return {
+        workflow: "guided",
+        guided_preset_id: selectedGuidedPreset.id,
+        guided_scope: selectedGuidedScope,
+        scene_id: guidedScenePick.scene_id,
+        guided_prompt: finalPrompt,
+        aspect: els.guidedAspect?.value || "2.39:1",
+        gen_resolution: els.guidedResolution?.value || "720p",
+      };
+    }
+    if (ctx.panel === "custom") {
+      if (!selectedCustomAsset) return null;
+      const sourceType =
+        selectedCustomAsset.source_type === "film" ? "film" : customSourceType;
+      return {
+        workflow: "custom",
+        source_type: sourceType,
+        asset_id: selectedCustomAsset.id,
+        template_id: els.customTemplate.value,
+        style_id: els.customStyle.value,
+        aspect: els.customAspect.value,
+        output_mode: els.customOutputMode.value,
+        audio_mode: audioModeFromCheckbox(els.customRetainAudio.checked),
+        ...buildGenJobFields(
+          els.customOutputMode.value,
+          els.customResolution,
+          els.customUserText,
+          selectedModel(),
+          {
+            targetEl: els.customGrokTarget,
+            extendEl: els.customGrokExtend,
+            lane: sourceType,
+          }
+        ),
+        ...currentSlicePayload(),
+      };
+    }
+    const lane = activeQuickLane();
+    const select = laneSelect(lane);
+    const assetId = select?.value;
+    if (!assetId) return null;
+    const resolved = resolveStylePack(lane);
+    return {
+      workflow: "quick",
+      source_type: lane,
+      asset_id: assetId,
+      template_id: resolved.template_id,
+      style_id: resolved.style_id,
+      aspect: els.quickAspect.value || resolved.aspect,
+      output_mode: els.outputMode.value,
+      audio_mode: audioModeFromCheckbox(els.retainAudio.checked),
+      ...buildGenJobFields(els.outputMode.value, els.quickResolution, els.quickUserText, quickModel()),
+    };
+  }
+
+  async function refreshGrokPlan() {
+    if (!API || activeGrokPolling) return;
+    const payload = buildPlanPayload();
+    if (!payload || !isExternalGenOutput(payload.output_mode)) {
+      hideGrokProgress();
+      return;
+    }
+    try {
+      const response = await fetch(`${API}/fan/jobs/plan`, {
+        method: "POST",
+        headers: apiHeaders(),
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        hideGrokProgress();
+        return;
+      }
+      if (!response.ok) {
+        hideGrokProgress();
+        return;
+      }
+      renderGrokProgress(data.grok_progress, { active: false });
+    } catch {
+      hideGrokProgress();
+    }
+  }
+
+  function scheduleGrokPlanRefresh() {
+    if (grokPlanTimer) window.clearTimeout(grokPlanTimer);
+    grokPlanTimer = window.setTimeout(() => void refreshGrokPlan(), 250);
   }
 
   async function loadStaticData() {
@@ -1072,6 +1218,7 @@
     syncQuickTextField();
     syncCustomTextField();
     syncPreviewAspect();
+    scheduleGrokPlanRefresh();
   }
 
   function syncTextOrPromptField(fieldEl, textareaEl, labelEl, hintEl, template, outputMode, modelId) {
@@ -2195,6 +2342,7 @@
     if (!els.timelineMeta) return;
     const dur = Math.max(0, sliceOutSec - sliceInSec);
     els.timelineMeta.textContent = `${Math.round(dur * 10) / 10}s · ${formatTc(sliceInSec)} → ${formatTc(sliceOutSec)}`;
+    scheduleGrokPlanRefresh();
   }
 
   function updateTimelineHandleAria() {
@@ -2847,6 +2995,13 @@
   }
 
   function pollStatusMessage(job) {
+    if (job.grok_progress?.current_label) {
+      const label = job.grok_progress.current_label;
+      const step = job.grok_progress.current_step;
+      const total = job.grok_progress.step_count;
+      if (step != null && total) return `${label} (step ${step}/${total})…`;
+      return `${label}…`;
+    }
     if (job.message) return job.message;
     const outputMode = job.output_mode || activeJobMeta?.output_mode;
     if (outputMode === "short_video") {
@@ -2900,8 +3055,14 @@
             "timeout"
           );
           activePollJobId = null;
+          activeGrokPolling = false;
+          scheduleGrokPlanRefresh();
           createBtn.disabled = false;
           return;
+        }
+        if (job.grok_progress?.applicable) {
+          activeGrokPolling = true;
+          renderGrokProgress(job.grok_progress, { active: true });
         }
         setStatus(statusEl, pollStatusMessage(job));
         clearPollTimer();
@@ -2912,10 +3073,18 @@
         const reason = (job.message || "").toLowerCase().includes("timed out") ? "timeout" : "failed";
         reportFailure(statusEl, job.message || "Generation failed.", reason);
         activePollJobId = null;
+        activeGrokPolling = false;
+        scheduleGrokPlanRefresh();
         createBtn.disabled = false;
         return;
       }
       activePollJobId = null;
+      activeGrokPolling = false;
+      if (job.grok_progress?.applicable) {
+        renderGrokProgress(job.grok_progress, { active: true });
+      } else {
+        scheduleGrokPlanRefresh();
+      }
       setStatus(statusEl, job.message || "Ready to share.");
       createBtn.disabled = false;
       if (job.preview_url) showPreview(job.preview_url, job);
@@ -2935,6 +3104,8 @@
       }
       reportFailure(statusEl, friendlyFetchError(error), "network");
       activePollJobId = null;
+      activeGrokPolling = false;
+      scheduleGrokPlanRefresh();
       createBtn.disabled = false;
     }
   }
@@ -2991,6 +3162,10 @@
         throw new Error(detail);
       }
       void refreshRateLimit();
+      if (data.grok_progress?.applicable) {
+        activeGrokPolling = true;
+        renderGrokProgress(data.grok_progress, { active: true });
+      }
       if (
         data.status === "queued_external" ||
         data.status === "queued" ||
@@ -3230,6 +3405,8 @@
       syncModelDrivenUI();
       reclampTimelineSliceForOutputMode();
     });
+    els.customGrokTarget?.addEventListener("change", scheduleGrokPlanRefresh);
+    els.customGrokExtend?.addEventListener("change", scheduleGrokPlanRefresh);
     els.studioModel?.addEventListener("change", () => {
       coerceGenFriendlyOutputMode(els.outputMode, activeQuickLane(), quickModel());
       coerceGenFriendlyOutputMode(
@@ -3444,5 +3621,6 @@
   window.addEventListener("beforeunload", () => {
     clearPollTimer();
     if (rateLimitRefreshTimer) window.clearInterval(rateLimitRefreshTimer);
+    if (grokPlanTimer) window.clearTimeout(grokPlanTimer);
   });
 })();

@@ -46,6 +46,42 @@ try {
     )
     .catch(() => {});
 
+  const grokMarkup = await page.evaluate(() => !!document.getElementById("studio-grok-progress"));
+  if (grokMarkup) {
+    pass("grok progress markup present");
+  } else {
+    fail("grok progress markup missing");
+  }
+
+  const grokPlanApi = await page.evaluate(async () => {
+    const cfg = window.MALIBUROAD_CONFIG || {};
+    const API = cfg.apiBase || "https://api.montgomerymarkland.com";
+    const res = await fetch(`${API}/fan/jobs/plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        workflow: "custom",
+        source_type: "scene",
+        asset_id: "scene-002",
+        template_id: "scene_clip",
+        style_id: "raw",
+        aspect: "2.39:1",
+        output_mode: "long_remix",
+        gen_adapter: "grok_imagine",
+        gen_extend_sec: 10,
+      }),
+    });
+    if (!res.ok) return { ok: false, status: res.status };
+    const data = await res.json();
+    return { ok: true, summary: data?.grok_progress?.summary || "" };
+  });
+  if (grokPlanApi.ok && /Grok step/i.test(grokPlanApi.summary || "")) {
+    pass(`grok plan API: ${grokPlanApi.summary}`);
+  } else {
+    fail(`grok plan API failed: ${JSON.stringify(grokPlanApi)}`);
+  }
+
   if (await isElementVisible(page, "#studio-rate-limit")) {
     const rateLabel = (await page.locator("#studio-rate-label").textContent())?.trim() || "";
     if (/left this hour/i.test(rateLabel)) {

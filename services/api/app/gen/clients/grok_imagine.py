@@ -170,6 +170,141 @@ def plan_grok_video_chain(payload: dict[str, Any]) -> dict[str, Any]:
     return {"planned_calls": planned_calls, "trim_sec": trim_sec}
 
 
+def _grok_video_job_payload(payload: dict[str, Any]) -> bool:
+    if payload.get("gen_adapter") not in {None, "grok_imagine"}:
+        return False
+    output_mode = payload.get("output_mode") or "static"
+    if output_mode not in {"animated", "long_remix"}:
+        return False
+    source_type = payload.get("source_type") or ""
+    if output_mode in {"animated", "long_remix"} and source_type in {"scene", "trailer", "film"}:
+        return True
+    return output_mode == "animated" and source_type in {"still", "onesheet"}
+
+
+def grok_chain_step_labels(planned_calls: int) -> list[dict[str, str]]:
+    extend_hops = max(0, int(planned_calls) - 1)
+    steps: list[dict[str, str]] = [{"key": "reimagine", "label": "Reimagine"}]
+    for hop in range(1, extend_hops + 1):
+        label = f"Extend ({hop}/{extend_hops})" if extend_hops > 1 else "Extend"
+        steps.append({"key": "extend", "label": label})
+    steps.append({"key": "finalize", "label": "Finalize"})
+    return steps
+
+
+def _grok_plan_summary(payload: dict[str, Any], *, planned_calls: int, trim_sec: int) -> str:
+    parts = [f"{planned_calls} Grok step{'s' if planned_calls != 1 else ''}", f"{trim_sec}s trim"]
+    output_mode = payload.get("output_mode") or "animated"
+    if output_mode == "long_remix":
+        add_sec = int(payload.get("gen_extend_sec") or 0)
+        if add_sec > 0:
+            parts.append(f"+{add_sec}s extend")
+    else:
+        target = payload.get("gen_target_sec")
+        try:
+            target_int = int(target) if target not in (None, 0) else 0
+        except (TypeError, ValueError):
+            target_int = 0
+        if target_int > trim_sec:
+            parts.append(f"→{target_int}s output")
+    return " · ".join(parts)
+
+
+def describe_grok_video_plan(payload: dict[str, Any]) -> dict[str, Any]:
+    if not _grok_video_job_payload(payload):
+        return {"applicable": False}
+    plan = plan_grok_video_chain(payload)
+    planned_calls = int(plan["planned_calls"])
+    trim_sec = int(plan["trim_sec"])
+    steps = grok_chain_step_labels(planned_calls)
+    return {
+        "applicable": True,
+        "planned_calls": planned_calls,
+        "trim_sec": trim_sec,
+        "steps": steps,
+        "step_count": len(steps),
+        "summary": _grok_plan_summary(payload, planned_calls=planned_calls, trim_sec=trim_sec),
+        "current_step": None,
+        "current_label": None,
+        "phase": None,
+        "api_calls_used": None,
+    }
+
+
+def grok_progress_from_item(item: dict[str, Any]) -> dict[str, Any] | None:
+    if not _grok_video_job_payload(item):
+        return None
+
+    status = str(item.get("status") or "")
+    chain = item.get("grok_chain") or None
+    plan = plan_grok_video_chain(item)
+    planned_calls = int((chain or {}).get("planned_calls") or plan["planned_calls"])
+    steps = grok_chain_step_labels(planned_calls)
+    summary = _grok_plan_summary(item, planned_calls=planned_calls, trim_sec=int(plan["trim_sec"]))
+
+    if status == "complete":
+        return {
+            "applicable": True,
+            "planned_calls": planned_calls,
+            "trim_sec": int(plan["trim_sec"]),
+            "steps": steps,
+            "step_count": len(steps),
+            "summary": summary,
+            "current_step": len(steps),
+            "current_label": "Done",
+            "phase": "complete",
+            "api_calls_used": int((chain or {}).get("api_calls_used") or planned_calls),
+        }
+
+    if not chain and status in {"queued", "running"}:
+        return {
+            "applicable": True,
+            "planned_calls": planned_calls,
+            "trim_sec": int(plan["trim_sec"]),
+            "steps": steps,
+            "step_count": len(steps),
+            "summary": summary,
+            "current_step": 0,
+            "current_label": "Preparing clip",
+            "phase": "prep",
+            "api_calls_used": 0,
+        }
+
+    if not chain:
+        base = describe_grok_video_plan(item)
+        return base if base.get("applicable") else None
+
+    phase = str(chain.get("phase") or "edit")
+    extend_hops = max(0, planned_calls - 1)
+    extend_used = int(chain.get("extend_hops_used") or 0)
+    api_used = int(chain.get("api_calls_used") or 0)
+
+    if phase == "edit":
+        current_step = 1
+        current_label = "Reimagine"
+    elif phase == "extend":
+        current_step = min(len(steps) - 1, 2 + extend_used)
+        current_label = (
+            f"Extend ({extend_used + 1}/{extend_hops})" if extend_hops > 1 else "Extend"
+        )
+    else:
+        current_step = len(steps)
+        current_label = "Finalize"
+
+    return {
+        "applicable": True,
+        "planned_calls": planned_calls,
+        "trim_sec": int(plan["trim_sec"]),
+        "steps": steps,
+        "step_count": len(steps),
+        "summary": summary,
+        "current_step": current_step,
+        "current_label": current_label,
+        "phase": phase,
+        "api_calls_used": api_used,
+    }
+
+
 def validate_grok_job_fields(item: dict[str, Any]) -> None:
     """Fail-friendly validation before any xAI spend."""
     if item.get("gen_adapter") not in {None, "grok_imagine"}:

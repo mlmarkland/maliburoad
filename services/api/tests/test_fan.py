@@ -374,6 +374,74 @@ def test_fan_rate_limit_status_partial(mock_timestamps):
     assert data["resets_at"] is not None
 
 
+def test_fan_job_plan_grok_scene_extender():
+    response = client.post(
+        "/fan/jobs/plan",
+        json={
+            "workflow": "custom",
+            "source_type": "scene",
+            "asset_id": "scene-002",
+            "template_id": "scene_clip",
+            "style_id": "raw",
+            "aspect": "2.39:1",
+            "output_mode": "long_remix",
+            "gen_adapter": "grok_imagine",
+            "gen_extend_sec": 10,
+        },
+        headers={"Origin": "https://www.montgomerymarkland.com"},
+    )
+    assert response.status_code == 200
+    progress = response.json()["grok_progress"]
+    assert progress["applicable"] is True
+    assert progress["planned_calls"] == 2
+    assert len(progress["steps"]) == 3
+    assert "extend" in progress["summary"].lower() or "+10s extend" in progress["summary"]
+
+
+def test_fan_job_plan_static_not_applicable():
+    response = client.post(
+        "/fan/jobs/plan",
+        json={
+            "workflow": "custom",
+            "source_type": "still",
+            "asset_id": "313f4e9a-6e2d-44d6-a1e3-7b547d2223d2",
+            "template_id": "meme_card",
+            "style_id": "classic",
+            "aspect": "1:1",
+            "output_mode": "static",
+        },
+    )
+    assert response.status_code == 200
+    progress = response.json()["grok_progress"]
+    assert progress["applicable"] is False
+
+
+def test_fan_job_poll_includes_grok_progress():
+    with patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0):
+        created = client.post(
+            "/fan/jobs",
+            json={
+                "workflow": "custom",
+                "source_type": "scene",
+                "asset_id": "scene-002",
+                "template_id": "scene_clip",
+                "style_id": "raw",
+                "aspect": "2.39:1",
+                "output_mode": "long_remix",
+                "gen_adapter": "grok_imagine",
+                "gen_extend_sec": 10,
+            },
+        )
+    assert created.status_code == 200
+    job_id = created.json()["fan_job_id"]
+    polled = client.get(f"/fan/jobs/{job_id}")
+    assert polled.status_code == 200
+    progress = polled.json().get("grok_progress")
+    assert progress is not None
+    assert progress["applicable"] is True
+    assert progress["planned_calls"] == 2
+
+
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
 @patch("app.fan.mezzanine_extract.resolve_ffmpeg", return_value=None)
 @patch("app.fan.mezzanine_extract._load_source_bytes")

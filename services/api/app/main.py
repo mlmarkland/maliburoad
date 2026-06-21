@@ -39,7 +39,15 @@ from app.fan.catalog_api import (
     list_catalog,
     list_presets,
 )
-from app.fan.jobs import FanJobIn, FanJobOut, enqueue_fan_job, get_fan_job, prepare_fan_job_download
+from app.fan.jobs import (
+    FanJobIn,
+    FanJobOut,
+    FanJobPlanOut,
+    enqueue_fan_job,
+    get_fan_job,
+    plan_fan_job,
+    prepare_fan_job_download,
+)
 from app.fan.share import prepare_fan_share_card, share_landing_html
 from app.scorecard import compute_scorecard
 from app.router import build_redirect
@@ -820,6 +828,20 @@ async def gen_webhook(
         body["fan_job_id"] = fan_job_id
     try:
         return handle_webhook(adapter_id, body)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/fan/jobs/plan", response_model=FanJobPlanOut)
+def fan_job_plan(body: FanJobIn, request: Request):
+    try:
+        return plan_fan_job(
+            body,
+            cookie_header=request.headers.get("cookie"),
+            decoder_header=request.headers.get("x-decoder"),
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

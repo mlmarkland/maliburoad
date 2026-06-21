@@ -49,6 +49,77 @@ html[data-studio-mode="quick"] .studio-model-bar {
   touch-action: manipulation;
 }
 
+.studio-grok-progress {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.5rem 0.65rem;
+}
+
+.studio-grok-progress__steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 0.5rem;
+  list-style: none;
+  margin: 0 0 0.35rem;
+  padding: 0;
+}
+
+.studio-grok-progress__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 77, 255, 0.22);
+  background: rgba(18, 10, 28, 0.55);
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.studio-grok-progress__step::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: rgba(196, 77, 255, 0.35);
+}
+
+.studio-grok-progress__step.is-active {
+  border-color: var(--neon);
+  color: var(--text);
+  background: rgba(0, 255, 213, 0.08);
+}
+
+.studio-grok-progress__step.is-active::before {
+  background: var(--neon);
+  box-shadow: 0 0 8px rgba(0, 255, 213, 0.55);
+}
+
+.studio-grok-progress__step.is-done {
+  border-color: rgba(0, 255, 213, 0.35);
+  color: rgba(0, 255, 213, 0.85);
+}
+
+.studio-grok-progress__step.is-done::before {
+  background: rgba(0, 255, 213, 0.75);
+}
+
+.studio-grok-progress__summary {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+.studio-grok-progress.is-active .studio-grok-progress__summary {
+  color: var(--text);
+}
+
 .studio-rate-limit {
   max-width: 1100px;
   margin: 0 auto;

@@ -112,6 +112,23 @@ class FanJobIn(BaseModel):
         )
 
 
+class GrokProgressOut(BaseModel):
+    applicable: bool = False
+    planned_calls: int | None = None
+    trim_sec: int | None = None
+    step_count: int | None = None
+    current_step: int | None = None
+    current_label: str | None = None
+    phase: str | None = None
+    api_calls_used: int | None = None
+    steps: list[dict[str, str]] = Field(default_factory=list)
+    summary: str | None = None
+
+
+class FanJobPlanOut(BaseModel):
+    grok_progress: GrokProgressOut | None = None
+
+
 class FanJobOut(BaseModel):
     fan_job_id: str
     template_id: str
@@ -138,6 +155,7 @@ class FanJobOut(BaseModel):
     external_job_id: str | None = None
     external_timeout_sec: int | None = None
     external_deadline_at: str | None = None
+    grok_progress: GrokProgressOut | None = None
 
 
 def _dynamodb_table():
@@ -516,6 +534,29 @@ def process_fan_job_by_id(fan_job_id: str) -> None:
             _save(item)
 
 
+def _grok_progress_out(item: dict) -> GrokProgressOut | None:
+    from app.gen.clients.grok_imagine import grok_progress_from_item
+
+    snapshot = grok_progress_from_item(item)
+    if not snapshot:
+        return None
+    return GrokProgressOut(**snapshot)
+
+
+def plan_fan_job(
+    body: FanJobIn,
+    *,
+    cookie_header: str | None = None,
+    decoder_header: str | None = None,
+) -> FanJobPlanOut:
+    fields = _validate_request(
+        body,
+        cookie_header=cookie_header,
+        decoder_header=decoder_header,
+    )
+    return FanJobPlanOut(grok_progress=_grok_progress_out(fields) or GrokProgressOut(applicable=False))
+
+
 def _to_out(item: dict) -> FanJobOut:
     return FanJobOut(
         fan_job_id=item["fan_job_id"],
@@ -543,6 +584,7 @@ def _to_out(item: dict) -> FanJobOut:
         external_job_id=item.get("external_job_id"),
         external_timeout_sec=item.get("external_timeout_sec"),
         external_deadline_at=item.get("external_deadline_at"),
+        grok_progress=_grok_progress_out(item),
     )
 
 

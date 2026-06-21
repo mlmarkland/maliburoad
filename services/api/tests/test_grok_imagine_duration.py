@@ -6,7 +6,10 @@ from app.fan.jobs import _serialize
 from app.gen.clients.grok_imagine import (
     GROK_EXTEND_MAX_INPUT_SEC,
     build_grok_video_chain,
+    describe_grok_video_plan,
     extension_add_seconds,
+    grok_chain_step_labels,
+    grok_progress_from_item,
     grok_still_animated_duration,
     grok_target_sec,
     next_chain_extend_seconds,
@@ -47,6 +50,54 @@ def test_plan_extender_add_ten_two_calls():
         {"output_mode": "long_remix", "duration_sec": 5, "gen_extend_sec": 10}
     )
     assert plan["planned_calls"] == 2
+
+
+def test_grok_chain_step_labels_three_calls():
+    steps = grok_chain_step_labels(3)
+    assert [step["label"] for step in steps] == [
+        "Reimagine",
+        "Extend (1/2)",
+        "Extend (2/2)",
+        "Finalize",
+    ]
+
+
+def test_describe_grok_video_plan_extender_summary():
+    plan = describe_grok_video_plan(
+        {
+            "gen_adapter": "grok_imagine",
+            "output_mode": "long_remix",
+            "source_type": "scene",
+            "duration_sec": 5,
+            "gen_extend_sec": 10,
+        }
+    )
+    assert plan["applicable"] is True
+    assert plan["planned_calls"] == 2
+    assert "2 Grok steps" in plan["summary"]
+    assert "+10s extend" in plan["summary"]
+
+
+def test_grok_progress_from_item_extend_phase():
+    progress = grok_progress_from_item(
+        {
+            "gen_adapter": "grok_imagine",
+            "output_mode": "long_remix",
+            "source_type": "scene",
+            "duration_sec": 5,
+            "gen_extend_sec": 10,
+            "status": "queued_external",
+            "grok_chain": {
+                "phase": "extend",
+                "planned_calls": 2,
+                "api_calls_used": 1,
+                "extend_hops_used": 0,
+            },
+        }
+    )
+    assert progress is not None
+    assert progress["current_label"] == "Extend"
+    assert progress["current_step"] == 2
 
 
 def test_validate_rejects_extend_over_cap():
