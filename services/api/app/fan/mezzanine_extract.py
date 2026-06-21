@@ -216,6 +216,60 @@ def trim_video_bytes(
         return trimmed, float(max_duration_sec)
 
 
+PREVIEW_VF = "scale=854:-2:flags=fast_bilinear,format=yuv420p"
+
+
+def run_ffmpeg_preview_extract(
+    *,
+    input_url: str,
+    start_sec: float,
+    duration_sec: float,
+    output_path: Path,
+    ffmpeg_bin: str,
+) -> None:
+    """Low-res mezzanine slice for Studio trim preview (no aspect crop)."""
+    cmd = [
+        ffmpeg_bin,
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        f"{start_sec:.3f}",
+        "-i",
+        input_url,
+        "-t",
+        f"{duration_sec:.3f}",
+        "-vf",
+        PREVIEW_VF,
+        "-map",
+        "0:v",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "28",
+        "-pix_fmt",
+        "yuv420p",
+        "-map",
+        "0:a?",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "96k",
+        "-ar",
+        "48000",
+        "-movflags",
+        "+faststart",
+        "-y",
+        str(output_path),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "ffmpeg failed").strip()
+        raise ValueError(f"FFmpeg preview extract failed: {detail[:500]}")
+
+
 def run_ffmpeg_extract(
     *,
     input_url: str,

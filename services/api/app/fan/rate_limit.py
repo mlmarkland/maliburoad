@@ -83,6 +83,28 @@ _GUIDED_PROMPT_LIMIT = 40
 _GUIDED_PROMPT_WINDOW_SEC = 3600
 
 
+_preview_clip_hits: dict[str, list[float]] = {}
+_PREVIEW_CLIP_LIMIT = 60
+_PREVIEW_CLIP_WINDOW_SEC = 3600
+
+
+def check_preview_clip_rate_limit(client_ip: str) -> None:
+    import time
+
+    if not client_ip:
+        return
+    now = time.time()
+    hits = [
+        ts
+        for ts in _preview_clip_hits.get(client_ip, [])
+        if now - ts < _PREVIEW_CLIP_WINDOW_SEC
+    ]
+    if len(hits) >= _PREVIEW_CLIP_LIMIT:
+        raise ValueError(f"Rate limit exceeded: {_PREVIEW_CLIP_LIMIT} preview clips per hour")
+    hits.append(now)
+    _preview_clip_hits[client_ip] = hits
+
+
 def check_guided_prompt_rate_limit(client_ip: str) -> None:
     import time
 

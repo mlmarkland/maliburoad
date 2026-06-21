@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     fan_rate_limit_per_hour: int = 50
     api_public_url: str = ""
     fan_extract_mode: str = "auto"
+    fan_preview_clip_mode: str = "auto"
     fan_extract_lambda: str = ""
     mezzanine_source_key: str = "fan/film/source/MalibuRoad_MotionPicture.mp4"
 

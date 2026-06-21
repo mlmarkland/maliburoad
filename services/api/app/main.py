@@ -784,6 +784,36 @@ def fan_asset_thumb(asset_id: str):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
+@app.get("/fan/assets/{asset_id}/preview-clip")
+def fan_asset_preview_clip(
+    asset_id: str,
+    request: Request,
+    start_tc: str = Query(..., min_length=8),
+    end_tc: str = Query(..., min_length=8),
+):
+    from app.fan.catalog_api import decoder_unlocked
+    from app.fan.preview_clip import get_preview_clip
+
+    unlocked = decoder_unlocked(
+        cookie_header=request.headers.get("cookie"),
+        decoder_header=request.headers.get("x-decoder"),
+    )
+    try:
+        return get_preview_clip(
+            asset_id,
+            start_tc=start_tc,
+            end_tc=end_tc,
+            client_ip=_client_ip(request),
+            decoder_unlocked=unlocked,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        detail = str(exc)
+        status = 429 if "Rate limit" in detail else 400
+        raise HTTPException(status_code=status, detail=detail) from exc
+
+
 @app.get("/fan/assets/{asset_id}/timeline")
 def fan_asset_timeline(asset_id: str, request: Request):
     from app.fan.catalog_api import decoder_unlocked
