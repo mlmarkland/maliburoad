@@ -25,7 +25,7 @@ _PRESETS_FILE = "guided-remix-presets.json"
 GUIDED_SHORT_TRIM_SEC = 6.0
 GUIDED_LONGER_TRIM_SEC = 8.0
 GUIDED_SHORT_TARGET_SEC = 8
-# Scope label "~30–60s": ~8s Grok edit + up to 45s extend hops (API cap) ≈ 53s max.
+# Scope label "~30–60s": ~8s Grok edit + up to 40s extend (4×10s hops) ≈ 48s max.
 GUIDED_LONGER_EXTEND_SEC = GROK_EXTENDER_MAX_ADD_SEC
 
 

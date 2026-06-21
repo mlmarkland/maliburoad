@@ -23,9 +23,10 @@ IMAGE_MODEL = "grok-imagine-image-quality"
 
 # xAI video/editing caps (docs.x.ai/developers/model-capabilities/video/*).
 GROK_EDIT_MAX_SEC = 8.7  # edit output inherits input duration, capped at 8.7s
-GROK_EXTEND_MAX_SEC = 15  # per /videos/extensions hop: added seconds only (1–15)
+GROK_EXTEND_MIN_SEC = 2  # /videos/extensions duration floor (live API rejects below 2)
+GROK_EXTEND_MAX_SEC = 10  # /videos/extensions duration ceiling (live API rejects above 10)
 GROK_VIDEO_MAX_API_CALLS = 5  # 1 edit + up to 4 extend hops
-GROK_EXTENDER_MAX_ADD_SEC = 45  # product cap: 3×15s extend hops after edit
+GROK_EXTENDER_MAX_ADD_SEC = 40  # product cap: 4×10s extend hops within call budget
 GROK_SHORT_MAX_OUTPUT_SEC = 10
 GROK_ANIMATED_DEFAULT_SEC = 8
 GROK_ANIMATED_MIN_SEC = 6
@@ -240,9 +241,9 @@ def next_chain_extend_seconds(chain: dict[str, Any]) -> int:
         current = int(chain.get("current_sec") or 0)
         remaining = int(target) - current
 
-    if remaining <= 0:
+    if remaining < GROK_EXTEND_MIN_SEC:
         return 0
-    return max(1, min(int(remaining), GROK_EXTEND_MAX_SEC))
+    return min(int(remaining), GROK_EXTEND_MAX_SEC)
 
 
 def chain_extend_complete(chain: dict[str, Any]) -> bool:
@@ -307,7 +308,11 @@ def submit_grok_video_extension(
     video_url: str | None = None,
     video_file_id: str | None = None,
 ) -> str:
-    extend_sec = max(1, min(int(duration), GROK_EXTEND_MAX_SEC))
+    extend_sec = min(int(duration), GROK_EXTEND_MAX_SEC)
+    if extend_sec < GROK_EXTEND_MIN_SEC:
+        raise ValueError(
+            f"Grok Imagine extension hop must add {GROK_EXTEND_MIN_SEC}–{GROK_EXTEND_MAX_SEC} seconds"
+        )
     body = {
         "model": VIDEO_MODEL,
         "prompt": prompt,
@@ -422,6 +427,12 @@ def grok_fan_error_message(err: dict[str, Any] | None) -> str:
     if code == "service_unavailable":
         return "Grok Imagine is busy — wait a moment and try again."
     if code == "invalid_argument":
+        detail = str(err.get("message") or "").lower()
+        if "duration" in detail:
+            return (
+                "Grok Imagine could not extend this clip at the requested length — "
+                "delivering your reimagined edit when possible."
+            )
         return (
             "Grok Imagine couldn't process this clip — try shortening your duration "
             "or simplifying your prompt."
@@ -445,7 +456,9 @@ def extension_add_seconds(*, source_sec: int, target_total_sec: int) -> int:
     remaining = int(target_total_sec) - int(source_sec)
     if remaining <= 0:
         return 0
-    return max(1, min(remaining, GROK_EXTEND_MAX_SEC))
+    if remaining < GROK_EXTEND_MIN_SEC:
+        return 0
+    return min(remaining, GROK_EXTEND_MAX_SEC)
 
 
 def grok_target_sec(payload: dict[str, Any], *, output_mode: str) -> int:

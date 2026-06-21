@@ -376,6 +376,17 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     if status == "pending":
         return item
     if status in {"failed", "expired"}:
+        if chain.get("staged_edit_key") and chain.get("phase") == "extend":
+            try:
+                return _complete_from_staged_edit(
+                    item,
+                    chain,
+                    message=(
+                        "Grok Imagine could not extend this clip — delivering your reimagined edit instead."
+                    ),
+                )
+            except Exception:
+                pass
         item["status"] = FanJobStatus.FAILED.value
         item["message"] = grok_fan_error_message(data.get("error"))
         item.pop("grok_chain", None)

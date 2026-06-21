@@ -249,11 +249,11 @@ def test_submit_grok_video_extension(mock_key):
     assert posted.args[0].endswith("/videos/extensions")
     body = posted.kwargs["json"]
     assert body["model"] == "grok-imagine-video"
-    assert body["duration"] == 12
+    assert body["duration"] == 10
 
 
 @patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
-def test_submit_grok_video_extension_clamps_duration_to_fifteen(mock_key):
+def test_submit_grok_video_extension_clamps_duration_to_ten(mock_key):
     from app.gen.clients.grok_imagine import submit_grok_video_extension
 
     mock_response = MagicMock()
@@ -270,7 +270,7 @@ def test_submit_grok_video_extension_clamps_duration_to_fifteen(mock_key):
             duration=20,
         )
 
-    assert mock_client.post.call_args.kwargs["json"]["duration"] == 15
+    assert mock_client.post.call_args.kwargs["json"]["duration"] == 10
 
 
 @patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
@@ -532,6 +532,46 @@ def test_poll_grok_extend_stall_completes_with_partial(mock_fetch, mock_complete
     assert "grok_chain" not in result
     mock_complete.assert_called_once()
     assert mock_complete.call_args[0][1] == "https://example.com/extended.mp4"
+
+
+@patch("app.gen.live_dispatch._complete_from_staged_edit")
+@patch("app.gen.live_dispatch.fetch_grok_video")
+def test_poll_grok_extend_poll_failed_delivers_edit(mock_fetch, mock_complete_staged):
+    from app.fan.jobs import FanJobStatus
+    from app.gen.live_dispatch import _poll_grok_imagine
+
+    mock_fetch.return_value = {
+        "status": "failed",
+        "error": {"code": "invalid_argument", "message": "Duration must be between 2 and 10 seconds"},
+    }
+    mock_complete_staged.return_value = {"fan_job_id": "fan-ext-fail", "status": FanJobStatus.COMPLETE.value}
+    item = {
+        "fan_job_id": "fan-ext-fail",
+        "template_id": "scene_clip",
+        "style_id": "raw",
+        "status": FanJobStatus.QUEUED_EXTERNAL.value,
+        "gen_adapter": "grok_imagine",
+        "output_mode": "long_remix",
+        "created_at": "2026-06-14T00:00:00Z",
+        "grok_chain": {
+            "mode": "extender",
+            "phase": "extend",
+            "extend_add_sec": 40,
+            "extend_added_sec": 0,
+            "planned_calls": 5,
+            "prompt": "psychedelic remix",
+            "current_sec": 8,
+            "api_calls_used": 2,
+            "extend_hops_used": 1,
+            "last_request_id": "xai-extend-bad",
+            "staged_edit_key": "fan/fan-ext-fail/remix-edit.mp4",
+            "staged_edit_file_id": "file_edit",
+        },
+    }
+
+    result = _poll_grok_imagine(item, "xai-extend-bad")
+    assert result["status"] == FanJobStatus.COMPLETE.value
+    mock_complete_staged.assert_called_once()
 
 
 @patch("app.gen.live_dispatch._stage_edit_for_extend")

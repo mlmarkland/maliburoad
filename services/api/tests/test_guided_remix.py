@@ -119,7 +119,7 @@ def test_resolve_guided_job_longer_scope():
     assert fields["output_mode"] == "long_remix"
     assert fields["gen_extend_sec"] == GROK_EXTENDER_MAX_ADD_SEC
     assert fields["duration_sec"] <= GROK_EDIT_MAX_SEC + 0.05
-    assert plan_grok_video_chain(fields)["planned_calls"] == 4
+    assert plan_grok_video_chain(fields)["planned_calls"] == 5
 
 
 def test_resolve_guided_job_longer_scope_caps_trim_not_full_scene():
