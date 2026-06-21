@@ -27,9 +27,19 @@ def handler(event, context):
     os.environ.setdefault("FFMPEG_PATH", "/var/task/bin/ffmpeg")
 
     try:
-        result = process_mezzanine_extract_job(dict(event))
+        if event.get("extract_kind") == "preview":
+            from app.fan.preview_clip import process_preview_extract_job
+
+            result = process_preview_extract_job(dict(event))
+        else:
+            result = process_mezzanine_extract_job(dict(event))
+            result = {
+                "output_key": result["outputs"][0],
+                "output_type": result.get("output_type", "video"),
+                "message": result.get("message"),
+            }
         return {
-            "output_key": result["outputs"][0],
+            "output_key": result["output_key"],
             "output_type": result.get("output_type", "video"),
             "message": result.get("message"),
         }

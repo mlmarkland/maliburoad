@@ -3,6 +3,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.config import settings
+from app.fan import preview_clip as preview_clip_module
 from app.fan.preview_clip import _cache_key, _preview_stub_mp4, resolve_preview_slice
 from app.fan import rate_limit as rate_limit_module
 from app.main import app
@@ -38,9 +39,9 @@ def test_preview_clip_endpoint_validation():
     assert "within scene bounds" in response.json()["detail"]
 
 
-@patch("app.fan.preview_clip._preview_cache_exists", return_value=True)
+@patch("app.fan.preview_clip._preview_cache_valid", return_value=True)
 @patch("app.fan.preview_clip.presigned_preview_url", return_value="https://example.com/preview.mp4")
-def test_preview_clip_endpoint_cache_hit(mock_url, mock_exists):
+def test_preview_clip_endpoint_cache_hit(mock_url, mock_valid):
     response = client.get(
         "/fan/assets/scene-002/preview-clip",
         params={"start_tc": "00:00:06", "end_tc": "00:00:11"},
@@ -55,12 +56,29 @@ def test_preview_clip_endpoint_cache_hit(mock_url, mock_exists):
     assert response.headers.get("access-control-allow-origin") == "https://www.montgomerymarkland.com"
 
 
+@patch("app.fan.preview_clip._preview_cache_valid", return_value=False)
+@patch("app.fan.preview_clip._invoke_preview_lambda")
+@patch("app.fan.preview_clip.presigned_preview_url", return_value="https://example.com/new-preview.mp4")
+def test_preview_clip_endpoint_uses_lambda_on_miss(mock_url, mock_invoke, mock_valid):
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"), patch.object(
+        settings, "fan_extract_mode", "lambda"
+    ), patch.object(settings, "fan_extract_lambda", "maliburoad-fan-extract"):
+        response = client.get(
+            "/fan/assets/scene-002/preview-clip",
+            params={"start_tc": "00:00:06", "end_tc": "00:00:11"},
+        )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["cached"] is False
+    mock_invoke.assert_called_once()
+
+
 @patch("app.fan.preview_clip.resolve_ffmpeg", return_value="/usr/bin/ffmpeg")
 @patch("app.fan.preview_clip._put_preview_cache")
 @patch("app.fan.preview_clip._generate_preview_mp4", return_value=b"fake-mp4-bytes")
-@patch("app.fan.preview_clip._preview_cache_exists", return_value=False)
+@patch("app.fan.preview_clip._preview_cache_valid", return_value=False)
 @patch("app.fan.preview_clip.presigned_preview_url", return_value="https://example.com/new-preview.mp4")
-def test_preview_clip_endpoint_generates_on_miss(mock_url, mock_exists, mock_gen, mock_put, mock_ffmpeg):
+def test_preview_clip_endpoint_generates_on_miss(mock_url, mock_valid, mock_gen, mock_put, mock_ffmpeg):
     with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"):
         response = client.get(
             "/fan/assets/scene-002/preview-clip",
@@ -75,9 +93,9 @@ def test_preview_clip_endpoint_generates_on_miss(mock_url, mock_exists, mock_gen
     mock_put.assert_called_once()
 
 
-@patch("app.fan.preview_clip._preview_cache_exists", return_value=True)
+@patch("app.fan.preview_clip._preview_cache_valid", return_value=True)
 @patch("app.fan.preview_clip.presigned_preview_url", return_value="https://example.com/preview.mp4")
-def test_preview_clip_rate_limit(mock_url, mock_exists):
+def test_preview_clip_rate_limit(mock_url, mock_valid):
     rate_limit_module._preview_clip_hits.clear()
     params = {"start_tc": "00:00:06", "end_tc": "00:00:11"}
     headers = {"X-Forwarded-For": "203.0.113.50"}
@@ -92,6 +110,12 @@ def test_preview_clip_rate_limit(mock_url, mock_exists):
         )
         blocked = client.get("/fan/assets/scene-002/preview-clip", params=params, headers=headers)
     assert blocked.status_code == 429
+
+
+def test_preview_cache_rejects_stub_sized_object():
+    with patch("app.fan.preview_clip._s3_client") as mock_client:
+        mock_client.return_value.head_object.return_value = {"ContentLength": 44}
+        assert not preview_clip_module._preview_cache_valid("fan/preview-cache/deadbeef.mp4")
 
 
 def test_preview_stub_mp4_valid():

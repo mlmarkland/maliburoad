@@ -23,6 +23,7 @@ from app.fan.worker import _put_derived_object, presigned_preview_url
 
 PREVIEW_CACHE_PREFIX = "fan/preview-cache/"
 PREVIEW_CACHE_CONTROL = "public,max-age=86400"
+MIN_PREVIEW_CACHE_BYTES = 2048
 
 
 class PreviewClipOut(BaseModel):
@@ -46,11 +47,15 @@ def _s3_client():
 
 
 def _preview_cache_exists(key: str) -> bool:
+    return _preview_cache_valid(key)
+
+
+def _preview_cache_valid(key: str) -> bool:
     if not settings.fan_derived_bucket:
         return False
     try:
-        _s3_client().head_object(Bucket=settings.fan_derived_bucket, Key=key)
-        return True
+        head = _s3_client().head_object(Bucket=settings.fan_derived_bucket, Key=key)
+        return int(head.get("ContentLength") or 0) >= MIN_PREVIEW_CACHE_BYTES
     except Exception:
         return False
 
@@ -140,6 +145,102 @@ def _preview_stub_mp4() -> bytes:
     )
 
 
+def _invoke_preview_lambda(item: dict[str, Any], cache_key: str) -> None:
+    import json
+
+    import boto3
+
+    if not settings.fan_extract_lambda:
+        raise ValueError("Fan extract Lambda is not configured")
+    client = boto3.client("lambda", region_name=settings.aws_region)
+    payload = {
+        **item,
+        "extract_kind": "preview",
+        "output_key": cache_key,
+        "creative_source_bucket": settings.creative_source_bucket,
+        "fan_derived_bucket": settings.fan_derived_bucket,
+        "aws_region": settings.aws_region,
+        "mezzanine_source_key": settings.mezzanine_source_key,
+    }
+    response = client.invoke(
+        FunctionName=settings.fan_extract_lambda,
+        InvocationType="RequestResponse",
+        Payload=json.dumps(payload, default=str).encode("utf-8"),
+    )
+    raw = response["Payload"].read()
+    result = json.loads(raw)
+    if response.get("FunctionError"):
+        raise ValueError(result.get("errorMessage", "Fan extract Lambda failed"))
+    if result.get("error"):
+        raise ValueError(result["error"])
+    if not _preview_cache_valid(cache_key):
+        raise ValueError("Preview Lambda did not produce a valid clip")
+
+
+def process_preview_extract_job(event: dict[str, Any]) -> dict[str, Any]:
+    """Run in maliburoad-fan-extract Lambda (has bundled FFmpeg)."""
+    output_key = event.get("output_key")
+    if not output_key:
+        raise ValueError("output_key is required for preview extract")
+
+    ffmpeg_bin = resolve_ffmpeg()
+    if not ffmpeg_bin:
+        raise ValueError("FFmpeg not available for preview extract")
+
+    item = {
+        "fan_job_id": event.get("fan_job_id", "preview"),
+        "source_type": event.get("source_type", "scene"),
+        "catalog_asset_id": event.get("catalog_asset_id") or event.get("scene_id"),
+        "scene_id": event.get("scene_id"),
+        "start_tc": event.get("start_tc"),
+        "end_tc": event.get("end_tc"),
+        "duration_sec": event.get("duration_sec"),
+        "aspect": event.get("aspect", "16:9"),
+        "audio_mode": event.get("audio_mode", "retain_if_supported"),
+    }
+    mp4_bytes = _generate_preview_mp4(item, ffmpeg_bin)
+    _put_preview_cache(output_key, mp4_bytes)
+    return {
+        "output_key": output_key,
+        "output_type": "video",
+        "message": "Preview clip ready.",
+    }
+
+
+def _generate_preview_clip_bytes(
+    item: dict[str, Any],
+    *,
+    mode: str,
+) -> None:
+    cache_key = item.pop("_cache_key")
+    ffmpeg_bin = resolve_ffmpeg()
+
+    if mode == "lambda" and settings.fan_extract_lambda:
+        _invoke_preview_lambda(item, cache_key)
+        return
+
+    if ffmpeg_bin and mode in {"ffmpeg", "auto"}:
+        try:
+            mp4_bytes = _generate_preview_mp4(item, ffmpeg_bin)
+            _put_preview_cache(cache_key, mp4_bytes)
+            return
+        except Exception as exc:
+            if mode == "ffmpeg":
+                raise ValueError(f"Preview clip generation failed: {exc}") from exc
+            if settings.fan_extract_lambda:
+                _invoke_preview_lambda(item, cache_key)
+                return
+
+    if settings.fan_extract_lambda and mode in {"lambda", "auto"}:
+        _invoke_preview_lambda(item, cache_key)
+        return
+
+    if mode in {"ffmpeg", "lambda"}:
+        raise ValueError("Preview clip generation failed — FFmpeg/Lambda unavailable")
+
+    _put_preview_cache(cache_key, _preview_stub_mp4())
+
+
 def get_preview_clip(
     asset_id: str,
     *,
@@ -158,22 +259,13 @@ def get_preview_clip(
     )
     timeline = asset_timeline(asset_id, decoder_unlocked=decoder_unlocked)
     cache_key = _cache_key(asset_id, slice_info["start_tc"], slice_info["end_tc"])
-    was_cached = _preview_cache_exists(cache_key)
+    was_cached = _preview_cache_valid(cache_key)
 
     if not was_cached:
         mode = (settings.fan_preview_clip_mode or settings.fan_extract_mode or "auto").lower()
-        ffmpeg_bin = resolve_ffmpeg()
-        if ffmpeg_bin and mode in {"ffmpeg", "lambda", "auto"}:
-            item = _preview_item(asset_id, slice_info, source_type=timeline["source_type"])
-            try:
-                mp4_bytes = _generate_preview_mp4(item, ffmpeg_bin)
-            except Exception as exc:
-                if mode == "ffmpeg":
-                    raise ValueError(f"Preview clip generation failed: {exc}") from exc
-                mp4_bytes = _preview_stub_mp4()
-        else:
-            mp4_bytes = _preview_stub_mp4()
-        _put_preview_cache(cache_key, mp4_bytes)
+        item = _preview_item(asset_id, slice_info, source_type=timeline["source_type"])
+        item["_cache_key"] = cache_key
+        _generate_preview_clip_bytes(item, mode=mode)
 
     return PreviewClipOut(
         url=presigned_preview_url(cache_key),

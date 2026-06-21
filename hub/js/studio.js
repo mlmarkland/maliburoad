@@ -2392,6 +2392,19 @@
     els.timelinePreviewWrap.hidden = false;
   }
 
+  function bindTimelinePreview() {
+    if (!els.timelinePreview) return;
+    els.timelinePreview.addEventListener("loadeddata", () => {
+      if (!els.timelinePreview?.src) return;
+      setPreviewClipWrapState(null);
+      setPreviewClipStatus("", { visible: false });
+    });
+    els.timelinePreview.addEventListener("error", () => {
+      setPreviewClipWrapState("error");
+      setPreviewClipStatus("Preview could not play — adjust trim or try again.");
+    });
+  }
+
   function applyPreviewClip(data) {
     if (!els.timelinePreview) return;
     const url = data?.url;
@@ -2400,13 +2413,14 @@
       setPreviewClipStatus("Preview unavailable — try again.");
       return;
     }
-    setPreviewClipWrapState(null);
-    setPreviewClipStatus("", { visible: false });
-    if (els.timelinePreview.src !== url) {
-      els.timelinePreview.src = url;
-      els.timelinePreview.load();
+    setPreviewClipWrapState("loading");
+    setPreviewClipStatus("Loading trim preview…");
+    const video = els.timelinePreview;
+    if (video.getAttribute("src") !== url) {
+      video.src = url;
+      video.load();
     }
-    const playPromise = els.timelinePreview.play?.();
+    const playPromise = video.play?.();
     if (playPromise?.catch) playPromise.catch(() => {});
   }
 
@@ -3670,6 +3684,7 @@
       syncPreviewAspect();
       bindTimelineDrag();
       bindTimelineNudge();
+      bindTimelinePreview();
       studioReady = true;
       window.__studioReady = true;
       window.__studioCatalogSource = catalogSource;
