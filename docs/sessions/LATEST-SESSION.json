@@ -1,9 +1,9 @@
 {
   "sessionId": "019ee773-3aba-77b3-a082-313797bd14d1",
   "workspace": "C:\\dev\\maliburoad",
-  "branch": "master",
-  "updatedAt": "2026-06-21T12:00:00Z",
-  "title": "Conversion phase design (rev 4) + desktop deep QA",
+  "branch": "night/conversion-wave1",
+  "updatedAt": "2026-06-21T06:30:00Z",
+  "title": "Conversion wave 1 overnight (PR-2/6a-prep/1/5) deployed green",
   "summaryFile": "docs/sessions/2026-06-21-conversion-phase-design-complete.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",
@@ -14,12 +14,19 @@
   "grokAdvancedSpec": "docs/superpowers/specs/2026-06-20-studio-advanced-grok-v1-design.md",
   "grokUnificationSpec": "docs/superpowers/specs/2026-06-20-studio-imagine-unification-design.md",
   "guidedRemixSpec": "docs/superpowers/specs/2026-06-21-guided-remix-persona-roadmap-design.md",
-  "lastCommit": "29ccef5",
+  "lastCommit": "cd2bc49",
+  "overnightWave1": {
+    "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
+    "branch": "night/conversion-wave1",
+    "summaryFile": "docs/sessions/2026-06-21-conversion-wave1-overnight.md",
+    "deployedGreen": "2026-06-21T06:30:00Z",
+    "prsDelivered": ["PR-2", "PR-6a-prep", "PR-1", "PR-5"]
+  },
   "ci": {
     "workflow": ".github/workflows/ci.yml",
-    "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27891317690",
+    "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27895845004",
     "jobs": ["api", "hub-mobile"],
-    "apiTests": 265,
+    "apiTests": 274,
     "mobileSmokeChecks": 14,
     "mobileDeepChecks": 21,
     "desktopDeepChecks": 7
@@ -66,7 +73,7 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "PR-0-director-cuts-PR-1-hero-curation",
+  "nextStep": "merge-PR-4-then-PR-0-Montgomery-hero-review-PR-3",
   "conversionPhasePrOrder": [
     "PR-0-ops-film-director-cuts",
     "PR-1-hero-curation-ops-seo-fields",
@@ -81,7 +88,7 @@
     "trimPreview": { "status": "live", "commits": ["43c9dce", "6cbb217", "1ba3514", "d4d239f", "994ba8c"] },
     "grokStepper": { "status": "live", "commit": "72e74a6" },
     "rateUx": { "status": "live", "commit": "7a32e4d" },
-    "promptVisibility": { "status": "planned", "pr": "PR-5" },
+    "promptVisibility": { "status": "live", "commit": "cd2bc49", "pr": "PR-5" },
     "desktopDeep": { "status": "live", "commit": "994ba8c", "checks": 7 }
   },
   "mezzanineParityEncode": {
@@ -99,7 +106,7 @@
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
   "lastGreenDeploy": "2026-06-21T12:00:00Z",
   "roadmapMode": "dual-track-fan-weighted",
-  "track1FanStatus": "conversion-phase-design-approved-pr0-pr1-next",
+  "track1FanStatus": "conversion-wave1-deployed-awaiting-merge-and-montgomery-curation",
   "track2OpsThinStatus": "hero-32-stub-1-reviewed-facets-enrichment-live",
   "genSecretsMigration": {
     "status": "complete",
