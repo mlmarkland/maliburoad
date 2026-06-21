@@ -12,6 +12,7 @@
     "test:hub-paths": "node scripts/test-hub-paths.mjs",
     "test:studio-mobile": "node scripts/test-studio-mobile.mjs",
     "test:studio-mobile-deep": "node scripts/test-studio-mobile-deep.mjs",
+    "audit:studio-mobile": "node scripts/manual-mobile-audit.mjs",
     "test:grok-live": "node scripts/test-grok-live-checklist.mjs",
     "dev:ops": "npm run build:ops && npx --yes serve ops/dist -l 3001",
     "dev:api": "cd services/api && python -m uvicorn app.main:app --reload --port 8000",

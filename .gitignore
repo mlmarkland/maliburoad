@@ -16,6 +16,7 @@ deploy/
 Thumbs.db
 mcps/
 terminals/
+agent-tools/
 deploy/
 
 # Principal ingest drops (masters stay local)
