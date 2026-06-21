@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import logging
 import math
 from typing import Any
 
 import httpx
 
 from app.gen.adapters import get_api_key
+from app.gen.grok_chain_log import log_grok_api
 from app.gen.clients.common import (
     GROK_VIDEO_PROMPT_MAX,
     build_prompt,
@@ -77,20 +79,49 @@ def _headers(*, json_body: bool = True) -> dict[str, str]:
     return headers
 
 
+def _endpoint_name(endpoint: str) -> str:
+    marker = "/v1/"
+    if marker in endpoint:
+        return endpoint.split(marker, 1)[1]
+    return endpoint.rsplit("/", 1)[-1]
+
+
 def _post_json_endpoint(endpoint: str, body: dict[str, Any]) -> str:
+    route = _endpoint_name(endpoint)
+    duration = body.get("duration")
+    video = body.get("video") or {}
+    input_kind = "file_id" if video.get("file_id") else "url" if video.get("url") else None
     with httpx.Client(timeout=60.0) as client:
         response = client.post(endpoint, headers=_headers(), json=body)
         if response.status_code >= 400:
             detail = response.text[:500]
+            log_grok_api(
+                "submit_error",
+                level=logging.ERROR,
+                route=route,
+                status=response.status_code,
+                duration=duration,
+                input=input_kind,
+                detail=detail,
+            )
             raise ValueError(f"Grok Imagine API error ({response.status_code}): {detail}")
         data = response.json()
 
     request_id = data.get("request_id")
     if request_id:
+        log_grok_api(
+            "submit_ok",
+            route=route,
+            request_id=str(request_id),
+            duration=duration,
+            input=input_kind,
+        )
         return str(request_id)
     url = (data.get("url") or (data.get("data") or [{}])[0].get("url") if data.get("data") else None)
     if url:
+        log_grok_api("submit_sync", route=route, duration=duration, input=input_kind)
         return f"sync:{url}"
+    log_grok_api("submit_empty", level=logging.ERROR, route=route, duration=duration, input=input_kind)
     raise ValueError("Grok Imagine API did not return a request_id or url")
 
 
@@ -313,11 +344,20 @@ def upload_grok_video_file(*, video_bytes: bytes, filename: str = "remix-edit.mp
         )
         if response.status_code >= 400:
             detail = response.text[:500]
+            log_grok_api(
+                "upload_error",
+                level=logging.ERROR,
+                bytes=len(video_bytes),
+                status=response.status_code,
+                detail=detail,
+            )
             raise ValueError(f"Grok Imagine file upload error ({response.status_code}): {detail}")
         data = response.json()
     file_id = data.get("id")
     if not file_id:
+        log_grok_api("upload_empty", level=logging.ERROR, bytes=len(video_bytes))
         raise ValueError("Grok Imagine file upload did not return an id")
+    log_grok_api("upload_ok", bytes=len(video_bytes), file_id=str(file_id))
     return str(file_id)
 
 

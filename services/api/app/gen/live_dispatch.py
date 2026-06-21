@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import httpx
@@ -39,7 +40,10 @@ from app.gen.clients.grok_imagine import (
 )
 from app.gen.clients.luma import fetch_luma_generation, submit_luma_job
 from app.gen.clients.runway import fetch_runway_task, submit_runway_job
+from app.gen.grok_chain_log import log_grok_chain
 from app.gen.webhooks import complete_from_remote_url
+
+logger = logging.getLogger(__name__)
 
 
 def prepare_live_payload(item: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
@@ -113,6 +117,7 @@ def _stage_remote_video_to_s3(item: dict[str, Any], video_url: str, *, video_byt
 
 def _stage_edit_for_extend(chain: dict[str, Any], item: dict[str, Any], video_url: str) -> None:
     """Persist edit output for extend hops — xAI file_id first, S3 for ops recovery."""
+    fan_job_id = item.get("fan_job_id")
     video_bytes = _download_remote_video(video_url)
     chain["last_grok_video_url"] = video_url
     chain["staged_edit_file_id"] = upload_grok_video_file(video_bytes=video_bytes)
@@ -120,6 +125,12 @@ def _stage_edit_for_extend(chain: dict[str, Any], item: dict[str, Any], video_ur
         item,
         video_url,
         video_bytes=video_bytes,
+    )
+    log_grok_chain(
+        "stage_video",
+        fan_job_id=fan_job_id,
+        chain=chain,
+        video_bytes=len(video_bytes),
     )
 
 
@@ -180,7 +191,9 @@ def _submit_grok_extend_hop(
     video_url: str,
     extend_sec: int,
 ) -> dict[str, Any] | None:
+    fan_job_id = item.get("fan_job_id")
     if int(chain.get("api_calls_used") or 0) >= GROK_VIDEO_MAX_API_CALLS:
+        log_grok_chain("extend_rejected_api_cap", level=logging.WARNING, fan_job_id=fan_job_id, chain=chain)
         item["status"] = FanJobStatus.FAILED.value
         item["message"] = (
             "Your settings are too long for Grok Imagine — try shortening your duration."
@@ -189,6 +202,7 @@ def _submit_grok_extend_hop(
         _save(item)
         return item
     if int(chain.get("extend_hops_used") or 0) >= GROK_MAX_EXTEND_HOPS:
+        log_grok_chain("extend_rejected_hop_cap", level=logging.WARNING, fan_job_id=fan_job_id, chain=chain)
         item["status"] = FanJobStatus.FAILED.value
         item["message"] = (
             "Your settings are too long for Grok Imagine — try shortening your duration."
@@ -198,6 +212,14 @@ def _submit_grok_extend_hop(
         return item
 
     video_url_input, video_file_id = _extend_video_source(chain, video_url)
+    source_kind = "file_id" if video_file_id else "url" if video_url_input else "missing"
+    log_grok_chain(
+        "extend_submit",
+        fan_job_id=fan_job_id,
+        chain=chain,
+        extend_sec=extend_sec,
+        source=source_kind,
+    )
     try:
         request_id = submit_grok_video_extension(
             video_url=video_url_input,
@@ -206,6 +228,15 @@ def _submit_grok_extend_hop(
             duration=extend_sec,
         )
     except ValueError as exc:
+        log_grok_chain(
+            "extend_submit_error",
+            level=logging.WARNING,
+            fan_job_id=fan_job_id,
+            chain=chain,
+            extend_sec=extend_sec,
+            source=source_kind,
+            error=str(exc)[:240],
+        )
         if chain.get("staged_edit_key"):
             return _complete_from_staged_edit(
                 item,
@@ -226,6 +257,14 @@ def _submit_grok_extend_hop(
     item["external_job_id"] = request_id
     item["grok_chain"] = chain
     item["message"] = _grok_step_message(chain, extend_sec=extend_sec)
+    log_grok_chain(
+        "extend_queued",
+        fan_job_id=fan_job_id,
+        chain=chain,
+        request_id=request_id,
+        extend_sec=extend_sec,
+        source=source_kind,
+    )
     _save(item)
     return None
 
@@ -242,6 +281,15 @@ def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, An
         if output_mode in {"long_remix", "animated"} and live_payload.get("input_video_url"):
             chain = build_grok_video_chain(live_payload)
             item["grok_chain"] = chain
+            log_grok_chain(
+                "chain_built",
+                fan_job_id=fan_job_id,
+                chain=chain,
+                output_mode=output_mode,
+                gen_extend_sec=live_payload.get("gen_extend_sec"),
+                gen_target_sec=live_payload.get("gen_target_sec"),
+                trim_sec=live_payload.get("duration_sec"),
+            )
 
         provider_job_id = submit_grok_imagine_job(fan_job_id=fan_job_id, payload=live_payload)
 
@@ -256,6 +304,13 @@ def submit_live_job(item: dict[str, Any], adapter_id: str, payload: dict[str, An
             chain["api_calls_used"] = 1
             item["grok_chain"] = chain
             item["message"] = _grok_step_message(chain)
+            log_grok_chain(
+                "edit_queued",
+                fan_job_id=fan_job_id,
+                chain=chain,
+                request_id=provider_job_id,
+                output_mode=output_mode,
+            )
         elif output_mode == "static":
             item["message"] = "Grok is restyling your image…"
         return provider_job_id
@@ -314,6 +369,15 @@ def maybe_poll_external_job(item: dict[str, Any]) -> dict[str, Any]:
             item = _poll_runway(item, external_id)
     except Exception as exc:
         chain = item.get("grok_chain") or {}
+        if adapter_id == "grok_imagine":
+            log_grok_chain(
+                "poll_exception",
+                level=logging.ERROR,
+                fan_job_id=item.get("fan_job_id"),
+                chain=chain,
+                request_id=external_id,
+                error=str(exc)[:240],
+            )
         if adapter_id == "grok_imagine" and chain.get("staged_edit_key"):
             try:
                 return _complete_from_staged_edit(
@@ -368,7 +432,15 @@ def _poll_grok_image(item: dict[str, Any], request_id: str) -> dict[str, Any]:
 
 def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     chain = item.get("grok_chain") or {}
+    fan_job_id = item.get("fan_job_id")
     if chain and chain.get("last_request_id") and chain["last_request_id"] != request_id:
+        log_grok_chain(
+            "poll_stale_request",
+            level=logging.DEBUG,
+            fan_job_id=fan_job_id,
+            chain=chain,
+            request_id=request_id,
+        )
         return item
 
     data = fetch_grok_video(request_id)
@@ -376,11 +448,29 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     if status == "pending":
         return item
     if status in {"failed", "expired"}:
+        err = data.get("error") or {}
+        log_grok_chain(
+            "poll_failed",
+            level=logging.WARNING,
+            fan_job_id=fan_job_id,
+            chain=chain,
+            request_id=request_id,
+            xai_status=status,
+            xai_code=err.get("code"),
+            xai_message=str(err.get("message") or "")[:240],
+        )
         if chain.get("phase") == "extend":
             last_url = chain.get("last_grok_video_url")
             edit_sec = int(chain.get("edit_sec") or 0)
             current_sec = int(chain.get("current_sec") or 0)
             if last_url and current_sec > edit_sec:
+                log_grok_chain(
+                    "deliver_partial_combined",
+                    fan_job_id=fan_job_id,
+                    chain=chain,
+                    request_id=request_id,
+                    delivery="last_grok_video_url",
+                )
                 item.pop("grok_chain", None)
                 item["message"] = GROK_EXTEND_STALLED_MESSAGE
                 return complete_from_remote_url(
@@ -392,6 +482,13 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
                 )
             if chain.get("staged_edit_key"):
                 try:
+                    log_grok_chain(
+                        "deliver_partial_staged_edit",
+                        fan_job_id=fan_job_id,
+                        chain=chain,
+                        request_id=request_id,
+                        delivery="staged_edit_key",
+                    )
                     return _complete_from_staged_edit(
                         item,
                         chain,
@@ -425,6 +522,15 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
     prev_sec = int(chain.get("current_sec") or 0)
     new_sec = int(round(max(float(prev_sec), video_duration)))
     if chain.get("phase") == "extend" and new_sec <= prev_sec:
+        log_grok_chain(
+            "extend_stalled",
+            level=logging.WARNING,
+            fan_job_id=fan_job_id,
+            chain=chain,
+            request_id=request_id,
+            prev_sec=prev_sec,
+            new_sec=new_sec,
+        )
         item.pop("grok_chain", None)
         item["message"] = GROK_EXTEND_STALLED_MESSAGE
         return complete_from_remote_url(
@@ -437,12 +543,29 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
 
     chain["current_sec"] = new_sec
     chain["last_grok_video_url"] = video_url
+    log_grok_chain(
+        "poll_done",
+        fan_job_id=fan_job_id,
+        chain=chain,
+        request_id=request_id,
+        prev_sec=prev_sec,
+        new_sec=new_sec,
+        reported_duration=video_duration,
+    )
 
     if chain.get("phase") == "edit":
         chain["edit_sec"] = new_sec
         try:
             _stage_edit_for_extend(chain, item, video_url)
         except Exception as exc:
+            log_grok_chain(
+                "stage_failed",
+                level=logging.ERROR,
+                fan_job_id=fan_job_id,
+                chain=chain,
+                request_id=request_id,
+                error=str(exc)[:240],
+            )
             item["status"] = FanJobStatus.FAILED.value
             item["message"] = str(exc)
             item.pop("grok_chain", None)
@@ -451,6 +574,13 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
 
         extend_sec = next_chain_extend_seconds(chain)
         if extend_sec <= 0 or chain_extend_complete({**chain, "phase": "extend"}):
+            log_grok_chain(
+                "complete_after_edit",
+                fan_job_id=fan_job_id,
+                chain=chain,
+                request_id=request_id,
+                extend_sec=extend_sec,
+            )
             item.pop("grok_chain", None)
             return complete_from_remote_url(
                 item,
@@ -470,11 +600,20 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
         if new_sec > prev_sec:
             try:
                 _stage_edit_for_extend(chain, item, video_url)
-            except Exception:
+            except Exception as exc:
+                log_grok_chain(
+                    "restage_failed",
+                    level=logging.WARNING,
+                    fan_job_id=fan_job_id,
+                    chain=chain,
+                    request_id=request_id,
+                    error=str(exc)[:240],
+                )
                 chain["last_grok_video_url"] = video_url
                 chain.pop("staged_edit_file_id", None)
 
     if chain_extend_complete(chain):
+        log_grok_chain("complete_extend_target_met", fan_job_id=fan_job_id, chain=chain, request_id=request_id)
         item.pop("grok_chain", None)
         return complete_from_remote_url(
             item,
@@ -486,6 +625,13 @@ def _poll_grok_imagine(item: dict[str, Any], request_id: str) -> dict[str, Any]:
 
     extend_sec = next_chain_extend_seconds(chain)
     if extend_sec <= 0:
+        log_grok_chain(
+            "complete_extend_blocked",
+            fan_job_id=fan_job_id,
+            chain=chain,
+            request_id=request_id,
+            reason="no_extend_sec_or_input_cap",
+        )
         item.pop("grok_chain", None)
         return complete_from_remote_url(
             item,
