@@ -2,8 +2,8 @@
 
 **Date:** 2026-06-21 (overnight)  
 **Branch:** `night/conversion-wave1`  
-**PR:** https://github.com/mlmarkland/maliburoad/pull/4 (draft, CI green)  
-**Commits:** `cceaa72` (session-expansion doc on master) · `cd2bc49` (wave-1 implementation)
+**PR:** https://github.com/mlmarkland/maliburoad/pull/4 (ready for review, CI green)  
+**Commits:** `cceaa72` (session-expansion doc on master) · `cd2bc49` (wave-1 implementation) · `b6ff7a3` (session pointer)
 
 ## Shipped to green prod
 
@@ -32,7 +32,7 @@
 
 ## Not done (by design)
 
-- No merge to `master`
+- No merge to `master` yet — PR #4 open, ready for review
 - No `seo_published=true` on any hero
 - No PR-3 SEO landers / sitemap expansion
 - No public outreach
@@ -46,4 +46,4 @@
 
 ## Next after merge
 
-`PR-3` hero SEO landers · `PR-4` live threshold tests · `PR-9` scorecard funnel fields
+Merge PR #4 → **PR-0** director cuts → Montgomery hero curation → **PR-3** SEO landers → **PR-9** scorecard funnel fields

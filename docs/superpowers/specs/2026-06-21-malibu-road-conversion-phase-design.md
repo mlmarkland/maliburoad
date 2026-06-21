@@ -876,7 +876,23 @@ PR-1 (hero SEO fields) ─┼→ PR-2 + PR-3 + PR-4 (parallel)
                         │   PR-10a (spike) → PR-10b → PR-10c → PR-11
                         └→ PR-12 (parallel after PR-1 merges)
                              PR-13 (after hub deploy)
+
+Parallel (post PR #4 merge): PR-CR-0..4 Character Reference Factory
+  → Fan Studio Grok likeness consistency (see 2026-06-21-character-reference-factory-design.md)
+  → Start PR-CR-0 after wave-1 merge; hero curation improves mining, not a hard blocker
 ```
+
+---
+
+## Adjacent workstream — Character Reference Factory
+
+| Field | Value |
+|-------|-------|
+| **Spec** | `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` |
+| **Plan** | `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md` |
+| **Consumer** | Fan Studio — `character_refs` on plan + `build_prompt()` consistency block |
+| **Start** | After conversion wave 1 (PR #4) merge |
+| **Interaction** | Reviewed hero scenes → better anchor mining; independent of PR-3 SEO landers |
 
 ---
 

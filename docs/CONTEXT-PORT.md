@@ -1,12 +1,13 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-06-21
+**Updated:** 2026-06-21 (post wave-1)
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
-**Branch:** `master`  
+**Branch:** `master` (`cceaa72`) · **PR #4:** `night/conversion-wave1` (`b6ff7a3`) — ready for review  
 **Latest session:** `019ee773-3aba-77b3-a082-313797bd14d1` — see `docs/sessions/LATEST-SESSION.json`  
-**Session summary:** `docs/sessions/2026-06-21-conversion-phase-design-complete.md`  
-**Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)
+**Session summary:** `docs/sessions/2026-06-21-conversion-wave1-overnight.md`
+**Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)  
+**Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
@@ -39,8 +40,8 @@ Hard rules:
 - Conversion scorecard: 60% Tubi / 40% Amazon.
 - HITL before public outreach. Run commands yourself. Full-bundle deploy only.
 
-Fan track + Guided Remix + Grok Advanced on master. Phase A polish live (trim preview, Grok stepper, rate meter, desktop deep 7). CI green (api + hub-mobile).
-Conversion phase design rev 4 approved. Next: PR-0 director cuts · PR-1 + PR-2 hero curation (parallel) · hub deploy · PR-5 prompt visibility.
+Fan track + Guided Remix + Grok Advanced on master. Phase A polish live. Conversion wave 1 (PR-2, PR-6a-prep, PR-1, PR-5) deployed green from night/conversion-wave1; PR #4 ready for review (274 pytest).
+Next: merge PR #4 → PR-0 director cuts → Montgomery hero curation → PR-3 SEO landers.
 
 Say: "Continue Malibu Road — [task]"
 ```
@@ -51,11 +52,11 @@ Say: "Continue Malibu Road — [task]"
 
 ```
 /maliburoad-bootstrap
-Branch: master
-Read: LATEST-SESSION.json → 2026-06-21-conversion-phase-design-complete.md → conversion-phase-design rev 4
-Fan track: DONE · Guided Remix live · Phase A complete (trim + stepper + rate + desktop deep 7) — green 371397508650
-CI: api (265 pytest) + hub-mobile (14 smoke + 21 deep) · desktop deep: npm run test:studio-deep (7)
-Next: PR-0 + PR-1 + PR-2 per conversion-phase-design · EPS feeds LATEST-SESSION + infra/green/LATEST-PHASE2.json
+Branch: master (cceaa72) · PR #4 night/conversion-wave1 (b6ff7a3) ready for review
+Read: LATEST-SESSION.json → 2026-06-21-conversion-wave1-overnight.md → conversion-phase-design rev 4
+Fan track: DONE · Wave 1 deployed green (browse sort, hero SEO ops, prompt preview, dynamo scan prep)
+CI: master 265 pytest · PR #4 274 pytest · hub-mobile 14 smoke + 21 deep · desktop deep 7
+Next: merge PR #4 → PR-0 → hero curation → PR-3 → PR-CR-0 char refs · EPS feeds LATEST-SESSION + infra/green/LATEST-PHASE2.json
 Studio: https://www.montgomerymarkland.com/studio.html
 ```
 
@@ -77,7 +78,7 @@ Studio: https://www.montgomerymarkland.com/studio.html
 |------|--------|
 | Hub + API + Ops | **Live** on green `371397508650` — DNS 2f complete |
 | **master branch** | **Merged** — `pr-11-fan-catalog-design` fast-forward (~140 commits) |
-| **GitHub Actions CI** | **Green** — `api` (265 pytest) + `hub-mobile` (smoke 14 + deep 21) on `master` push/PR · desktop deep 7 (`test:studio-deep`) |
+| **GitHub Actions CI** | **Green** — `master` 265 pytest · **PR #4** 274 pytest · hub-mobile 14 smoke + 21 deep · desktop deep 7 |
 | Mezzanine + 886 scenes | **Complete** (PR-11i) · v1-hls-standard parity encode active |
 | Fan track (Track 1) | **Complete** — Download, Watch CTA, Quick simplify, PR-10d, mobile UX v1, X share embed |
 | **Guided Remix** | **Live** — 3-step mobile wizard · presets API · Grok prompt engineer |
@@ -85,13 +86,15 @@ Studio: https://www.montgomerymarkland.com/studio.html
 | **Grok unification** | **Live** — Guided + Advanced shared prompts; second extend hop trim fix |
 | **Mobile studio** | **Operational** — action bar layering, gallery pick flow, deep test harness (21 checks) |
 | **Trim preview** | **Live** — `GET /fan/assets/{id}/preview-clip` · fan-extract Lambda FFmpeg · Studio `#timeline-preview` |
-| **Phase A polish** | **Complete** — trim preview ✓ · Grok stepper ✓ · rate meter ✓ · desktop deep ✓ · prompt visibility → PR-5 |
+| **Phase A polish** | **Complete** — trim preview ✓ · Grok stepper ✓ · rate meter ✓ · desktop deep ✓ · prompt visibility ✓ (PR-5, green) |
+| **Conversion wave 1** | **Deployed green** — PR-2 browse sort · PR-1 hero SEO ops · PR-5 prompt preview · PR-6a-prep dynamo scan · [PR #4](https://github.com/mlmarkland/maliburoad/pull/4) ready for review |
 | **Conversion phase design** | **Approved rev 4** — hero → SEO → history → full-film → scorecard → swarm |
-| Ops thin (Track 2) | **Live** — PR-11f-acts, hero **32** auto-stub (1 reviewed), facet stubs, enrichment tab |
+| Ops thin (Track 2) | **Live** — hero **32** auto-stub (1 reviewed), SEO panel ready, facet stubs, enrichment tab |
 | Phase 1b placement | **PlaceWorkflow live** — smoke X/SES/Telegram complete |
 | Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge |
 | Dual SES exit | **Complete** — Malibu HITL + Harness EPS weekly send |
-| **Next** | PR-0 director cuts · PR-1 hero Ops SEO · PR-2 browse sort · PR-3 SEO landers |
+| **Char ref factory** | **Planned** — Fan Studio Grok consistency; batch cast A→B→D; plan `2026-06-21-character-reference-factory-pr.md` |
+| **Next** | Merge PR #4 → PR-0 director cuts → Montgomery hero curation → PR-3 SEO landers → PR-CR-0 |
 | **Deferred** | PR-11h v2 Pika · sourceless toggle · casual Quick defaults · blue teardown (HITL) · CI grok-live scheduled |
 | **EPS (corporate)** | Makato Harness ingests `LATEST-SESSION.json` + green pointers → weekly SEE/READ/TACTILE brief |
 
@@ -121,8 +124,9 @@ DONE (ops thin): PR-11f-acts, PR-11f-hero (40 auto), PR-11e-browse-c facets, PR-
 DONE (placement): Phase 1b smoke + PR-1b-f PlaceWorkflow SFN live
 DONE (eng): master merge, GitHub Actions CI (api + hub-mobile)
 DONE (phase A): PR-studio-trim-preview (a/b/c), PR-studio-grok-stepper, PR-studio-rate-ux, desktop deep QA (994ba8c)
+DONE (wave 1, green): PR-2 browse sort, PR-1 hero SEO ops, PR-5 prompt visibility, PR-6a-prep dynamo scan — PR #4 open
 DESIGN: 2026-06-21-malibu-road-conversion-phase-design.md (rev 4) + code review
-NEXT: PR-0 → PR-1 + PR-2 → PR-3 hub deploy → PR-6a-prep → PR-5 + PR-6a + PR-9
+NEXT: merge PR #4 → PR-0 → Montgomery hero curation → PR-3 → PR-CR-0..4 → PR-6a + PR-9
 DEFER: PR-11h v2, sourceless toggle, casual Quick defaults, blue stack teardown (HITL)
 ```
 
@@ -156,7 +160,7 @@ gh run list --limit 3
 
 1. `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 2. `docs/sessions/LATEST-SESSION.json`
-3. Session summary: `docs/sessions/2026-06-21-trim-preview-phase-a-complete.md`
+3. Session summary: `docs/sessions/2026-06-21-conversion-wave1-overnight.md`
 4. Grok transcript (local): `docs/sessions/LATEST-SESSION.json` → `grokTranscript`
 
 ## EPS cross-ref (corporate — read-only from this repo)

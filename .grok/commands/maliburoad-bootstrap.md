@@ -31,7 +31,7 @@ When `/maliburoad-bootstrap` is invoked:
    - Live URLs (hub, studio, API, ops)
    - What completed last session vs what is next
 7. If the user provided `$ARGUMENTS`, begin that task immediately
-8. Otherwise ask: "What should we tackle — hero curation, GSC sitemap, or placement production cadence?"
+8. Otherwise ask: "What should we tackle — merge PR #4, hero curation in Ops, or PR-3 SEO landers?"
 
 ## Hard rules (never violate)
 
