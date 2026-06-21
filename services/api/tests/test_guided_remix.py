@@ -7,7 +7,12 @@ from app.fan.guided_remix import (
     resolve_guided_job,
     resolve_guided_scene_preview,
 )
-from app.gen.clients.grok_imagine import GROK_EDIT_MAX_SEC, validate_grok_job_fields
+from app.gen.clients.grok_imagine import (
+    GROK_EDIT_MAX_SEC,
+    GROK_EXTENDER_MAX_ADD_SEC,
+    plan_grok_video_chain,
+    validate_grok_job_fields,
+)
 
 
 def test_list_guided_presets_hides_decoder_only_by_default():
@@ -51,7 +56,7 @@ def test_build_guided_job_plan_short_scope():
 def test_build_guided_job_plan_longer_uses_extender():
     plan = build_guided_job_plan("slow-burn-dread", "longer")
     assert plan["output_mode"] == "long_remix"
-    assert plan["gen_extend_sec"] == 5
+    assert plan["gen_extend_sec"] == GROK_EXTENDER_MAX_ADD_SEC
     assert plan["default_trim_sec"] == 8
 
 
@@ -106,16 +111,15 @@ def test_resolve_guided_job_short_scope_clamps_target_to_trim():
     assert fields["duration_sec"] <= 4
     assert fields["gen_target_sec"] is None
     validate_grok_job_fields(fields)
-    from app.gen.clients.grok_imagine import plan_grok_video_chain
-
     assert plan_grok_video_chain(fields)["planned_calls"] == 1
 
 
 def test_resolve_guided_job_longer_scope():
     fields = resolve_guided_job("slow-burn-dread", scope_id="longer")
     assert fields["output_mode"] == "long_remix"
-    assert fields["gen_extend_sec"] == 5
+    assert fields["gen_extend_sec"] == GROK_EXTENDER_MAX_ADD_SEC
     assert fields["duration_sec"] <= GROK_EDIT_MAX_SEC + 0.05
+    assert plan_grok_video_chain(fields)["planned_calls"] == 4
 
 
 def test_resolve_guided_job_longer_scope_caps_trim_not_full_scene():

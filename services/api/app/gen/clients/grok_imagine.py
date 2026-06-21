@@ -18,12 +18,14 @@ from app.gen.clients.common import (
 
 XAI_BASE = "https://api.x.ai/v1"
 VIDEO_MODEL = "grok-imagine-video"
-IMAGE_MODEL = "grok-imagine-image"
+# grok-imagine-image-pro deprecated 2026-05-15 — use -quality for /images/* (xAI Imagine docs).
+IMAGE_MODEL = "grok-imagine-image-quality"
 
-GROK_EDIT_MAX_SEC = 8.7
-GROK_EXTEND_MAX_SEC = 15
-GROK_VIDEO_MAX_API_CALLS = 5
-GROK_EXTENDER_MAX_ADD_SEC = 45
+# xAI video/editing caps (docs.x.ai/developers/model-capabilities/video/*).
+GROK_EDIT_MAX_SEC = 8.7  # edit output inherits input duration, capped at 8.7s
+GROK_EXTEND_MAX_SEC = 15  # per /videos/extensions hop: added seconds only (1–15)
+GROK_VIDEO_MAX_API_CALLS = 5  # 1 edit + up to 4 extend hops
+GROK_EXTENDER_MAX_ADD_SEC = 45  # product cap: 3×15s extend hops after edit
 GROK_SHORT_MAX_OUTPUT_SEC = 10
 GROK_ANIMATED_DEFAULT_SEC = 8
 GROK_ANIMATED_MIN_SEC = 6

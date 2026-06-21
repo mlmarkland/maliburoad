@@ -174,7 +174,32 @@ def test_submit_grok_video_edit(mock_key):
     posted = mock_client.post.call_args
     assert posted.args[0].endswith("/videos/edits")
     body = posted.kwargs["json"]
+    assert body["model"] == "grok-imagine-video"
     assert body["video"]["url"] == "https://example.com/clip.mp4"
+
+
+@patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
+def test_submit_grok_image_edit_uses_quality_model(mock_key):
+    from app.gen.clients.grok_imagine import submit_grok_image_edit
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"request_id": "xai-img-edit-1"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.grok_imagine.httpx.Client", return_value=mock_client):
+        job_id = submit_grok_image_edit(
+            image_url="https://example.com/still.png",
+            prompt="neo-noir poster restyle",
+        )
+
+    assert job_id == "xai-img-edit-1"
+    body = mock_client.post.call_args.kwargs["json"]
+    assert body["model"] == "grok-imagine-image-quality"
+    assert body["image"]["url"] == "https://example.com/still.png"
+    assert body["image"]["type"] == "image_url"
 
 
 @patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
@@ -222,7 +247,30 @@ def test_submit_grok_video_extension(mock_key):
     assert job_id == "xai-extend-req-1"
     posted = mock_client.post.call_args
     assert posted.args[0].endswith("/videos/extensions")
-    assert posted.kwargs["json"]["duration"] == 12
+    body = posted.kwargs["json"]
+    assert body["model"] == "grok-imagine-video"
+    assert body["duration"] == 12
+
+
+@patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
+def test_submit_grok_video_extension_clamps_duration_to_fifteen(mock_key):
+    from app.gen.clients.grok_imagine import submit_grok_video_extension
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {"request_id": "xai-extend-clamp"}
+    mock_client = MagicMock()
+    mock_client.__enter__.return_value = mock_client
+    mock_client.post.return_value = mock_response
+
+    with patch("app.gen.clients.grok_imagine.httpx.Client", return_value=mock_client):
+        submit_grok_video_extension(
+            video_url="https://example.com/styled.mp4",
+            prompt="continue",
+            duration=20,
+        )
+
+    assert mock_client.post.call_args.kwargs["json"]["duration"] == 15
 
 
 @patch("app.gen.clients.grok_imagine.get_api_key", return_value="test-xai-key")
