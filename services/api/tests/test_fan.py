@@ -345,6 +345,36 @@ def test_fan_job_rate_limit_cors_origin(mock_count):
 
 
 @patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
+def test_fan_rate_limit_status_empty(mock_count):
+    response = client.get(
+        "/fan/rate-limit",
+        headers={"Origin": "https://www.montgomerymarkland.com"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["limit"] == settings.fan_rate_limit_per_hour
+    assert data["used"] == 0
+    assert data["remaining"] == settings.fan_rate_limit_per_hour
+    assert data["window_hours"] == 1
+    assert data["resets_at"] is None
+    assert response.headers.get("access-control-allow-origin") == "https://www.montgomerymarkland.com"
+
+
+@patch("app.fan.rate_limit._recent_job_timestamps_for_ip")
+def test_fan_rate_limit_status_partial(mock_timestamps):
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    mock_timestamps.return_value = [now - timedelta(minutes=12), now - timedelta(minutes=5)]
+    response = client.get("/fan/rate-limit")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["used"] == 2
+    assert data["remaining"] == settings.fan_rate_limit_per_hour - 2
+    assert data["resets_at"] is not None
+
+
+@patch("app.fan.rate_limit.count_recent_jobs_for_ip", return_value=0)
 @patch("app.fan.mezzanine_extract.resolve_ffmpeg", return_value=None)
 @patch("app.fan.mezzanine_extract._load_source_bytes")
 @patch("app.fan.mezzanine_extract._put_derived_object")

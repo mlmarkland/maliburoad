@@ -14,11 +14,12 @@ def _parse_ts(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def count_recent_jobs_for_ip(client_ip: str, *, window_hours: int = 1) -> int:
+def _recent_job_timestamps_for_ip(client_ip: str, *, window_hours: int = 1) -> list[datetime]:
     if not client_ip:
-        return 0
+        return []
 
     cutoff = datetime.now(timezone.utc) - timedelta(hours=window_hours)
+    timestamps: list[datetime] = []
 
     if settings.use_dynamodb:
         table = _dynamodb_table()
@@ -27,25 +28,48 @@ def count_recent_jobs_for_ip(client_ip: str, *, window_hours: int = 1) -> int:
             ExpressionAttributeValues={":ip": client_ip},
         )
         items = response.get("Items", [])
-        count = 0
         for item in items:
             created_at = item.get("created_at")
             if not created_at:
                 continue
-            if _parse_ts(created_at) >= cutoff:
-                count += 1
-        return count
+            parsed = _parse_ts(created_at)
+            if parsed >= cutoff:
+                timestamps.append(parsed)
+        return timestamps
 
     from app.fan.jobs import _memory_jobs
 
-    count = 0
     for item in _memory_jobs.values():
         if item.get("client_ip") != client_ip:
             continue
         created_at = item.get("created_at")
-        if created_at and _parse_ts(created_at) >= cutoff:
-            count += 1
-    return count
+        if created_at:
+            parsed = _parse_ts(created_at)
+            if parsed >= cutoff:
+                timestamps.append(parsed)
+    return timestamps
+
+
+def count_recent_jobs_for_ip(client_ip: str, *, window_hours: int = 1) -> int:
+    return len(_recent_job_timestamps_for_ip(client_ip, window_hours=window_hours))
+
+
+def get_rate_limit_status(client_ip: str, *, window_hours: int = 1) -> dict[str, int | str | None]:
+    limit = settings.fan_rate_limit_per_hour
+    timestamps = _recent_job_timestamps_for_ip(client_ip, window_hours=window_hours)
+    used = len(timestamps)
+    remaining = max(0, limit - used)
+    resets_at: str | None = None
+    if timestamps:
+        oldest = min(timestamps)
+        resets_at = (oldest + timedelta(hours=window_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "limit": limit,
+        "used": used,
+        "remaining": remaining,
+        "window_hours": window_hours,
+        "resets_at": resets_at,
+    }
 
 
 def check_rate_limit(client_ip: str) -> None:

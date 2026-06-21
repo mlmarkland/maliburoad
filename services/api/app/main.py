@@ -713,6 +713,14 @@ def fan_guided_remix_prompt(body: GuidedPromptIn, request: Request):
         raise HTTPException(status_code=status, detail=detail) from exc
 
 
+@app.get("/fan/rate-limit")
+def fan_rate_limit(request: Request):
+    from app.fan.rate_limit import get_rate_limit_status
+
+    client_ip = _client_ip(request)
+    return get_rate_limit_status(client_ip or "")
+
+
 @app.get("/fan/browse/summary")
 def fan_browse_summary(request: Request):
     from app.fan.catalog_api import decoder_unlocked

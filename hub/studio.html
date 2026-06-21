@@ -60,6 +60,19 @@
     </div>
   </div>
 
+  <div id="studio-rate-limit" class="studio-rate-limit" hidden aria-live="polite">
+    <div
+      class="studio-rate-limit__track"
+      id="studio-rate-track"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuetext="Remix quota loading"
+    >
+      <div class="studio-rate-limit__fill" id="studio-rate-fill"></div>
+    </div>
+    <p class="studio-rate-limit__label" id="studio-rate-label">Checking remix quota…</p>
+  </div>
+
   <div class="studio-mode" role="tablist" aria-label="Creation mode">
     <button type="button" class="mode-tab active" id="mode-quick" role="tab" aria-selected="true" aria-controls="quick-panel">Quick</button>
     <button type="button" class="mode-tab" id="mode-guided" role="tab" aria-selected="false" aria-controls="guided-panel">Guided</button>

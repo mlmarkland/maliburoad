@@ -188,6 +188,10 @@
     failureDismiss: document.getElementById("studio-failure-dismiss"),
     shareSheet: document.getElementById("share-sheet"),
     shareGrid: document.getElementById("share-grid"),
+    rateLimit: document.getElementById("studio-rate-limit"),
+    rateTrack: document.getElementById("studio-rate-track"),
+    rateFill: document.getElementById("studio-rate-fill"),
+    rateLabel: document.getElementById("studio-rate-label"),
     timelinePanel: document.getElementById("timeline-panel"),
     timelineMeta: document.getElementById("timeline-meta"),
     timelineTrack: document.getElementById("timeline-track"),
@@ -287,6 +291,8 @@
     },
   };
   const POLL_NETWORK_RETRIES = 30;
+  let rateLimitState = null;
+  let rateLimitRefreshTimer = null;
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
@@ -386,6 +392,66 @@
 
   async function apiGet(path) {
     return fetchJson(`${API}${path}`, path);
+  }
+
+  function formatResetsIn(iso) {
+    if (!iso) return "";
+    const ms = new Date(iso).getTime() - Date.now();
+    if (ms <= 0) return "soon";
+    const min = Math.ceil(ms / 60000);
+    if (min < 60) return `in ${min} min`;
+    return `in ${Math.ceil(min / 60)} hr`;
+  }
+
+  function isRateLimitExhausted() {
+    return Boolean(rateLimitState && rateLimitState.remaining <= 0);
+  }
+
+  function renderRateLimit(data) {
+    if (!els.rateLimit || !data) return;
+    rateLimitState = data;
+    const limit = Number(data.limit) || 0;
+    const remaining = Math.max(0, Number(data.remaining) || 0);
+    const resetsAt = data.resets_at || null;
+    els.rateLimit.hidden = false;
+    els.rateLimit.classList.remove("studio-rate-limit--low", "studio-rate-limit--exhausted");
+    const pct = limit > 0 ? (remaining / limit) * 100 : 0;
+    if (els.rateFill) els.rateFill.style.width = `${pct}%`;
+    if (els.rateTrack) {
+      els.rateTrack.setAttribute("aria-valuemax", String(limit));
+      els.rateTrack.setAttribute("aria-valuenow", String(remaining));
+    }
+    let label = `${remaining} remix${remaining === 1 ? "" : "es"} left this hour`;
+    if (remaining === 0) {
+      els.rateLimit.classList.add("studio-rate-limit--exhausted");
+      const reset = formatResetsIn(resetsAt);
+      label = reset ? `Hourly limit reached — more ${reset}` : "Hourly limit reached — try again later";
+      if (els.rateTrack) els.rateTrack.setAttribute("aria-valuetext", label);
+    } else if (remaining <= 10) {
+      els.rateLimit.classList.add("studio-rate-limit--low");
+      if (els.rateTrack) els.rateTrack.setAttribute("aria-valuetext", label);
+    } else if (els.rateTrack) {
+      els.rateTrack.setAttribute("aria-valuetext", label);
+    }
+    if (els.rateLabel) els.rateLabel.textContent = label;
+  }
+
+  async function refreshRateLimit() {
+    if (!API || !els.rateLimit) return;
+    try {
+      const data = await apiGet("/fan/rate-limit");
+      renderRateLimit(data);
+    } catch {
+      els.rateLimit.hidden = true;
+    }
+  }
+
+  function scheduleRateLimitRefresh() {
+    if (rateLimitRefreshTimer) window.clearInterval(rateLimitRefreshTimer);
+    if (!API) return;
+    rateLimitRefreshTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshRateLimit();
+    }, 60000);
   }
 
   async function loadStaticData() {
@@ -1202,7 +1268,7 @@
       }
     }
     if (lower.includes("rate limit") || lower.includes("rate")) {
-      hints.push("Wait a bit — fan jobs are limited to 50 per hour per IP.");
+      hints.push("Check the remix quota meter above — fan jobs are limited per hour per IP.");
     }
     if (!hints.length) {
       hints.push("Try a simpler style pack, shorter clip, or different output mode.");
@@ -1220,7 +1286,7 @@
       title = "Request timed out";
     } else if (lower.includes("too complex") || lower.includes("prompt exceeds")) {
       title = "Request was too complex";
-    } else if (lower.includes("rate limit")) {
+    } else if (reason === "rate_limit" || lower.includes("rate limit")) {
       title = "Rate limit reached";
     }
     return {
@@ -2883,6 +2949,15 @@
       return;
     }
 
+    if (isRateLimitExhausted()) {
+      const reset = formatResetsIn(rateLimitState?.resets_at);
+      setStatus(
+        statusEl,
+        reset ? `Hourly limit reached — more ${reset}` : "Hourly limit reached — try again later."
+      );
+      return;
+    }
+
     clearPollTimer();
     activePollJobId = null;
     createBtn.disabled = true;
@@ -2912,8 +2987,10 @@
             : Array.isArray(data.detail)
               ? data.detail.map((d) => d.msg || d).join("; ")
               : "Could not start fan job";
+        if (response.status === 429) void refreshRateLimit();
         throw new Error(detail);
       }
+      void refreshRateLimit();
       if (
         data.status === "queued_external" ||
         data.status === "queued" ||
@@ -2939,7 +3016,10 @@
       setStatus(statusEl, pollStatusMessage(data));
       pollJob(data.fan_job_id, statusEl, createBtn);
     } catch (error) {
-      reportFailure(statusEl, friendlyFetchError(error, error.message), "network");
+      const message = friendlyFetchError(error, error.message);
+      const reason = /rate limit/i.test(message) ? "rate_limit" : "network";
+      if (reason === "rate_limit") void refreshRateLimit();
+      reportFailure(statusEl, message, reason);
       createBtn.disabled = false;
     }
   }
@@ -3243,6 +3323,8 @@
       syncStudioModelBarVisibility();
       seedStudioModels();
       await loadData();
+      await refreshRateLimit();
+      scheduleRateLimitRefresh();
       await loadGuidedPresets();
       renderGuidedStyleStep();
       renderGuidedScopeCards();
@@ -3361,5 +3443,6 @@
 
   window.addEventListener("beforeunload", () => {
     clearPollTimer();
+    if (rateLimitRefreshTimer) window.clearInterval(rateLimitRefreshTimer);
   });
 })();

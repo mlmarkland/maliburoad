@@ -36,6 +36,27 @@ try {
   await page.goto(STUDIO_URL, { waitUntil: "networkidle", timeout: 60000 });
   pass(`loaded ${STUDIO_URL}`);
 
+  await page
+    .waitForFunction(
+      () => {
+        const el = document.getElementById("studio-rate-limit");
+        return el && !el.hidden && (document.getElementById("studio-rate-label")?.textContent || "").includes("left");
+      },
+      { timeout: 20000 }
+    )
+    .catch(() => {});
+
+  if (await isElementVisible(page, "#studio-rate-limit")) {
+    const rateLabel = (await page.locator("#studio-rate-label").textContent())?.trim() || "";
+    if (/left this hour/i.test(rateLabel)) {
+      pass(`rate limit meter visible: ${rateLabel}`);
+    } else {
+      fail(`rate limit meter label unexpected: ${rateLabel}`);
+    }
+  } else {
+    fail("rate limit meter not visible after studio load");
+  }
+
   if (await page.locator("[data-nav-toggle]").isVisible()) {
     pass("nav toggle visible at mobile viewport");
   } else {
