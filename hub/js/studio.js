@@ -2417,7 +2417,11 @@
     setPreviewClipWrapState("loading");
     setPreviewClipStatus("Loading trim preview…");
     const video = els.timelinePreview;
-    if (video.getAttribute("src") !== url) {
+    const prevSrc = video.getAttribute("src") || "";
+    const retrySameUrl = els.timelinePreviewWrap?.classList.contains(
+      "timeline-preview-wrap--error"
+    );
+    if (prevSrc !== url || retrySameUrl) {
       video.src = url;
       video.load();
       document.dispatchEvent(new CustomEvent("maliburoad:trim-preview-src"));
@@ -2442,7 +2446,9 @@
     const startTc = formatTc(sliceInSec);
     const endTc = formatTc(sliceOutSec);
     const key = previewClipKey(assetId, startTc, endTc);
-    if (key === previewClipLastKey && els.timelinePreview.src) return;
+    const hasSrc =
+      els.timelinePreview.getAttribute("src") || els.timelinePreview.currentSrc;
+    if (key === previewClipLastKey && hasSrc) return;
 
     const gen = ++previewClipGen;
     showPreviewClipShell();
