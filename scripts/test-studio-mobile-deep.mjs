@@ -36,6 +36,41 @@ async function waitForSceneGallery(page) {
   );
 }
 
+async function waitForTrimPreview(page) {
+  const readyNow = await page.evaluate(() => {
+    const wrap = document.getElementById("timeline-preview-wrap");
+    const video = document.getElementById("timeline-preview");
+    if (!video) return false;
+    if (wrap?.classList.contains("timeline-preview-wrap--error")) return false;
+    return Boolean(video.getAttribute("src") || video.currentSrc);
+  });
+
+  let clipMeta = { cached: readyNow };
+  if (!readyNow) {
+    const response = await page.waitForResponse(
+      (resp) => resp.url().includes("/preview-clip") && resp.status() === 200,
+      { timeout: 45000 }
+    );
+    clipMeta = await response.json();
+  }
+
+  await page.waitForFunction(
+    () => {
+      const wrap = document.getElementById("timeline-preview-wrap");
+      const video = document.getElementById("timeline-preview");
+      if (!wrap || wrap.hidden || !video) return false;
+      if (wrap.classList.contains("timeline-preview-wrap--error")) return false;
+      return Boolean(video.getAttribute("src") || video.currentSrc);
+    },
+    { timeout: 15000 }
+  );
+
+  if (!clipMeta?.url && !readyNow) {
+    throw new Error("preview-clip response missing url");
+  }
+  return clipMeta;
+}
+
 async function clickActionPrimary(page) {
   await page.waitForFunction(
     () => {
@@ -91,6 +126,25 @@ try {
   const hasPreviewVideo = await page.evaluate(() => Boolean(document.getElementById("timeline-preview")));
   if (hasPreviewVideo) pass("advanced: trim preview video element on trim step");
   else fail("advanced: #timeline-preview missing on trim step");
+
+  let previewReady = false;
+  let previewNote = "";
+  try {
+    const state = await waitForTrimPreview(page);
+    previewReady = true;
+    previewNote = state.cached ? "cached" : "fresh";
+  } catch {
+    previewReady = false;
+  }
+  if (previewReady) {
+    pass(`advanced: trim preview loaded on trim step (${previewNote})`);
+  } else {
+    fail("advanced: trim preview did not load on trim step");
+  }
+
+  const previewWrapVisible = await isVisible(page, "#timeline-preview-wrap");
+  if (previewWrapVisible) pass("advanced: trim preview wrap visible on trim step");
+  else fail("advanced: #timeline-preview-wrap not visible on trim step");
 
   await clickActionPrimary(page);
   await page.waitForTimeout(500);

@@ -1470,6 +1470,10 @@ body.movie-browse-filter-open {
   line-height: 1.45;
 }
 
+.timeline-hint-short {
+  display: none;
+}
+
 .decoder-toast {
   position: fixed;
   top: 4.5rem;
@@ -2065,6 +2069,29 @@ body.result-sheet-open {
   #custom-panel[data-mobile-wizard="on"][data-mobile-step="pick"] .asset-gallery-wrap,
   #custom-panel[data-mobile-wizard="on"][data-mobile-step="trim"] .asset-gallery-wrap {
     padding-bottom: 0.5rem;
+  }
+
+  #custom-panel[data-mobile-wizard="on"][data-mobile-step="trim"] {
+    max-height: calc(100dvh - 7.5rem - var(--safe-top, env(safe-area-inset-top, 0px)));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  #custom-panel[data-mobile-wizard="on"][data-mobile-step="trim"] #timeline-panel {
+    margin-top: 0;
+  }
+
+  #custom-panel[data-mobile-wizard="on"][data-mobile-step="trim"] .timeline-preview-wrap {
+    margin-bottom: 0.5rem;
+  }
+
+  #custom-panel[data-mobile-wizard="on"][data-mobile-step="trim"] .timeline-hint-full {
+    display: none;
+  }
+
+  #custom-panel[data-mobile-wizard="on"][data-mobile-step="trim"] .timeline-hint-short {
+    display: inline;
   }
 
   .studio-note {

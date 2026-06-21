@@ -2395,9 +2395,10 @@
   function bindTimelinePreview() {
     if (!els.timelinePreview) return;
     els.timelinePreview.addEventListener("loadeddata", () => {
-      if (!els.timelinePreview?.src) return;
+      if (!els.timelinePreview?.src && !els.timelinePreview?.currentSrc) return;
       setPreviewClipWrapState(null);
       setPreviewClipStatus("", { visible: false });
+      document.dispatchEvent(new CustomEvent("maliburoad:trim-preview-ready"));
     });
     els.timelinePreview.addEventListener("error", () => {
       setPreviewClipWrapState("error");
@@ -2419,6 +2420,7 @@
     if (video.getAttribute("src") !== url) {
       video.src = url;
       video.load();
+      document.dispatchEvent(new CustomEvent("maliburoad:trim-preview-src"));
     }
     const playPromise = video.play?.();
     if (playPromise?.catch) playPromise.catch(() => {});
@@ -3729,6 +3731,20 @@
           }
         },
         onPickRefresh: () => window.MalibuStudioMobile?.onPickRefresh?.(),
+        onTrimStepActive: () => {
+          if (timelineData && customSourceType === "scene") {
+            schedulePreviewClipRefresh();
+          }
+        },
+        isTrimPreviewReady: () => {
+          const video = els.timelinePreview;
+          const wrap = els.timelinePreviewWrap;
+          if (!wrap || wrap.hidden || !video) return false;
+          const src = video.getAttribute("src") || video.currentSrc;
+          if (!src) return false;
+          if (wrap.classList.contains("timeline-preview-wrap--error")) return false;
+          return video.readyState >= 2;
+        },
       };
       window.__studioGuidedHooks = {
         getSelectedPreset: () => selectedGuidedPreset,

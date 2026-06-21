@@ -181,6 +181,7 @@
     if (ui.timelinePanel) {
       if (step === "trim" && !shouldSkipTrim()) {
         ui.timelinePanel.hidden = false;
+        hooks.onTrimStepActive?.();
       } else {
         ui.timelinePanel.hidden = true;
       }
