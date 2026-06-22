@@ -20,8 +20,7 @@ from app.ops.character_ref_pipeline import (
     pipeline_manifest_key,
     queue_synthetic_tier,
 )
-
-LENS_CLASSES = frozenset({"wide", "medium", "long"})
+from app.ops.character_ref_types import LENS_CLASSES
 ANCHOR_STATUSES = frozenset({"anchor_approved", "synthetic_approved"})
 
 

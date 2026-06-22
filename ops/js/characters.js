@@ -100,121 +100,12 @@
     }
   }
 
-  function renderCandidates() {
-    const wrap = $("character-candidates");
-    if (!wrap) return;
-    wrap.innerHTML = "";
-    if (!sheet?.pipeline?.candidates_by_slot) {
-      wrap.innerHTML = '<p class="placeholder">No pipeline candidates yet.</p>';
-      return;
-    }
-    const entries = Object.entries(sheet.pipeline.candidates_by_slot);
-    if (!entries.length) {
-      wrap.innerHTML = '<p class="placeholder">No pipeline candidates yet.</p>';
-      return;
-    }
-    for (const [slotId, candidates] of entries) {
-      const block = document.createElement("div");
-      block.innerHTML = `<strong>${slotId}</strong>`;
-      for (const cand of candidates.slice(0, 3)) {
-        const row = document.createElement("div");
-        row.className = "char-ref-candidate";
-        row.innerHTML = `
-          <div class="char-ref-candidate-meta">score ${cand.score ?? "—"} · ${cand.scene_id || "—"} @ ${cand.timecode || "—"}</div>
-          <code>${(cand.source_key || "").split("/").pop() || "—"}</code>
-          <button type="button" class="btn btn-ghost btn-sm" data-use-candidate>Use this</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => void useCandidate(slotId, cand));
-        block.appendChild(row);
-      }
-      wrap.appendChild(block);
-    }
-  }
-
-  async function useCandidate(slotId, candidate) {
-    if (!selectedId || !candidate?.source_key) return;
-    try {
-      sheet = await api(`/ops/catalog/characters/${selectedId}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          action: "assign_anchor",
-          slot_id: slotId,
-          source_key: candidate.source_key,
-          scene_id: candidate.scene_id,
-          timecode: candidate.timecode,
-        }),
-      });
-      await refreshList();
-      renderTierGrid("character-tier-a-grid", "A");
-      renderCandidates();
-      showSuccess(`Anchor assigned from mining candidate: ${slotId}`);
-    } catch (err) {
-      showError(err.message || String(err));
-    }
-  }
-
-  async function linkScenes() {
-    if (!selectedId) return;
-    const raw = $("character-source-scenes")?.value || "";
-    const scenes = raw.split(",").map((s) => s.trim()).filter(Boolean);
-    try {
-      sheet = await api(`/ops/catalog/characters/${selectedId}`, {
-        method: "PATCH",
-        body: JSON.stringify({ action: "link_scenes", source_scenes: scenes }),
-      });
-      await refreshList();
-      showSuccess(`Linked ${scenes.length} scene(s)`);
-    } catch (err) {
-      showError(err.message || String(err));
-    }
-  }
-
-  async function uploadAnchor(slotId, input) {
-    const file = input.files && input.files[0];
-    if (!file || !selectedId) return;
-    try {
-      const presign = await api(`/ops/catalog/characters/${selectedId}/presign-upload`, {
-        method: "POST",
-        body: JSON.stringify({ slot_id: slotId, content_type: file.type || "image/jpeg" }),
-      });
-      const put = await fetch(presign.upload_url, {
-        method: "PUT",
-        headers: { "Content-Type": presign.content_type },
-        body: file,
-      });
-      if (!put.ok) throw new Error(`S3 upload failed (${put.status})`);
-      sheet = await api(`/ops/catalog/characters/${selectedId}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          action: "assign_anchor",
-          slot_id: slotId,
-          source_key: presign.source_key,
-        }),
-      });
-      await refreshList();
-      renderTierGrid("character-tier-a-grid", "A");
-      showSuccess(`Anchor saved for ${slotId}`);
-    } catch (err) {
-      showError(err.message || String(err));
-    } finally {
-      input.value = "";
-    }
-  }
-
   function updateActionButtons() {
     const publishBtn = $("character-publish");
     if (publishBtn) {
       publishBtn.disabled = sheet?.character?.status === "live" || sheet?.anchors_approved_count < sheet?.prove_required_slots?.length;
     }
-    const genB = $("character-generate-b");
-    const approveB = $("character-approve-b");
-    const anchorsComplete = !!sheet?.character?.anchors_complete;
-    if (genB) genB.disabled = !anchorsComplete;
-    if (approveB) {
-      const tierB = tierSlots("B");
-      const allPendingWithKey = tierB.length > 0 && tierB.every((s) => s.status === "synthetic_pending" && s.view?.source_key);
-      approveB.disabled = !allPendingWithKey;
-    }
+    window.MalibuOpsCharactersMining?.updateTierBActionButtons?.();
   }
 
   async function selectCharacter(id) {
@@ -227,7 +118,7 @@
     renderList();
     renderTierGrid("character-tier-a-grid", "A");
     renderTierGrid("character-tier-b-grid", "B");
-    renderCandidates();
+    window.MalibuOpsCharactersMining?.renderCandidates?.();
     updateActionButtons();
     const summary = $("character-sheet-summary");
     if (summary) {
@@ -271,34 +162,35 @@
     }
   }
 
-  async function generateTierB() {
-    if (!selectedId) return;
+  async function uploadAnchor(slotId, input) {
+    const file = input.files && input.files[0];
+    if (!file || !selectedId) return;
     try {
-      const data = await api(`/ops/catalog/characters/${selectedId}/generate-synthetics`, {
+      const presign = await api(`/ops/catalog/characters/${selectedId}/presign-upload`, {
         method: "POST",
-        body: JSON.stringify({ tier: "B" }),
+        body: JSON.stringify({ slot_id: slotId, content_type: file.type || "image/jpeg" }),
       });
-      sheet = data.sheet || (await api(`/ops/catalog/characters/${selectedId}`));
-      renderTierGrid("character-tier-b-grid", "B");
-      updateActionButtons();
-      showSuccess(`Queued ${data.queued_count} Tier B synthetic slot(s) — run character-ref-synth.mjs`);
-    } catch (err) {
-      showError(err.message || String(err));
-    }
-  }
-
-  async function approveTierB() {
-    if (!selectedId) return;
-    try {
+      const put = await fetch(presign.upload_url, {
+        method: "PUT",
+        headers: { "Content-Type": presign.content_type },
+        body: file,
+      });
+      if (!put.ok) throw new Error(`S3 upload failed (${put.status})`);
       sheet = await api(`/ops/catalog/characters/${selectedId}`, {
         method: "PATCH",
-        body: JSON.stringify({ action: "approve_synthetic_tier", tier: "B" }),
+        body: JSON.stringify({
+          action: "assign_anchor",
+          slot_id: slotId,
+          source_key: presign.source_key,
+        }),
       });
-      renderTierGrid("character-tier-b-grid", "B");
-      updateActionButtons();
-      showSuccess("Tier B synthetic batch approved");
+      await refreshList();
+      renderTierGrid("character-tier-a-grid", "A");
+      showSuccess(`Anchor saved for ${slotId}`);
     } catch (err) {
       showError(err.message || String(err));
+    } finally {
+      input.value = "";
     }
   }
 
@@ -311,12 +203,22 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
+    window.MalibuOpsCharactersMining?.init?.({
+      $,
+      api,
+      showError,
+      showSuccess,
+      getSelectedId: () => selectedId,
+      getSheet: () => sheet,
+      setSheet: (next) => { sheet = next; },
+      refreshList,
+      tierSlots,
+      renderTierGrid,
+    });
+
     $("character-import-bible")?.addEventListener("click", () => void importBible().catch((e) => showError(e.message)));
     $("character-bootstrap")?.addEventListener("click", () => void bootstrap());
     $("refresh-characters")?.addEventListener("click", () => void refreshList().catch((e) => showError(e.message)));
     $("character-publish")?.addEventListener("click", () => void publishCharacter());
-    $("character-link-scenes")?.addEventListener("click", () => void linkScenes().catch((e) => showError(e.message)));
-    $("character-generate-b")?.addEventListener("click", () => void generateTierB().catch((e) => showError(e.message)));
-    $("character-approve-b")?.addEventListener("click", () => void approveTierB().catch((e) => showError(e.message)));
   });
 })();
