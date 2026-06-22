@@ -397,7 +397,7 @@
     const mode = data.facets_mode || "stub";
     el.textContent =
       `${reviewed}/${target} reviewed · ${total} heroes · facets ${mode} · enrichment pass ${data.enrichment_pass ?? 0}. ` +
-      "Edit titles and tags; Mark reviewed advances the queue and upgrades Studio chips when half are done.";
+      "Edit titles and tags; Mark reviewed advances the queue. Live enrichment at 16 of 32 reviewed (50% gate).";
   }
 
   function renderHeroList() {

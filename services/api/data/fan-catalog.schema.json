@@ -127,7 +127,18 @@
           }
         },
         "metadata": { "$ref": "#/$defs/metadata" },
-        "ops": { "type": "object" }
+        "ops": {
+          "type": "object",
+          "properties": {
+            "hero_scene": { "type": "boolean" },
+            "hero_rank": { "type": "integer" },
+            "needs_review": { "type": "boolean" },
+            "sort_order": { "type": "integer" },
+            "pinned_as_preset_scene": { "type": "boolean" },
+            "seo_slug": { "type": ["string", "null"] },
+            "seo_published": { "type": "boolean" }
+          }
+        }
       }
     },
     "mezzanineAsset": {

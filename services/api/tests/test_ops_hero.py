@@ -2,8 +2,9 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from app.fan.facets import enrichment_mode, enrichment_pass
 from app.main import app
-from app.ops.hero import bootstrap_hero_scenes, hero_summary
+from app.ops.hero import bootstrap_hero_scenes, hero_summary, patch_hero_scene
 
 client = TestClient(app)
 
@@ -140,6 +141,54 @@ def test_hero_summary_includes_marketing_and_seo_fields(mock_publish):
     assert hero["metadata"]["marketing_blurb"] == "A sun-bleached noir opener"
     assert hero["ops"]["seo_slug"]
     assert hero["ops"]["sort_order"] == hero["ops"]["hero_rank"]
+
+
+@patch("app.ops.hero.publish_catalog")
+def test_enrichment_boundary_15_reviewed_stays_stub(mock_publish):
+    stored = {}
+
+    def capture(catalog):
+        stored["catalog"] = catalog
+        return catalog
+
+    mock_publish.side_effect = capture
+    boot = bootstrap_hero_scenes(force=True, target=32)
+    heroes = boot["heroes"][:15]
+
+    with patch("app.ops.hero.load_mutable_catalog", return_value=stored["catalog"]):
+        for hero in heroes:
+            patch_hero_scene(hero["id"], {"mark_reviewed": True})
+
+    catalog = stored["catalog"]
+    assert hero_summary(catalog)["hero_reviewed"] == 15
+    assert enrichment_pass(catalog) == 0
+    assert enrichment_mode(catalog) == "stub"
+    assert hero_summary(catalog)["enrichment_pass"] == 0
+    assert hero_summary(catalog)["facets_mode"] == "stub"
+
+
+@patch("app.ops.hero.publish_catalog")
+def test_enrichment_boundary_16_reviewed_flips_live(mock_publish):
+    stored = {}
+
+    def capture(catalog):
+        stored["catalog"] = catalog
+        return catalog
+
+    mock_publish.side_effect = capture
+    boot = bootstrap_hero_scenes(force=True, target=32)
+    heroes = boot["heroes"][:16]
+
+    with patch("app.ops.hero.load_mutable_catalog", return_value=stored["catalog"]):
+        for hero in heroes:
+            patch_hero_scene(hero["id"], {"mark_reviewed": True})
+
+    catalog = stored["catalog"]
+    assert hero_summary(catalog)["hero_reviewed"] == 16
+    assert enrichment_pass(catalog) == 1
+    assert enrichment_mode(catalog) == "live"
+    assert hero_summary(catalog)["enrichment_pass"] == 1
+    assert hero_summary(catalog)["facets_mode"] == "live"
 
 
 def test_fan_browse_facets_stub_mode():
