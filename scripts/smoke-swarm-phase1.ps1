@@ -39,6 +39,9 @@ $result = (aws stepfunctions describe-execution --execution-arn $execArn --regio
 $bundleId = $result.bundle_id
 $missionId = $result.mission_id
 Write-Host "Mission $missionId complete — bundle $bundleId ($($result.hooks_count) hooks)"
+if ($result.hero_scene_id) {
+    Write-Host "Hero scene asset: $($result.hero_scene_id)"
+}
 
 $bundle = aws dynamodb get-item --table-name maliburoad-placement-bundles --key "{`"bundle_id`":{`"S`":`"$bundleId`"}}" --region $Region --output json | ConvertFrom-Json
 $bundleStatus = $bundle.Item.status.S

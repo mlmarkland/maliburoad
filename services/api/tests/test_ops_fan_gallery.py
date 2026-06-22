@@ -107,6 +107,32 @@ def test_create_bundle_from_fan_job(mock_presign):
     assert "telegram" in data["private_channels"]
 
 
+@patch("app.ops.fan_gallery.presigned_preview_url", return_value="https://example.com/presigned.png")
+def test_ops_fan_jobs_filters_by_workflow(mock_presign):
+    _seed_complete_fan_job(fan_job_id="fan-guided-1")
+    _seed_complete_fan_job(fan_job_id="fan-quick-1")
+    from app.fan import jobs as fan_jobs
+
+    fan_jobs._memory_jobs["fan-guided-1"]["workflow"] = "guided"
+    fan_jobs._memory_jobs["fan-quick-1"]["workflow"] = "quick"
+
+    with patch.object(settings, "fan_derived_bucket", "maliburoad-fan-derived-test"), patch(
+        "app.ops.fan_gallery.s3_object_exists", return_value=True
+    ):
+        response = client.get(
+            "/ops/fan-jobs",
+            params={"days": 30, "limit": 10, "workflow": "guided"},
+        )
+    assert response.status_code == 200
+    ids = [job["fan_job_id"] for job in response.json()["jobs"]]
+    assert ids == ["fan-guided-1"]
+
+
+def test_ops_fan_jobs_rejects_invalid_workflow():
+    response = client.get("/ops/fan-jobs", params={"workflow": "invalid"})
+    assert response.status_code == 400
+
+
 def test_ops_fan_jobs_video_thumb_uses_poster():
     _seed_complete_fan_job(
         fan_job_id="fan-video-thumb",

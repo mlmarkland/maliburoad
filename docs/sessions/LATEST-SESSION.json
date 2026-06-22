@@ -1,10 +1,17 @@
 {
   "sessionId": "019eeb41-639c-7f82-b2c0-747c6d08ba61",
   "workspace": "C:\\dev\\maliburoad",
-  "branch": "master",
-  "featureBranch": null,
-  "updatedAt": "2026-06-22T06:15:00Z",
-  "title": "Wave 2 merged + Makato Operator live + EPS PR-OP5",
+  "branch": "eng/overnight-wave3-conversion",
+  "featureBranch": "eng/overnight-wave3-conversion",
+  "updatedAt": "2026-06-22T12:00:00Z",
+  "title": "Wave 3 conversion — director cuts, SEO landers, swarm hero assets",
+  "gscHandoff": "docs/gsc-handoff.md",
+  "overnightWave3": {
+    "branch": "eng/overnight-wave3-conversion",
+    "prsDelivered": ["PR-0", "PR-1-residuals", "PR-3", "PR-4", "PR-12", "PR-12b", "PR-6b", "PR-13"],
+    "hubDeployGate": "scripts/deploy-hub-green.ps1 (fetch-hero-thumbs → build:hub → verify:seo)",
+    "nextHitl": "Montgomery: review heroes → seo_published → deploy-hub-green → GSC sitemap submit"
+  },
   "summaryFile": "docs/sessions/2026-06-21-conversion-wave1-overnight.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "uxProposal": "docs/superpowers/specs/2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md",

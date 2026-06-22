@@ -137,18 +137,26 @@ def _list_dynamodb_fan_jobs() -> list[dict[str, Any]]:
     return [fan_jobs._deserialize(item) for item in items]
 
 
-def _eligible_fan_jobs(*, days: int) -> list[dict[str, Any]]:
+def _eligible_fan_jobs(
+    *,
+    days: int,
+    status: str | None = None,
+    workflow: str | None = None,
+) -> list[dict[str, Any]]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     if settings.use_dynamodb:
         items = _list_dynamodb_fan_jobs()
     else:
         items = _list_memory_fan_jobs()
 
+    status_filter = status or FanJobStatus.COMPLETE.value
     eligible: list[dict[str, Any]] = []
     for item in items:
-        if item.get("status") != FanJobStatus.COMPLETE.value:
+        if item.get("status") != status_filter:
             continue
-        if not fan_job_has_integrity(item):
+        if status_filter == FanJobStatus.COMPLETE.value and not fan_job_has_integrity(item):
+            continue
+        if workflow and item.get("workflow") != workflow:
             continue
         created_at = item.get("created_at")
         if not created_at:
@@ -175,6 +183,7 @@ def _gallery_row(item: dict[str, Any]) -> dict[str, Any]:
         "style_id": item.get("style_id"),
         "output_type": output_type,
         "output_mode": item.get("output_mode"),
+        "workflow": item.get("workflow"),
         "aspect": item.get("aspect"),
         "duration_sec": item.get("duration_sec"),
         "has_audio": infer_has_audio(item),
@@ -191,10 +200,16 @@ def list_ops_fan_jobs(
     days: int = 30,
     limit: int = 20,
     cursor: str | None = None,
+    status: str | None = None,
+    workflow: str | None = None,
 ) -> dict[str, Any]:
     limit = max(1, min(limit, 100))
     days = max(1, min(days, 90))
-    items = _eligible_fan_jobs(days=days)
+    if status and status not in {s.value for s in FanJobStatus}:
+        raise ValueError(f"Invalid status filter: {status}")
+    if workflow and workflow not in {"custom", "quick", "guided"}:
+        raise ValueError(f"Invalid workflow filter: {workflow}")
+    items = _eligible_fan_jobs(days=days, status=status, workflow=workflow)
 
     start_index = 0
     if cursor:

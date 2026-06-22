@@ -1,5 +1,6 @@
 """Unit tests for swarm supervisor handler (no AWS)."""
 import importlib.util
+import json
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -26,6 +27,41 @@ def test_craft_hooks_returns_three():
     assert all("utm_source=cult-indie" in h["caption"] for h in hooks)
 
 
+def _sample_catalog():
+    return {
+        "assets": {
+            "scenes": [
+                {
+                    "id": "scene-neo-1",
+                    "title": "Lobby Mirror",
+                    "thumb_key": "fan/thumbs/scene-neo-1.webp",
+                    "is_spoiler": False,
+                    "ops": {"hero_scene": True, "hero_rank": 1, "needs_review": False},
+                    "metadata": {"mood_tags": ["noir", "tense"]},
+                },
+                {
+                    "id": "scene-psy-1",
+                    "title": "LSD Eve",
+                    "thumb_key": "fan/thumbs/scene-psy-1.webp",
+                    "is_spoiler": False,
+                    "ops": {"hero_scene": True, "hero_rank": 2, "needs_review": True},
+                    "metadata": {"mood_tags": ["psychedelic", "climax"]},
+                },
+            ]
+        }
+    }
+
+
+def test_pick_hero_prefers_mood_match_for_neo_noir():
+    hero = swarm._pick_hero_for_segment(_sample_catalog(), "neo-noir")
+    assert hero["id"] == "scene-neo-1"
+
+
+def test_pick_hero_prefers_psychedelic_segment():
+    hero = swarm._pick_hero_for_segment(_sample_catalog(), "psychedelic")
+    assert hero["id"] == "scene-psy-1"
+
+
 @patch.dict(
     "os.environ",
     {
@@ -38,6 +74,10 @@ def test_craft_hooks_returns_three():
 def test_handler_full_mission():
     mock_table = MagicMock()
     mock_s3 = MagicMock()
+    mock_s3.get_object.return_value = {
+        "Body": MagicMock(read=MagicMock(return_value=json.dumps(_sample_catalog()).encode("utf-8")))
+    }
+    mock_s3.generate_presigned_url.return_value = "https://example.com/hero-thumb.webp"
 
     def table_factory(name):
         t = MagicMock()
@@ -48,10 +88,15 @@ def test_handler_full_mission():
         mock_resource.return_value.Table.side_effect = table_factory
         mock_client.return_value = mock_s3
 
-        result = swarm.handler({"segment": "cult-indie"}, None)
+        result = swarm.handler({"segment": "neo-noir"}, None)
 
     assert result["status"] == "pending_review"
     assert result["hooks_count"] == 3
-    assert result["segment"] == "cult-indie"
+    assert result["segment"] == "neo-noir"
+    assert result["hero_scene_id"] == "scene-neo-1"
     assert mock_table.put_item.call_count >= 2
+    bundle_item = mock_table.put_item.call_args_list[0].kwargs["Item"]
+    assert bundle_item["provenance"] == "swarm"
+    assert bundle_item["hero_scene_id"] == "scene-neo-1"
+    assert bundle_item["assets"][0]["s3_key"] == "fan/thumbs/scene-neo-1.webp"
     mock_s3.put_object.assert_called_once()

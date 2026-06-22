@@ -988,6 +988,36 @@ def _list_all_fan_jobs() -> list[dict]:
     return [_deserialize(item) for item in _memory_jobs.values()]
 
 
+VISITOR_HISTORY_GSI = "visitor_id-created_at-index"
+
+
+def _list_visitor_jobs_via_gsi(visitor_id: str) -> list[dict] | None:
+    """Query visitor history by GSI; returns None when index is unavailable."""
+    if not settings.use_dynamodb:
+        return None
+    table = _dynamodb_table()
+    items: list[dict] = []
+    kwargs = {
+        "IndexName": VISITOR_HISTORY_GSI,
+        "KeyConditionExpression": "visitor_id = :vid",
+        "ExpressionAttributeValues": {":vid": visitor_id},
+        "ScanIndexForward": False,
+    }
+    try:
+        response = table.query(**kwargs)
+    except Exception as exc:
+        code = getattr(exc, "response", {}).get("Error", {}).get("Code", "")
+        if code in {"ValidationException", "ResourceNotFoundException"}:
+            logger.info("visitor history GSI unavailable — falling back to scan")
+            return None
+        raise
+    items.extend(response.get("Items", []))
+    while "LastEvaluatedKey" in response:
+        response = table.query(ExclusiveStartKey=response["LastEvaluatedKey"], **kwargs)
+        items.extend(response.get("Items", []))
+    return [_deserialize(item) for item in items]
+
+
 def list_visitor_job_history(
     visitor_id: str,
     *,
@@ -995,8 +1025,10 @@ def list_visitor_job_history(
     cursor: str | None = None,
 ) -> FanJobHistoryOut:
     limit = max(1, min(limit, 50))
-    items = [item for item in _list_all_fan_jobs() if item.get("visitor_id") == visitor_id]
-    items.sort(key=lambda row: row.get("created_at", ""), reverse=True)
+    items = _list_visitor_jobs_via_gsi(visitor_id)
+    if items is None:
+        items = [item for item in _list_all_fan_jobs() if item.get("visitor_id") == visitor_id]
+        items.sort(key=lambda row: row.get("created_at", ""), reverse=True)
 
     start_index = 0
     if cursor:
