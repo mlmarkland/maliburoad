@@ -1,6 +1,16 @@
 import pytest
 from pathlib import Path
 
+TEST_VISITOR_ID = "11111111-1111-4111-8111-111111111111"
+TEST_VISITOR_COOKIE = f"maliburoad_visitor={TEST_VISITOR_ID}"
+
+
+def visitor_headers(extra: dict | None = None) -> dict:
+    headers = {"Cookie": TEST_VISITOR_COOKIE}
+    if extra:
+        headers.update(extra)
+    return headers
+
 
 def finish_fan_job(client, created, *, max_polls: int = 30):
     """POST returns queued; processing happens on GET poll."""
@@ -26,6 +36,17 @@ def force_gen_stub_mode(monkeypatch):
     monkeypatch.delenv("GEN_MODE", raising=False)
     monkeypatch.setattr("app.gen.adapters.gen_mode", lambda: "stub")
     monkeypatch.setattr("app.gen.router.gen_mode", lambda: "stub")
+
+
+@pytest.fixture(autouse=True)
+def default_fan_visitor(monkeypatch):
+    """Job create requires visitor_id; tests use fallback when cookie absent."""
+    from app.fan import visitor
+
+    def _require(cookie_header):
+        return visitor.parse_visitor_id(cookie_header) or TEST_VISITOR_ID
+
+    monkeypatch.setattr(visitor, "require_visitor_id", _require)
 
 
 @pytest.fixture(autouse=True)

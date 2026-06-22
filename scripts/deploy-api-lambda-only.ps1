@@ -19,6 +19,14 @@ pip install -r (Join-Path $RepoRoot "services\api\requirements-lambda.txt") `
 
 Copy-Item -Recurse (Join-Path $RepoRoot "services\api\app") $BuildDir
 Copy-Item -Recurse (Join-Path $RepoRoot "services\api\data") $BuildDir
+$TaxonomySrc = Join-Path $RepoRoot "data\character-taxonomy.json"
+if (Test-Path $TaxonomySrc) {
+    Copy-Item $TaxonomySrc (Join-Path $BuildDir "data\character-taxonomy.json") -Force
+}
+$CastBibleSrc = Join-Path $RepoRoot "data\cast-bible.json"
+if (Test-Path $CastBibleSrc) {
+    Copy-Item $CastBibleSrc (Join-Path $BuildDir "data\cast-bible.json") -Force
+}
 Copy-Item (Join-Path $RepoRoot "hub\platforms.json") $BuildDir
 
 if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }

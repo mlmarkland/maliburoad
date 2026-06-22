@@ -31,9 +31,80 @@
       <button type="button" class="mode-tab" id="tab-film" data-mode="film">Film structure</button>
       <button type="button" class="mode-tab" id="tab-hero" data-mode="hero">Hero scenes</button>
       <button type="button" class="mode-tab" id="tab-enrichment" data-mode="enrichment">Enrichment</button>
+      <button type="button" class="mode-tab" id="tab-characters" data-mode="characters">Character References</button>
       <button type="button" class="mode-tab" id="tab-integrations" data-mode="integrations">Integrations</button>
     </div>
 
+    <div class="catalog-workspace" id="catalog-workspace">
+    <aside class="viewport-dock" id="viewport-dock" aria-label="Director viewport">
+      <div class="viewport-dock-head">
+        <h2>Director viewport</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="viewport-dock-toggle" title="Collapse viewport">◀</button>
+      </div>
+      <div class="viewport-dock-body" id="viewport-dock-body">
+        <p class="placeholder viewport-dock-status" id="viewport-status">Anchored across curator tabs — scrub while editing scenes.</p>
+        <div class="viewport-scene-context" id="viewport-scene-context">
+          <span class="viewport-scene-label">At playhead</span>
+          <code id="viewport-scene-id">—</code>
+          <span id="viewport-scene-title" class="viewport-scene-title"></span>
+          <span id="viewport-scene-range" class="placeholder"></span>
+        </div>
+        <div class="viewport-video-wrap">
+          <video id="viewport-video" class="viewport-video" controls playsinline preload="metadata"></video>
+        </div>
+        <div class="viewport-transport">
+          <button type="button" class="btn btn-ghost" id="viewport-step-back" title="Back 1s">−1s</button>
+          <input type="range" id="viewport-scrub" class="viewport-scrub" min="0" max="1000" value="0" aria-label="Film position">
+          <button type="button" class="btn btn-ghost" id="viewport-step-fwd" title="Forward 1s">+1s</button>
+        </div>
+        <div class="metric-row viewport-playhead-row">
+          <span>Playhead</span>
+          <code id="viewport-playhead">00:00:00</code>
+          <label class="viewport-jump">
+            Jump
+            <input type="text" id="viewport-jump-tc" placeholder="01:12:34" size="10">
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" id="viewport-jump-go">Go</button>
+        </div>
+        <details class="viewport-actions-details" open>
+          <summary>Mark hero · capture anchor</summary>
+          <label class="field-label">
+            In (start TC)
+            <input type="text" id="viewport-in-tc" placeholder="00:00:00">
+          </label>
+          <label class="field-label">
+            Out (end TC)
+            <input type="text" id="viewport-out-tc" placeholder="00:00:06">
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="viewport-reset-slice">Reset ±3s</button>
+          <label class="field-label">
+            Title (optional)
+            <input type="text" id="viewport-hero-title" placeholder="Director title">
+          </label>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" id="viewport-mark-hero">Mark hero</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="viewport-capture">Capture anchor</button>
+          </div>
+          <label class="field-label">
+            Character
+            <select id="viewport-character"><option value="">Select character…</option></select>
+          </label>
+          <label class="field-label">
+            Anchor slot
+            <select id="viewport-slot"></select>
+          </label>
+          <div id="viewport-capture-preview" class="viewport-capture-preview" hidden></div>
+        </details>
+        <details class="viewport-markers-details">
+          <summary>Hero markers</summary>
+          <ul id="viewport-marker-list" class="bundle-list viewport-marker-list"></ul>
+        </details>
+        <div id="viewport-meta" class="viewport-meta"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="refresh-viewport">Refresh playback</button>
+      </div>
+    </aside>
+
+    <div class="catalog-panels" id="catalog-panels">
     <section class="catalog-panel" id="assets-panel">
       <div class="source-tabs" role="tablist" aria-label="Asset type">
         <button type="button" class="source-tab active" data-type="still">Stills</button>
@@ -243,6 +314,33 @@
       </div>
     </section>
 
+    <section class="catalog-panel" id="characters-panel" hidden>
+      <div class="ops-grid catalog-grid">
+        <article class="card">
+          <h2>Character list</h2>
+          <p class="placeholder">Batch cast references for Fan Studio Grok consistency — Tier A anchors required before publish.</p>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="character-import-bible">Import cast bible</button>
+            <button type="button" class="btn btn-secondary" id="character-bootstrap">Bootstrap from scenes (stub)</button>
+            <button type="button" class="btn btn-ghost" id="refresh-characters">Refresh</button>
+          </div>
+          <p class="placeholder">Cast bible = director-verified IMDb roster (replaces Alex/Morgan stubs). Scene bootstrap is legacy.</p>
+          <ul id="character-list" class="bundle-list"></ul>
+        </article>
+        <article class="card catalog-detail" id="character-detail">
+          <h2>Reference sheet</h2>
+          <p class="placeholder" id="no-character">Select a character to upload Tier A anchor JPEGs.</p>
+          <div id="character-form" hidden>
+            <p class="placeholder" id="character-sheet-summary">—</p>
+            <div class="char-ref-tier-a" id="character-tier-a-grid"></div>
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" id="character-publish">Publish character (live)</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="catalog-panel" id="enrichment-panel" hidden>
       <div class="ops-grid catalog-grid">
         <article class="card">
@@ -286,6 +384,9 @@
       </div>
     </section>
 
+    </div>
+    </div>
+
     <section class="catalog-panel" id="integrations-panel" hidden>
       <article class="card">
         <h2>Generative adapters (BYOK)</h2>
@@ -311,7 +412,60 @@
     ops.montgomerymarkland.com · staff only · catalog writes publish to S3 <code>fan/catalog.json</code>
   </footer>
 
+  <style>
+    .char-ref-tier-a { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+    .char-ref-cell { border: 1px solid rgba(196, 77, 255, 0.2); border-radius: 8px; padding: 0.6rem; background: rgba(18, 10, 28, 0.45); }
+    .char-ref-cell-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; margin-bottom: 0.4rem; }
+    .char-ref-thumb { min-height: 2.5rem; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; word-break: break-all; }
+    .char-ref-upload { width: 100%; font-size: 0.72rem; }
+    .catalog-workspace { display: flex; gap: 1rem; align-items: flex-start; }
+    .catalog-workspace--hidden { display: none; }
+    .catalog-panels { flex: 1; min-width: 0; }
+    .viewport-dock {
+      flex: 0 0 min(360px, 34vw);
+      position: sticky;
+      top: 4.5rem;
+      max-height: calc(100vh - 5.5rem);
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid rgba(196, 77, 255, 0.25);
+      border-radius: 12px;
+      padding: 0.75rem;
+    }
+    .viewport-dock--hidden { display: none; }
+    .viewport-dock--collapsed .viewport-dock-body { display: none; }
+    .viewport-dock--collapsed { flex-basis: auto; min-width: 0; }
+    .viewport-dock-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .viewport-dock-head h2 { margin: 0; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .viewport-dock-status { font-size: 0.78rem; margin: 0 0 0.5rem; }
+    .viewport-scene-context { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: center; font-size: 0.8rem; margin-bottom: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 6px; background: rgba(0, 255, 213, 0.06); border: 1px solid rgba(0, 255, 213, 0.2); }
+    .viewport-scene-label { color: var(--muted); text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.06em; }
+    .viewport-scene-title { display: block; width: 100%; font-size: 0.78rem; color: var(--text); }
+    .viewport-scene-context.viewport-scene-gap { border-color: rgba(196, 77, 255, 0.25); background: rgba(18, 10, 28, 0.35); }
+    .viewport-actions-details, .viewport-markers-details { margin: 0.5rem 0; }
+    .viewport-actions-details summary, .viewport-markers-details summary { cursor: pointer; color: var(--neon); font-size: 0.82rem; margin-bottom: 0.4rem; }
+    .viewport-video-wrap { background: #000; border-radius: 8px; overflow: hidden; margin: 0.5rem 0; border: 1px solid rgba(196, 77, 255, 0.2); }
+    .viewport-video { width: 100%; max-height: 28vh; display: block; background: #000; }
+    .viewport-transport { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .viewport-scrub { flex: 1; accent-color: var(--accent); }
+    .viewport-playhead-row { flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .viewport-jump { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--muted); }
+    .viewport-jump input { width: 6.5rem; }
+    .viewport-meta { margin-top: 0.75rem; }
+    .viewport-marker.active .bundle-link { border-color: var(--neon); }
+    .viewport-marker-list { max-height: 12rem; overflow-y: auto; }
+    .viewport-capture-preview { margin-top: 0.75rem; }
+    .viewport-capture-img { max-width: 100%; border-radius: 6px; border: 1px solid rgba(196, 77, 255, 0.25); }
+    .btn-sm { font-size: 0.78rem; padding: 0.25rem 0.5rem; }
+    @media (max-width: 1100px) {
+      .catalog-workspace { flex-direction: column; }
+      .viewport-dock { position: relative; top: 0; flex: 1 1 auto; max-height: none; width: 100%; }
+      .viewport-video { max-height: 40vh; }
+    }
+  </style>
   <script src="/js/config.js"></script>
+  <script src="/js/characters.js"></script>
+  <script src="/js/viewport.js"></script>
   <script src="/js/catalog.js"></script>
 </body>
 </html>

@@ -144,10 +144,24 @@
       $("review-clicks").textContent = reviewTotal;
 
       const fan = data.fan_advocacy || {};
+      const funnel = data.fan_funnel || {};
+      const byWorkflow = data.fan_by_workflow || {};
+      const heroSeo = data.hero_seo || {};
       const fanStudio = $("fan-studio-visits");
       const fanShares = $("fan-share-clicks");
       if (fanStudio) fanStudio.textContent = fan.fan_studio_visit ?? 0;
       if (fanShares) fanShares.textContent = fan.fan_share_click ?? 0;
+      if ($("fan-complete-watch-rate")) {
+        $("fan-complete-watch-rate").textContent = funnel.complete_to_watch_rate ?? 0;
+      }
+      if ($("fan-funnel-visits")) $("fan-funnel-visits").textContent = funnel.studio_visit ?? 0;
+      if ($("fan-funnel-completes")) $("fan-funnel-completes").textContent = funnel.job_complete ?? 0;
+      if ($("fan-funnel-advocacy")) $("fan-funnel-advocacy").textContent = funnel.share_or_download ?? 0;
+      if ($("fan-funnel-watch")) $("fan-funnel-watch").textContent = funnel.watch_click ?? 0;
+      if ($("fan-wf-quick")) $("fan-wf-quick").textContent = byWorkflow.quick?.complete ?? 0;
+      if ($("fan-wf-guided")) $("fan-wf-guided").textContent = byWorkflow.guided?.complete ?? 0;
+      if ($("fan-wf-custom")) $("fan-wf-custom").textContent = byWorkflow.custom?.complete ?? 0;
+      if ($("fan-hero-seo")) $("fan-hero-seo").textContent = heroSeo.lander_visits ?? 0;
 
       renderSegmentTable(data.by_segment);
       renderEvents(data.recent_events);

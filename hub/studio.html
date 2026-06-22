@@ -35,8 +35,8 @@
 
   <div id="decoder-toast" class="decoder-toast" role="status" aria-live="polite" hidden>
     <span class="decoder-toast-burst" aria-hidden="true"></span>
-    <p class="decoder-toast-title">Spoilers Unlocked!</p>
-    <p class="decoder-toast-copy">Spoiler scenes and the full feature are available in Custom Movie.</p>
+    <p class="decoder-toast-title">Spoilers unlocked</p>
+    <p class="decoder-toast-copy">Spoiler scenes unlocked — try Guided Remix</p>
   </div>
 
   <div id="studio-failure-backdrop" class="studio-failure-backdrop" hidden aria-hidden="true"></div>
@@ -76,6 +76,18 @@
       <div class="studio-rate-limit__fill" id="studio-rate-fill"></div>
     </div>
     <p class="studio-rate-limit__label" id="studio-rate-label">Checking remix quota…</p>
+  </div>
+
+  <div class="studio-toolbar">
+    <button
+      type="button"
+      class="btn btn-ghost studio-history-toggle"
+      id="remix-history-toggle"
+      aria-expanded="false"
+      aria-controls="remix-history-drawer"
+    >
+      Your remixes
+    </button>
   </div>
 
   <div class="studio-mode" role="tablist" aria-label="Creation mode">
@@ -471,6 +483,11 @@
             <p class="guided-prompt-preview-text" id="advanced-prompt-text"></p>
             <p class="studio-hint" id="advanced-prompt-hint"></p>
           </div>
+          <div class="character-refs-preview" id="character-refs-preview" hidden>
+            <p class="guided-prompt-preview-label">Character references</p>
+            <div class="character-refs-strip" id="character-refs-strip"></div>
+            <p class="studio-hint studio-warn" id="character-refs-warn" hidden></p>
+          </div>
           <div class="studio-actions">
             <button type="submit" class="btn btn-primary" id="custom-create-btn">Create</button>
           </div>
@@ -501,6 +518,28 @@
     Fan outputs are clean content artifacts — remix, share, and chain freely. Rate-limited; you post from your own social accounts.
     Film © Montgomery Markland. <a href="/watch.html">Watch on Tubi</a>.
   </p>
+
+  <div id="remix-history-backdrop" class="remix-history-backdrop" hidden aria-hidden="true"></div>
+  <aside
+    id="remix-history-drawer"
+    class="remix-history-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="remix-history-title"
+    hidden
+    data-history-endpoint="/fan/jobs/history"
+  >
+    <div class="remix-history-header">
+      <h2 id="remix-history-title" class="remix-history-title">Your remixes</h2>
+      <button type="button" class="remix-history-close" id="remix-history-close" aria-label="Close history">×</button>
+    </div>
+    <p class="remix-history-hint">Recent creations from this browser — tap one to preview again.</p>
+    <p class="remix-history-status" id="remix-history-status" role="status" hidden></p>
+    <ul class="remix-history-list" id="remix-history-list" aria-live="polite"></ul>
+    <div class="remix-history-footer">
+      <button type="button" class="btn btn-ghost" id="remix-history-load-more" hidden>Load more</button>
+    </div>
+  </aside>
 
   <div id="result-sheet-backdrop" class="result-sheet-backdrop" hidden aria-hidden="true"></div>
   <div id="result-sheet" class="result-sheet" role="dialog" aria-modal="true" aria-labelledby="result-sheet-title" hidden>

@@ -19,6 +19,7 @@
   let enrichTotal = 0;
   const ENRICH_PAGE = 40;
   let searchTimer = null;
+  let playheadSceneTimer = null;
 
   function showError(msg) {
     const el = $("error-banner");
@@ -195,7 +196,14 @@
     }
   }
 
-  async function selectAsset(assetId) {
+  function activeSceneEditorMode() {
+    if (!$("enrichment-panel")?.hidden) return "enrichment";
+    if (!$("hero-panel")?.hidden) return "hero";
+    if (!$("assets-panel")?.hidden && assetType === "scene") return "assets";
+    return null;
+  }
+
+  async function selectAsset(assetId, { seekViewport = true } = {}) {
     selectedId = assetId;
     renderAssetList();
     const data = await api(`/ops/catalog/assets/${assetId}`);
@@ -232,6 +240,14 @@
     $("field-director").value = meta.director || "";
 
     await loadThumb(assetId);
+    if (seekViewport && isScene && window.MalibuOpsViewport) {
+      window.MalibuOpsViewport.focusScene({
+        id: selectedDetail.id,
+        title: selectedDetail.title,
+        start_tc: selectedDetail.start_tc,
+        end_tc: selectedDetail.end_tc,
+      });
+    }
   }
 
   function collectPatch() {
@@ -299,7 +315,9 @@
     const reviewWrap = $("review-filter-wrap");
     if (reviewWrap) reviewWrap.hidden = type !== "scene";
 
-    loadAssets().catch((e) => showError(e.message));
+    loadAssets().then(() => {
+      if (type === "scene") syncEditorToPlayhead();
+    }).catch((e) => showError(e.message));
   }
 
   function renderBrowseCounts(counts) {
@@ -441,7 +459,7 @@
     $("hero-pin-scene").checked = !!(hero.ops && hero.ops.pinned_as_preset_scene);
   }
 
-  async function selectHero(assetId) {
+  async function selectHero(assetId, { seekViewport = true } = {}) {
     selectedHeroId = assetId;
     renderHeroList();
     const hero = heroScenes.find((h) => h.id === assetId);
@@ -450,6 +468,14 @@
     $("hero-form").hidden = false;
     fillHeroForm(hero);
     await loadHeroThumb(assetId);
+    if (seekViewport && window.MalibuOpsViewport) {
+      window.MalibuOpsViewport.focusScene({
+        id: hero.id,
+        title: hero.title,
+        start_tc: hero.start_tc,
+        end_tc: hero.end_tc,
+      });
+    }
   }
 
   async function loadHeroQueue() {
@@ -458,8 +484,14 @@
     renderHeroSummary(data);
     renderHeroList();
     if (!selectedHeroId && heroScenes.length) {
-      const next = heroScenes.find((h) => h.ops?.needs_review) || heroScenes[0];
-      await selectHero(next.id);
+      const playheadScene = window.MalibuOpsViewport?.getSceneAtPlayhead?.();
+      const playheadHero = playheadScene?.id && heroScenes.find((h) => h.id === playheadScene.id);
+      if (playheadHero) {
+        await selectHero(playheadHero.id, { seekViewport: false });
+      } else {
+        const next = heroScenes.find((h) => h.ops?.needs_review) || heroScenes[0];
+        await selectHero(next.id);
+      }
     } else if (selectedHeroId) {
       await selectHero(selectedHeroId);
     }
@@ -611,19 +643,60 @@
     $("enrich-spoiler").checked = !!scene.is_spoiler;
   }
 
-  async function selectEnrich(assetId) {
+  async function selectEnrich(assetId, { seekViewport = true } = {}) {
     selectedEnrichId = assetId;
     renderEnrichList();
-    const scene = enrichScenes.find((s) => s.id === assetId);
+    let scene = enrichScenes.find((s) => s.id === assetId);
     if (!scene) {
       const data = await api(`/ops/catalog/assets/${assetId}`);
-      fillEnrichForm(data.asset);
+      scene = data.asset;
+      fillEnrichForm(scene);
     } else {
       fillEnrichForm(scene);
     }
     $("no-enrichment").hidden = true;
     $("enrichment-form").hidden = false;
     await loadEnrichThumb(assetId);
+    if (seekViewport && scene && window.MalibuOpsViewport) {
+      window.MalibuOpsViewport.focusScene({
+        id: scene.id,
+        title: scene.title,
+        start_tc: scene.start_tc,
+        end_tc: scene.end_tc,
+      });
+    }
+  }
+
+  async function applyPlayheadScene(scene) {
+    if (!scene?.id) return;
+    const mode = activeSceneEditorMode();
+    if (!mode) return;
+
+    if (mode === "enrichment" && scene.id !== selectedEnrichId) {
+      await selectEnrich(scene.id, { seekViewport: false });
+      return;
+    }
+    if (mode === "hero") {
+      if (!heroScenes.some((h) => h.id === scene.id) || scene.id === selectedHeroId) return;
+      await selectHero(scene.id, { seekViewport: false });
+      return;
+    }
+    if (mode === "assets" && scene.id !== selectedId) {
+      await selectAsset(scene.id, { seekViewport: false });
+    }
+  }
+
+  function onPlayheadScene(scene) {
+    if (!scene?.id) return;
+    clearTimeout(playheadSceneTimer);
+    playheadSceneTimer = setTimeout(() => {
+      applyPlayheadScene(scene).catch((e) => showError(e.message));
+    }, 100);
+  }
+
+  function syncEditorToPlayhead() {
+    const scene = window.MalibuOpsViewport?.getSceneAtPlayhead?.();
+    if (scene) void applyPlayheadScene(scene);
   }
 
   async function loadEnrichmentQueue() {
@@ -634,8 +707,13 @@
     enrichTotal = data.total || 0;
     renderEnrichList();
     if (!selectedEnrichId && enrichScenes.length) {
-      const next = enrichScenes.find((s) => s.ops?.needs_review) || enrichScenes[0];
-      await selectEnrich(next.id);
+      const playheadScene = window.MalibuOpsViewport?.getSceneAtPlayhead?.();
+      if (playheadScene?.id) {
+        await selectEnrich(playheadScene.id, { seekViewport: false });
+      } else {
+        const next = enrichScenes.find((s) => s.ops?.needs_review) || enrichScenes[0];
+        await selectEnrich(next.id);
+      }
     }
     return summary;
   }
@@ -698,20 +776,36 @@
     const isFilm = mode === "film";
     const isHero = mode === "hero";
     const isEnrichment = mode === "enrichment";
+    const isCharacters = mode === "characters";
     const isIntegrations = mode === "integrations";
+    const showViewport = !isIntegrations;
     $("tab-assets").classList.toggle("active", isAssets);
     $("tab-film").classList.toggle("active", isFilm);
     $("tab-hero").classList.toggle("active", isHero);
     $("tab-enrichment").classList.toggle("active", isEnrichment);
+    $("tab-characters")?.classList.toggle("active", isCharacters);
     $("tab-integrations").classList.toggle("active", isIntegrations);
     $("assets-panel").hidden = !isAssets;
     $("film-panel").hidden = !isFilm;
     $("hero-panel").hidden = !isHero;
     $("enrichment-panel").hidden = !isEnrichment;
+    $("characters-panel").hidden = !isCharacters;
     $("integrations-panel").hidden = !isIntegrations;
+    $("catalog-workspace")?.classList.toggle("catalog-workspace--hidden", isIntegrations);
+    if (window.MalibuOpsViewport) {
+      window.MalibuOpsViewport.setDockVisible(showViewport);
+      if (showViewport) window.MalibuOpsViewport.ensureLoaded();
+    }
     if (isFilm) loadFilmStructure().catch((e) => showError(e.message));
-    if (isHero) loadHeroQueue().catch((e) => showError(e.message));
-    if (isEnrichment) loadEnrichmentQueue().catch((e) => showError(e.message));
+    if (isHero) {
+      loadHeroQueue().then(() => syncEditorToPlayhead()).catch((e) => showError(e.message));
+    }
+    if (isEnrichment) {
+      loadEnrichmentQueue().then(() => syncEditorToPlayhead()).catch((e) => showError(e.message));
+    }
+    if (isCharacters && window.MalibuOpsCharacters) {
+      window.MalibuOpsCharacters.refresh().catch((e) => showError(e.message));
+    }
     if (isIntegrations) loadIntegrations().catch((e) => showError(e.message));
   }
 
@@ -823,6 +917,7 @@
     $("tab-film")?.addEventListener("click", () => setMode("film"));
     $("tab-hero")?.addEventListener("click", () => setMode("hero"));
     $("tab-enrichment")?.addEventListener("click", () => setMode("enrichment"));
+    $("tab-characters")?.addEventListener("click", () => setMode("characters"));
     $("tab-integrations")?.addEventListener("click", () => setMode("integrations"));
     $("refresh-enrichment")?.addEventListener("click", () => {
       loadEnrichmentQueue().catch((e) => showError(e.message));
@@ -909,6 +1004,8 @@
 
     $("asset-form")?.addEventListener("submit", saveAsset);
   }
+
+  window.MalibuOpsCatalog = { onPlayheadScene };
 
   document.addEventListener("DOMContentLoaded", async () => {
     bindEvents();

@@ -37,3 +37,42 @@ def test_ops_scorecard_custom_weights():
     response = client.get("/ops/scorecard", params={"tubi_weight": 0.5, "amazon_weight": 0.5})
     assert response.status_code == 200
     assert response.json()["weights"]["tubi"] == 0.5
+
+
+def test_fan_funnel_and_workflow_blocks():
+    events = [
+        {"event_type": "fan_studio_visit"},
+        {"event_type": "fan_job_complete", "workflow": "quick"},
+        {"event_type": "fan_job_complete", "workflow": "guided"},
+        {"event_type": "fan_studio_watch_click", "workflow": "quick"},
+        {"event_type": "fan_scene_lander_visit"},
+    ]
+    result = compute_scorecard(events)
+    assert result["fan_funnel"]["studio_visit"] == 1
+    assert result["fan_funnel"]["job_complete"] == 2
+    assert result["fan_funnel"]["watch_click"] == 1
+    assert result["fan_funnel"]["complete_to_watch_rate"] == 0.5
+    assert result["fan_by_workflow"]["quick"]["complete"] == 1
+    assert result["fan_by_workflow"]["guided"]["complete"] == 1
+    assert result["hero_seo"]["lander_visits"] == 1
+
+
+def test_fan_event_forwards_workflow_field():
+    response = client.post(
+        "/fan/events",
+        json={
+            "event_type": "fan_job_complete",
+            "fan_job_id": "job-evt-1",
+            "workflow": "custom",
+            "scene_id": "scene-002",
+            "output_mode": "animated",
+            "guided_preset_id": "noir_hook",
+        },
+    )
+    assert response.status_code == 200
+    score = client.get("/ops/scorecard").json()
+    recent = score["recent_events"]
+    match = next(e for e in recent if e.get("fan_job_id") == "job-evt-1")
+    assert match["workflow"] == "custom"
+    assert match["scene_id"] == "scene-002"
+    assert match["output_mode"] == "animated"

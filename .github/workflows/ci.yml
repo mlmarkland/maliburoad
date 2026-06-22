@@ -31,11 +31,17 @@ jobs:
         run: npm ci
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
+      - name: Build hub bundle
+        run: npm run build:hub
+      - name: Serve hub for Playwright
+        run: npx --yes http-server hub/dist -p 3000 -c-1 --silent &
+      - name: Wait for hub
+        run: npx --yes wait-on http://localhost:3000/studio.html -t 60000
       - name: Mobile studio smoke
         run: npm run test:studio-mobile
         env:
-          STUDIO_URL: https://www.montgomerymarkland.com/studio.html
+          STUDIO_URL: http://localhost:3000/studio.html
       - name: Mobile studio deep
         run: npm run test:studio-mobile-deep
         env:
-          STUDIO_URL: https://www.montgomerymarkland.com/studio.html
+          STUDIO_URL: http://localhost:3000/studio.html

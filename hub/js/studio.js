@@ -199,6 +199,9 @@
     advancedPromptPreview: document.getElementById("advanced-prompt-preview"),
     advancedPromptText: document.getElementById("advanced-prompt-text"),
     advancedPromptHint: document.getElementById("advanced-prompt-hint"),
+    characterRefsPreview: document.getElementById("character-refs-preview"),
+    characterRefsStrip: document.getElementById("character-refs-strip"),
+    characterRefsWarn: document.getElementById("character-refs-warn"),
     timelinePanel: document.getElementById("timeline-panel"),
     timelineMeta: document.getElementById("timeline-meta"),
     timelineTrack: document.getElementById("timeline-track"),
@@ -213,6 +216,13 @@
     timelinePreviewWrap: document.getElementById("timeline-preview-wrap"),
     timelinePreview: document.getElementById("timeline-preview"),
     timelinePreviewStatus: document.getElementById("timeline-preview-status"),
+    remixHistoryToggle: document.getElementById("remix-history-toggle"),
+    remixHistoryBackdrop: document.getElementById("remix-history-backdrop"),
+    remixHistoryDrawer: document.getElementById("remix-history-drawer"),
+    remixHistoryClose: document.getElementById("remix-history-close"),
+    remixHistoryList: document.getElementById("remix-history-list"),
+    remixHistoryStatus: document.getElementById("remix-history-status"),
+    remixHistoryLoadMore: document.getElementById("remix-history-load-more"),
   };
 
   let templates = { templates: [] };
@@ -305,10 +315,35 @@
     },
   };
   const POLL_NETWORK_RETRIES = 30;
+  const REMIX_HISTORY_PATH = "/fan/jobs/history";
+  const REMIX_HISTORY_PAGE_SIZE = 20;
+  const HISTORY_STATUS_LABELS = {
+    complete: "Complete",
+    failed: "Failed",
+    queued: "Queued",
+    running: "Running",
+    queued_external: "Generating",
+  };
+  const HISTORY_OUTPUT_LABELS = {
+    static: "Static",
+    animated: "Animated",
+    short_video: "Short video",
+    long_remix: "Long remix",
+  };
+  const HISTORY_WORKFLOW_LABELS = {
+    quick: "Quick",
+    guided: "Guided",
+    custom: "Advanced",
+  };
   let rateLimitState = null;
   let rateLimitRefreshTimer = null;
   let grokPlanTimer = null;
   let activeGrokPolling = false;
+  let remixHistoryOpen = false;
+  let remixHistoryJobs = [];
+  let remixHistoryCursor = null;
+  let remixHistoryLoading = false;
+  let remixHistoryLoaded = false;
 
   const REQUIRED_ELS = [
     ["quickStill", "quick-still"],
@@ -369,12 +404,12 @@
     const toast = document.getElementById("decoder-toast");
     if (!toast || !decoderUnlocked()) return;
 
-    const params = new URLSearchParams(window.location.search);
+    const params = guidedLandingParams();
     const justUnlocked = params.get("decoder") === "unlocked";
     const seenKey = "maliburoad_decoder_toast";
     try {
-      if (!justUnlocked && sessionStorage.getItem(seenKey)) return;
-      sessionStorage.setItem(seenKey, "1");
+      if (!justUnlocked && localStorage.getItem(seenKey)) return;
+      localStorage.setItem(seenKey, "1");
     } catch {
       /* ignore */
     }
@@ -408,6 +443,309 @@
 
   async function apiGet(path) {
     return fetchJson(`${API}${path}`, path);
+  }
+
+  function formatHistoryDate(iso) {
+    if (!iso) return "";
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(new Date(iso));
+    } catch {
+      return iso;
+    }
+  }
+
+  function getStyleLabel(templateId, styleId) {
+    const template = getTemplate(templateId);
+    const style = (template?.styles || []).find((entry) => entry.id === styleId);
+    return style?.name || styleId || "—";
+  }
+
+  function getSceneLabel(sceneId) {
+    if (!sceneId) return null;
+    const scenes = catalog.assets?.scenes || [];
+    const scene = scenes.find((entry) => entry.id === sceneId);
+    return scene ? assetLabel(scene) : sceneId;
+  }
+
+  function historyStatusLabel(status) {
+    return HISTORY_STATUS_LABELS[status] || status || "Unknown";
+  }
+
+  function historyStatusClass(status) {
+    if (status === "complete") return "remix-history-badge--complete";
+    if (status === "failed") return "remix-history-badge--failed";
+    if (status === "queued" || status === "running" || status === "queued_external") {
+      return "remix-history-badge--active";
+    }
+    return "";
+  }
+
+  function historyItemTitle(job) {
+    const template = getTemplate(job.template_id);
+    const templateName = template?.name || job.template_id || "Remix";
+    const styleName = getStyleLabel(job.template_id, job.style_id);
+    return `${templateName} · ${styleName}`;
+  }
+
+  function historyItemSubtitle(job) {
+    const parts = [];
+    const workflow = HISTORY_WORKFLOW_LABELS[job.workflow] || job.workflow;
+    if (workflow) parts.push(workflow);
+    const output = HISTORY_OUTPUT_LABELS[job.output_mode] || job.output_mode;
+    if (output) parts.push(output);
+    const scene = getSceneLabel(job.scene_id);
+    if (scene) parts.push(scene);
+    if (job.chain_depth > 0) parts.push(`chain ${job.chain_depth}`);
+    return parts.join(" · ") || "Fan remix";
+  }
+
+  function setRemixHistoryStatus(message, { error = false } = {}) {
+    if (!els.remixHistoryStatus) return;
+    if (!message) {
+      els.remixHistoryStatus.hidden = true;
+      els.remixHistoryStatus.textContent = "";
+      els.remixHistoryStatus.classList.remove("is-error");
+      return;
+    }
+    els.remixHistoryStatus.hidden = false;
+    els.remixHistoryStatus.textContent = message;
+    els.remixHistoryStatus.classList.toggle("is-error", error);
+  }
+
+  function renderRemixHistoryThumb(job) {
+    const thumb = document.createElement("div");
+    thumb.className = "remix-history-thumb";
+    if (job.preview_url) {
+      const isVideo =
+        job.output_mode && VIDEO_OUTPUT_MODES.includes(job.output_mode) && job.status === "complete";
+      if (isVideo) {
+        const video = document.createElement("video");
+        video.src = job.preview_url;
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.setAttribute("aria-hidden", "true");
+        thumb.appendChild(video);
+      } else {
+        const img = document.createElement("img");
+        img.src = job.preview_url;
+        img.alt = "";
+        img.loading = "lazy";
+        thumb.appendChild(img);
+      }
+      return thumb;
+    }
+    const placeholder = document.createElement("span");
+    placeholder.className = "remix-history-thumb-placeholder";
+    placeholder.textContent = historyStatusLabel(job.status);
+    thumb.appendChild(placeholder);
+    return thumb;
+  }
+
+  function renderRemixHistoryItem(job) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "remix-history-item";
+    button.dataset.jobId = job.fan_job_id;
+
+    const meta = document.createElement("div");
+    meta.className = "remix-history-meta";
+
+    const title = document.createElement("p");
+    title.className = "remix-history-meta-title";
+    title.textContent = historyItemTitle(job);
+
+    const sub = document.createElement("p");
+    sub.className = "remix-history-meta-sub";
+    sub.textContent = historyItemSubtitle(job);
+
+    const row = document.createElement("div");
+    row.className = "remix-history-meta-row";
+
+    const badge = document.createElement("span");
+    badge.className = `remix-history-badge ${historyStatusClass(job.status)}`.trim();
+    badge.textContent = historyStatusLabel(job.status);
+
+    const date = document.createElement("span");
+    date.className = "remix-history-date";
+    date.textContent = formatHistoryDate(job.created_at);
+
+    row.append(badge, date);
+    meta.append(title, sub, row);
+    button.append(renderRemixHistoryThumb(job), meta);
+    button.addEventListener("click", () => onRemixHistoryItemClick(job));
+    item.appendChild(button);
+    return item;
+  }
+
+  function renderRemixHistoryList({ append = false } = {}) {
+    if (!els.remixHistoryList) return;
+    if (!append) els.remixHistoryList.replaceChildren();
+    if (!remixHistoryJobs.length) {
+      const empty = document.createElement("li");
+      const copy = document.createElement("p");
+      copy.className = "remix-history-empty";
+      copy.textContent = API
+        ? "No remixes yet — create one and it will show up here."
+        : "Connect API to load your remix history.";
+      empty.appendChild(copy);
+      els.remixHistoryList.appendChild(empty);
+      return;
+    }
+    const startIndex = append ? els.remixHistoryList.querySelectorAll(".remix-history-item").length : 0;
+    remixHistoryJobs.slice(startIndex).forEach((job) => {
+      els.remixHistoryList.appendChild(renderRemixHistoryItem(job));
+    });
+  }
+
+  function syncRemixHistoryLoadMore() {
+    if (!els.remixHistoryLoadMore) return;
+    els.remixHistoryLoadMore.hidden = !remixHistoryCursor || remixHistoryLoading;
+    els.remixHistoryLoadMore.disabled = remixHistoryLoading;
+    els.remixHistoryLoadMore.textContent = remixHistoryLoading ? "Loading…" : "Load more";
+  }
+
+  async function fetchRemixHistory({ cursor = null, append = false } = {}) {
+    if (!API) {
+      setRemixHistoryStatus("API not configured — history unavailable.", { error: true });
+      remixHistoryJobs = [];
+      remixHistoryCursor = null;
+      renderRemixHistoryList();
+      syncRemixHistoryLoadMore();
+      return;
+    }
+    if (remixHistoryLoading) return;
+    remixHistoryLoading = true;
+    syncRemixHistoryLoadMore();
+    if (!append) setRemixHistoryStatus("Loading your remixes…");
+    try {
+      const params = new URLSearchParams({ limit: String(REMIX_HISTORY_PAGE_SIZE) });
+      if (cursor) params.set("cursor", cursor);
+      const data = await apiGet(`${REMIX_HISTORY_PATH}?${params.toString()}`);
+      const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+      remixHistoryJobs = append ? remixHistoryJobs.concat(jobs) : jobs;
+      remixHistoryCursor = data.next_cursor || null;
+      remixHistoryLoaded = true;
+      setRemixHistoryStatus("");
+      renderRemixHistoryList({ append });
+      syncRemixHistoryLoadMore();
+    } catch (error) {
+      const detail = error?.message || "Could not load remix history.";
+      setRemixHistoryStatus(detail, { error: true });
+      if (!append) {
+        remixHistoryJobs = [];
+        renderRemixHistoryList();
+      }
+      syncRemixHistoryLoadMore();
+    } finally {
+      remixHistoryLoading = false;
+      syncRemixHistoryLoadMore();
+    }
+  }
+
+  function openRemixHistoryDrawer() {
+    if (!els.remixHistoryDrawer || !els.remixHistoryBackdrop) return;
+    remixHistoryOpen = true;
+    els.remixHistoryDrawer.hidden = false;
+    els.remixHistoryBackdrop.hidden = false;
+    els.remixHistoryDrawer.classList.add("open");
+    document.body.classList.add("remix-history-open");
+    if (els.remixHistoryToggle) els.remixHistoryToggle.setAttribute("aria-expanded", "true");
+    if (!remixHistoryLoaded) void fetchRemixHistory();
+  }
+
+  function closeRemixHistoryDrawer() {
+    if (!els.remixHistoryDrawer || !els.remixHistoryBackdrop) return;
+    remixHistoryOpen = false;
+    els.remixHistoryDrawer.classList.remove("open");
+    els.remixHistoryDrawer.hidden = true;
+    els.remixHistoryBackdrop.hidden = true;
+    document.body.classList.remove("remix-history-open");
+    if (els.remixHistoryToggle) els.remixHistoryToggle.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleRemixHistoryDrawer() {
+    if (remixHistoryOpen) closeRemixHistoryDrawer();
+    else openRemixHistoryDrawer();
+  }
+
+  async function onRemixHistoryItemClick(job) {
+    if (!job?.fan_job_id) return;
+    if (job.status === "complete" && job.preview_url) {
+      showPreview(job.preview_url, job);
+      closeRemixHistoryDrawer();
+      return;
+    }
+    if (!API) {
+      setRemixHistoryStatus("API not configured — cannot open this remix.", { error: true });
+      return;
+    }
+    setRemixHistoryStatus("Opening remix…");
+    try {
+      const fullJob = await apiGet(`/fan/jobs/${job.fan_job_id}`);
+      if (fullJob.status === "complete" && fullJob.preview_url) {
+        setRemixHistoryStatus("");
+        showPreview(fullJob.preview_url, fullJob);
+        closeRemixHistoryDrawer();
+        return;
+      }
+      if (
+        fullJob.status === "queued" ||
+        fullJob.status === "running" ||
+        fullJob.status === "queued_external"
+      ) {
+        const { statusEl, createBtn } = historyPollTargets();
+        if (statusEl && createBtn) {
+          activePollJobId = fullJob.fan_job_id;
+          clearPollTimer();
+          createBtn.disabled = true;
+          setStatus(statusEl, pollStatusMessage(fullJob));
+          pollTimer = window.setTimeout(
+            () => pollJob(fullJob.fan_job_id, statusEl, createBtn, 0),
+            500
+          );
+        }
+        setRemixHistoryStatus(`${historyStatusLabel(fullJob.status)} — check status in the studio.`);
+        closeRemixHistoryDrawer();
+        return;
+      }
+      if (fullJob.status === "failed") {
+        setRemixHistoryStatus(fullJob.message || "This remix failed.", { error: true });
+        return;
+      }
+      setRemixHistoryStatus(historyStatusLabel(fullJob.status));
+    } catch (error) {
+      setRemixHistoryStatus(error?.message || "Could not open remix.", { error: true });
+    }
+  }
+
+  function historyPollTargets() {
+    if (els.guidedPanel && !els.guidedPanel.hidden) {
+      return { statusEl: els.guidedStatus, createBtn: els.guidedCreateBtn };
+    }
+    if (els.customPanel && !els.customPanel.hidden) {
+      return { statusEl: els.customStatus, createBtn: els.customCreateBtn };
+    }
+    return { statusEl: els.quickStatus, createBtn: els.quickCreateBtn };
+  }
+
+  function bindRemixHistoryEvents() {
+    els.remixHistoryToggle?.addEventListener("click", toggleRemixHistoryDrawer);
+    els.remixHistoryClose?.addEventListener("click", closeRemixHistoryDrawer);
+    els.remixHistoryBackdrop?.addEventListener("click", closeRemixHistoryDrawer);
+    els.remixHistoryLoadMore?.addEventListener("click", () => {
+      if (!remixHistoryCursor || remixHistoryLoading) return;
+      void fetchRemixHistory({ cursor: remixHistoryCursor, append: true });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && remixHistoryOpen) closeRemixHistoryDrawer();
+    });
   }
 
   function formatResetsIn(iso) {
@@ -474,6 +812,57 @@
     if (els.advancedPromptPreview) els.advancedPromptPreview.hidden = true;
     if (els.advancedPromptText) els.advancedPromptText.textContent = "";
     if (els.advancedPromptHint) els.advancedPromptHint.textContent = "";
+    hideCharacterRefsPreview();
+  }
+
+  function hideCharacterRefsPreview() {
+    if (els.characterRefsPreview) els.characterRefsPreview.hidden = true;
+    if (els.characterRefsStrip) els.characterRefsStrip.replaceChildren();
+    if (els.characterRefsWarn) {
+      els.characterRefsWarn.hidden = true;
+      els.characterRefsWarn.textContent = "";
+    }
+  }
+
+  function renderCharacterRefsPreview(data) {
+    if (!els.characterRefsPreview || activeStudioContext().panel !== "custom") {
+      hideCharacterRefsPreview();
+      return;
+    }
+    const refs = data?.character_refs;
+    const missing = data?.missing_live_characters;
+    if ((!refs || !refs.length) && (!missing || !missing.length)) {
+      hideCharacterRefsPreview();
+      return;
+    }
+    els.characterRefsPreview.hidden = false;
+    if (els.characterRefsStrip) {
+      els.characterRefsStrip.replaceChildren();
+      for (const ref of refs || []) {
+        for (const view of ref.views || []) {
+          const wrap = document.createElement("div");
+          wrap.className = "character-ref-thumb";
+          const img = document.createElement("img");
+          img.src = view.url;
+          img.alt = `${ref.display_name} ${view.slot_label || view.slot_id}`;
+          img.loading = "lazy";
+          const label = document.createElement("span");
+          const lens = view.lens_class ? ` · ${view.lens_class}` : "";
+          label.textContent = `${ref.display_name}: ${view.slot_label || view.slot_id}${lens}`;
+          wrap.append(img, label);
+          els.characterRefsStrip.appendChild(wrap);
+        }
+      }
+    }
+    if (els.characterRefsWarn) {
+      if (missing && missing.length) {
+        els.characterRefsWarn.hidden = false;
+        els.characterRefsWarn.textContent = `No live references yet for: ${missing.join(", ")}`;
+      } else {
+        els.characterRefsWarn.hidden = true;
+        els.characterRefsWarn.textContent = "";
+      }
+    }
   }
 
   function renderAdvancedPromptPreview(data) {
@@ -494,6 +883,7 @@
       const lenNote = maxLen ? `${prompt.length}/${maxLen} chars` : "";
       els.advancedPromptHint.textContent = [source, lenNote].filter(Boolean).join(" · ");
     }
+    renderCharacterRefsPreview(data);
   }
 
   function hideGrokProgress() {
@@ -2274,14 +2664,28 @@
     }
   }
 
-  function applyGuidedUrlParams() {
+  function guidedLandingParams() {
     const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash.replace(/^#/, "");
+    if (hash.includes("=")) {
+      for (const [key, value] of new URLSearchParams(hash)) {
+        if (!params.has(key)) params.set(key, value);
+      }
+    }
+    return params;
+  }
+
+  function applyGuidedUrlParams() {
+    const params = guidedLandingParams();
     const mode = params.get("mode");
+    const tab = params.get("tab");
     const preset = params.get("preset") || params.get("guided_preset");
-    if (mode !== "guided" && !preset) return;
+    const fromDecoder = params.get("decoder") === "unlocked";
     if (preset) {
       enterGuidedWithPreset(preset, params.get("scope") || params.get("guided_scope"));
-    } else {
+      return;
+    }
+    if (mode === "guided" || tab === "guided" || fromDecoder) {
       setMode("guided");
     }
   }
@@ -3126,17 +3530,24 @@
           template_id: job.template_id,
           segment: job.style_id,
           workflow: job.workflow || "quick",
+          scene_id: job.scene_id,
+          output_mode: job.output_mode,
+          guided_preset_id: job.guided_preset_id,
         });
       }
       if (API) {
         fetch(`${API}/fan/events`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({
             event_type: "fan_job_complete",
             fan_job_id: job.fan_job_id,
             template_id: job.template_id,
             workflow: job.workflow,
+            scene_id: job.scene_id,
+            output_mode: job.output_mode,
+            guided_preset_id: job.guided_preset_id,
             ...utmParams(),
           }),
           keepalive: true,
@@ -3174,17 +3585,24 @@
         template_id: job.template_id,
         segment: job.style_id,
         workflow: job.workflow || "quick",
+        scene_id: job.scene_id,
+        output_mode: job.output_mode,
+        guided_preset_id: job.guided_preset_id,
       });
     }
     if (API) {
       fetch(`${API}/fan/events`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           event_type: "fan_job_complete",
           fan_job_id: job.fan_job_id,
           template_id: job.template_id,
           workflow: job.workflow,
+          scene_id: job.scene_id,
+          output_mode: job.output_mode,
+          guided_preset_id: job.guided_preset_id,
           ...utmParams(),
         }),
         keepalive: true,
@@ -3372,6 +3790,7 @@
         throw new Error(detail);
       }
       void refreshRateLimit();
+      remixHistoryLoaded = false;
       if (data.grok_progress?.applicable) {
         activeGrokPolling = true;
         renderGrokProgress(data.grok_progress, { active: true });
@@ -3638,6 +4057,7 @@
     els.guidedAspect?.addEventListener("change", syncPreviewAspect);
     els.failureDismiss?.addEventListener("click", hideFailureToast);
     els.failureBackdrop?.addEventListener("click", hideFailureToast);
+    bindRemixHistoryEvents();
 
     document.querySelectorAll(".btn-random").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -3727,9 +4147,8 @@
       bindTimelineDrag();
       bindTimelineNudge();
       bindTimelinePreview();
-      studioReady = true;
-      window.__studioReady = true;
       window.__studioCatalogSource = catalogSource;
+      window.__studioRemixHistoryPath = REMIX_HISTORY_PATH;
       window.__studioMobileHooks = {
         getSelectedAssetId: () => selectedCustomAsset?.id || null,
         getSelectedAsset: () => selectedCustomAsset,
@@ -3825,6 +4244,8 @@
         });
       }
       applyGuidedUrlParams();
+      studioReady = true;
+      window.__studioReady = true;
       await refreshCustomGalleryIfOpen();
       if (catalogSource === "static" && API) {
         setStatus(

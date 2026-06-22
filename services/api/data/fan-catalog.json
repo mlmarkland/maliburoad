@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updatedAt": "2026-06-20T08:52:17Z",
+  "updatedAt": "2026-06-22T02:59:11Z",
   "assets": {
     "stills": [
       {
@@ -566,7 +566,7 @@
     "scenes": [
       {
         "id": "scene-001",
-        "title": "Director cut title",
+        "title": "Malibu Coastline Dawn",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:00:00",
@@ -600,12 +600,14 @@
             "The Director"
           ],
           "decode_blurb": "Human blurb",
-          "enrichment_source": "ops_manual"
+          "enrichment_source": "ops_manual",
+          "marketing_blurb": "A sun-bleached noir opener"
         },
         "ops": {
           "pinned_as_preset_scene": true,
           "sort_order": 1,
           "needs_review": false,
+          "seo_slug": "malibu-coastline-dawn",
           "hero_scene": true,
           "hero_rank": 1
         },
@@ -1387,9 +1389,7 @@
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 18,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 31
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -1644,9 +1644,7 @@
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 24,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 32
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -36587,7 +36585,51 @@
           "end_tc": "01:38:34.242"
         }
       ]
-    }
+    },
+    "characters": [
+      {
+        "id": "alex",
+        "display_name": "Alex",
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "parent_character_id": null,
+        "source_scenes": [],
+        "views": [
+          {
+            "slot_id": "front",
+            "tier": "A",
+            "azimuth_deg": 0,
+            "elevation_deg": 0,
+            "framing": "full",
+            "lens_class": null,
+            "source": "frame",
+            "source_key": "fan/characters/alex/anchors/front.jpg",
+            "status": "anchor_approved",
+            "scene_id": "scene-002",
+            "timecode": "00:00:10",
+            "approved_at": "2026-06-22T02:59:11Z"
+          }
+        ]
+      },
+      {
+        "id": "morgan",
+        "display_name": "Morgan",
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "parent_character_id": null,
+        "source_scenes": [],
+        "views": []
+      },
+      {
+        "id": "the-director",
+        "display_name": "The Director",
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "parent_character_id": null,
+        "source_scenes": [],
+        "views": []
+      }
+    ]
   },
   "presets": [
     {
@@ -36636,8 +36678,8 @@
   "browse_enrichment": {
     "pass": 0,
     "mode": "stub",
-    "hero_target": 32,
-    "hero_bootstrapped_at": "2026-06-20T08:44:09Z",
+    "hero_target": 30,
+    "hero_bootstrapped_at": "2026-06-22T01:57:27Z",
     "hero_reviewed": 1,
     "note": "Auto hero stub \u2014 refine titles/tags in Ops \u203a Hero scenes"
   }
