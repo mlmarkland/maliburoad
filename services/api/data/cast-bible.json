@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "source": "imdb_tt14053442",
+  "source_url": "https://www.imdb.com/title/tt14053442/fullcredits/",
+  "verified_by": "director",
+  "verified_at": "2026-06-21",
+  "notes": "Canonical cast roster — overrides scene-stub bootstrap (Alex/Morgan/The Director).",
+  "cast": [
+    {
+      "display_name": "Raymond Forrester",
+      "actor_name": "Montgomery Markland",
+      "principal": true
+    },
+    {
+      "display_name": "Sally Dorsey",
+      "actor_name": "Jessica Jade Andres",
+      "principal": true
+    },
+    {
+      "display_name": "Dorothy Crowder",
+      "actor_name": "Lillian Solange Beaudoin",
+      "principal": true
+    },
+    {
+      "display_name": "Paul Garçon",
+      "actor_name": "Robert W. Evans",
+      "principal": true
+    },
+    {
+      "display_name": "Hugo Von Brandt",
+      "actor_name": "Michael Gordon Andricopoulos",
+      "principal": false
+    },
+    {
+      "display_name": "LaBianca",
+      "actor_name": "Emilia Bogdanova",
+      "principal": false
+    },
+    {
+      "display_name": "William Billy",
+      "actor_name": "Ryan Caldwell",
+      "principal": false
+    },
+    {
+      "display_name": "Claudia Donna Vetruccio",
+      "actor_name": "Miranda Didberidze",
+      "principal": false
+    },
+    {
+      "display_name": "Sheriff Stephen Linahan",
+      "actor_name": "Daniel Gendelman",
+      "principal": false
+    },
+    {
+      "display_name": "Deborah Eisner",
+      "actor_name": "Rachel Noll James",
+      "principal": false
+    },
+    {
+      "display_name": "Robert Malark",
+      "actor_name": "Jeremy Craven",
+      "principal": false
+    }
+  ]
+}

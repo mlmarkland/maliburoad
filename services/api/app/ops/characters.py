@@ -32,6 +32,18 @@ def load_character_taxonomy() -> dict[str, Any]:
     raise FileNotFoundError("character-taxonomy.json not found")
 
 
+def load_cast_bible() -> dict[str, Any]:
+    candidates = [
+        _repo_root() / "data" / "cast-bible.json",
+        Path(__file__).resolve().parents[2] / "data" / "cast-bible.json",
+    ]
+    for path in candidates:
+        if path.exists():
+            with path.open(encoding="utf-8") as handle:
+                return json.load(handle)
+    raise FileNotFoundError("cast-bible.json not found")
+
+
 def _slot_index(taxonomy: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {slot["slot_id"]: slot for slot in taxonomy.get("slots", [])}
 
@@ -99,10 +111,91 @@ def _character_summary(character: dict[str, Any], taxonomy: dict[str, Any]) -> d
     return {
         "id": character.get("id"),
         "display_name": character.get("display_name"),
+        "actor_name": character.get("actor_name"),
         "status": _character_status(character, taxonomy),
         "anchors_approved_count": _anchors_approved_count(character, required),
         "tier_a_required": len(required),
         "pipeline_mode": character.get("pipeline_mode", "batch"),
+        "principal": character.get("principal"),
+    }
+
+
+def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
+    """Seed assets.characters[] from director-verified cast bible (IMDb + corrections)."""
+    catalog = load_mutable_catalog()
+    taxonomy = load_character_taxonomy()
+    bible = load_cast_bible()
+    entries = bible.get("cast") or []
+    if not entries:
+        raise ValueError("cast-bible.json has no cast entries")
+
+    existing_by_id = {c.get("id"): c for c in _characters(catalog) if c.get("id")}
+    imported: list[dict[str, Any]] = []
+    bible_ids: set[str] = set()
+
+    for entry in entries:
+        display_name = (entry.get("display_name") or "").strip()
+        actor_name = (entry.get("actor_name") or "").strip()
+        if not display_name:
+            continue
+        char_id = _slugify(display_name)
+        bible_ids.add(char_id)
+        prior = existing_by_id.get(char_id) or {}
+        imported.append(
+            {
+                "id": char_id,
+                "display_name": display_name,
+                "actor_name": actor_name or None,
+                "status": prior.get("status", "draft"),
+                "pipeline_mode": prior.get("pipeline_mode", "batch"),
+                "parent_character_id": prior.get("parent_character_id"),
+                "source_scenes": list(prior.get("source_scenes") or []),
+                "views": list(prior.get("views") or []),
+                "principal": bool(entry.get("principal")),
+                "cast_bible_source": bible.get("source"),
+            }
+        )
+
+    if replace:
+        prior = _characters(catalog)
+        removed = sum(1 for c in prior if c.get("id") not in bible_ids)
+        catalog["assets"]["characters"] = imported
+    else:
+        present = {c.get("id") for c in _characters(catalog)}
+        created = 0
+        for row in imported:
+            if row["id"] in present:
+                for index, character in enumerate(_characters(catalog)):
+                    if character.get("id") == row["id"]:
+                        character["display_name"] = row["display_name"]
+                        character["actor_name"] = row["actor_name"]
+                        character["principal"] = row.get("principal")
+                        character["cast_bible_source"] = row.get("cast_bible_source")
+                        _characters(catalog)[index] = character
+                        break
+            else:
+                _characters(catalog).append(row)
+                created += 1
+        publish_catalog(catalog)
+        characters = _characters(catalog)
+        return {
+            "mode": "merge",
+            "created": created,
+            "removed": 0,
+            "total": len(characters),
+            "characters": [_character_summary(c, taxonomy) for c in characters],
+            "source": bible.get("source"),
+        }
+
+    publish_catalog(catalog)
+    characters = _characters(catalog)
+    return {
+        "mode": "replace",
+        "created": len(imported),
+        "removed": max(0, removed),
+        "total": len(characters),
+        "characters": [_character_summary(c, taxonomy) for c in characters],
+        "source": bible.get("source"),
     }
 
 
@@ -196,6 +289,7 @@ def _merged_sheet(character: dict[str, Any], taxonomy: dict[str, Any]) -> dict[s
         "character": {
             "id": character.get("id"),
             "display_name": character.get("display_name"),
+            "actor_name": character.get("actor_name"),
             "status": _character_status(character, taxonomy),
             "pipeline_mode": character.get("pipeline_mode", "batch"),
             "source_scenes": character.get("source_scenes") or [],

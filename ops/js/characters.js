@@ -52,9 +52,11 @@
     for (const row of characters) {
       const li = document.createElement("li");
       li.className = "bundle-item" + (row.id === selectedId ? " selected" : "");
+      const actor = row.actor_name ? `<span class="placeholder">${row.actor_name}</span>` : "";
       li.innerHTML = `
         <button type="button" class="bundle-link" data-id="${row.id}">
           <strong>${row.display_name || row.id}</strong>
+          ${actor}
           ${statusBadge(row.status)}
           <span class="placeholder">${row.anchors_approved_count}/${row.tier_a_required} Tier A</span>
         </button>`;
@@ -156,6 +158,13 @@
     renderList();
   }
 
+  async function importBible() {
+    const data = await api("/ops/catalog/characters/import-bible?replace=true", { method: "POST" });
+    showSuccess(`Cast bible imported — ${data.total} characters (${data.removed || 0} stubs removed)`);
+    characters = data.characters || [];
+    renderList();
+  }
+
   async function publishCharacter() {
     if (!selectedId) return;
     try {
@@ -174,10 +183,12 @@
   window.MalibuOpsCharacters = {
     refresh: refreshList,
     bootstrap,
+    importBible,
     publishCharacter,
   };
 
   document.addEventListener("DOMContentLoaded", () => {
+    $("character-import-bible")?.addEventListener("click", () => void importBible().catch((e) => showError(e.message)));
     $("character-bootstrap")?.addEventListener("click", () => void bootstrap());
     $("refresh-characters")?.addEventListener("click", () => void refreshList().catch((e) => showError(e.message)));
     $("character-publish")?.addEventListener("click", () => void publishCharacter());

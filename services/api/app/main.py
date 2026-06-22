@@ -366,6 +366,16 @@ def ops_catalog_characters_bootstrap():
     return bootstrap_characters_from_enrichment()
 
 
+@app.post("/ops/catalog/characters/import-bible")
+def ops_catalog_characters_import_bible(replace: bool = Query(True)):
+    from app.ops.characters import import_cast_bible
+
+    try:
+        return import_cast_bible(replace=replace)
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.get("/ops/catalog/characters/{character_id}")
 def ops_catalog_character(character_id: str):
     from app.ops.characters import get_character
@@ -414,6 +424,60 @@ def ops_patch_catalog_character(character_id: str, body: OpsCharacterPatch):
 
     try:
         return patch_character(character_id, body.model_dump(exclude_none=True))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class OpsViewportMarkHeroIn(BaseModel):
+    timecode: str = Field(..., min_length=8)
+    start_tc: str | None = None
+    end_tc: str | None = None
+    title: str | None = Field(None, max_length=120)
+
+
+class OpsViewportCaptureFrameIn(BaseModel):
+    timecode: str = Field(..., min_length=8)
+    character_id: str = Field(..., min_length=1)
+    slot_id: str = Field(..., min_length=1)
+    lens_class: str | None = None
+
+
+@app.get("/ops/catalog/viewport")
+def ops_catalog_viewport():
+    from app.ops.viewport import viewport_playback
+
+    try:
+        return viewport_playback()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/ops/catalog/viewport/mark-hero")
+def ops_viewport_mark_hero(body: OpsViewportMarkHeroIn):
+    from app.ops.viewport import mark_hero_at_playhead
+
+    try:
+        return mark_hero_at_playhead(
+            timecode=body.timecode,
+            start_tc=body.start_tc,
+            end_tc=body.end_tc,
+            title=body.title,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/ops/catalog/viewport/capture-frame")
+def ops_viewport_capture_frame(body: OpsViewportCaptureFrameIn):
+    from app.ops.viewport import capture_frame_at_timecode
+
+    try:
+        return capture_frame_at_timecode(
+            timecode=body.timecode,
+            character_id=body.character_id,
+            slot_id=body.slot_id,
+            lens_class=body.lens_class,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
