@@ -174,6 +174,63 @@ def test_fan_job_history_requires_visitor_cookie(monkeypatch):
     assert response.status_code == 401
 
 
+def test_fan_job_history_uses_gsi_when_available(monkeypatch):
+    from app.fan import jobs as fan_jobs
+    from tests.conftest import TEST_VISITOR_ID
+
+    gsi_jobs = [
+        {
+            "fan_job_id": "gsi-job-1",
+            "visitor_id": TEST_VISITOR_ID,
+            "status": "complete",
+            "created_at": "2026-06-22T10:00:00Z",
+            "template_id": "poster_style",
+            "style_id": "neo_noir",
+        }
+    ]
+    monkeypatch.setattr(fan_jobs, "_list_visitor_jobs_via_gsi", lambda visitor_id: gsi_jobs)
+    from tests.conftest import visitor_headers
+
+    history = client.get("/fan/jobs/history", headers=visitor_headers())
+    assert history.status_code == 200
+    ids = [row["fan_job_id"] for row in history.json()["jobs"]]
+    assert "gsi-job-1" in ids
+
+
+def test_fan_catalog_hero_pages_lists_seo_published():
+    from unittest.mock import patch
+
+    sample = {
+        "assets": {
+            "scenes": [
+                {
+                    "id": "scene-seo-1",
+                    "title": "Dawn Coast",
+                    "thumb_key": "fan/thumbs/scene-seo-1.webp",
+                    "ops": {
+                        "seo_published": True,
+                        "seo_slug": "dawn-coast",
+                        "needs_review": False,
+                    },
+                    "metadata": {"marketing_blurb": "Sun-bleached opener"},
+                },
+                {
+                    "id": "scene-draft",
+                    "title": "Draft",
+                    "ops": {"seo_published": False, "needs_review": True},
+                },
+            ]
+        }
+    }
+    with patch("app.fan.catalog_api.load_fan_catalog", return_value=sample):
+        response = client.get("/fan/catalog/hero-pages")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["count"] == 1
+    assert data["pages"][0]["seo_slug"] == "dawn-coast"
+    assert data["pages"][0]["path"] == "/scene/dawn-coast.html"
+
+
 def test_fan_job_history_lists_visitor_jobs():
     from tests.conftest import TEST_VISITOR_ID, visitor_headers
 

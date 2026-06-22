@@ -38,6 +38,7 @@ from app.fan.catalog_api import (
     browse_summary,
     list_assets,
     list_catalog,
+    list_hero_seo_pages,
     list_presets,
 )
 from app.fan.jobs import (
@@ -428,6 +429,12 @@ class OpsCharacterPatch(BaseModel):
     timecode: str | None = None
     source_scenes: list[str] | None = None
     source: str | None = None
+    tier: str | None = None
+    derived_from_slot_id: str | None = None
+
+
+class OpsCharacterGenerateSyntheticsIn(BaseModel):
+    tier: str = Field(default="B", min_length=1)
 
 
 class OpsCharacterPresignIn(BaseModel):
@@ -457,6 +464,16 @@ def ops_patch_catalog_character(character_id: str, body: OpsCharacterPatch):
 
     try:
         return patch_character(character_id, body.model_dump(exclude_none=True))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/ops/catalog/characters/{character_id}/generate-synthetics")
+def ops_character_generate_synthetics(character_id: str, body: OpsCharacterGenerateSyntheticsIn):
+    from app.ops.characters import generate_synthetics
+
+    try:
+        return generate_synthetics(character_id, tier=body.tier)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -612,8 +629,19 @@ def ops_fan_jobs(
     days: int = Query(30, ge=1, le=90),
     limit: int = Query(20, ge=1, le=100),
     cursor: str | None = Query(None),
+    status: str | None = Query(None),
+    workflow: str | None = Query(None),
 ):
-    return list_ops_fan_jobs(days=days, limit=limit, cursor=cursor)
+    try:
+        return list_ops_fan_jobs(
+            days=days,
+            limit=limit,
+            cursor=cursor,
+            status=status,
+            workflow=workflow,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/ops/fan-jobs/{fan_job_id}/preview")
@@ -914,6 +942,11 @@ def fan_rate_limit(request: Request):
 
     client_ip = _client_ip(request)
     return get_rate_limit_status(client_ip or "")
+
+
+@app.get("/fan/catalog/hero-pages")
+def fan_catalog_hero_pages():
+    return list_hero_seo_pages()
 
 
 @app.get("/fan/browse/summary")

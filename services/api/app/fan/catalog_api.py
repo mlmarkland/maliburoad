@@ -581,3 +581,31 @@ def resolve_custom_job(
 
     apply_grok_duration_plan(fields)
     return fields
+
+
+def list_hero_seo_pages() -> dict[str, Any]:
+    """SEO-published hero scenes for hub build verification (PR-3)."""
+    catalog = enrich_catalog_browse(load_fan_catalog())
+    pages = []
+    for scene in (catalog.get("assets") or {}).get("scenes") or []:
+        ops = scene.get("ops") or {}
+        if not ops.get("seo_published"):
+            continue
+        if ops.get("needs_review") or scene.get("is_spoiler"):
+            continue
+        slug = ops.get("seo_slug")
+        if not slug:
+            continue
+        meta = scene.get("metadata") or {}
+        pages.append(
+            {
+                "scene_id": scene.get("id"),
+                "seo_slug": slug,
+                "title": scene.get("title"),
+                "marketing_blurb": meta.get("marketing_blurb"),
+                "path": f"/scene/{slug}.html",
+                "thumb_key": scene.get("thumb_key"),
+            }
+        )
+    pages.sort(key=lambda row: (row.get("seo_slug") or "", row.get("scene_id") or ""))
+    return {"pages": pages, "count": len(pages)}
