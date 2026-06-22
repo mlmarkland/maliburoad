@@ -89,6 +89,8 @@
   "nextStep": "makato-operator-PR-OP0-OP1-M2op-parallel-malibu-PR-0",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
   "makatoOperatorStatus": "rev3-ebf-ab-crypto-tactile-B-markland-exempt",
+  "portfolioPrCascade": "docs/PORTFOLIO-PR-CASCADE.md",
+  "engOpsSplit": "wave-1-ENG-OP0-OP1-M2op-PR0-PR7-decode-funnel_parallel-OPS-hero-curation-act-cuts-anchors",
   "characterRefFactoryPrOrder": [
     "PR-CR-0-schema-ops-shell",
     "PR-CR-1-plan-attach-studio",
