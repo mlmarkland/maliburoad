@@ -376,8 +376,8 @@
     const justUnlocked = params.get("decoder") === "unlocked";
     const seenKey = "maliburoad_decoder_toast";
     try {
-      if (!justUnlocked && sessionStorage.getItem(seenKey)) return;
-      sessionStorage.setItem(seenKey, "1");
+      if (!justUnlocked && localStorage.getItem(seenKey)) return;
+      localStorage.setItem(seenKey, "1");
     } catch {
       /* ignore */
     }
@@ -2332,11 +2332,14 @@
   function applyGuidedUrlParams() {
     const params = new URLSearchParams(window.location.search);
     const mode = params.get("mode");
+    const tab = params.get("tab");
     const preset = params.get("preset") || params.get("guided_preset");
-    if (mode !== "guided" && !preset) return;
+    const fromDecoder = params.get("decoder") === "unlocked";
     if (preset) {
       enterGuidedWithPreset(preset, params.get("scope") || params.get("guided_scope"));
-    } else {
+      return;
+    }
+    if (mode === "guided" || tab === "guided" || fromDecoder) {
       setMode("guided");
     }
   }
