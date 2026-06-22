@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Date** | 2026-06-21 |
-| **Status** | Draft — approved in brainstorming (B+D, ranking 1) |
+| **Date** | 2026-06-21 (rev. 3 — EBF/AB + crypto + TACTILE tier B) |
+| **Status** | Draft — approved (B+D, ranking 1; AB TACTILE = option B) |
 | **Owner** | Principal (Montgomery Markland) |
 | **Classification** | Markland Corporate — product vertical |
 | **Supersedes** | `docs/superpowers/specs/2026-06-21-corporate-hermes-plane-design.md` (runtime path **retired**) |
@@ -21,6 +21,21 @@
 **Portfolio ranking (decision 1):** Makato Operator is the **primary corporate sprint**. Malibu conversion work (PR-0 hero, PR-3 SEO, PR-CR-2, conversion wave 2) continues **in parallel at reduced velocity** — not deferred, not cancelled.
 
 Salvaged from the retired Hermes design: Layer A/B memory model, S3-canonical machine truth, mission propose → confirm → SigV4 enqueue, vertical alias map, RINX pointer-only deny rules, authenticated Malibu read routes. **Not** salvaged: Hermes container, MCP-on-Hermes, EFS gateway, Hermes skill format.
+
+### Customer personas — two addressable bases
+
+| Persona | ID | Who | Primary plane | Billing |
+|---------|-----|-----|---------------|---------|
+| **Executives / Builders / Founders** | **EBF** | Human principals running portfolios | Conversational Operator (chat + HITL) | **Stripe** subscription + overage |
+| **Agentic Builders** | **AB** | External AI agents (Cursor, Grok, custom swarms) | **Proprioception API** (M2M, read-first) | **Crypto micropay** (x402 + USDC on Base) |
+
+**EBF positioning:** “Your portfolio operator” — EPS READ depth, director corpus, HITL-gated TACTILE.
+
+**AB positioning:** “Proprioception API for agents” — pay-per-read canonical pointers/scorecards so agents stop hallucinating infra state.
+
+**TACTILE for AB (decision B):** AB v1 is **READ-only** on the crypto API. **Premium TACTILE** (delegated `propose_meta_directive`) unlocks via **one-time purchase or subscription**; principal still confirms before Harness enqueue. Rejected alternatives: **A** READ-only forever (no AB TACTILE revenue); **C** agent micropay mission propose without HITL (abuse risk).
+
+**Markland builder exemption:** `tenant_markland` has `billing_exempt: true` — **no Stripe, no crypto, no x402** during internal build/dogfood. Payment middleware short-circuits to `allow` for all tool tiers including TACTILE. External tenants use normal billing rails.
 
 ---
 
@@ -70,6 +85,8 @@ The sellable asset is not “a chatbot.” It is **executive proprioception as a
 | G4 | **Revenue path** — design-partner LOI or paid pilot | 1 external tenant or LOI before P3 billing ships |
 | G5 | **Malibu adapter** — scorecard + catalog + session pointers | 3 dogfood workflows pass E2E |
 | G6 | **Ranking 1** — Operator primary; Malibu parallel reduced | Sprint plan shows Operator ≥60% corporate eng capacity |
+| G7 | **Dual persona** — EBF chat + AB Proprioception API | Both planes share tool registry; separate auth/billing middleware |
+| G8 | **Markland billing exempt** | `tenant_markland` never hits payment loop in prod or dev |
 
 ### Non-Goals
 
@@ -81,6 +98,8 @@ The sellable asset is not “a chatbot.” It is **executive proprioception as a
 | NG4 | RINX corpus, secrets, or cross-tenant data with Malibu |
 | NG5 | Full Bedrock KB + Stripe in P0 (phased) |
 | NG6 | Cancelling Malibu conversion — only **reduced velocity** |
+| NG7 | Crypto-only billing for EBF humans | Stripe remains EBF rail |
+| NG8 | AB mission enqueue without principal confirm | TACTILE always HITL-gated |
 
 ---
 
@@ -173,16 +192,20 @@ sequenceDiagram
 @dataclass(frozen=True)
 class TenantContext:
     tenant_id: str           # e.g. "markland", "acme-studio"
+    persona: Literal["ebf", "ab"] | None  # None = EBF default for chat
     tier: Literal["internal", "design_partner", "paid"]
-    adapter_packs: tuple[str, ...]  # e.g. ("film_malibu",)
-    corpus_prefix: str       # s3://.../tenants/{tenant_id}/corpus/
-    secrets_namespace: str   # SM: makato-operator/{tenant_id}/*
+    billing_exempt: bool     # True for tenant_markland — skip all payment rails
+    tactile_tier: Literal["none", "read_only", "premium"]  # AB: read_only until unlock
+    adapter_packs: tuple[str, ...]
+    corpus_prefix: str
+    secrets_namespace: str
 ```
 
-| Tenant | tier | adapters | Notes |
-|--------|------|----------|-------|
-| `markland` | internal | `film_malibu`, `corporate_eps` | Customer zero; free |
-| (future) | design_partner | configurable | LOI gate for P4 |
+| Tenant | tier | persona | billing_exempt | tactile_tier | adapters |
+|--------|------|---------|----------------|--------------|----------|
+| `markland` | internal | ebf + ab (dogfood) | **true** | premium (exempt) | `film_malibu`, `corporate_eps` |
+| (future EBF) | paid | ebf | false | premium (Stripe) | configurable |
+| (future AB) | paid | ab | false | read_only → premium (unlock) | `corporate_eps` + packs |
 
 **Isolation rules:**
 
@@ -263,13 +286,56 @@ Identical safety model to retired Hermes rev. 2:
 2. **Scorecard narration** — Malibu conversion vs 60/40 using authenticated scorecard API.
 3. **Mission propose** — Draft `reassign` for hero curation → confirm → Harness enqueue.
 
-### Ingress
+### Ingress — dual planes
 
-| Surface | v1 | Later |
-|---------|-----|-------|
-| Web chat | `operator.marklandmakato.one` + CF Access | Customer-branded subdomains |
-| API | `POST /v1/tenants/{tenant_id}/chat` | Partner API keys |
-| Telegram | — | P4+ via CF Tunnel |
+| Surface | Persona | v1 | Later |
+|---------|---------|-----|-------|
+| Web chat | EBF | `operator.marklandmakato.one` + CF Access | Customer subdomains |
+| Chat API | EBF | `POST /v1/tenants/{tenant_id}/chat` | Partner API keys |
+| Proprioception API | AB | `GET /v1/proprioception/{tenant}/tools/{tool}` | OpenAPI + agent SDK |
+| Telegram | EBF | — | P4+ via CF Tunnel |
+
+### Proprioception API (AB plane) — P3b
+
+Machine-to-machine READ over Layer A tools. **No chat wrapper.**
+
+```mermaid
+sequenceDiagram
+    participant AG as External agent
+    participant API as Proprioception API
+    participant X402 as x402 settle
+    participant T as Tool registry
+
+    AG->>API: GET portfolio_snapshot
+    API-->>AG: 402 Payment Required (USDC amount)
+    AG->>X402: Pay / facilitator settle
+    AG->>API: Retry + Payment-Signature
+    API->>T: Invoke (read_only scope)
+    API-->>AG: JSON + receipt_id
+```
+
+| Tool tier | Example micropay (USDC, Base) |
+|-----------|-------------------------------|
+| `spoke_pointer` | $0.01 |
+| `portfolio_snapshot` | $0.03 |
+| `malibu_scorecard` (adapter) | $0.05 |
+
+**Billing middleware order:** `billing_exempt` check → persona rail (Stripe vs x402) → `tactile_tier` gate.
+
+**AB guardrails:** Per-wallet daily cap; tool allowlist; no fan/placement/HITL-send tools; RINX pointer-only.
+
+### Premium TACTILE unlock (AB — option B)
+
+| Step | Behavior |
+|------|----------|
+| Default AB | `tactile_tier: read_only` — Proprioception API only |
+| Unlock | One-time purchase **or** subscription → `tactile_tier: premium` |
+| Delegate token | Principal issues `X-Markland-Tactile-Delegate` (scoped, TTL, intent allowlist) |
+| Propose | Agent calls `propose_meta_directive` with delegate token |
+| Confirm | **Principal** confirms via EBF chat/email webhook — not agent self-confirm |
+| Enqueue | Same SigV4 `POST /missions` path as EBF |
+
+EBF humans get TACTILE via Stripe subscription tiers (included in Studio tier). AB agents never self-enqueue.
 
 ---
 
@@ -277,15 +343,30 @@ Identical safety model to retired Hermes rev. 2:
 
 ### Positioning
 
-**“Executive proprioception for creative principals”** — operators who run multi-repo, multi-cloud creative businesses and need READ depth without losing HITL control on execution.
+| Persona | Tagline |
+|---------|---------|
+| EBF | Executive proprioception for creative principals |
+| AB | Proprioception API for agentic builders — grounded infra truth, micropay per read |
 
 ### Pricing hypothesis (validate in design-partner phase)
+
+**EBF (Stripe)**
 
 | Tier | Price model | Includes |
 |------|-------------|----------|
 | Principal | $99–199/mo (TBD) | 1 seat, N READ turns/mo, 1 adapter pack |
-| Studio | $499+/mo | 5 seats, corpus ingest, mission proposes |
+| Studio | $499+/mo | 5 seats, corpus ingest, TACTILE mission proposes |
 | Overage | Per 1k Bedrock tokens + mission proposes | Metered |
+
+**AB (crypto micropay)**
+
+| SKU | Price model | Includes |
+|-----|-------------|----------|
+| READ calls | Per-tool USDC (x402) | Layer A + adapter reads |
+| Proprioception pack | Bundled discount | snapshot + 3 spokes |
+| **Premium TACTILE** | One-time **or** monthly USDC/Stripe | Delegate token + propose API (confirm still principal) |
+
+**Internal:** `tenant_markland` — all tiers, **$0**, `billing_exempt: true`.
 
 ### Revenue gates
 
@@ -351,8 +432,10 @@ Operator primary does **not** cancel Malibu conversion. Reduced-velocity bundle:
 | **P0** | 4–6 | Strands agent, tenant model, corporate_eps + film_malibu adapters, 3 dogfood workflows, CF Access chat |
 | **P1** | 2–3 | Mission auth + propose/confirm; EPS node `makato_operator`; spoke publish |
 | **P2** | 4–6 | Corpus ingest + Bedrock KB per tenant |
-| **P3** | 3–4 | Stripe billing + usage dashboard |
-| **P4** | 4+ | Design-partner tenant onboarding |
+| **P3** | 3–4 | Stripe billing (EBF) + usage dashboard |
+| **P3b** | 2–3 | x402 Proprioception API (AB READ) + public pricing |
+| **P4** | 4+ | Design-partner onboarding (EBF + AB) |
+| **P4b** | 2 | Premium TACTILE unlock + delegate tokens (AB option B) |
 
 **First revenue target:** 9–14 months from P0 start.
 
@@ -366,6 +449,10 @@ Operator primary does **not** cancel Malibu conversion. Reduced-velocity bundle:
 | `operator_chat_enabled` | `false` |
 | `operator_mission_propose_enabled` | `false` |
 | `operator_billing_enabled` | `false` |
+| `operator_proprioception_api_enabled` | `false` |
+| `operator_crypto_settle_enabled` | `false` |
+| `operator_ab_tactile_premium_enabled` | `false` |
+| `tenant_markland_billing_exempt` | `true` |
 
 ---
 
@@ -417,6 +504,9 @@ Operator primary does **not** cancel Malibu conversion. Reduced-velocity bundle:
 | **Mission propose/confirm unchanged** | Proven safety from Hermes red-team |
 | **RINX pointer-only** | Hard isolation preserved |
 | **Revenue gate before P3 billing** | LOI or Montgomery usage proof |
+| **Two personas: EBF + AB** | Same core; Stripe vs crypto rails |
+| **AB TACTILE = option B** | READ micropay default; premium unlock + principal confirm |
+| **`tenant_markland` billing exempt** | Builder dogfood without payment loop |
 
 ---
 
@@ -436,7 +526,10 @@ Operator primary does **not** cancel Malibu conversion. Reduced-velocity bundle:
 | 10 | **PR-OP8** | harness | PR-OP7 | Bedrock KB per tenant (P2) |
 | 11 | **PR-OP9** | harness | G4 gate | Stripe + usage metering (P3) |
 | 12 | **PR-OP10** | harness | PR-OP9 | Design-partner onboarding runbook (P4) |
-| 13 | **PR-H7op** | both | PR-OP6 | Runbook, `AGENTS.md` pointer, retire Hermes spec banner |
+| 13 | **PR-OP11** | harness | PR-OP6 | x402 middleware + Proprioception API (AB READ) — P3b |
+| 14 | **PR-OP12** | harness | PR-OP11 | Premium TACTILE unlock + delegate tokens (AB option B) — P4b |
+| 15 | **PR-OP13** | harness | PR-OP0 | `billing_exempt` + `tenant_markland` bypass in all middleware |
+| 16 | **PR-H7op** | both | PR-OP6 | Runbook, `AGENTS.md` pointer, retire Hermes spec banner |
 
 **Malibu reduced-velocity (parallel):**
 
@@ -453,6 +546,8 @@ PR-OP0 → PR-OP1 ∥ PR-M2op → PR-OP2 → PR-OP3 → PR-OP4 → PR-OP5 → PR
   ∥ (reduced) PR-M2op then PR-0 / PR-3 / PR-CR-2 as HITL allows
 → [P2: PR-OP7 → PR-OP8]
 → [P3 after G4: PR-OP9 → PR-OP10]
+→ [P3b: PR-OP11 → PR-OP12]
+→ PR-OP13 (early — can merge with PR-OP0)
 → PR-H7op
 ```
 

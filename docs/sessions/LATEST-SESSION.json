@@ -86,7 +86,9 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "PR-0-director-cuts-hero-curation-PR-3-PR-CR-2",
+  "nextStep": "makato-operator-PR-OP0-OP1-M2op-parallel-malibu-PR-0",
+  "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
+  "makatoOperatorStatus": "rev3-ebf-ab-crypto-tactile-B-markland-exempt",
   "characterRefFactoryPrOrder": [
     "PR-CR-0-schema-ops-shell",
     "PR-CR-1-plan-attach-studio",
