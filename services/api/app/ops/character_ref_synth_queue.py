@@ -141,6 +141,12 @@ def assign_synthetic_view(
     slot_tier = slot.get("tier")
     if slot_tier not in SYNTHETIC_TIERS:
         raise ValueError("assign_synthetic only applies to tier B/C/D slots")
+    allowed = slot.get("allowed_lens_classes") or []
+    if slot_tier == "D" and allowed:
+        if not lens_class or lens_class not in LENS_CLASSES:
+            raise ValueError("lens_class required for Tier D closeup assign_synthetic")
+        if lens_class not in allowed:
+            raise ValueError(f"lens_class {lens_class} not allowed for {slot_id}")
 
     view = find_view(character, slot_id, lens_class) or {
         "slot_id": slot_id,

@@ -5,6 +5,7 @@
  *   node scripts/character-ref.mjs link --character alex-mercer --auto-discover --dry-run
  *   node scripts/character-ref.mjs mine --character alex-mercer --dry-run
  *   node scripts/character-ref.mjs synth --character alex-mercer --tier B --dry-run
+ *   node scripts/character-ref.mjs bootstrap --dry-run
  */
 import { parseArgs, runPythonModule } from "./lib/character-ref-common.mjs";
 
@@ -43,11 +44,19 @@ const SUBCOMMANDS = {
       return pyArgs;
     },
   },
+  bootstrap: {
+    module: "app.ops.character_ref_bootstrap",
+    requireCharacter: false,
+    buildArgs(args) {
+      if (args.execute) return ["--execute"];
+      return ["--dry-run"];
+    },
+  },
 };
 
 const subcommand = process.argv[2];
 if (!subcommand || subcommand.startsWith("-") || !SUBCOMMANDS[subcommand]) {
-  console.error("Usage: node scripts/character-ref.mjs <link|mine|synth> [options]");
+  console.error("Usage: node scripts/character-ref.mjs <link|mine|synth|bootstrap> [options]");
   process.exit(1);
 }
 

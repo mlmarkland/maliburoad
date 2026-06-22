@@ -133,6 +133,50 @@ def scan_all() -> list[dict]:
     return [deserialize(item) for item in memory_jobs.values()]
 
 
+def scan_complete_jobs(
+    *,
+    workflow: str | None = None,
+    limit: int = 500,
+) -> list[dict]:
+    """Recent complete jobs (all output types) — bounded scan for ops gallery."""
+    if settings.use_dynamodb:
+        values: dict[str, Any] = {":complete": "complete"}
+        filter_expr = "#st = :complete"
+        expr_names = {"#st": "status"}
+        if workflow:
+            filter_expr += " AND workflow = :workflow"
+            values[":workflow"] = workflow
+        table = dynamodb_table()
+        kwargs: dict[str, Any] = {
+            "FilterExpression": filter_expr,
+            "ExpressionAttributeValues": values,
+            "ExpressionAttributeNames": expr_names,
+        }
+        items: list[dict] = []
+        response = table.scan(**kwargs)
+        items.extend(response.get("Items", []))
+        pages = 1
+        while "LastEvaluatedKey" in response and pages < SCAN_PAGE_LIMIT:
+            response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"], **kwargs)
+            items.extend(response.get("Items", []))
+            pages += 1
+        rows = [deserialize(item) for item in items]
+    else:
+        rows = [
+            deserialize(item)
+            for item in memory_jobs.values()
+            if item.get("status") == "complete"
+            and (not workflow or item.get("workflow") == workflow)
+        ]
+    rows = [
+        row
+        for row in rows
+        if row.get("outputs") and str(row["outputs"][0]).startswith("fan/")
+    ]
+    rows.sort(key=lambda row: row.get("created_at", ""), reverse=True)
+    return rows[:limit]
+
+
 def scan_complete_videos(
     *,
     workflow: str | None = None,

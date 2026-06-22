@@ -128,7 +128,7 @@ def _eligible_fan_jobs(
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     from app.fan import fan_job_store
 
-    items = fan_job_store.scan_all()
+    items = fan_job_store.scan_complete_jobs(workflow=workflow, limit=500)
 
     status_filter = status or FanJobStatus.COMPLETE.value
     eligible: list[dict[str, Any]] = []

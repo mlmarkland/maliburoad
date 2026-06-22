@@ -1,4 +1,4 @@
-"""Tier B synthetic batch runner (PR-CR-2) — Grok img2img scaffolding, dry-run default."""
+"""Tier B/C/D synthetic batch runner (PR-CR-2/CR-3) — Grok img2img scaffolding, dry-run default."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from app.config import settings
 from app.gen.clients.common import presign_creative_source
 from app.ops.catalog import load_mutable_catalog, publish_catalog
 from app.ops.character_ref_pipeline import assign_synthetic_view, synthetic_jobs_for_tier
+from app.ops.character_ref_types import SYNTHETIC_TIERS
 from app.ops.characters import _find_character, generate_synthetics
 
 
@@ -22,6 +23,9 @@ def run_synthetic_tier(
     dry_run: bool = True,
     poll_timeout_sec: int = 120,
 ) -> dict[str, Any]:
+    tier = tier.upper()
+    if tier not in SYNTHETIC_TIERS:
+        raise ValueError(f"Unsupported synthetic tier: {tier}")
     catalog = load_mutable_catalog()
     character = _find_character(catalog, character_id)
     if not character:
@@ -120,9 +124,11 @@ def _upload_synthetic_jpeg(source_key: str, jpeg_bytes: bytes) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Generate tier synthetic character refs from Tier A anchors")
+    parser = argparse.ArgumentParser(
+        description="Generate tier B/C/D synthetic character refs from Tier A anchors (dry-run default)"
+    )
     parser.add_argument("--character", required=True)
-    parser.add_argument("--tier", default="B")
+    parser.add_argument("--tier", default="B", choices=sorted(SYNTHETIC_TIERS))
     parser.add_argument("--dry-run", action="store_true", default=True)
     parser.add_argument("--execute", action="store_true", help="Call Grok img2img and upload results")
     args = parser.parse_args(argv)

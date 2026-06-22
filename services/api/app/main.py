@@ -41,14 +41,13 @@ from app.fan.catalog_api import (
     list_hero_seo_pages,
     list_presets,
 )
+from app.fan.fan_job_history import FanJobHistoryOut, list_visitor_job_history
 from app.fan.jobs import (
-    FanJobHistoryOut,
     FanJobIn,
     FanJobOut,
     FanJobPlanOut,
     enqueue_fan_job,
     get_fan_job,
-    list_visitor_job_history,
     plan_fan_job,
     prepare_fan_job_download,
 )

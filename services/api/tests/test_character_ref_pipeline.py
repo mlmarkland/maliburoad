@@ -16,9 +16,11 @@ from app.ops.character_ref_pipeline import (
     queue_synthetic_tier,
     score_slot_match,
     scenes_for_character_name,
+    synthetic_jobs_for_tier,
     validate_approve_synthetic_tier,
     validate_generate_synthetics,
 )
+from app.ops.character_ref_synth import run_synthetic_tier
 from app.ops.characters import load_character_taxonomy
 
 
@@ -161,3 +163,61 @@ def test_approve_synthetic_tier_flips_pending_with_source_keys():
 
 def test_angular_distance_wraps():
     assert angular_distance(-170, 170) == 20
+
+
+def test_synthetic_jobs_tier_c_dry_run():
+    character = _character_with_anchors()
+    queue_synthetic_tier(character, "C")
+    jobs = synthetic_jobs_for_tier(character, "C")
+    assert len(jobs) == 4
+    assert all(job["tier"] == "C" for job in jobs)
+    assert all(job.get("prompt") for job in jobs)
+
+
+def test_run_synthetic_tier_c_dry_run_no_execute(monkeypatch):
+    from unittest.mock import patch
+
+    from app.config import settings
+    from app.ops.catalog import load_mutable_catalog, publish_catalog
+    from app.ops.characters import _find_character
+
+    character = _character_with_anchors()
+    catalog = load_mutable_catalog()
+    catalog.setdefault("assets", {}).setdefault("characters", []).append(character)
+    publish_catalog(catalog)
+    monkeypatch.setattr(settings, "creative_source_bucket", "maliburoad-creative-source-test")
+    with patch("app.ops.character_ref_synth.presign_creative_source", return_value="https://example.com/anchor.jpg"):
+        result = run_synthetic_tier(character["id"], tier="C", dry_run=True)
+    assert result["tier"] == "C"
+    assert result["dry_run"] is True
+    assert result["jobs_planned"] == 4
+    assert result["jobs_completed"] == 0
+    assert len(result["skipped"]) == 4
+    refreshed = _find_character(load_mutable_catalog(), character["id"])
+    tier_c = [v for v in refreshed.get("views") or [] if v.get("tier") == "C"]
+    assert len(tier_c) == 4
+
+
+def test_assign_synthetic_tier_d_requires_lens_class():
+    character = _character_with_anchors()
+    with pytest.raises(ValueError, match="lens_class required"):
+        assign_synthetic_view(
+            character,
+            slot_id="closeup_front",
+            source_key="fan/characters/test-char/synthetic/closeup_front_long.jpg",
+        )
+    with pytest.raises(ValueError, match="not allowed"):
+        assign_synthetic_view(
+            character,
+            slot_id="closeup_three_quarter_left",
+            source_key="fan/characters/test-char/synthetic/closeup_three_quarter_left_wide.jpg",
+            lens_class="wide",
+        )
+    view = assign_synthetic_view(
+        character,
+        slot_id="closeup_front",
+        source_key="fan/characters/test-char/synthetic/closeup_front_long.jpg",
+        lens_class="long",
+    )
+    assert view["lens_class"] == "long"
+    assert view["slot_id"] == "closeup_front"
