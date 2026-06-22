@@ -1,6 +1,6 @@
 import os
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
@@ -16,6 +16,7 @@ from app.ops.fan_gallery import (
     get_ops_fan_job_preview,
     list_ops_fan_jobs,
 )
+from app.ops.operator_auth import require_operator_token
 from app.place.hitl import (
     BundleStatus,
     PlacementBundleIn,
@@ -226,6 +227,38 @@ def ops_scorecard(
         **scorecard,
         "recent_events": events[:25],
     }
+
+
+# --- Ops / operator (authenticated adapter surface) ---
+
+
+@app.get("/ops/operator/scorecard")
+def ops_operator_scorecard(
+    _: None = Depends(require_operator_token),
+    limit: int = Query(500, ge=1, le=2000),
+    tubi_weight: float | None = Query(None, ge=0, le=1),
+    amazon_weight: float | None = Query(None, ge=0, le=1),
+):
+    return ops_scorecard(
+        limit=limit,
+        tubi_weight=tubi_weight,
+        amazon_weight=amazon_weight,
+    )
+
+
+@app.get("/ops/operator/catalog/hero")
+def ops_operator_catalog_hero(_: None = Depends(require_operator_token)):
+    return ops_catalog_hero()
+
+
+@app.get("/ops/operator/catalog/enrichment/summary")
+def ops_operator_enrichment_summary(_: None = Depends(require_operator_token)):
+    return ops_enrichment_summary()
+
+
+@app.get("/ops/operator/catalog/characters")
+def ops_operator_catalog_characters(_: None = Depends(require_operator_token)):
+    return ops_catalog_characters()
 
 
 @app.get("/ops/connectivity/harness-inbox")

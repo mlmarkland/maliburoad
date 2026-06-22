@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     fan_preview_clip_mode: str = "auto"
     fan_extract_lambda: str = ""
     mezzanine_source_key: str = "fan/film/source/MalibuRoad_MotionPicture.mp4"
+    markland_operator_token: str = ""
 
 
 settings = Settings()
