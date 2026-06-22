@@ -332,7 +332,25 @@
           <p class="placeholder" id="no-character">Select a character to upload Tier A anchor JPEGs.</p>
           <div id="character-form" hidden>
             <p class="placeholder" id="character-sheet-summary">—</p>
+            <h3 class="subhead">Source scenes (mining)</h3>
+            <label class="field-label">
+              Linked scene IDs (comma-separated)
+              <input type="text" id="character-source-scenes" placeholder="scene-042, scene-118">
+            </label>
+            <div class="action-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="character-link-scenes">Save linked scenes</button>
+            </div>
+            <h3 class="subhead">Tier A anchors</h3>
             <div class="char-ref-tier-a" id="character-tier-a-grid"></div>
+            <h3 class="subhead">Mining candidates</h3>
+            <p class="placeholder">Run <code>character-ref-mine.mjs</code> offline — pick ranked crops per slot.</p>
+            <div id="character-candidates"></div>
+            <h3 class="subhead">Tier B synthetics</h3>
+            <div class="char-ref-tier-b" id="character-tier-b-grid"></div>
+            <div class="action-row">
+              <button type="button" class="btn btn-secondary" id="character-generate-b">Generate Tier B batch</button>
+              <button type="button" class="btn btn-primary" id="character-approve-b">Approve Tier B batch</button>
+            </div>
             <div class="action-row">
               <button type="button" class="btn btn-primary" id="character-publish">Publish character (live)</button>
             </div>
@@ -413,11 +431,13 @@
   </footer>
 
   <style>
-    .char-ref-tier-a { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+    .char-ref-tier-a, .char-ref-tier-b { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
     .char-ref-cell { border: 1px solid rgba(196, 77, 255, 0.2); border-radius: 8px; padding: 0.6rem; background: rgba(18, 10, 28, 0.45); }
     .char-ref-cell-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; margin-bottom: 0.4rem; }
     .char-ref-thumb { min-height: 2.5rem; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; word-break: break-all; }
     .char-ref-upload { width: 100%; font-size: 0.72rem; }
+    .char-ref-candidate { border: 1px dashed rgba(196, 77, 255, 0.25); border-radius: 6px; padding: 0.5rem; margin: 0.35rem 0; font-size: 0.78rem; }
+    .char-ref-candidate-meta { color: var(--muted); margin-bottom: 0.35rem; }
     .catalog-workspace { display: flex; gap: 1rem; align-items: flex-start; }
     .catalog-workspace--hidden { display: none; }
     .catalog-panels { flex: 1; min-width: 0; }

@@ -1,4 +1,4 @@
-"""Ops character reference factory — taxonomy, anchors, publish gates (PR-CR-0/1)."""
+"""Ops character reference factory — taxonomy, anchors, publish gates (PR-CR-0/1/2)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,15 @@ from typing import Any, Literal
 
 from app.config import settings
 from app.ops.catalog import load_mutable_catalog, publish_catalog
+from app.ops.character_ref_pipeline import (
+    anchors_complete,
+    approve_synthetic_tier,
+    assign_synthetic_view,
+    build_pipeline_manifest_stub,
+    merge_manifest_stub,
+    pipeline_manifest_key,
+    queue_synthetic_tier,
+)
 
 LENS_CLASSES = frozenset({"wide", "medium", "long"})
 ANCHOR_STATUSES = frozenset({"anchor_approved", "synthetic_approved"})
@@ -115,9 +124,47 @@ def _character_summary(character: dict[str, Any], taxonomy: dict[str, Any]) -> d
         "status": _character_status(character, taxonomy),
         "anchors_approved_count": _anchors_approved_count(character, required),
         "tier_a_required": len(required),
+        "anchors_complete": anchors_complete(character, taxonomy),
         "pipeline_mode": character.get("pipeline_mode", "batch"),
         "principal": character.get("principal"),
+        "source_scenes": character.get("source_scenes") or [],
     }
+
+
+def _s3_client():
+    import boto3
+
+    return boto3.client("s3", region_name=settings.aws_region)
+
+
+def load_pipeline_manifest(character_id: str) -> dict[str, Any] | None:
+    if not settings.creative_source_bucket:
+        return None
+    client = _s3_client()
+    key = pipeline_manifest_key(character_id)
+    try:
+        response = client.get_object(Bucket=settings.creative_source_bucket, Key=key)
+        return json.loads(response["Body"].read().decode("utf-8"))
+    except Exception as exc:
+        error_code = getattr(exc, "response", {}).get("Error", {}).get("Code")
+        if error_code == "NoSuchKey" or exc.__class__.__name__ == "NoSuchKey":
+            return None
+        return None
+
+
+def save_pipeline_manifest(character: dict[str, Any], existing: dict[str, Any] | None = None) -> str:
+    if not settings.creative_source_bucket:
+        raise ValueError("Creative source bucket is not configured")
+    manifest = merge_manifest_stub(existing, character)
+    client = _s3_client()
+    key = pipeline_manifest_key(character["id"])
+    client.put_object(
+        Bucket=settings.creative_source_bucket,
+        Key=key,
+        Body=json.dumps(manifest, indent=2) + "\n",
+        ContentType="application/json",
+    )
+    return key
 
 
 def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
@@ -285,6 +332,9 @@ def _merged_sheet(character: dict[str, Any], taxonomy: dict[str, Any]) -> dict[s
                 }
             )
 
+    pipeline = load_pipeline_manifest(character.get("id") or "") or build_pipeline_manifest_stub(character)
+    candidates = (pipeline.get("mining") or {}).get("candidates_by_slot") or {}
+
     return {
         "character": {
             "id": character.get("id"),
@@ -294,12 +344,18 @@ def _merged_sheet(character: dict[str, Any], taxonomy: dict[str, Any]) -> dict[s
             "pipeline_mode": character.get("pipeline_mode", "batch"),
             "source_scenes": character.get("source_scenes") or [],
             "views": character.get("views") or [],
+            "anchors_complete": anchors_complete(character, taxonomy),
         },
         "slots": sheet_slots,
         "prove_required_slots": taxonomy.get("prove_required_slots") or [],
         "anchors_approved_count": _anchors_approved_count(
             character, taxonomy.get("prove_required_slots") or []
         ),
+        "pipeline": {
+            "manifest_key": pipeline_manifest_key(character.get("id") or ""),
+            "candidates_by_slot": candidates,
+            "synthetics": pipeline.get("synthetics") or {},
+        },
     }
 
 
@@ -356,11 +412,40 @@ def presign_character_upload(
 
 
 def _validate_anchor_source_key(character_id: str, source_key: str) -> None:
-    prefix = f"fan/characters/{character_id}/anchors/"
-    if not source_key.startswith(prefix):
-        raise ValueError("source_key must be under character anchors prefix")
+    allowed_prefixes = (
+        f"fan/characters/{character_id}/anchors/",
+        f"fan/characters/{character_id}/pipeline/candidates/",
+    )
+    if not any(source_key.startswith(prefix) for prefix in allowed_prefixes):
+        raise ValueError("source_key must be under character anchors or pipeline candidates prefix")
     if "/synthetic/" in source_key:
         raise ValueError("Tier A anchors cannot use synthetic source keys")
+
+
+def _normalize_anchor_source_key(
+    character_id: str,
+    source_key: str,
+    *,
+    slot_id: str,
+    lens_class: str | None,
+) -> str:
+    anchor_key = _anchor_source_key(character_id, slot_id, lens_class)
+    candidate_prefix = f"fan/characters/{character_id}/pipeline/candidates/"
+    if not source_key.startswith(candidate_prefix):
+        return source_key
+    if not settings.creative_source_bucket:
+        return anchor_key
+    client = _s3_client()
+    response = client.get_object(Bucket=settings.creative_source_bucket, Key=source_key)
+    body = response["Body"].read()
+    content_type = response.get("ContentType") or "image/jpeg"
+    client.put_object(
+        Bucket=settings.creative_source_bucket,
+        Key=anchor_key,
+        Body=body,
+        ContentType=content_type,
+    )
+    return anchor_key
 
 
 def patch_character(character_id: str, patch: dict[str, Any]) -> dict[str, Any]:
@@ -379,6 +464,10 @@ def patch_character(character_id: str, patch: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(scenes, list):
             raise ValueError("source_scenes must be a list")
         character["source_scenes"] = [str(s).strip() for s in scenes if str(s).strip()]
+        try:
+            save_pipeline_manifest(character, load_pipeline_manifest(character_id))
+        except ValueError:
+            pass
 
     elif action == "assign_anchor":
         slot_id = (patch.get("slot_id") or "").strip()
@@ -393,6 +482,12 @@ def patch_character(character_id: str, patch: dict[str, Any]) -> dict[str, Any]:
         if slot.get("tier") == "A" and patch.get("source") == "synthetic":
             raise ValueError("Tier A anchors must be real film frames, not synthetic")
         _validate_anchor_source_key(character_id, source_key)
+        source_key = _normalize_anchor_source_key(
+            character_id,
+            source_key,
+            slot_id=slot_id,
+            lens_class=lens_class,
+        )
 
         if slot.get("tier") == "D" and slot.get("allowed_lens_classes"):
             if not lens_class or lens_class not in LENS_CLASSES:
@@ -447,11 +542,66 @@ def patch_character(character_id: str, patch: dict[str, Any]) -> dict[str, Any]:
         character["status"] = "live"
         character["published_at"] = now
 
+    elif action == "approve_synthetic_tier":
+        tier = (patch.get("tier") or "").strip().upper()
+        if not tier:
+            raise ValueError("tier required for approve_synthetic_tier")
+        approve_synthetic_tier(character, tier)
+
+    elif action == "assign_synthetic":
+        slot_id = (patch.get("slot_id") or "").strip()
+        source_key = (patch.get("source_key") or "").strip()
+        lens_class = (patch.get("lens_class") or "").strip() or None
+        if not slot_id or not source_key:
+            raise ValueError("slot_id and source_key required for assign_synthetic")
+        prefix = f"fan/characters/{character_id}/synthetic/"
+        if not source_key.startswith(prefix):
+            raise ValueError("source_key must be under character synthetic prefix")
+        assign_synthetic_view(
+            character,
+            slot_id=slot_id,
+            source_key=source_key,
+            lens_class=lens_class,
+            derived_from_slot_id=patch.get("derived_from_slot_id"),
+        )
+
     else:
         raise ValueError(f"Unknown action: {action}")
 
     publish_catalog(catalog)
     return _merged_sheet(character, taxonomy)
+
+
+def generate_synthetics(character_id: str, *, tier: str = "B") -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    taxonomy = load_character_taxonomy()
+    character = _find_character(catalog, character_id)
+    if not character:
+        raise ValueError(f"Unknown character: {character_id}")
+
+    queued = queue_synthetic_tier(character, tier.upper())
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        existing = load_pipeline_manifest(character_id) or build_pipeline_manifest_stub(character)
+        synthetics = existing.setdefault("synthetics", {})
+        synthetics[tier.upper()] = {
+            "status": "queued",
+            "queued_at": now,
+            "slot_count": len(queued),
+        }
+        existing["updated_at"] = now
+        save_pipeline_manifest(character, existing)
+    except ValueError:
+        pass
+
+    publish_catalog(catalog)
+    return {
+        "character_id": character_id,
+        "tier": tier.upper(),
+        "queued_count": len(queued),
+        "queued_slots": [view.get("slot_id") for view in queued],
+        "sheet": _merged_sheet(character, taxonomy),
+    }
 
 
 def list_live_characters() -> list[dict[str, Any]]:
