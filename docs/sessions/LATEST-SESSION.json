@@ -1,16 +1,19 @@
 {
   "sessionId": "019eeb41-639c-7f82-b2c0-747c6d08ba61",
   "workspace": "C:\\dev\\maliburoad",
-  "branch": "eng/overnight-wave3-conversion",
-  "featureBranch": "eng/overnight-wave3-conversion",
-  "updatedAt": "2026-06-22T12:00:00Z",
-  "title": "Wave 3 conversion — director cuts, SEO landers, swarm hero assets",
+  "branch": "master",
+  "featureBranch": null,
+  "updatedAt": "2026-06-22T07:15:00Z",
+  "title": "Overnight Tier 1+2 complete — wave3 conversion + CR-2 + Operator OP6 stack",
   "gscHandoff": "docs/gsc-handoff.md",
   "overnightWave3": {
-    "branch": "eng/overnight-wave3-conversion",
-    "prsDelivered": ["PR-0", "PR-1-residuals", "PR-3", "PR-4", "PR-12", "PR-12b", "PR-6b", "PR-13"],
+    "mergedAt": "2026-06-22T07:00:00Z",
+    "masterCommit": "88b6d99",
+    "prsDelivered": ["PR-0", "PR-1-residuals", "PR-3", "PR-4", "PR-12", "PR-12b", "PR-6b", "PR-13", "PR-CR-2"],
+    "deployedGreen": "2026-06-22T07:00:00Z",
+    "apiTestsLocal": 342,
     "hubDeployGate": "scripts/deploy-hub-green.ps1 (fetch-hero-thumbs → build:hub → verify:seo)",
-    "nextHitl": "Montgomery: review heroes → seo_published → deploy-hub-green → GSC sitemap submit"
+    "nextHitl": "Montgomery: review heroes → seo_published → hub landers live → GSC per docs/gsc-handoff.md"
   },
   "summaryFile": "docs/sessions/2026-06-21-conversion-wave1-overnight.md",
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
@@ -25,7 +28,7 @@
   "characterRefFactorySpec": "docs/superpowers/specs/2026-06-21-character-reference-factory-design.md",
   "characterRefFactoryPlan": "docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md",
   "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
-  "lastCommit": "598a27f",
+  "lastCommit": "88b6d99",
   "overnightWave1": {
     "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
     "prState": "merged",
@@ -49,12 +52,12 @@
   "makatoOperator": {
     "spec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
     "harnessRepo": "C:\\dev\\markland-makato-harness",
-    "harnessCommit": "d2ebe8b",
+    "harnessCommit": "7ec841a",
     "chatUi": "https://operator.marklandmakato.one/",
     "chatApi": "https://operator.marklandmakato.one/v1/tenants/markland/chat",
     "launcher": "markland-makato-harness/scripts/open-operator-chat.ps1",
-    "prsCompleted": ["PR-OP0", "PR-OP1", "PR-OP2", "PR-OP3", "PR-OP4", "PR-OP5"],
-    "prsNext": ["PR-OP6"],
+    "prsCompleted": ["PR-OP0", "PR-OP1", "PR-OP2", "PR-OP3", "PR-OP4", "PR-OP5", "PR-OP6", "PR-H7op", "PR-OP7", "PR-OP8", "PR-OP11", "PR-OP13"],
+    "prsNext": ["PR-OP7-corpus-ingest-live"],
     "epsNode": "makato_operator",
     "epsBriefId": "eps-20260622",
     "s3Spoke": "s3://markland-corporate-ops-100002491542/ops/architecture/operator/"
@@ -62,7 +65,7 @@
   "ci": {
     "workflow": ".github/workflows/ci.yml",
     "master": {
-      "apiTests": 319,
+      "apiTests": 342,
       "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27928196850"
     },
     "jobs": ["api", "hub-mobile"],
@@ -113,11 +116,11 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "PR-0-PR-3-parallel-OPS-hero-curation-harness-PR-OP6",
+  "nextStep": "OPS-hero-curation-seo-publish-GSC-harness-corpus-ingest-OP7",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
-  "makatoOperatorStatus": "custom-domain-live-browser-ui-eps-op5",
+  "makatoOperatorStatus": "op6-dogfood-corpus-kb-x402-scaffold-deployed",
   "portfolioPrCascade": "docs/PORTFOLIO-PR-CASCADE.md",
-  "engOpsSplit": "wave-3-PR-0-PR-3-parallel-OPS-hero-curation-harness-PR-OP6-dogfood",
+  "engOpsSplit": "OPS-1-hero-16-seo-published-OPS-2-GSC-harness-OP7-corpus-ingest",
   "characterRefFactoryPrOrder": [
     "PR-CR-0-schema-ops-shell",
     "PR-CR-1-plan-attach-studio",
@@ -135,8 +138,8 @@
     "PR-6a-studio-remix-history-api",
     "PR-9-scorecard-fan-funnel"
   ],
-  "conversionPhaseCompleted": ["PR-1", "PR-2", "PR-5", "PR-6a-prep", "PR-6a", "PR-9", "PR-7", "PR-8", "PR-decode-guided-funnel", "PR-M2op"],
-  "characterRefFactoryCompleted": ["PR-CR-0", "PR-CR-1"],
+  "conversionPhaseCompleted": ["PR-0", "PR-1", "PR-2", "PR-3", "PR-4", "PR-5", "PR-6a-prep", "PR-6a", "PR-6b", "PR-9", "PR-7", "PR-8", "PR-12", "PR-12b", "PR-13", "PR-decode-guided-funnel", "PR-M2op"],
+  "characterRefFactoryCompleted": ["PR-CR-0", "PR-CR-1", "PR-CR-2"],
   "phaseAPolish": {
     "trimPreview": { "status": "live", "commits": ["43c9dce", "6cbb217", "1ba3514", "d4d239f", "994ba8c"] },
     "grokStepper": { "status": "live", "commit": "72e74a6" },
