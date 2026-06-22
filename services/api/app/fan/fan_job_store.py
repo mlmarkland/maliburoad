@@ -7,11 +7,11 @@ from decimal import Decimal
 from typing import Any
 
 from app.config import settings
+from app.fan.fan_job_scan import SCAN_PAGE_LIMIT, scan_complete_dynamo, scan_complete_memory
 
 logger = logging.getLogger(__name__)
 
 VISITOR_HISTORY_GSI = "visitor_id-created_at-index"
-SCAN_PAGE_LIMIT = 50
 
 # Shared in-memory backing store (tests mutate this dict directly).
 memory_jobs: dict[str, dict] = {}
@@ -140,41 +140,19 @@ def scan_complete_jobs(
 ) -> list[dict]:
     """Recent complete jobs (all output types) — bounded scan for ops gallery."""
     if settings.use_dynamodb:
-        values: dict[str, Any] = {":complete": "complete"}
-        filter_expr = "#st = :complete"
-        expr_names = {"#st": "status"}
-        if workflow:
-            filter_expr += " AND workflow = :workflow"
-            values[":workflow"] = workflow
-        table = dynamodb_table()
-        kwargs: dict[str, Any] = {
-            "FilterExpression": filter_expr,
-            "ExpressionAttributeValues": values,
-            "ExpressionAttributeNames": expr_names,
-        }
-        items: list[dict] = []
-        response = table.scan(**kwargs)
-        items.extend(response.get("Items", []))
-        pages = 1
-        while "LastEvaluatedKey" in response and pages < SCAN_PAGE_LIMIT:
-            response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"], **kwargs)
-            items.extend(response.get("Items", []))
-            pages += 1
-        rows = [deserialize(item) for item in items]
-    else:
-        rows = [
-            deserialize(item)
-            for item in memory_jobs.values()
-            if item.get("status") == "complete"
-            and (not workflow or item.get("workflow") == workflow)
-        ]
-    rows = [
-        row
-        for row in rows
-        if row.get("outputs") and str(row["outputs"][0]).startswith("fan/")
-    ]
-    rows.sort(key=lambda row: row.get("created_at", ""), reverse=True)
-    return rows[:limit]
+        return scan_complete_dynamo(
+            dynamodb_table(),
+            workflow=workflow,
+            limit=limit,
+            page_limit=SCAN_PAGE_LIMIT,
+            deserialize=deserialize,
+        )
+    return scan_complete_memory(
+        memory_jobs,
+        workflow=workflow,
+        limit=limit,
+        deserialize=deserialize,
+    )
 
 
 def scan_complete_videos(
@@ -184,41 +162,21 @@ def scan_complete_videos(
 ) -> list[dict]:
     """Recent complete video jobs — bounded scan for ops/swarm pickers."""
     if settings.use_dynamodb:
-        values: dict[str, Any] = {":complete": "complete", ":video": "video"}
-        filter_expr = "#st = :complete AND output_type = :video"
-        expr_names = {"#st": "status"}
-        if workflow:
-            filter_expr += " AND workflow = :workflow"
-            values[":workflow"] = workflow
-        table = dynamodb_table()
-        kwargs: dict[str, Any] = {
-            "FilterExpression": filter_expr,
-            "ExpressionAttributeValues": values,
-            "ExpressionAttributeNames": expr_names,
-        }
-        items: list[dict] = []
-        response = table.scan(**kwargs)
-        items.extend(response.get("Items", []))
-        pages = 1
-        while "LastEvaluatedKey" in response and pages < SCAN_PAGE_LIMIT:
-            response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"], **kwargs)
-            items.extend(response.get("Items", []))
-            pages += 1
-        rows = [deserialize(item) for item in items]
-    else:
-        rows = [
-            deserialize(item)
-            for item in memory_jobs.values()
-            if item.get("status") == "complete" and item.get("output_type") == "video"
-            and (not workflow or item.get("workflow") == workflow)
-        ]
-    rows = [
-        row
-        for row in rows
-        if row.get("outputs") and str(row["outputs"][0]).startswith("fan/")
-    ]
-    rows.sort(key=lambda row: row.get("created_at", ""), reverse=True)
-    return rows[:limit]
+        return scan_complete_dynamo(
+            dynamodb_table(),
+            output_type="video",
+            workflow=workflow,
+            limit=limit,
+            page_limit=SCAN_PAGE_LIMIT,
+            deserialize=deserialize,
+        )
+    return scan_complete_memory(
+        memory_jobs,
+        output_type="video",
+        workflow=workflow,
+        limit=limit,
+        deserialize=deserialize,
+    )
 
 
 def query_by_visitor(visitor_id: str) -> list[dict] | None:

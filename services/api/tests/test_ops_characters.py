@@ -16,6 +16,13 @@ def _persist_catalog(catalog):
     return catalog
 
 
+def test_bootstrap_characters_dry_run():
+    preview = bootstrap_characters_from_enrichment(dry_run=True)
+    assert preview["dry_run"] is True
+    assert preview["would_create"] >= 0
+    assert preview["created"] == 0
+
+
 @patch("app.ops.characters.publish_catalog")
 def test_bootstrap_characters_idempotent(mock_publish):
     mock_publish.side_effect = _persist_catalog

@@ -5,7 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from app.fan import fan_job_store
-from app.fan.jobs import FanJobStatus
+from app.fan.fan_job_types import FanJobStatus
 from app.fan.worker import presigned_preview_url
 
 

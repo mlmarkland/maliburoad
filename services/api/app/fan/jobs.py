@@ -5,7 +5,6 @@ import re
 import uuid
 from datetime import datetime, timezone
 
-from enum import Enum
 from typing import Callable, Iterator, Literal
 
 logger = logging.getLogger(__name__)
@@ -71,6 +70,7 @@ def _needs_external_gen(
     )
 
 from app.fan import fan_job_store
+from app.fan.fan_job_types import FanJobStatus
 
 _memory_jobs = fan_job_store.memory_jobs
 _load_item = fan_job_store.load
@@ -79,14 +79,6 @@ _serialize = fan_job_store.serialize
 _deserialize = fan_job_store.deserialize
 _dynamodb_table = fan_job_store.dynamodb_table
 _JOB_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$")
-
-
-class FanJobStatus(str, Enum):
-    QUEUED = "queued"
-    RUNNING = "running"
-    QUEUED_EXTERNAL = "queued_external"
-    COMPLETE = "complete"
-    FAILED = "failed"
 
 
 class FanJobIn(BaseModel):

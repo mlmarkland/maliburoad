@@ -119,6 +119,8 @@ if (Test-Path $BuildDir) { Remove-Item $BuildDir -Recurse -Force }
 New-Item -ItemType Directory -Path $BuildDir -Force | Out-Null
 Copy-Item (Join-Path $Root "services" "lambda" "swarm_supervisor" "handler.py") $BuildDir
 Copy-Item (Join-Path $Root "services" "lambda" "lib" "*.py") $BuildDir
+# Keep Lambda scan logic aligned with API canonical module.
+Copy-Item (Join-Path $Root "services" "api" "app" "fan" "fan_job_scan.py") $BuildDir -Force
 
 $ZipPath = Join-Path $Root "deploy" "maliburoad-swarm-supervisor.zip"
 if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }

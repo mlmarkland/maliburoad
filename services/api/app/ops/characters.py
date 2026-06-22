@@ -245,27 +245,44 @@ def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
     }
 
 
-def bootstrap_characters_from_enrichment() -> dict[str, Any]:
-    catalog = load_mutable_catalog()
-    taxonomy = load_character_taxonomy()
-    existing_ids = {c.get("id") for c in _characters(catalog)}
+def _character_names_from_catalog(catalog: dict[str, Any]) -> set[str]:
     names: set[str] = set()
-
     for scene in (catalog.get("assets") or {}).get("scenes") or []:
         for name in (scene.get("metadata") or {}).get("characters") or []:
             cleaned = (name or "").strip()
             if cleaned:
                 names.add(cleaned)
+    return names
+
+
+def bootstrap_characters_from_enrichment(*, dry_run: bool = False) -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    taxonomy = load_character_taxonomy()
+    existing_ids = {c.get("id") for c in _characters(catalog)}
+    names = _character_names_from_catalog(catalog)
+
+    would_create = [
+        {"id": _slugify(name), "display_name": name}
+        for name in sorted(names)
+        if _slugify(name) not in existing_ids
+    ]
+
+    if dry_run:
+        return {
+            "dry_run": True,
+            "would_create": len(would_create),
+            "characters": would_create,
+            "created": 0,
+            "total": len(existing_ids),
+        }
 
     created = 0
-    for name in sorted(names):
-        char_id = _slugify(name)
-        if char_id in existing_ids:
-            continue
+    for entry in would_create:
+        char_id = entry["id"]
         _characters(catalog).append(
             {
                 "id": char_id,
-                "display_name": name,
+                "display_name": entry["display_name"],
                 "status": "draft",
                 "pipeline_mode": "batch",
                 "parent_character_id": None,
@@ -281,6 +298,7 @@ def bootstrap_characters_from_enrichment() -> dict[str, Any]:
 
     characters = _characters(catalog)
     return {
+        "dry_run": False,
         "created": created,
         "total": len(characters),
         "characters": [_character_summary(c, taxonomy) for c in characters],

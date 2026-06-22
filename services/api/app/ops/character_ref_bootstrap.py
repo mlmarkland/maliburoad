@@ -17,31 +17,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--execute", action="store_true", help="Persist new characters to catalog")
     args = parser.parse_args(argv)
     dry_run = not args.execute
-    if dry_run:
-        from app.ops.catalog import load_mutable_catalog
-        from app.ops.characters import _characters, _slugify
-
-        catalog = load_mutable_catalog()
-        existing_ids = {c.get("id") for c in _characters(catalog)}
-        names: set[str] = set()
-        for scene in (catalog.get("assets") or {}).get("scenes") or []:
-            for name in (scene.get("metadata") or {}).get("characters") or []:
-                cleaned = (name or "").strip()
-                if cleaned:
-                    names.add(cleaned)
-        would_create = [
-            {"id": _slugify(name), "display_name": name}
-            for name in sorted(names)
-            if _slugify(name) not in existing_ids
-        ]
-        result = {
-            "dry_run": True,
-            "would_create": len(would_create),
-            "characters": would_create,
-            "total_existing": len(existing_ids),
-        }
-    else:
-        result = {**bootstrap_characters_from_enrichment(), "dry_run": False}
+    result = bootstrap_characters_from_enrichment(dry_run=dry_run)
     print(json.dumps(result, indent=2))
     return 0
 
