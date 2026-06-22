@@ -97,6 +97,50 @@ const page = await browser.newPage({ ...devices["iPhone 12"] });
 try {
   await page.goto(STUDIO_URL, { waitUntil: "networkidle", timeout: 60000 });
 
+  if (await page.locator("#remix-history-toggle").count()) {
+    pass("history: remix toggle present");
+  } else {
+    fail("history: #remix-history-toggle missing");
+  }
+
+  const historyDom = await page.evaluate(() => ({
+    drawer: Boolean(document.getElementById("remix-history-drawer")),
+    list: Boolean(document.getElementById("remix-history-list")),
+    endpoint: document.getElementById("remix-history-drawer")?.dataset.historyEndpoint || "",
+  }));
+  if (historyDom.drawer && historyDom.list) {
+    pass("history: drawer and list elements present");
+  } else {
+    fail("history: drawer or list element missing");
+  }
+
+  if (historyDom.endpoint === "/fan/jobs/history") {
+    pass(`history: fetch path wired (${historyDom.endpoint})`);
+  } else {
+    fail(`history: expected /fan/jobs/history (got "${historyDom.endpoint}")`);
+  }
+
+  await page.route("**/fan/jobs/history**", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ jobs: [], next_cursor: null }),
+    });
+  });
+  const historyFetch = page.waitForResponse(
+    (resp) => resp.url().includes("/fan/jobs/history") && resp.status() === 200,
+    { timeout: 15000 }
+  );
+  await page.click("#remix-history-toggle");
+  await historyFetch;
+  const drawerOpen = await page.evaluate(() =>
+    document.getElementById("remix-history-drawer")?.classList.contains("open")
+  );
+  if (drawerOpen) pass("history: drawer opens and history fetch succeeds");
+  else fail("history: drawer did not open on toggle");
+  await page.click("#remix-history-close");
+  await page.waitForTimeout(200);
+
   await page.click("#mode-custom");
   await page.waitForTimeout(400);
   await page.click('.source-tab[data-type="scene"]');
