@@ -42,7 +42,7 @@ Read at session start:
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step:** **master** · **PR #4** ready for review · Wave 1 deployed green · **Character ref factory** spec+plan approved (`PR-CR-0`..`CR-4`). Green prod `371397508650`. Next: **merge PR #4** → **PR-0** → hero curation → **PR-3** → **PR-CR-0**. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
+**Current step:** **master** (`598a27f`) · PR #4–#6 merged · Makato Operator live (`operator.marklandmakato.one`) · harness PR-OP0–OP5 + EPS `makato_operator` (`eps-20260622`). Green prod `371397508650`. Next Malibu: **PR-0** ∥ **PR-3** (OPS hero curation) · Next harness: **PR-OP6** dogfood E2E. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
 
 ## AWS
 

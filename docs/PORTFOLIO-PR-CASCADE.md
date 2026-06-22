@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Updated** | 2026-06-21 |
+| **Updated** | 2026-06-22 |
 | **Ranking** | **#1 Makato Operator** (~60% eng) · **Malibu + char refs** reduced (~40%) |
 | **Excluded** | RINX (hard isolation) |
 | **Doctrine** | ENG ships automation; OPS/HITL is Montgomery on catalog, approvals, and cut decisions |
