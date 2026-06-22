@@ -188,7 +188,9 @@ def test_fan_job_history_uses_gsi_when_available(monkeypatch):
             "style_id": "neo_noir",
         }
     ]
-    monkeypatch.setattr(fan_jobs, "_list_visitor_jobs_via_gsi", lambda visitor_id: gsi_jobs)
+    from app.fan import fan_job_store
+
+    monkeypatch.setattr(fan_job_store, "query_by_visitor", lambda visitor_id: gsi_jobs)
     from tests.conftest import visitor_headers
 
     history = client.get("/fan/jobs/history", headers=visitor_headers())

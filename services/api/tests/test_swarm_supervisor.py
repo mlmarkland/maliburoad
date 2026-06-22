@@ -7,7 +7,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-HANDLER_PATH = Path(__file__).resolve().parents[2] / "lambda" / "swarm_supervisor" / "handler.py"
+LAMBDA_ROOT = Path(__file__).resolve().parents[2] / "lambda"
+LIB_DIR = LAMBDA_ROOT / "lib"
+for path in (LIB_DIR, LAMBDA_ROOT / "swarm_supervisor"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+HANDLER_PATH = LAMBDA_ROOT / "swarm_supervisor" / "handler.py"
 spec = importlib.util.spec_from_file_location("swarm_handler", HANDLER_PATH)
 swarm = importlib.util.module_from_spec(spec)
 sys.modules["swarm_handler"] = swarm
@@ -53,12 +59,16 @@ def _sample_catalog():
 
 
 def test_pick_hero_prefers_mood_match_for_neo_noir():
-    hero = swarm._pick_hero_for_segment(_sample_catalog(), "neo-noir")
+    from catalog_hero_select import pick_swarm_hero
+
+    hero = pick_swarm_hero(_sample_catalog(), "neo-noir")
     assert hero["id"] == "scene-neo-1"
 
 
 def test_pick_hero_prefers_psychedelic_segment():
-    hero = swarm._pick_hero_for_segment(_sample_catalog(), "psychedelic")
+    from catalog_hero_select import pick_swarm_hero
+
+    hero = pick_swarm_hero(_sample_catalog(), "psychedelic")
     assert hero["id"] == "scene-psy-1"
 
 

@@ -7,7 +7,8 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from app.config import settings
-from app.fan.jobs import FanJobStatus, _load_item
+from app.fan.fan_job_store import load as load_fan_job
+from app.fan.jobs import FanJobStatus
 from app.fan.worker import _guess_content_type, presigned_preview_url
 from app.place.assets import s3_object_exists
 from app.place.channel_text import build_enriched_email_html
@@ -90,7 +91,7 @@ VIDEO_THUMB_SVG = (
 
 
 def stream_ops_fan_job_thumb(fan_job_id: str) -> tuple[bytes, str]:
-    item = _load_item(fan_job_id)
+    item = load_fan_job(fan_job_id)
     if not item or item.get("status") != FanJobStatus.COMPLETE.value:
         raise ValueError("Fan job not found or not complete")
     if not fan_job_has_integrity(item):
@@ -118,25 +119,6 @@ def stream_ops_fan_job_thumb(fan_job_id: str) -> tuple[bytes, str]:
     return body, mime
 
 
-def _list_memory_fan_jobs() -> list[dict[str, Any]]:
-    from app.fan import jobs as fan_jobs
-
-    return [dict(item) for item in fan_jobs._memory_jobs.values()]
-
-
-def _list_dynamodb_fan_jobs() -> list[dict[str, Any]]:
-    from app.fan import jobs as fan_jobs
-
-    table = fan_jobs._dynamodb_table()
-    items: list[dict[str, Any]] = []
-    response = table.scan()
-    items.extend(response.get("Items", []))
-    while "LastEvaluatedKey" in response:
-        response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"])
-        items.extend(response.get("Items", []))
-    return [fan_jobs._deserialize(item) for item in items]
-
-
 def _eligible_fan_jobs(
     *,
     days: int,
@@ -144,10 +126,9 @@ def _eligible_fan_jobs(
     workflow: str | None = None,
 ) -> list[dict[str, Any]]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
-    if settings.use_dynamodb:
-        items = _list_dynamodb_fan_jobs()
-    else:
-        items = _list_memory_fan_jobs()
+    from app.fan import fan_job_store
+
+    items = fan_job_store.scan_all()
 
     status_filter = status or FanJobStatus.COMPLETE.value
     eligible: list[dict[str, Any]] = []
@@ -228,7 +209,7 @@ def list_ops_fan_jobs(
 
 
 def get_ops_fan_job_preview(fan_job_id: str) -> dict[str, Any]:
-    item = _load_item(fan_job_id)
+    item = load_fan_job(fan_job_id)
     if not item or item.get("status") != FanJobStatus.COMPLETE.value:
         raise ValueError("Fan job not found or not complete")
     if not fan_job_has_integrity(item):
@@ -279,7 +260,7 @@ def create_bundle_from_fan_job(fan_job_id: str):
     )
     from app.place.live_common import default_share_text
 
-    item = _load_item(fan_job_id)
+    item = load_fan_job(fan_job_id)
     if not item or item.get("status") != FanJobStatus.COMPLETE.value:
         raise ValueError("Fan job not found or not complete")
     if not fan_job_has_integrity(item):

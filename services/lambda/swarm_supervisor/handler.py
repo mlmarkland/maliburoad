@@ -3,12 +3,21 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 import uuid
 from datetime import datetime, timezone
 from functools import lru_cache
+from pathlib import Path
 
 import boto3
+
+_LIB_DIR = Path(__file__).resolve().parent
+if str(_LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(_LIB_DIR))
+
+from catalog_hero_select import DEFAULT_SWARM_SEGMENT as DEFAULT_SEGMENT, pick_swarm_hero
+from fan_job_query import pick_recent_complete_video
 
 SEGMENT_HOOKS: dict[str, list[str]] = {
     "cult-indie": [
@@ -28,13 +37,6 @@ SEGMENT_HOOKS: dict[str, list[str]] = {
     ],
 }
 
-SEGMENT_MOOD_HINTS: dict[str, set[str]] = {
-    "cult-indie": {"meditative", "establishing", "dreamy", "noir"},
-    "psychedelic": {"psychedelic", "violent", "climax", "tense"},
-    "neo-noir": {"noir", "tense", "mysterious", "dreamy"},
-}
-
-DEFAULT_SEGMENT = "cult-indie"
 CANONICAL_URL = "https://www.montgomerymarkland.com"
 CATALOG_KEY = "fan/catalog.json"
 
@@ -82,45 +84,6 @@ def _catalog_snapshot(bucket: str) -> dict:
     return _load_catalog(ttl_bucket, bucket)
 
 
-def _hero_scenes(catalog: dict) -> list[dict]:
-    scenes = (catalog.get("assets") or {}).get("scenes") or []
-    heroes = [s for s in scenes if (s.get("ops") or {}).get("hero_scene")]
-    heroes.sort(
-        key=lambda s: (
-            (s.get("ops") or {}).get("needs_review", True),
-            (s.get("ops") or {}).get("hero_rank") is None,
-            (s.get("ops") or {}).get("hero_rank") or 9999,
-            s.get("id") or "",
-        )
-    )
-    return heroes
-
-
-def _mood_overlap_score(scene: dict, segment: str) -> int:
-    hints = SEGMENT_MOOD_HINTS.get(segment, SEGMENT_MOOD_HINTS[DEFAULT_SEGMENT])
-    moods = {
-        str(tag).strip().lower()
-        for tag in ((scene.get("metadata") or {}).get("mood_tags") or [])
-        if tag
-    }
-    return len(moods & hints)
-
-
-def _pick_hero_for_segment(catalog: dict, segment: str) -> dict | None:
-    heroes = [h for h in _hero_scenes(catalog) if not h.get("is_spoiler")]
-    if not heroes:
-        return None
-    ranked = sorted(
-        heroes,
-        key=lambda scene: (
-            -_mood_overlap_score(scene, segment),
-            (scene.get("ops") or {}).get("needs_review", True),
-            (scene.get("ops") or {}).get("hero_rank") or 9999,
-        ),
-    )
-    return ranked[0]
-
-
 def _presign_s3_key(bucket: str, key: str, *, expires_in: int = 3600) -> str | None:
     if not bucket or not key:
         return None
@@ -130,42 +93,6 @@ def _presign_s3_key(bucket: str, key: str, *, expires_in: int = 3600) -> str | N
         Params={"Bucket": bucket, "Key": key},
         ExpiresIn=expires_in,
     )
-
-
-def _scan_fan_jobs(table_name: str) -> list[dict]:
-    table = boto3.resource("dynamodb").Table(table_name)
-    items: list[dict] = []
-    response = table.scan()
-    items.extend(response.get("Items", []))
-    while "LastEvaluatedKey" in response:
-        response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"])
-        items.extend(response.get("Items", []))
-    return items
-
-
-def _pick_fan_remix_for_segment(
-    fan_jobs_table: str,
-    segment: str,
-    *,
-    workflow: str | None = None,
-) -> dict | None:
-    hints = SEGMENT_MOOD_HINTS.get(segment, SEGMENT_MOOD_HINTS[DEFAULT_SEGMENT])
-    candidates = []
-    for item in _scan_fan_jobs(fan_jobs_table):
-        if item.get("status") != "complete":
-            continue
-        if workflow and item.get("workflow") != workflow:
-            continue
-        if item.get("output_type") != "video":
-            continue
-        outputs = item.get("outputs") or []
-        if not outputs or not str(outputs[0]).startswith("fan/"):
-            continue
-        candidates.append(item)
-    if not candidates:
-        return None
-    candidates.sort(key=lambda row: row.get("created_at", ""), reverse=True)
-    return candidates[0]
 
 
 def _save_mission(table_name: str, mission: dict) -> None:
@@ -304,7 +231,7 @@ def handler(event, context):
     hero_thumb_url = None
     try:
         catalog = _catalog_snapshot(source_bucket)
-        hero_scene = _pick_hero_for_segment(catalog, segment)
+        hero_scene = pick_swarm_hero(catalog, segment)
         if hero_scene and hero_scene.get("thumb_key"):
             hero_thumb_url = _presign_s3_key(source_bucket, hero_scene["thumb_key"])
     except Exception:
@@ -314,9 +241,8 @@ def handler(event, context):
     fan_job = None
     fan_thumb_url = None
     if use_fan_asset:
-        fan_job = _pick_fan_remix_for_segment(
+        fan_job = pick_recent_complete_video(
             fan_jobs_table,
-            segment,
             workflow=event.get("fan_workflow"),
         )
         if fan_job and fan_derived_bucket and fan_job.get("outputs"):

@@ -18,6 +18,7 @@ from app.fan.facets import (
     stub_hero_metadata,
     stub_hero_title,
 )
+from app.catalog_hero_select import hero_scenes as _hero_scenes
 from app.ops.catalog import load_mutable_catalog, publish_catalog
 
 CELL_KEYS = [f"A{a}.{s}" for a in range(1, 4) for s in range(1, 4)]
@@ -26,20 +27,6 @@ CELL_KEYS = [f"A{a}.{s}" for a in range(1, 4) for s in range(1, 4)]
 def _slugify(title: str, asset_id: str) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", (title or "").lower()).strip("-")[:48]
     return base or asset_id
-
-
-def _hero_scenes(catalog: dict[str, Any]) -> list[dict[str, Any]]:
-    scenes = (catalog.get("assets") or {}).get("scenes") or []
-    heroes = [s for s in scenes if (s.get("ops") or {}).get("hero_scene")]
-    heroes.sort(
-        key=lambda s: (
-            (s.get("ops") or {}).get("hero_rank") is None,
-            (s.get("ops") or {}).get("hero_rank") or 9999,
-            s.get("start_tc") or "",
-            s.get("id") or "",
-        )
-    )
-    return heroes
 
 
 def _scene_score(scene: dict[str, Any]) -> float:
