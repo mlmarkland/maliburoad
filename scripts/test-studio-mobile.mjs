@@ -192,6 +192,37 @@ try {
     fail("movie tab: #movie-browse-chapters not visible and no .chapter-row after 15s");
   }
 
+  const funnelUrl = new URL(STUDIO_URL);
+  funnelUrl.search = "decoder=unlocked&tab=guided";
+  await page.evaluate(() => {
+    localStorage.setItem("maliburoad_decoder", "1");
+    localStorage.removeItem("maliburoad_decoder_toast");
+  });
+  await page.goto(funnelUrl.toString(), { waitUntil: "networkidle", timeout: 60000 });
+  await page.waitForFunction(() => window.__studioReady === true, { timeout: 90000 });
+
+  const guidedFunnelActive = await page.evaluate(() => {
+    const panel = document.getElementById("guided-panel");
+    const tab = document.getElementById("mode-guided");
+    return Boolean(panel && !panel.hidden && tab?.classList.contains("active"));
+  });
+  if (guidedFunnelActive) {
+    pass("decoder funnel: Guided tab active on ?decoder=unlocked&tab=guided");
+  } else {
+    fail("decoder funnel: Guided tab not active after decoder=unlocked landing");
+  }
+
+  const decoderToastCopy = await page.evaluate(() => {
+    const toast = document.getElementById("decoder-toast");
+    if (!toast || toast.hidden) return "";
+    return toast.querySelector(".decoder-toast-copy")?.textContent?.trim() || "";
+  });
+  if (/try Guided Remix/i.test(decoderToastCopy)) {
+    pass(`decoder funnel: toast copy (${decoderToastCopy})`);
+  } else {
+    fail(`decoder funnel: expected Guided Remix toast (got "${decoderToastCopy}")`);
+  }
+
   if (pageErrors.length === 0) {
     pass("no page errors");
   } else {

@@ -76,11 +76,15 @@
     const hint = document.getElementById("decode-hint");
     if (hint) {
       hint.textContent =
-        "Spoiler scenes and the full-film tile are now available in Fan Studio.";
+        "Spoiler scenes unlocked — pick a remix style in Guided Remix.";
     }
 
     const studioLink = document.getElementById("decoder-studio-link");
-    if (studioLink) studioLink.hidden = false;
+    if (studioLink) {
+      studioLink.hidden = false;
+      studioLink.href = "/studio.html?decoder=unlocked&tab=guided";
+      studioLink.textContent = "Pick a remix style";
+    }
   }
 
   function persistUnlock() {

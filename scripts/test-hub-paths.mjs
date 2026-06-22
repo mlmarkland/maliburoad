@@ -103,6 +103,16 @@ await checkUrl(`${hubBase}/js/config.js`, {
   mustInclude: ['apiBase: "https://api.montgomerymarkland.com"'],
 });
 
+await checkUrl(`${hubBase}/decode.html`, {
+  label: "decode unlock → guided funnel CTA",
+  mustInclude: [
+    "decoder-studio-link",
+    "Pick a remix style",
+    "decoder=unlocked",
+    "tab=guided",
+  ],
+});
+
 await checkUrl(`${hubBase}/studio.html`, {
   label: "studio quick/guided/advanced markup",
   mustInclude: [
@@ -115,6 +125,8 @@ await checkUrl(`${hubBase}/studio.html`, {
     'id="mode-quick"',
     'data-studio-mode="quick"',
     'class="studio-model-bar" hidden',
+    "decoder-toast",
+    "Spoiler scenes unlocked — try Guided Remix",
   ],
 });
 
