@@ -29,6 +29,30 @@ from app.fan.worker import (
 from app.gen.adapters import _load_capabilities
 
 _EXTERNAL_GEN_OUTPUT_MODES = frozenset({"animated", "long_remix"})
+MAX_CHAIN_DEPTH = 3
+_EXTEND_PARENT_COPY_KEYS = (
+    "template_id",
+    "style_id",
+    "source_id",
+    "scene_id",
+    "aspect",
+    "workflow",
+    "guided_preset_id",
+    "guided_scope",
+    "guided_prompt",
+    "output_mode",
+    "audio_mode",
+    "gen_adapter",
+    "gen_resolution",
+    "source_type",
+    "catalog_asset_id",
+    "source_key",
+    "user_text",
+    "gen_target_sec",
+    "gen_extend_sec",
+    "preset_id",
+    "remix_prompt",
+)
 
 
 def _needs_external_gen(
@@ -47,6 +71,7 @@ def _needs_external_gen(
     )
 
 _memory_jobs: dict[str, dict] = {}
+_JOB_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$")
 
 
 class FanJobStatus(str, Enum):
@@ -82,6 +107,7 @@ class FanJobIn(BaseModel):
     utm_source: str | None = None
     utm_medium: str | None = None
     utm_campaign: str | None = None
+    source_job_id: str | None = None
 
     @model_validator(mode="after")
     def validate_slice_pair(self):
@@ -91,6 +117,8 @@ class FanJobIn(BaseModel):
 
     @model_validator(mode="after")
     def validate_job_mode(self):
+        if self.source_job_id:
+            return self
         if self.workflow == "guided":
             if not self.guided_preset_id:
                 raise ValueError("guided workflow requires guided_preset_id")
@@ -279,6 +307,79 @@ def _validate_template_fields(
         max_len = int(user_text_cfg.get("maxLength", 200))
         if len(user_text) > max_len:
             raise ValueError(f"user_text exceeds {max_len} characters")
+
+
+def _validate_extend_parent(parent: dict, visitor_id: str) -> str:
+    if parent.get("visitor_id") != visitor_id:
+        raise PermissionError("Not your remix")
+    if parent.get("status") != FanJobStatus.COMPLETE.value:
+        raise ValueError("Parent job not complete")
+    key = (parent.get("outputs") or [""])[0]
+    if not isinstance(key, str) or not key.startswith(f"fan/{parent['fan_job_id']}/"):
+        raise ValueError("Invalid parent output")
+    if parent.get("output_mode") not in {"animated", "long_remix"}:
+        raise ValueError("Extend only supported for Grok video remixes")
+    return key
+
+
+def _build_extend_fields(body: FanJobIn, parent: dict, parent_output_key: str) -> dict:
+    fields = {key: parent.get(key) for key in _EXTEND_PARENT_COPY_KEYS if parent.get(key) is not None}
+    if body.user_text is not None:
+        fields["user_text"] = validate_user_text(body.user_text)
+    if body.gen_extend_sec is not None:
+        fields["gen_extend_sec"] = body.gen_extend_sec
+    if body.gen_target_sec is not None:
+        fields["gen_target_sec"] = body.gen_target_sec
+    if body.guided_prompt is not None:
+        guided_prompt = (body.guided_prompt or "").strip() or None
+        if guided_prompt and len(guided_prompt) > 380:
+            raise ValueError("guided_prompt exceeds 380 characters")
+        fields["guided_prompt"] = guided_prompt
+    fields["gen_adapter"] = "grok_imagine"
+    fields["extend_parent_output_key"] = parent_output_key
+    fields.pop("start_tc", None)
+    fields.pop("end_tc", None)
+    _validate_gen_prompt(
+        fields.get("user_text"),
+        fields.get("output_mode"),
+        fields.get("gen_adapter"),
+    )
+    _validate_grok_fields(fields)
+    return fields
+
+
+def _fields_for_job(
+    body: FanJobIn,
+    *,
+    cookie_header: str | None = None,
+    decoder_header: str | None = None,
+) -> dict:
+    if body.source_job_id:
+        from app.fan.visitor import require_visitor_id
+
+        visitor_id = require_visitor_id(cookie_header)
+        parent_id = body.source_job_id.strip()
+        if not _JOB_ID_RE.fullmatch(parent_id):
+            raise ValueError("Invalid parent job id")
+        parent = _load_item(parent_id)
+        if not parent:
+            raise ValueError("Parent job not found")
+        parent_output_key = _validate_extend_parent(parent, visitor_id)
+        parent_depth = int(parent.get("chain_depth") or 0)
+        if parent_depth >= MAX_CHAIN_DEPTH:
+            raise ValueError("Remix chain depth limit reached")
+        fields = _build_extend_fields(body, parent, parent_output_key)
+        fields["_extend_meta"] = {
+            "source_job_id": parent["fan_job_id"],
+            "root_job_id": parent.get("root_job_id") or parent["fan_job_id"],
+            "chain_depth": parent_depth + 1,
+        }
+        return fields
+    return _validate_request(
+        body,
+        cookie_header=cookie_header,
+        decoder_header=decoder_header,
+    )
 
 
 def _validate_request(
@@ -480,6 +581,10 @@ def _serialize(item: dict) -> dict:
         "grok_chain": _dynamo_value(item.get("grok_chain")),
         "kling_chain": _dynamo_value(item.get("kling_chain")),
         "visitor_id": item.get("visitor_id"),
+        "source_job_id": item.get("source_job_id"),
+        "root_job_id": item.get("root_job_id"),
+        "chain_depth": item.get("chain_depth"),
+        "extend_parent_output_key": item.get("extend_parent_output_key"),
         "character_refs": item.get("character_refs"),
     }
 
@@ -623,7 +728,7 @@ def plan_fan_job(
     cookie_header: str | None = None,
     decoder_header: str | None = None,
 ) -> FanJobPlanOut:
-    fields = _validate_request(
+    fields = _fields_for_job(
         body,
         cookie_header=cookie_header,
         decoder_header=decoder_header,
@@ -747,7 +852,12 @@ def enqueue_fan_job(
 
     check_rate_limit(client_ip or "")
     visitor_id = require_visitor_id(cookie_header)
-    fields = _validate_request(body, cookie_header=cookie_header, decoder_header=decoder_header)
+    fields = _fields_for_job(
+        body,
+        cookie_header=cookie_header,
+        decoder_header=decoder_header,
+    )
+    extend_meta = fields.pop("_extend_meta", None)
     character_refs = resolve_character_refs_for_job(fields)
 
     fan_job_id = str(uuid.uuid4())
@@ -766,6 +876,8 @@ def enqueue_fan_job(
         "utm_medium": body.utm_medium,
         "utm_campaign": body.utm_campaign,
     }
+    if extend_meta:
+        item.update(extend_meta)
     if character_refs:
         item["character_refs"] = [
             {
@@ -783,9 +895,6 @@ def enqueue_fan_job(
     # Return immediately — studio polls GET /fan/jobs/{id}.
     # Heavy prep (mezzanine extract + adapter submit) runs in async Lambda invoke.
     return _to_out(item)
-
-
-_JOB_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$")
 
 
 def prepare_fan_job_download(

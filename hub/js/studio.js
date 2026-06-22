@@ -317,6 +317,7 @@
   const POLL_NETWORK_RETRIES = 30;
   const REMIX_HISTORY_PATH = "/fan/jobs/history";
   const REMIX_HISTORY_PAGE_SIZE = 20;
+  const MAX_REMIX_CHAIN_DEPTH = 3;
   const HISTORY_STATUS_LABELS = {
     complete: "Complete",
     failed: "Failed",
@@ -492,6 +493,13 @@
     return `${templateName} · ${styleName}`;
   }
 
+  function canExtendRemix(job) {
+    if (!job || job.status !== "complete") return false;
+    if (!job.output_mode || !VIDEO_OUTPUT_MODES.includes(job.output_mode)) return false;
+    const depth = job.chain_depth ?? 0;
+    return depth < MAX_REMIX_CHAIN_DEPTH;
+  }
+
   function historyItemSubtitle(job) {
     const parts = [];
     const workflow = HISTORY_WORKFLOW_LABELS[job.workflow] || job.workflow;
@@ -549,6 +557,8 @@
 
   function renderRemixHistoryItem(job) {
     const item = document.createElement("li");
+    item.className = "remix-history-row";
+
     const button = document.createElement("button");
     button.type = "button";
     button.className = "remix-history-item";
@@ -581,6 +591,20 @@
     button.append(renderRemixHistoryThumb(job), meta);
     button.addEventListener("click", () => onRemixHistoryItemClick(job));
     item.appendChild(button);
+
+    if (canExtendRemix(job)) {
+      const extendBtn = document.createElement("button");
+      extendBtn.type = "button";
+      extendBtn.className = "remix-history-extend-btn";
+      extendBtn.textContent = "Extend";
+      extendBtn.title = "Continue this remix from its output";
+      extendBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        void extendRemixFromHistory(job);
+      });
+      item.appendChild(extendBtn);
+    }
+
     return item;
   }
 
@@ -598,7 +622,7 @@
       els.remixHistoryList.appendChild(empty);
       return;
     }
-    const startIndex = append ? els.remixHistoryList.querySelectorAll(".remix-history-item").length : 0;
+    const startIndex = append ? els.remixHistoryList.querySelectorAll(".remix-history-row").length : 0;
     remixHistoryJobs.slice(startIndex).forEach((job) => {
       els.remixHistoryList.appendChild(renderRemixHistoryItem(job));
     });
@@ -733,6 +757,41 @@
       return { statusEl: els.customStatus, createBtn: els.customCreateBtn };
     }
     return { statusEl: els.quickStatus, createBtn: els.quickCreateBtn };
+  }
+
+  async function trackExtendRemixEvent(job) {
+    const payload = {
+      source_job_id: job.fan_job_id,
+      output_mode: job.output_mode,
+      workflow: job.workflow,
+      scene_id: job.scene_id,
+    };
+    if (typeof window.maliburoadTrack === "function") {
+      window.maliburoadTrack("fan_extend_remix", payload);
+    }
+    if (!API) return;
+    try {
+      await fetch(`${API}/fan/events`, {
+        method: "POST",
+        headers: apiHeaders(),
+        credentials: "include",
+        body: JSON.stringify({ event_type: "fan_extend_remix", ...payload }),
+      });
+    } catch {
+      /* analytics best-effort */
+    }
+  }
+
+  async function extendRemixFromHistory(job) {
+    if (!canExtendRemix(job)) return;
+    const { statusEl, createBtn } = historyPollTargets();
+    if (!statusEl || !createBtn) {
+      setRemixHistoryStatus("Open Quick, Guided, or Advanced to extend a remix.", { error: true });
+      return;
+    }
+    closeRemixHistoryDrawer();
+    void trackExtendRemixEvent(job);
+    await startJob({ source_job_id: job.fan_job_id }, statusEl, createBtn);
   }
 
   function bindRemixHistoryEvents() {

@@ -48,13 +48,68 @@ from app.gen.webhooks import complete_from_remote_url
 logger = logging.getLogger(__name__)
 
 
+def _download_parent_output_bytes(parent_output_key: str) -> bytes:
+    bucket = settings.fan_derived_bucket
+    if not bucket:
+        raise ValueError("Fan derived bucket is not configured for extend remix")
+    import boto3
+
+    client = boto3.client("s3", region_name=settings.aws_region)
+    response = client.get_object(Bucket=bucket, Key=parent_output_key)
+    body = response["Body"].read()
+    if not body:
+        raise ValueError("Parent remix output was empty")
+    return body
+
+
+def extend_from_parent_output(item: dict[str, Any]) -> str:
+    """Seed a cross-job extend remix from a completed parent output in fan_derived_bucket."""
+    parent_output_key = item.get("extend_parent_output_key")
+    if not parent_output_key:
+        raise ValueError("Missing parent output key for extend remix")
+
+    video_bytes = _download_parent_output_bytes(parent_output_key)
+    stage_bytes, staged_input_sec = _prepare_extend_stage_bytes(
+        video_bytes,
+        reported_sec=item.get("duration_sec"),
+    )
+    item["extend_parent_input_sec"] = staged_input_sec
+
+    fan_job_id = item["fan_job_id"]
+    staged_key = f"fan/{fan_job_id}/extend-parent-input.mp4"
+    bucket = settings.fan_derived_bucket
+    if not bucket:
+        raise ValueError("Fan derived bucket is not configured for extend remix")
+
+    import boto3
+
+    client = boto3.client("s3", region_name=settings.aws_region)
+    client.put_object(
+        Bucket=bucket,
+        Key=staged_key,
+        Body=stage_bytes,
+        ContentType="video/mp4",
+    )
+    log_grok_chain(
+        "extend_parent_staged",
+        fan_job_id=fan_job_id,
+        parent_output_key=parent_output_key,
+        staged_key=staged_key,
+        video_bytes=len(stage_bytes),
+        staged_input_sec=staged_input_sec,
+    )
+    return presigned_preview_url(staged_key, expires_in=86_400)
+
+
 def prepare_live_payload(item: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
     """Attach presigned media URLs adapters can fetch."""
     live = dict(payload)
     output_mode = live.get("output_mode", "static")
     source_type = live.get("source_type") or item.get("source_type")
 
-    if output_mode in {"long_remix", "animated"} and source_type in {"scene", "trailer", "film"}:
+    if output_mode in {"long_remix", "animated"} and item.get("extend_parent_output_key"):
+        live["input_video_url"] = extend_from_parent_output(item)
+    elif output_mode in {"long_remix", "animated"} and source_type in {"scene", "trailer", "film"}:
         if item.get("start_tc") and item.get("end_tc"):
             live["input_video_url"] = _prepare_input_video_url(item)
         elif output_mode == "long_remix":
