@@ -404,7 +404,7 @@
     const toast = document.getElementById("decoder-toast");
     if (!toast || !decoderUnlocked()) return;
 
-    const params = new URLSearchParams(window.location.search);
+    const params = guidedLandingParams();
     const justUnlocked = params.get("decoder") === "unlocked";
     const seenKey = "maliburoad_decoder_toast";
     try {
@@ -2664,8 +2664,19 @@
     }
   }
 
-  function applyGuidedUrlParams() {
+  function guidedLandingParams() {
     const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash.replace(/^#/, "");
+    if (hash.includes("=")) {
+      for (const [key, value] of new URLSearchParams(hash)) {
+        if (!params.has(key)) params.set(key, value);
+      }
+    }
+    return params;
+  }
+
+  function applyGuidedUrlParams() {
+    const params = guidedLandingParams();
     const mode = params.get("mode");
     const tab = params.get("tab");
     const preset = params.get("preset") || params.get("guided_preset");
@@ -4136,8 +4147,6 @@
       bindTimelineDrag();
       bindTimelineNudge();
       bindTimelinePreview();
-      studioReady = true;
-      window.__studioReady = true;
       window.__studioCatalogSource = catalogSource;
       window.__studioRemixHistoryPath = REMIX_HISTORY_PATH;
       window.__studioMobileHooks = {
@@ -4235,6 +4244,8 @@
         });
       }
       applyGuidedUrlParams();
+      studioReady = true;
+      window.__studioReady = true;
       await refreshCustomGalleryIfOpen();
       if (catalogSource === "static" && API) {
         setStatus(
