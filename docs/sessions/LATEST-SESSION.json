@@ -3,8 +3,8 @@
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
   "featureBranch": null,
-  "updatedAt": "2026-06-22T07:15:00Z",
-  "title": "Overnight Tier 1+2 complete — wave3 conversion + CR-2 + Operator OP6 stack",
+  "updatedAt": "2026-06-22T08:30:00Z",
+  "title": "Wave 4 ENG Lane C — PutEvents IAM + PointerChanged smoke live",
   "gscHandoff": "docs/gsc-handoff.md",
   "overnightWave3": {
     "mergedAt": "2026-06-22T07:00:00Z",
@@ -39,6 +39,22 @@
     "deployedGreen": "2026-06-21T06:30:00Z",
     "prsDelivered": ["PR-2", "PR-6a-prep", "PR-1", "PR-5"]
   },
+  "engWave4": {
+    "laneC": {
+      "status": "complete",
+      "putEventsPolicy": "MarklandDeployPutEvents",
+      "eventBus": "markland-corporate-events",
+      "attachScript": "markland-makato-harness/scripts/attach-putevents-policy.ps1",
+      "smokeScript": "markland-makato-harness/scripts/smoke-pointer-changed.ps1",
+      "smokeResults": {
+        "consume_skip_publish": "PASS",
+        "publish_putevents": "PASS"
+      },
+      "pytest": "tests/test_pointer_changed.py — 9 passed",
+      "harnessCommit": "07f8fe0"
+    },
+    "nextLane": "PR-OP7-corpus-ingest-live"
+  },
   "engWave2": {
     "pr5": "https://github.com/mlmarkland/maliburoad/pull/5",
     "pr5State": "merged",
@@ -52,7 +68,7 @@
   "makatoOperator": {
     "spec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
     "harnessRepo": "C:\\dev\\markland-makato-harness",
-    "harnessCommit": "7ec841a",
+    "harnessCommit": "07f8fe0",
     "chatUi": "https://operator.marklandmakato.one/",
     "chatApi": "https://operator.marklandmakato.one/v1/tenants/markland/chat",
     "launcher": "markland-makato-harness/scripts/open-operator-chat.ps1",
@@ -116,7 +132,7 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "OPS-hero-curation-seo-publish-GSC-harness-corpus-ingest-OP7",
+  "nextStep": "PR-OP7-corpus-ingest-live-OPS-hero-curation-GSC",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
   "makatoOperatorStatus": "op6-dogfood-corpus-kb-x402-scaffold-deployed",
   "portfolioPrCascade": "docs/PORTFOLIO-PR-CASCADE.md",
@@ -184,7 +200,8 @@
     "PR-M2op-operator-auth-routes",
     "makato-operator-custom-domain-live",
     "harness-PR-OP5-eps-makato-operator-node",
-    "eps-snapshot-eps-20260622-published-s3"
+    "eps-snapshot-eps-20260622-published-s3",
+    "wave4-laneC-putevents-iam-pointer-smoke"
   ],
   "deferredUntilSesLive": [],
   "deferred": [
