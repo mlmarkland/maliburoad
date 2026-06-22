@@ -3,8 +3,8 @@
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
   "featureBranch": null,
-  "updatedAt": "2026-06-22T08:30:00Z",
-  "title": "Wave 4 ENG Lane C — PutEvents IAM + PointerChanged smoke live",
+  "updatedAt": "2026-06-22T08:45:00Z",
+  "title": "Wave 4 ENG complete — OP7/OP8 corpus live, swarm redeploy, CR-3 scaffold, PutEvents",
   "gscHandoff": "docs/gsc-handoff.md",
   "overnightWave3": {
     "mergedAt": "2026-06-22T07:00:00Z",
@@ -28,7 +28,7 @@
   "characterRefFactorySpec": "docs/superpowers/specs/2026-06-21-character-reference-factory-design.md",
   "characterRefFactoryPlan": "docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md",
   "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
-  "lastCommit": "88b6d99",
+  "lastCommit": "840ad4e",
   "overnightWave1": {
     "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
     "prState": "merged",
@@ -40,20 +40,38 @@
     "prsDelivered": ["PR-2", "PR-6a-prep", "PR-1", "PR-5"]
   },
   "engWave4": {
+    "mergedAt": "2026-06-22T08:45:00Z",
+    "malibuCommit": "840ad4e",
+    "harnessCommit": "6443442",
+    "laneA": {
+      "status": "deployed",
+      "prs": ["PR-OP7-corpus-ingest-live", "PR-OP8-kb-sync-scaffold"],
+      "corpusSmoke": "PASS",
+      "harnessPytest": 121,
+      "routes": [
+        "POST /v1/tenants/{tenant_id}/corpus/{vertical}/ingest",
+        "GET /v1/tenants/{tenant_id}/corpus/{vertical}/status",
+        "POST /v1/tenants/{tenant_id}/corpus/{vertical}/kb/sync"
+      ],
+      "bucketPolicy": "infra/iam/corporate-ops-corpus-bucket-policy.json"
+    },
+    "laneB": {
+      "status": "deployed",
+      "jobsPyLines": 751,
+      "apiTestsLocal": 345,
+      "prs": ["fan_job_history", "PR-CR-3-scaffold", "swarm-redeploy"],
+      "swarmSmoke": "PASS",
+      "hubDeploy": "skipped-OPS-gate"
+    },
     "laneC": {
       "status": "complete",
       "putEventsPolicy": "MarklandDeployPutEvents",
       "eventBus": "markland-corporate-events",
-      "attachScript": "markland-makato-harness/scripts/attach-putevents-policy.ps1",
-      "smokeScript": "markland-makato-harness/scripts/smoke-pointer-changed.ps1",
       "smokeResults": {
         "consume_skip_publish": "PASS",
         "publish_putevents": "PASS"
-      },
-      "pytest": "tests/test_pointer_changed.py — 9 passed",
-      "harnessCommit": "07f8fe0"
-    },
-    "nextLane": "PR-OP7-corpus-ingest-live"
+      }
+    }
   },
   "engWave2": {
     "pr5": "https://github.com/mlmarkland/maliburoad/pull/5",
@@ -68,12 +86,12 @@
   "makatoOperator": {
     "spec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
     "harnessRepo": "C:\\dev\\markland-makato-harness",
-    "harnessCommit": "07f8fe0",
+    "harnessCommit": "6443442",
     "chatUi": "https://operator.marklandmakato.one/",
     "chatApi": "https://operator.marklandmakato.one/v1/tenants/markland/chat",
     "launcher": "markland-makato-harness/scripts/open-operator-chat.ps1",
     "prsCompleted": ["PR-OP0", "PR-OP1", "PR-OP2", "PR-OP3", "PR-OP4", "PR-OP5", "PR-OP6", "PR-H7op", "PR-OP7", "PR-OP8", "PR-OP11", "PR-OP13"],
-    "prsNext": ["PR-OP7-corpus-ingest-live"],
+    "prsNext": ["PR-OP9-Stripe-G4-gate"],
     "epsNode": "makato_operator",
     "epsBriefId": "eps-20260622",
     "s3Spoke": "s3://markland-corporate-ops-100002491542/ops/architecture/operator/"
@@ -132,7 +150,7 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "PR-OP7-corpus-ingest-live-OPS-hero-curation-GSC",
+  "nextStep": "OPS-hero-curation-seo-publish-GSC-PR-OP9-after-G4",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
   "makatoOperatorStatus": "op6-dogfood-corpus-kb-x402-scaffold-deployed",
   "portfolioPrCascade": "docs/PORTFOLIO-PR-CASCADE.md",
