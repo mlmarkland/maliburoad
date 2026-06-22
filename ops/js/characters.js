@@ -53,50 +53,119 @@
       const li = document.createElement("li");
       li.className = "bundle-item" + (row.id === selectedId ? " selected" : "");
       const actor = row.actor_name ? `<span class="placeholder">${row.actor_name}</span>` : "";
+      const scenes = (row.source_scenes || []).length;
       li.innerHTML = `
         <button type="button" class="bundle-link" data-id="${row.id}">
           <strong>${row.display_name || row.id}</strong>
           ${actor}
           ${statusBadge(row.status)}
-          <span class="placeholder">${row.anchors_approved_count}/${row.tier_a_required} Tier A</span>
+          <span class="placeholder">${row.anchors_approved_count}/${row.tier_a_required} Tier A · ${scenes} scenes</span>
         </button>`;
       li.querySelector("button").addEventListener("click", () => selectCharacter(row.id));
       list.appendChild(li);
     }
   }
 
-  function tierASlots() {
-    return (sheet?.slots || []).filter((s) => s.tier === "A");
+  function tierSlots(tier) {
+    return (sheet?.slots || []).filter((s) => s.tier === tier);
   }
 
-  function renderGrid() {
-    const grid = $("character-tier-a-grid");
+  function renderTierGrid(gridId, tier) {
+    const grid = $(gridId);
     if (!grid) return;
     grid.innerHTML = "";
     if (!sheet) {
-      grid.innerHTML = '<p class="placeholder">Select a character to manage Tier A anchors.</p>';
+      grid.innerHTML = '<p class="placeholder">Select a character.</p>';
       return;
     }
-    for (const slot of tierASlots()) {
+    for (const slot of tierSlots(tier)) {
       const cell = document.createElement("div");
       cell.className = "char-ref-cell";
       const view = slot.view;
-      const hasAnchor = view && view.status === "anchor_approved";
+      const status = slot.status || "empty";
+      const source = view?.source_key ? `<code>${view.source_key.split("/").pop()}</code>` : "—";
       cell.innerHTML = `
         <div class="char-ref-cell-head">
           <strong>${slot.label || slot.slot_id}</strong>
-          <span class="placeholder">${hasAnchor ? "anchor" : "empty"}</span>
+          <span class="placeholder">${status}</span>
         </div>
-        <div class="char-ref-thumb">${hasAnchor && view.source_key ? `<code>${view.source_key.split("/").pop()}</code>` : "—"}</div>
-        <input type="file" accept="image/jpeg,image/jpg" data-slot="${slot.slot_id}" class="char-ref-upload" ${hasAnchor ? "disabled" : ""}>
+        <div class="char-ref-thumb">${source}</div>
+        ${tier === "A" ? `<input type="file" accept="image/jpeg,image/jpg" data-slot="${slot.slot_id}" class="char-ref-upload" ${view?.status === "anchor_approved" ? "disabled" : ""}>` : ""}
       `;
-      const input = cell.querySelector("input");
-      input.addEventListener("change", (ev) => void uploadAnchor(slot.slot_id, ev.target));
+      if (tier === "A") {
+        const input = cell.querySelector("input");
+        input.addEventListener("change", (ev) => void uploadAnchor(slot.slot_id, ev.target));
+      }
       grid.appendChild(cell);
     }
-    const summary = $("character-sheet-summary");
-    if (summary) {
-      summary.textContent = `${sheet.character.display_name} · ${sheet.anchors_approved_count}/${sheet.prove_required_slots.length} required anchors`;
+  }
+
+  function renderCandidates() {
+    const wrap = $("character-candidates");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    if (!sheet?.pipeline?.candidates_by_slot) {
+      wrap.innerHTML = '<p class="placeholder">No pipeline candidates yet.</p>';
+      return;
+    }
+    const entries = Object.entries(sheet.pipeline.candidates_by_slot);
+    if (!entries.length) {
+      wrap.innerHTML = '<p class="placeholder">No pipeline candidates yet.</p>';
+      return;
+    }
+    for (const [slotId, candidates] of entries) {
+      const block = document.createElement("div");
+      block.innerHTML = `<strong>${slotId}</strong>`;
+      for (const cand of candidates.slice(0, 3)) {
+        const row = document.createElement("div");
+        row.className = "char-ref-candidate";
+        row.innerHTML = `
+          <div class="char-ref-candidate-meta">score ${cand.score ?? "—"} · ${cand.scene_id || "—"} @ ${cand.timecode || "—"}</div>
+          <code>${(cand.source_key || "").split("/").pop() || "—"}</code>
+          <button type="button" class="btn btn-ghost btn-sm" data-use-candidate>Use this</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => void useCandidate(slotId, cand));
+        block.appendChild(row);
+      }
+      wrap.appendChild(block);
+    }
+  }
+
+  async function useCandidate(slotId, candidate) {
+    if (!selectedId || !candidate?.source_key) return;
+    try {
+      sheet = await api(`/ops/catalog/characters/${selectedId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          action: "assign_anchor",
+          slot_id: slotId,
+          source_key: candidate.source_key,
+          scene_id: candidate.scene_id,
+          timecode: candidate.timecode,
+        }),
+      });
+      await refreshList();
+      renderTierGrid("character-tier-a-grid", "A");
+      renderCandidates();
+      showSuccess(`Anchor assigned from mining candidate: ${slotId}`);
+    } catch (err) {
+      showError(err.message || String(err));
+    }
+  }
+
+  async function linkScenes() {
+    if (!selectedId) return;
+    const raw = $("character-source-scenes")?.value || "";
+    const scenes = raw.split(",").map((s) => s.trim()).filter(Boolean);
+    try {
+      sheet = await api(`/ops/catalog/characters/${selectedId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ action: "link_scenes", source_scenes: scenes }),
+      });
+      await refreshList();
+      showSuccess(`Linked ${scenes.length} scene(s)`);
+    } catch (err) {
+      showError(err.message || String(err));
     }
   }
 
@@ -123,7 +192,7 @@
         }),
       });
       await refreshList();
-      renderGrid();
+      renderTierGrid("character-tier-a-grid", "A");
       showSuccess(`Anchor saved for ${slotId}`);
     } catch (err) {
       showError(err.message || String(err));
@@ -132,16 +201,37 @@
     }
   }
 
+  function updateActionButtons() {
+    const publishBtn = $("character-publish");
+    if (publishBtn) {
+      publishBtn.disabled = sheet?.character?.status === "live" || sheet?.anchors_approved_count < sheet?.prove_required_slots?.length;
+    }
+    const genB = $("character-generate-b");
+    const approveB = $("character-approve-b");
+    const anchorsComplete = !!sheet?.character?.anchors_complete;
+    if (genB) genB.disabled = !anchorsComplete;
+    if (approveB) {
+      const tierB = tierSlots("B");
+      const allPendingWithKey = tierB.length > 0 && tierB.every((s) => s.status === "synthetic_pending" && s.view?.source_key);
+      approveB.disabled = !allPendingWithKey;
+    }
+  }
+
   async function selectCharacter(id) {
     selectedId = id;
     $("no-character").hidden = true;
     $("character-form").hidden = false;
     sheet = await api(`/ops/catalog/characters/${id}`);
+    const scenesInput = $("character-source-scenes");
+    if (scenesInput) scenesInput.value = (sheet.character.source_scenes || []).join(", ");
     renderList();
-    renderGrid();
-    const publishBtn = $("character-publish");
-    if (publishBtn) {
-      publishBtn.disabled = sheet.character.status === "live" || sheet.anchors_approved_count < sheet.prove_required_slots.length;
+    renderTierGrid("character-tier-a-grid", "A");
+    renderTierGrid("character-tier-b-grid", "B");
+    renderCandidates();
+    updateActionButtons();
+    const summary = $("character-sheet-summary");
+    if (summary) {
+      summary.textContent = `${sheet.character.display_name} · ${sheet.anchors_approved_count}/${sheet.prove_required_slots.length} required anchors`;
     }
   }
 
@@ -173,8 +263,40 @@
         body: JSON.stringify({ action: "publish_character" }),
       });
       await refreshList();
-      renderGrid();
+      renderTierGrid("character-tier-a-grid", "A");
+      updateActionButtons();
       showSuccess(`${selectedId} is live`);
+    } catch (err) {
+      showError(err.message || String(err));
+    }
+  }
+
+  async function generateTierB() {
+    if (!selectedId) return;
+    try {
+      const data = await api(`/ops/catalog/characters/${selectedId}/generate-synthetics`, {
+        method: "POST",
+        body: JSON.stringify({ tier: "B" }),
+      });
+      sheet = data.sheet || (await api(`/ops/catalog/characters/${selectedId}`));
+      renderTierGrid("character-tier-b-grid", "B");
+      updateActionButtons();
+      showSuccess(`Queued ${data.queued_count} Tier B synthetic slot(s) — run character-ref-synth.mjs`);
+    } catch (err) {
+      showError(err.message || String(err));
+    }
+  }
+
+  async function approveTierB() {
+    if (!selectedId) return;
+    try {
+      sheet = await api(`/ops/catalog/characters/${selectedId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ action: "approve_synthetic_tier", tier: "B" }),
+      });
+      renderTierGrid("character-tier-b-grid", "B");
+      updateActionButtons();
+      showSuccess("Tier B synthetic batch approved");
     } catch (err) {
       showError(err.message || String(err));
     }
@@ -185,6 +307,7 @@
     bootstrap,
     importBible,
     publishCharacter,
+    selectCharacter,
   };
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -192,5 +315,8 @@
     $("character-bootstrap")?.addEventListener("click", () => void bootstrap());
     $("refresh-characters")?.addEventListener("click", () => void refreshList().catch((e) => showError(e.message)));
     $("character-publish")?.addEventListener("click", () => void publishCharacter());
+    $("character-link-scenes")?.addEventListener("click", () => void linkScenes().catch((e) => showError(e.message)));
+    $("character-generate-b")?.addEventListener("click", () => void generateTierB().catch((e) => showError(e.message)));
+    $("character-approve-b")?.addEventListener("click", () => void approveTierB().catch((e) => showError(e.message)));
   });
 })();

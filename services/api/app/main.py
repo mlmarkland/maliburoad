@@ -428,6 +428,12 @@ class OpsCharacterPatch(BaseModel):
     timecode: str | None = None
     source_scenes: list[str] | None = None
     source: str | None = None
+    tier: str | None = None
+    derived_from_slot_id: str | None = None
+
+
+class OpsCharacterGenerateSyntheticsIn(BaseModel):
+    tier: str = Field(default="B", min_length=1)
 
 
 class OpsCharacterPresignIn(BaseModel):
@@ -457,6 +463,16 @@ def ops_patch_catalog_character(character_id: str, body: OpsCharacterPatch):
 
     try:
         return patch_character(character_id, body.model_dump(exclude_none=True))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/ops/catalog/characters/{character_id}/generate-synthetics")
+def ops_character_generate_synthetics(character_id: str, body: OpsCharacterGenerateSyntheticsIn):
+    from app.ops.characters import generate_synthetics
+
+    try:
+        return generate_synthetics(character_id, tier=body.tier)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

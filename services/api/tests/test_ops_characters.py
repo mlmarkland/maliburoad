@@ -98,3 +98,85 @@ def test_assign_anchor_rejects_synthetic_tier_a(mock_publish):
         },
     )
     assert response.status_code == 400
+
+
+@patch("app.ops.characters.save_pipeline_manifest")
+@patch("app.ops.characters.publish_catalog")
+def test_link_scenes_updates_source_scenes(mock_publish, mock_manifest):
+    mock_publish.side_effect = _persist_catalog
+    mock_manifest.return_value = "fan/characters/x/pipeline/manifest.json"
+    boot = bootstrap_characters_from_enrichment()
+    char_id = boot["characters"][0]["id"]
+    response = client.patch(
+        f"/ops/catalog/characters/{char_id}",
+        json={"action": "link_scenes", "source_scenes": ["scene-001", "scene-002"]},
+    )
+    assert response.status_code == 200
+    assert response.json()["character"]["source_scenes"] == ["scene-001", "scene-002"]
+
+
+@patch("app.ops.characters.publish_catalog")
+def test_generate_synthetics_rejects_before_anchors_complete(mock_publish):
+    mock_publish.side_effect = _persist_catalog
+    boot = bootstrap_characters_from_enrichment()
+    char_id = boot["characters"][0]["id"]
+    response = client.post(
+        f"/ops/catalog/characters/{char_id}/generate-synthetics",
+        json={"tier": "B"},
+    )
+    assert response.status_code == 400
+
+
+@patch("app.ops.characters.save_pipeline_manifest")
+@patch("app.ops.characters.load_pipeline_manifest", return_value=None)
+@patch("app.ops.characters.publish_catalog")
+def test_generate_and_approve_synthetic_tier_b(mock_publish, _mock_load, _mock_save):
+    mock_publish.side_effect = _persist_catalog
+    bootstrap_characters_from_enrichment()
+    listing = client.get("/ops/catalog/characters")
+    char_id = listing.json()["characters"][0]["id"]
+    taxonomy = load_character_taxonomy()
+
+    for slot_id in taxonomy["prove_required_slots"]:
+        client.patch(
+            f"/ops/catalog/characters/{char_id}",
+            json={
+                "action": "assign_anchor",
+                "slot_id": slot_id,
+                "source_key": f"fan/characters/{char_id}/anchors/{slot_id}.jpg",
+            },
+        )
+
+    gen = client.post(
+        f"/ops/catalog/characters/{char_id}/generate-synthetics",
+        json={"tier": "B"},
+    )
+    assert gen.status_code == 200
+    assert gen.json()["queued_count"] == 6
+
+    approve_early = client.patch(
+        f"/ops/catalog/characters/{char_id}",
+        json={"action": "approve_synthetic_tier", "tier": "B"},
+    )
+    assert approve_early.status_code == 400
+
+    tier_b_slots = [s["slot_id"] for s in taxonomy["slots"] if s["tier"] == "B"]
+    for slot_id in tier_b_slots:
+        client.patch(
+            f"/ops/catalog/characters/{char_id}",
+            json={
+                "action": "assign_synthetic",
+                "slot_id": slot_id,
+                "source_key": f"fan/characters/{char_id}/synthetic/{slot_id}.jpg",
+            },
+        )
+
+    approve = client.patch(
+        f"/ops/catalog/characters/{char_id}",
+        json={"action": "approve_synthetic_tier", "tier": "B"},
+    )
+    assert approve.status_code == 200
+    sheet = approve.json()
+    tier_b_views = [s for s in sheet["slots"] if s["tier"] == "B"]
+    assert tier_b_views
+    assert all(s["status"] == "synthetic_approved" for s in tier_b_views)
