@@ -3,8 +3,8 @@
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
   "featureBranch": null,
-  "updatedAt": "2026-06-22T08:45:00Z",
-  "title": "Wave 4 ENG complete — OP7/OP8 corpus live, swarm redeploy, CR-3 scaffold, PutEvents",
+  "updatedAt": "2026-06-23T02:50:00Z",
+  "title": "Wave 5 ENG — Operator depth sprint (OP8 live ingest, dogfood scorecard E2E, jobs hygiene, hub-seo CI)",
   "gscHandoff": "docs/gsc-handoff.md",
   "overnightWave3": {
     "mergedAt": "2026-06-22T07:00:00Z",
@@ -28,7 +28,7 @@
   "characterRefFactorySpec": "docs/superpowers/specs/2026-06-21-character-reference-factory-design.md",
   "characterRefFactoryPlan": "docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md",
   "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
-  "lastCommit": "840ad4e",
+  "lastCommit": "cace3e7",
   "overnightWave1": {
     "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
     "prState": "merged",
@@ -38,6 +38,30 @@
     "summaryFile": "docs/sessions/2026-06-21-conversion-wave1-overnight.md",
     "deployedGreen": "2026-06-21T06:30:00Z",
     "prsDelivered": ["PR-2", "PR-6a-prep", "PR-1", "PR-5"]
+  },
+  "engWave5": {
+    "spec": "docs/superpowers/specs/2026-06-22-portfolio-wave5-reevaluation-design.md",
+    "mergedAt": "2026-06-23T02:55:00Z",
+    "malibuCommit": "cace3e7",
+    "harnessCommit": "36e9873",
+    "malibuBaseline": "4f9818c",
+    "harnessBaseline": "c0aad2a",
+    "laneA": {
+      "prs": ["PR-OP8-test-kb", "PR-OP8-manifest-ingest", "PR-dogfood-scorecard-E2E", "PR-OP11-x402-polish"],
+      "syncKbStartIngestion": true,
+      "corpusMalibuToken": true,
+      "harnessPytest": 125
+    },
+    "laneB": {
+      "prs": ["PR-jobs-finish", "PR-hub-seo-ci"],
+      "jobsPyLines": 721,
+      "apiTestsLocal": 346,
+      "hubDeploy": "skipped-OPS-gate"
+    },
+    "laneC": {
+      "corpusBucketPolicyScript": "markland-makato-harness/scripts/apply-corpus-bucket-policy.ps1",
+      "orgScpsPlanOnly": "markland-makato-harness/scripts/apply-org-scps.ps1 -PlanOnly"
+    }
   },
   "engWave4": {
     "mergedAt": "2026-06-22T08:45:00Z",
@@ -86,7 +110,7 @@
   "makatoOperator": {
     "spec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
     "harnessRepo": "C:\\dev\\markland-makato-harness",
-    "harnessCommit": "6443442",
+    "harnessCommit": "36e9873",
     "chatUi": "https://operator.marklandmakato.one/",
     "chatApi": "https://operator.marklandmakato.one/v1/tenants/markland/chat",
     "launcher": "markland-makato-harness/scripts/open-operator-chat.ps1",
@@ -102,7 +126,7 @@
       "apiTests": 342,
       "lastGreenRun": "https://github.com/mlmarkland/maliburoad/actions/runs/27928196850"
     },
-    "jobs": ["api", "hub-mobile"],
+    "jobs": ["api", "hub-seo", "hub-mobile"],
     "mobileSmokeChecks": 14,
     "mobileDeepChecks": 21,
     "desktopDeepChecks": 7
@@ -150,7 +174,7 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "OPS-hero-curation-seo-publish-GSC-PR-OP9-after-G4",
+  "nextStep": "OPS-hero-curation-seo-publish-GSC-harness-deploy-wave5",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
   "makatoOperatorStatus": "op6-dogfood-corpus-kb-x402-scaffold-deployed",
   "portfolioPrCascade": "docs/PORTFOLIO-PR-CASCADE.md",
