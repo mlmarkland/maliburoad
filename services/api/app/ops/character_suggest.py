@@ -9,9 +9,11 @@ from typing import Any
 from app.fan.facets import CHARACTER_STUBS
 from app.ops.catalog import load_mutable_catalog
 from app.ops.character_utils import slugify_character_name
+from app.fan.timecode import parse_tc
 from app.ops.characters import load_cast_bible
 
 NEIGHBOR_RADIUS = 2
+NEIGHBOR_CONFIDENCE = 0.55
 
 _STUB_SET = frozenset(CHARACTER_STUBS)
 _suggest_cache: dict[str, tuple[str, list[dict[str, Any]]]] = {}
@@ -166,3 +168,159 @@ def suggest_character_names(q: str = "", limit: int = 8) -> dict[str, Any]:
     suggestions = scored[:limit]
     _suggest_cache[cache_lookup] = (cache_key, suggestions)
     return {"q": q, "suggestions": suggestions}
+
+
+def _load_bible_cast() -> list[dict[str, Any]]:
+    try:
+        bible = load_cast_bible()
+    except FileNotFoundError:
+        return []
+    return [row for row in bible.get("cast") or [] if row.get("display_name")]
+
+
+def _find_scene(catalog: dict[str, Any], scene_id: str) -> dict[str, Any] | None:
+    for scene in catalog.get("assets", {}).get("scenes", []) or []:
+        if scene.get("id") == scene_id:
+            return scene
+    return None
+
+
+def _scene_characters(meta: dict[str, Any]) -> list[str]:
+    return [str(name).strip() for name in (meta.get("characters") or []) if str(name).strip()]
+
+
+def _character_flags(meta: dict[str, Any]) -> dict[str, Any]:
+    chars = _scene_characters(meta)
+    stubs = [name for name in chars if name in _STUB_SET]
+    non_stub = [name for name in chars if name not in _STUB_SET]
+    enrichment_source = meta.get("enrichment_source")
+    return {
+        "character_stubs": stubs,
+        "is_stub_only": bool(chars) and not non_stub,
+        "has_manual_characters": bool(non_stub),
+        "blocked_auto_apply": enrichment_source == "ops_manual",
+    }
+
+
+def _scene_search_text(scene: dict[str, Any]) -> str:
+    meta = scene.get("metadata") or {}
+    parts = [
+        scene.get("title") or "",
+        meta.get("decode_blurb") or "",
+        meta.get("marketing_blurb") or "",
+        meta.get("suggested_title") or "",
+    ]
+    return " ".join(parts).lower()
+
+
+def _last_name_index(cast: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    index: dict[str, list[dict[str, Any]]] = {}
+    for row in cast:
+        display = (row.get("display_name") or "").strip()
+        if not display or " " not in display:
+            continue
+        last = display.rsplit(" ", 1)[-1].lower()
+        index.setdefault(last, []).append(row)
+    return index
+
+
+def _bible_mention_suggestions(scene: dict[str, Any], cast: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    text = _scene_search_text(scene)
+    if not text:
+        return []
+    last_name_index = _last_name_index(cast)
+    found: dict[str, dict[str, Any]] = {}
+
+    for row in cast:
+        display = (row.get("display_name") or "").strip()
+        if not display:
+            continue
+        if _word_boundary_match(text, display.lower()):
+            found[display.lower()] = {
+                "name": display,
+                "character_id": slugify_character_name(display),
+                "source": "bible_mention",
+                "confidence": 0.90,
+                "match": "full_name",
+            }
+            continue
+        if " " not in display:
+            continue
+        last = display.rsplit(" ", 1)[-1].lower()
+        matches = last_name_index.get(last) or []
+        if len(matches) == 1 and _word_boundary_match(text, last):
+            found[display.lower()] = {
+                "name": display,
+                "character_id": slugify_character_name(display),
+                "source": "bible_mention",
+                "confidence": 0.75,
+                "match": "last_name",
+            }
+
+    return sorted(found.values(), key=lambda row: (-row["confidence"], row["name"].lower()))
+
+
+def _cell_scenes_sorted(catalog: dict[str, Any], act_segment: str) -> list[dict[str, Any]]:
+    scenes = [
+        scene
+        for scene in catalog.get("assets", {}).get("scenes", []) or []
+        if (scene.get("browse") or {}).get("act_segment") == act_segment
+    ]
+    return sorted(scenes, key=lambda s: parse_tc(s.get("start_tc") or "00:00:00"))
+
+
+def _neighbor_suggestions(
+    catalog: dict[str, Any],
+    scene: dict[str, Any],
+    *,
+    exclude: set[str],
+) -> list[dict[str, Any]]:
+    act_segment = (scene.get("browse") or {}).get("act_segment")
+    if not act_segment:
+        return []
+    ordered = _cell_scenes_sorted(catalog, act_segment)
+    idx = next((i for i, row in enumerate(ordered) if row.get("id") == scene.get("id")), None)
+    if idx is None:
+        return []
+    start = max(0, idx - NEIGHBOR_RADIUS)
+    end = min(len(ordered), idx + NEIGHBOR_RADIUS + 1)
+    neighbors = ordered[start:idx] + ordered[idx + 1 : end]
+    found: dict[str, dict[str, Any]] = {}
+    for neighbor in neighbors:
+        for name in _scene_characters(neighbor.get("metadata") or {}):
+            if name in _STUB_SET:
+                continue
+            key = name.lower()
+            if key in exclude:
+                continue
+            found[key] = {
+                "name": name,
+                "character_id": slugify_character_name(name),
+                "source": "neighbor",
+                "confidence": NEIGHBOR_CONFIDENCE,
+                "match": "temporal_neighbor",
+                "neighbor_scene_id": neighbor.get("id"),
+            }
+    return sorted(found.values(), key=lambda row: row["name"].lower())
+
+
+def suggest_scene_characters(scene_id: str) -> dict[str, Any]:
+    catalog = load_mutable_catalog()
+    scene = _find_scene(catalog, scene_id)
+    if not scene:
+        raise ValueError(f"Scene not found: {scene_id}")
+
+    meta = scene.get("metadata") or {}
+    flags = _character_flags(meta)
+    cast = _load_bible_cast()
+    suggestions = _bible_mention_suggestions(scene, cast)
+    existing = {row["name"].lower() for row in suggestions}
+    existing.update(name.lower() for name in _scene_characters(meta) if name not in _STUB_SET)
+    suggestions.extend(_neighbor_suggestions(catalog, scene, exclude=existing))
+    suggestions = [row for row in suggestions if row["name"] not in _STUB_SET]
+
+    return {
+        "scene_id": scene_id,
+        "suggestions": suggestions,
+        **flags,
+    }
