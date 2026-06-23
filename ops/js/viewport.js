@@ -9,6 +9,7 @@
   let loadPromise = null;
   let playbackUrl = null;
   let lastPlayheadSceneId = null;
+  let viewportCharacterChip = null;
 
   function showError(msg) {
     const el = $("error-banner");
@@ -127,21 +128,34 @@
     }
   }
 
+  function mountViewportCharacterChip() {
+    if (viewportCharacterChip || !window.MalibuOpsChipInput) return;
+    const root = $("viewport-character-root");
+    if (!root) return;
+    viewportCharacterChip = window.MalibuOpsChipInput.mount({
+      root,
+      inputId: "viewport-character-input",
+      mode: "single",
+      valueKey: "character_id",
+      displayKey: "name",
+      placeholder: "Search character…",
+    });
+  }
+
   function renderCharacterControls() {
-    const charSel = $("viewport-character");
+    mountViewportCharacterChip();
     const slotSel = $("viewport-slot");
-    if (!charSel || !slotSel) return;
-    const prevChar = charSel.value;
-    charSel.innerHTML = '<option value="">Select character…</option>';
-    for (const row of playback?.characters || []) {
-      const opt = document.createElement("option");
-      opt.value = row.id;
-      opt.textContent = row.actor_name
-        ? `${row.display_name} (${row.actor_name})`
-        : (row.display_name || row.id);
-      charSel.appendChild(opt);
+    if (!slotSel) return;
+    const prevChar = viewportCharacterChip?.getValues() || "";
+    if (viewportCharacterChip && prevChar) {
+      const row = (playback?.characters || []).find((c) => c.id === prevChar);
+      if (row) {
+        const label = row.actor_name
+          ? `${row.display_name} (${row.actor_name})`
+          : (row.display_name || row.id);
+        viewportCharacterChip.setSingle(row.id, label);
+      }
     }
-    if (prevChar) charSel.value = prevChar;
     slotSel.innerHTML = "";
     for (const slot of playback?.tier_a_slots || []) {
       const opt = document.createElement("option");
@@ -388,7 +402,7 @@
   }
 
   async function captureAnchor() {
-    const characterId = $("viewport-character")?.value;
+    const characterId = viewportCharacterChip?.getValues() || "";
     const slotId = $("viewport-slot")?.value;
     if (!characterId || !slotId) throw new Error("Select character and anchor slot");
     const data = await api("/ops/catalog/viewport/capture-frame", {

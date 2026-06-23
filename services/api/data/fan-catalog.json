@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updatedAt": "2026-06-22T02:59:11Z",
+  "updatedAt": "2026-06-23T05:09:13Z",
   "assets": {
     "stills": [
       {
@@ -664,9 +664,8 @@
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 2,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 2
+          "needs_review": false,
+          "seo_slug": "1960-prelude-00-00-06"
         },
         "browse": {
           "act": 1,
@@ -760,10 +759,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 4,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 3
+          "sort_order": 3,
+          "needs_review": false,
+          "seo_slug": "1960-prelude-00-00-15"
         },
         "browse": {
           "act": 1,
@@ -1217,10 +1215,11 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 15,
-          "needs_review": true,
+          "sort_order": 2,
+          "needs_review": false,
           "hero_scene": true,
-          "hero_rank": 28
+          "hero_rank": 2,
+          "seo_slug": "1960-prelude-00-01-01"
         },
         "browse": {
           "act": 1,
@@ -1274,10 +1273,11 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 16,
-          "needs_review": true,
+          "sort_order": 3,
+          "needs_review": false,
           "hero_scene": true,
-          "hero_rank": 29
+          "hero_rank": 3,
+          "seo_slug": "1960-prelude-00-01-08"
         },
         "browse": {
           "act": 1,
@@ -1334,7 +1334,7 @@
           "sort_order": 17,
           "needs_review": true,
           "hero_scene": true,
-          "hero_rank": 30
+          "hero_rank": 28
         },
         "browse": {
           "act": 1,
@@ -1389,7 +1389,9 @@
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 18,
-          "needs_review": true
+          "needs_review": true,
+          "hero_scene": true,
+          "hero_rank": 29
         },
         "browse": {
           "act": 1,
@@ -1644,7 +1646,9 @@
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 24,
-          "needs_review": true
+          "needs_review": true,
+          "hero_scene": true,
+          "hero_rank": 30
         },
         "browse": {
           "act": 1,
@@ -1696,7 +1700,7 @@
       },
       {
         "id": "scene-026",
-        "title": "Scene 026",
+        "title": "1960 \u00b7 Prelude \u2014 00:02:10",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:02:10",
@@ -1719,12 +1723,29 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "meditative",
+            "establishing",
+            "dreamy"
+          ],
+          "locations": [
+            "Malibu",
+            "Pacific Coast Highway",
+            "1960s coastline"
+          ],
+          "characters": [
+            "Alex"
+          ],
+          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 26,
-          "needs_review": true
+          "needs_review": true,
+          "hero_scene": true,
+          "hero_rank": 31
         },
         "browse": {
           "act": 1,
@@ -1736,7 +1757,7 @@
       },
       {
         "id": "scene-027",
-        "title": "Scene 027",
+        "title": "1960 \u00b7 Prelude \u2014 00:02:18",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:02:18",
@@ -1759,12 +1780,29 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "meditative",
+            "establishing",
+            "dreamy"
+          ],
+          "locations": [
+            "Malibu",
+            "Pacific Coast Highway",
+            "1960s coastline"
+          ],
+          "characters": [
+            "Morgan"
+          ],
+          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 27,
-          "needs_review": true
+          "needs_review": true,
+          "hero_scene": true,
+          "hero_rank": 32
         },
         "browse": {
           "act": 1,
@@ -5178,10 +5216,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 112,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 4
+          "sort_order": 4,
+          "needs_review": false,
+          "seo_slug": "1960-noir-00-11-05"
         },
         "browse": {
           "act": 1,
@@ -5315,10 +5352,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 115,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 5
+          "sort_order": 5,
+          "needs_review": false,
+          "seo_slug": "1960-noir-00-11-20"
         },
         "browse": {
           "act": 1,
@@ -5412,10 +5448,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 117,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 6
+          "sort_order": 6,
+          "needs_review": false,
+          "seo_slug": "1960-noir-00-11-41"
         },
         "browse": {
           "act": 1,
@@ -5427,7 +5462,7 @@
       },
       {
         "id": "scene-118",
-        "title": "Scene 118",
+        "title": "1960 \u00b7 Noir \u2014 00:11:59",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:11:59",
@@ -5450,12 +5485,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "noir",
+            "tense",
+            "mysterious"
+          ],
+          "locations": [
+            "Malibu",
+            "Pacific Coast Highway",
+            "1960s coastline"
+          ],
+          "characters": [
+            "The Director"
+          ],
+          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 118,
-          "needs_review": true
+          "sort_order": 4,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 4,
+          "seo_slug": "1960-noir-00-11-59"
         },
         "browse": {
           "act": 1,
@@ -5467,7 +5520,7 @@
       },
       {
         "id": "scene-119",
-        "title": "Scene 119",
+        "title": "1960 \u00b7 Noir \u2014 00:12:04",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:12:04",
@@ -5490,12 +5543,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "noir",
+            "tense",
+            "mysterious"
+          ],
+          "locations": [
+            "Malibu",
+            "Pacific Coast Highway",
+            "1960s coastline"
+          ],
+          "characters": [
+            "Alex"
+          ],
+          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 119,
-          "needs_review": true
+          "sort_order": 5,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 5,
+          "seo_slug": "1960-noir-00-12-04"
         },
         "browse": {
           "act": 1,
@@ -5587,7 +5658,7 @@
       },
       {
         "id": "scene-122",
-        "title": "Scene 122",
+        "title": "1960 \u00b7 Noir \u2014 00:12:18",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:12:18",
@@ -5610,12 +5681,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "noir",
+            "tense",
+            "mysterious"
+          ],
+          "locations": [
+            "Malibu",
+            "Pacific Coast Highway",
+            "1960s coastline"
+          ],
+          "characters": [
+            "Alex"
+          ],
+          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 122,
-          "needs_review": true
+          "sort_order": 6,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 6,
+          "seo_slug": "1960-noir-00-12-18"
         },
         "browse": {
           "act": 1,
@@ -9029,10 +9118,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 207,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 7
+          "sort_order": 7,
+          "needs_review": false,
+          "seo_slug": "1960-climax-00-21-59"
         },
         "browse": {
           "act": 1,
@@ -9086,10 +9174,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 208,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 8
+          "sort_order": 8,
+          "needs_review": false,
+          "seo_slug": "1960-climax-00-22-27"
         },
         "browse": {
           "act": 1,
@@ -9223,10 +9310,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 211,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 9
+          "sort_order": 9,
+          "needs_review": false,
+          "seo_slug": "1960-climax-00-23-42"
         },
         "browse": {
           "act": 1,
@@ -9278,7 +9364,7 @@
       },
       {
         "id": "scene-213",
-        "title": "Scene 213",
+        "title": "1960 \u00b7 Climax \u2014 00:23:52",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:23:52",
@@ -9301,12 +9387,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "psychedelic",
+            "violent",
+            "climax"
+          ],
+          "locations": [
+            "Malibu",
+            "Pacific Coast Highway",
+            "1960s coastline"
+          ],
+          "characters": [
+            "Morgan"
+          ],
+          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 213,
-          "needs_review": true
+          "sort_order": 7,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 7,
+          "seo_slug": "1960-climax-00-23-52"
         },
         "browse": {
           "act": 1,
@@ -9438,7 +9542,7 @@
       },
       {
         "id": "scene-217",
-        "title": "Scene 217",
+        "title": "1960 \u00b7 Climax \u2014 00:24:09",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:24:09",
@@ -9461,12 +9565,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "psychedelic",
+            "violent",
+            "climax"
+          ],
+          "locations": [
+            "Malibu",
+            "Pacific Coast Highway",
+            "1960s coastline"
+          ],
+          "characters": [
+            "The Director"
+          ],
+          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 217,
-          "needs_review": true
+          "sort_order": 8,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 8,
+          "seo_slug": "1960-climax-00-24-09"
         },
         "browse": {
           "act": 1,
@@ -9478,7 +9600,7 @@
       },
       {
         "id": "scene-218",
-        "title": "Scene 218",
+        "title": "1960 \u00b7 Climax \u2014 00:24:20",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:24:20",
@@ -9501,12 +9623,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "psychedelic",
+            "violent",
+            "climax"
+          ],
+          "locations": [
+            "Malibu",
+            "Pacific Coast Highway",
+            "1960s coastline"
+          ],
+          "characters": [
+            "Alex"
+          ],
+          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 218,
-          "needs_review": true
+          "sort_order": 9,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 9,
+          "seo_slug": "1960-climax-00-24-20"
         },
         "browse": {
           "act": 1,
@@ -12840,10 +12980,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 301,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 10
+          "sort_order": 10,
+          "needs_review": false,
+          "seo_slug": "1972-prelude-00-33-12"
         },
         "browse": {
           "act": 2,
@@ -13097,10 +13236,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 307,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 11
+          "sort_order": 11,
+          "needs_review": false,
+          "seo_slug": "1972-prelude-00-33-37"
         },
         "browse": {
           "act": 2,
@@ -13234,10 +13372,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 310,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 12
+          "sort_order": 12,
+          "needs_review": false,
+          "seo_slug": "1972-prelude-00-33-49"
         },
         "browse": {
           "act": 2,
@@ -13289,7 +13426,7 @@
       },
       {
         "id": "scene-312",
-        "title": "Scene 312",
+        "title": "1972 \u00b7 Prelude \u2014 00:34:03",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:34:03",
@@ -13312,12 +13449,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "meditative",
+            "establishing",
+            "dreamy"
+          ],
+          "locations": [
+            "The Albatross Hotel",
+            "Lost Hills",
+            "1972 noir streets"
+          ],
+          "characters": [
+            "Morgan"
+          ],
+          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 312,
-          "needs_review": true
+          "sort_order": 10,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 10,
+          "seo_slug": "1972-prelude-00-34-03"
         },
         "browse": {
           "act": 2,
@@ -13369,7 +13524,7 @@
       },
       {
         "id": "scene-314",
-        "title": "Scene 314",
+        "title": "1972 \u00b7 Prelude \u2014 00:34:12",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:34:12",
@@ -13392,12 +13547,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "meditative",
+            "establishing",
+            "dreamy"
+          ],
+          "locations": [
+            "The Albatross Hotel",
+            "Lost Hills",
+            "1972 noir streets"
+          ],
+          "characters": [
+            "Alex"
+          ],
+          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 314,
-          "needs_review": true
+          "sort_order": 11,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 11,
+          "seo_slug": "1972-prelude-00-34-12"
         },
         "browse": {
           "act": 2,
@@ -13409,7 +13582,7 @@
       },
       {
         "id": "scene-315",
-        "title": "Scene 315",
+        "title": "1972 \u00b7 Prelude \u2014 00:34:18",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:34:18",
@@ -13432,12 +13605,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "meditative",
+            "establishing",
+            "dreamy"
+          ],
+          "locations": [
+            "The Albatross Hotel",
+            "Lost Hills",
+            "1972 noir streets"
+          ],
+          "characters": [
+            "Morgan"
+          ],
+          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 315,
-          "needs_review": true
+          "sort_order": 12,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 12,
+          "seo_slug": "1972-prelude-00-34-18"
         },
         "browse": {
           "act": 2,
@@ -17851,10 +18042,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 425,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 13
+          "sort_order": 13,
+          "needs_review": false,
+          "seo_slug": "1972-noir-00-43-53"
         },
         "browse": {
           "act": 2,
@@ -17908,10 +18098,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 426,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 14
+          "sort_order": 14,
+          "needs_review": false,
+          "seo_slug": "1972-noir-00-43-58"
         },
         "browse": {
           "act": 2,
@@ -18085,10 +18274,9 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 430,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 15
+          "sort_order": 15,
+          "needs_review": false,
+          "seo_slug": "1972-noir-00-44-16"
         },
         "browse": {
           "act": 2,
@@ -18220,7 +18408,7 @@
       },
       {
         "id": "scene-434",
-        "title": "Scene 434",
+        "title": "1972 \u00b7 Noir \u2014 00:44:34",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:44:34",
@@ -18243,12 +18431,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "noir",
+            "tense",
+            "mysterious"
+          ],
+          "locations": [
+            "The Albatross Hotel",
+            "Lost Hills",
+            "1972 noir streets"
+          ],
+          "characters": [
+            "Alex"
+          ],
+          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 434,
-          "needs_review": true
+          "sort_order": 13,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 13,
+          "seo_slug": "1972-noir-00-44-34"
         },
         "browse": {
           "act": 2,
@@ -18260,7 +18466,7 @@
       },
       {
         "id": "scene-435",
-        "title": "Scene 435",
+        "title": "1972 \u00b7 Noir \u2014 00:44:42",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:44:42",
@@ -18283,12 +18489,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "noir",
+            "tense",
+            "mysterious"
+          ],
+          "locations": [
+            "The Albatross Hotel",
+            "Lost Hills",
+            "1972 noir streets"
+          ],
+          "characters": [
+            "Morgan"
+          ],
+          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 435,
-          "needs_review": true
+          "sort_order": 14,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 14,
+          "seo_slug": "1972-noir-00-44-42"
         },
         "browse": {
           "act": 2,
@@ -18300,7 +18524,7 @@
       },
       {
         "id": "scene-436",
-        "title": "Scene 436",
+        "title": "1972 \u00b7 Noir \u2014 00:45:06",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:45:06",
@@ -18323,12 +18547,30 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "mood_tags": [
+            "noir",
+            "tense",
+            "mysterious"
+          ],
+          "locations": [
+            "The Albatross Hotel",
+            "Lost Hills",
+            "1972 noir streets"
+          ],
+          "characters": [
+            "The Director"
+          ],
+          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
+          "enrichment_source": "hero_stub"
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 436,
-          "needs_review": true
+          "sort_order": 15,
+          "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 15,
+          "seo_slug": "1972-noir-00-45-06"
         },
         "browse": {
           "act": 2,
@@ -22702,10 +22944,11 @@
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 545,
-          "needs_review": true,
+          "sort_order": 16,
+          "needs_review": false,
           "hero_scene": true,
-          "hero_rank": 16
+          "hero_rank": 16,
+          "seo_slug": "1972-climax-00-55-10"
         },
         "browse": {
           "act": 2,
@@ -36607,7 +36850,7 @@
             "status": "anchor_approved",
             "scene_id": "scene-002",
             "timecode": "00:00:10",
-            "approved_at": "2026-06-22T02:59:11Z"
+            "approved_at": "2026-06-23T05:09:13Z"
           }
         ]
       },
@@ -36676,11 +36919,11 @@
     "mediaconvert_job_id": null
   },
   "browse_enrichment": {
-    "pass": 0,
-    "mode": "stub",
-    "hero_target": 30,
-    "hero_bootstrapped_at": "2026-06-22T01:57:27Z",
-    "hero_reviewed": 1,
+    "pass": 1,
+    "mode": "live",
+    "hero_target": 32,
+    "hero_bootstrapped_at": "2026-06-23T05:09:06Z",
+    "hero_reviewed": 16,
     "note": "Auto hero stub \u2014 refine titles/tags in Ops \u203a Hero scenes"
   }
 }

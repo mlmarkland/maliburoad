@@ -65,6 +65,29 @@ def test_ops_patch_film_director_cuts(mock_publish):
 
 
 @patch("app.ops.catalog.publish_catalog")
+def test_patch_asset_characters_only_sets_ops_manual(mock_publish):
+    mock_publish.side_effect = lambda catalog: catalog
+    response = client.patch(
+        "/ops/catalog/assets/scene-002",
+        json={"metadata": {"characters": ["Deborah Eisner"]}},
+    )
+    assert response.status_code == 200
+    assert response.json()["asset"]["metadata"]["enrichment_source"] == "ops_manual"
+
+
+def test_character_suggest_noll_returns_deborah():
+    response = client.get("/ops/catalog/characters/suggest", params={"q": "noll"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["q"] == "noll"
+    names = [row["name"] for row in data["suggestions"]]
+    assert "Deborah Eisner" in names
+    match = next(row for row in data["suggestions"] if row["name"] == "Deborah Eisner")
+    assert match["match_field"] == "actor_name"
+    assert match["source"] == "cast_bible"
+
+
+@patch("app.ops.catalog.publish_catalog")
 def test_ops_patch_scene_metadata(mock_publish):
     mock_publish.side_effect = lambda catalog: catalog
 

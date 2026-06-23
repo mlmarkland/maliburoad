@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,6 +20,7 @@ from app.ops.character_ref_pipeline import (
     queue_synthetic_tier,
 )
 from app.ops.character_ref_types import LENS_CLASSES
+from app.ops.character_utils import slugify_character_name
 ANCHOR_STATUSES = frozenset({"anchor_approved", "synthetic_approved"})
 
 
@@ -54,11 +54,6 @@ def load_cast_bible() -> dict[str, Any]:
 
 def _slot_index(taxonomy: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {slot["slot_id"]: slot for slot in taxonomy.get("slots", [])}
-
-
-def _slugify(name: str) -> str:
-    base = re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-")[:48]
-    return base or "character"
 
 
 def _characters(catalog: dict[str, Any]) -> list[dict[str, Any]]:
@@ -184,7 +179,7 @@ def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
         actor_name = (entry.get("actor_name") or "").strip()
         if not display_name:
             continue
-        char_id = _slugify(display_name)
+        char_id = slugify_character_name(display_name)
         bible_ids.add(char_id)
         prior = existing_by_id.get(char_id) or {}
         imported.append(
@@ -262,9 +257,9 @@ def bootstrap_characters_from_enrichment(*, dry_run: bool = False) -> dict[str, 
     names = _character_names_from_catalog(catalog)
 
     would_create = [
-        {"id": _slugify(name), "display_name": name}
+        {"id": slugify_character_name(name), "display_name": name}
         for name in sorted(names)
-        if _slugify(name) not in existing_ids
+        if slugify_character_name(name) not in existing_ids
     ]
 
     if dry_run:

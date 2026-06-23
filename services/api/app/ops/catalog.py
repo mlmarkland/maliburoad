@@ -250,7 +250,7 @@ def patch_ops_asset(asset_id: str, patch: dict[str, Any]) -> dict[str, Any]:
         for key in ("characters", "cast", "mood_tags", "locations"):
             if key in meta_patch and meta_patch[key] is not None:
                 asset["metadata"][key] = meta_patch[key]
-        if any(meta_patch.get(k) for k in ("mood_tags", "locations", "decode_blurb")):
+        if any(meta_patch.get(k) for k in ("mood_tags", "locations", "decode_blurb", "characters", "cast")):
             asset["metadata"]["enrichment_source"] = "ops_manual"
             asset["metadata"]["enrichment_pass"] = max(
                 int(asset["metadata"].get("enrichment_pass") or 0), 1

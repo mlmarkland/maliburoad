@@ -385,6 +385,13 @@ def ops_patch_catalog_hero(asset_id: str, body: OpsHeroPatch):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.get("/ops/catalog/characters/suggest")
+def ops_catalog_characters_suggest(q: str = Query(""), limit: int = Query(8, ge=1, le=20)):
+    from app.ops.character_suggest import suggest_character_names
+
+    return suggest_character_names(q=q, limit=limit)
+
+
 @app.get("/ops/catalog/characters")
 def ops_catalog_characters():
     from app.ops.characters import list_characters

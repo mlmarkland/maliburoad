@@ -20,6 +20,7 @@
   const ENRICH_PAGE = 40;
   let searchTimer = null;
   let playheadSceneTimer = null;
+  const characterChipInstances = { hero: null, enrich: null, asset: null };
 
   function showError(msg) {
     const el = $("error-banner");
@@ -235,7 +236,7 @@
     $("field-decode").value = meta.decode_blurb || "";
     $("field-mood-tags").value = joinCsv(meta.mood_tags);
     $("field-locations").value = joinCsv(meta.locations);
-    $("field-characters").value = joinCsv(meta.characters);
+    characterChipInstances.asset?.setValues(meta.characters || []);
     $("field-cast").value = joinCsv(meta.cast);
     $("field-director").value = meta.director || "";
 
@@ -263,7 +264,7 @@
         decode_blurb: $("field-decode").value.trim() || null,
         mood_tags: splitCsv($("field-mood-tags").value),
         locations: splitCsv($("field-locations").value),
-        characters: splitCsv($("field-characters").value),
+        characters: characterChipInstances.asset?.getValues() || [],
         cast: splitCsv($("field-cast").value),
         director: $("field-director").value.trim() || null,
       },
@@ -455,7 +456,7 @@
     if (seoPub) seoPub.checked = !!ops.seo_published;
     $("hero-mood-tags").value = joinCsv(meta.mood_tags);
     $("hero-locations").value = joinCsv(meta.locations);
-    $("hero-characters").value = joinCsv(meta.characters);
+    characterChipInstances.hero?.setValues(meta.characters || []);
     $("hero-pin-scene").checked = !!(hero.ops && hero.ops.pinned_as_preset_scene);
   }
 
@@ -511,7 +512,7 @@
         marketing_blurb: $("hero-marketing") ? $("hero-marketing").value.trim() || null : null,
         mood_tags: splitCsv($("hero-mood-tags").value),
         locations: splitCsv($("hero-locations").value),
-        characters: splitCsv($("hero-characters").value),
+        characters: characterChipInstances.hero?.getValues() || [],
       },
     };
   }
@@ -639,7 +640,7 @@
     $("enrich-scene-type").value = meta.scene_type || "";
     $("enrich-mood-tags").value = joinCsv(meta.mood_tags);
     $("enrich-locations").value = joinCsv(meta.locations);
-    $("enrich-characters").value = joinCsv(meta.characters);
+    characterChipInstances.enrich?.setValues(meta.characters || []);
     $("enrich-spoiler").checked = !!scene.is_spoiler;
   }
 
@@ -731,7 +732,7 @@
           scene_type: $("enrich-scene-type").value.trim() || null,
           mood_tags: splitCsv($("enrich-mood-tags").value),
           locations: splitCsv($("enrich-locations").value),
-          characters: splitCsv($("enrich-characters").value),
+          characters: characterChipInstances.enrich?.getValues() || [],
         },
       };
       const result = await api(`/ops/catalog/assets/${selectedEnrichId}`, {
@@ -912,7 +913,40 @@
     }
   }
 
+  function mountCharacterChips() {
+    if (!window.MalibuOpsChipInput) return;
+    const mount = window.MalibuOpsChipInput.mount;
+    if ($("hero-characters-root") && !characterChipInstances.hero) {
+      characterChipInstances.hero = mount({
+        root: $("hero-characters-root"),
+        inputId: "hero-characters-input",
+        mode: "multi",
+        placeholder: "Add character…",
+        initialValues: [],
+      });
+    }
+    if ($("enrich-characters-root") && !characterChipInstances.enrich) {
+      characterChipInstances.enrich = mount({
+        root: $("enrich-characters-root"),
+        inputId: "enrich-characters-input",
+        mode: "multi",
+        placeholder: "Add character…",
+        initialValues: [],
+      });
+    }
+    if ($("field-characters-root") && !characterChipInstances.asset) {
+      characterChipInstances.asset = mount({
+        root: $("field-characters-root"),
+        inputId: "field-characters-input",
+        mode: "multi",
+        placeholder: "Add character…",
+        initialValues: [],
+      });
+    }
+  }
+
   function bindEvents() {
+    mountCharacterChips();
     $("tab-assets")?.addEventListener("click", () => setMode("assets"));
     $("tab-film")?.addEventListener("click", () => setMode("film"));
     $("tab-hero")?.addEventListener("click", () => setMode("hero"));

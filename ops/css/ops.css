@@ -474,6 +474,96 @@ th {
   padding: 0.25rem 0.6rem;
 }
 
+.chip-input-root {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.chip-input-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-height: 0;
+}
+
+.chip-input-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(196, 77, 255, 0.2);
+  border-radius: 999px;
+  padding: 0.2rem 0.45rem 0.2rem 0.6rem;
+}
+
+.chip-input-remove {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 0.15rem;
+}
+
+.chip-input-remove:hover {
+  color: var(--text);
+}
+
+.chip-input-field-wrap {
+  position: relative;
+}
+
+.chip-input-text {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid rgba(196, 77, 255, 0.25);
+  border-radius: 8px;
+  padding: 0.45rem 0.55rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.chip-input-suggest {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid rgba(196, 77, 255, 0.25);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.chip-input-suggest-item button {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 0.4rem 0.65rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip-input-suggest-item.highlighted button,
+.chip-input-suggest-item button:hover {
+  background: rgba(196, 77, 255, 0.12);
+}
+
+.chip-input-suggest-actor {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
 .caption-field {
   display: grid;
   gap: 0.25rem;
