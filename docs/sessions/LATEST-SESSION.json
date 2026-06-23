@@ -28,7 +28,7 @@
   "characterRefFactorySpec": "docs/superpowers/specs/2026-06-21-character-reference-factory-design.md",
   "characterRefFactoryPlan": "docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md",
   "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
-  "lastCommit": "cace3e7",
+  "lastCommit": "5700834",
   "overnightWave1": {
     "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
     "prState": "merged",
@@ -42,7 +42,7 @@
   "engWave5": {
     "spec": "docs/superpowers/specs/2026-06-22-portfolio-wave5-reevaluation-design.md",
     "mergedAt": "2026-06-23T02:55:00Z",
-    "malibuCommit": "cace3e7",
+    "malibuCommit": "5700834",
     "harnessCommit": "36e9873",
     "malibuBaseline": "4f9818c",
     "harnessBaseline": "c0aad2a",
