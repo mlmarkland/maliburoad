@@ -178,20 +178,23 @@ def test_run_synthetic_tier_c_dry_run_no_execute(monkeypatch):
     from unittest.mock import patch
 
     from app.config import settings
-    from app.ops.catalog import load_mutable_catalog, publish_catalog
+    from app.fan.catalog import invalidate_fan_catalog_cache
+    from app.ops.catalog import _write_overlay, load_mutable_catalog
     from app.ops.characters import _find_character
+
+    def _persist_catalog(catalog):
+        _write_overlay(catalog)
+        invalidate_fan_catalog_cache()
+        return catalog
 
     character = _character_with_anchors()
     catalog = load_mutable_catalog()
     catalog.setdefault("assets", {}).setdefault("characters", []).append(character)
-    publish_catalog(catalog)
-    monkeypatch.setattr(settings, "creative_source_bucket", "maliburoad-creative-source-test")
+    monkeypatch.setattr(settings, "creative_source_bucket", "")
+    _persist_catalog(catalog)
     with patch("app.ops.character_ref_synth.presign_creative_source", return_value="https://example.com/anchor.jpg"):
-        with patch("app.ops.characters.load_pipeline_manifest", return_value=None):
-            with patch(
-                "app.ops.characters.save_pipeline_manifest",
-                return_value=f"fan/characters/{character['id']}/pipeline/manifest.json",
-            ):
+        with patch("app.ops.characters.publish_catalog", side_effect=_persist_catalog):
+            with patch("app.ops.character_ref_synth.publish_catalog", side_effect=_persist_catalog):
                 result = run_synthetic_tier(character["id"], tier="C", dry_run=True)
     assert result["tier"] == "C"
     assert result["dry_run"] is True
