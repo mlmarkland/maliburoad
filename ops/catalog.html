@@ -57,6 +57,13 @@
           <input type="range" id="viewport-scrub" class="viewport-scrub" min="0" max="1000" value="0" aria-label="Film position">
           <button type="button" class="btn btn-ghost" id="viewport-step-fwd" title="Forward 1s">+1s</button>
         </div>
+        <div class="viewport-loop-row">
+          <label class="checkbox-inline viewport-loop-toggle">
+            <input type="checkbox" id="viewport-loop-scene">
+            Loop current scene
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" id="viewport-play-scene" title="Seek to scene in, enable loop, and play">Play scene</button>
+        </div>
         <div class="metric-row viewport-playhead-row">
           <span>Playhead</span>
           <code id="viewport-playhead">00:00:00</code>
@@ -484,7 +491,11 @@
     .viewport-actions-details summary, .viewport-markers-details summary { cursor: pointer; color: var(--neon); font-size: 0.82rem; margin-bottom: 0.4rem; }
     .viewport-video-wrap { background: #000; border-radius: 8px; overflow: hidden; margin: 0.5rem 0; border: 1px solid rgba(196, 77, 255, 0.2); }
     .viewport-video { width: 100%; max-height: 28vh; display: block; background: #000; }
-    .viewport-transport { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .viewport-transport { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+    .viewport-loop-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 0.5rem; font-size: 0.82rem; }
+    .viewport-loop-toggle { color: var(--muted); margin: 0; }
+    .viewport-scene-context.viewport-scene-looping { border-color: rgba(0, 255, 213, 0.45); box-shadow: 0 0 0 1px rgba(0, 255, 213, 0.12); }
+    .viewport-loop-badge { font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid rgba(0, 255, 213, 0.35); }
     .viewport-scrub { flex: 1; accent-color: var(--accent); }
     .viewport-playhead-row { flex-wrap: wrap; gap: 0.5rem; align-items: center; }
     .viewport-jump { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--muted); }

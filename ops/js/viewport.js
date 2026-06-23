@@ -10,6 +10,8 @@
   let playbackUrl = null;
   let lastPlayheadSceneId = null;
   let viewportCharacterChip = null;
+  let sceneLoopEnabled = sessionStorage.getItem("maliburoad_viewport_scene_loop") === "1";
+  const LOOP_END_EPSILON = 0.08;
 
   function showError(msg) {
     const el = $("error-banner");
@@ -206,6 +208,92 @@
     return browse || title || "";
   }
 
+  function resolveLoopRange(sceneOverride) {
+    const inTc = $("viewport-in-tc")?.value?.trim();
+    const outTc = $("viewport-out-tc")?.value?.trim();
+    if (inTc && outTc) {
+      const startSec = parseTc(inTc);
+      const endSec = parseTc(outTc);
+      if (endSec > startSec) {
+        return { startSec, endSec, start_tc: inTc, end_tc: outTc, sceneId: sceneOverride?.id || null };
+      }
+    }
+    const scene = sceneOverride || getSceneAtPlayhead();
+    if (!scene?.start_sec && scene?.start_tc) {
+      scene = { ...scene, start_sec: parseTc(scene.start_tc), end_sec: parseTc(scene.end_tc) };
+    }
+    if (scene?.start_sec != null && scene?.end_sec != null && scene.end_sec > scene.start_sec) {
+      return {
+        startSec: scene.start_sec,
+        endSec: scene.end_sec,
+        start_tc: scene.start_tc,
+        end_tc: scene.end_tc,
+        sceneId: scene.id || null,
+      };
+    }
+    return null;
+  }
+
+  function syncLoopUi() {
+    const toggle = $("viewport-loop-scene");
+    if (toggle) toggle.checked = sceneLoopEnabled;
+    const wrap = $("viewport-scene-context");
+    const range = sceneLoopEnabled ? resolveLoopRange() : null;
+    wrap?.classList.toggle("viewport-scene-looping", !!(sceneLoopEnabled && range));
+    let badge = wrap?.querySelector(".viewport-loop-badge");
+    if (sceneLoopEnabled && range) {
+      if (!badge && wrap) {
+        badge = document.createElement("span");
+        badge.className = "viewport-loop-badge";
+        wrap.appendChild(badge);
+      }
+      if (badge) badge.textContent = `Loop ${range.start_tc} → ${range.end_tc}`;
+    } else if (badge) {
+      badge.remove();
+    }
+    const playBtn = $("viewport-play-scene");
+    if (playBtn) playBtn.disabled = !resolveLoopRange();
+  }
+
+  function setSceneLoopEnabled(enabled) {
+    sceneLoopEnabled = !!enabled;
+    sessionStorage.setItem("maliburoad_viewport_scene_loop", sceneLoopEnabled ? "1" : "0");
+    syncLoopUi();
+  }
+
+  function enforceSceneLoop() {
+    if (!sceneLoopEnabled) return;
+    const video = $("viewport-video");
+    if (!video || video.paused) return;
+    const range = resolveLoopRange();
+    if (!range) {
+      setSceneLoopEnabled(false);
+      return;
+    }
+    const t = video.currentTime || 0;
+    if (t >= range.endSec - LOOP_END_EPSILON) {
+      video.currentTime = range.startSec;
+      syncPlayheadFields(range.startSec);
+    } else if (t < range.startSec) {
+      video.currentTime = range.startSec;
+      syncPlayheadFields(range.startSec);
+    }
+  }
+
+  function playSceneLoop() {
+    const range = resolveLoopRange();
+    if (!range) {
+      showError("No scene range — select a scene or set In/Out timecodes.");
+      return;
+    }
+    const video = $("viewport-video");
+    if (!video) return;
+    setSceneLoopEnabled(true);
+    video.currentTime = range.startSec;
+    syncPlayheadFields(range.startSec);
+    void video.play().catch(() => showError("Could not start playback — interact with the video first if autoplay is blocked."));
+  }
+
   function setSceneContext(scene, { gap = false, playheadTc } = {}) {
     const wrap = $("viewport-scene-context");
     if (!wrap) return;
@@ -234,6 +322,7 @@
         ? `${slice} · @ ${playheadTc}`
         : (slice || playheadTc || "");
     }
+    syncLoopUi();
   }
 
   function notifyPlayheadScene(scene) {
@@ -271,6 +360,7 @@
       }
       updateSceneFromPlayhead(parseTc(scene.start_tc));
     }
+    syncLoopUi();
   }
 
   function setDockVisible(visible) {
@@ -298,6 +388,7 @@
     });
     video.addEventListener("seeked", syncPlayheadFields);
     video.addEventListener("loadedmetadata", syncPlayheadFields);
+    video.addEventListener("timeupdate", enforceSceneLoop);
 
     scrub?.addEventListener("input", () => {
       if (!playback?.duration_sec) return;
@@ -425,15 +516,29 @@
     }
   }
 
+  function bindLoopControls() {
+    $("viewport-loop-scene")?.addEventListener("change", (ev) => {
+      if (ev.target.checked && !resolveLoopRange()) {
+        ev.target.checked = false;
+        showError("No scene range to loop — select a scene in the editor first.");
+        return;
+      }
+      setSceneLoopEnabled(ev.target.checked);
+    });
+    $("viewport-play-scene")?.addEventListener("click", () => playSceneLoop());
+    syncLoopUi();
+  }
+
   function bindFormTouches() {
-    $("viewport-in-tc")?.addEventListener("input", (ev) => { ev.target.dataset.touched = "1"; });
-    $("viewport-out-tc")?.addEventListener("input", (ev) => { ev.target.dataset.touched = "1"; });
+    $("viewport-in-tc")?.addEventListener("input", (ev) => { ev.target.dataset.touched = "1"; syncLoopUi(); });
+    $("viewport-out-tc")?.addEventListener("input", (ev) => { ev.target.dataset.touched = "1"; syncLoopUi(); });
     $("viewport-reset-slice")?.addEventListener("click", () => {
       const inEl = $("viewport-in-tc");
       const outEl = $("viewport-out-tc");
       if (inEl) delete inEl.dataset.touched;
       if (outEl) delete outEl.dataset.touched;
       syncPlayheadFields();
+      syncLoopUi();
     });
   }
 
@@ -471,6 +576,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     bindVideo();
     bindFormTouches();
+    bindLoopControls();
     bindDockToggle();
     $("viewport-mark-hero")?.addEventListener("click", () => void window.MalibuOpsViewport.markHero());
     $("viewport-capture")?.addEventListener("click", () => void window.MalibuOpsViewport.captureAnchor());
