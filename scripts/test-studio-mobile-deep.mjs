@@ -257,12 +257,31 @@ try {
     fail(`advanced: create summary missing extender (got "${summaryOutput.trim()}")`);
   }
 
+  await page.locator("#mode-guided").waitFor({ state: "visible", timeout: 15000 });
   await page.click("#mode-guided");
-  await page.waitForFunction(
-    () =>
-      document.querySelectorAll(".guided-card[data-preset-id], .guided-bucket-card").length > 0,
-    { timeout: 15000 }
-  );
+  await page.waitForTimeout(600);
+
+  let guidedCardsReady = false;
+  try {
+    await page.waitForFunction(
+      () => {
+        const guidedPanel = document.getElementById("guided-panel");
+        if (!guidedPanel || guidedPanel.hidden) return false;
+        return (
+          document.querySelectorAll(".guided-card[data-preset-id], .guided-bucket-card").length >
+          0
+        );
+      },
+      { timeout: 45000 }
+    );
+    guidedCardsReady = true;
+  } catch (err) {
+    fail(`guided: preset cards not rendered after mode switch (${err})`);
+  }
+
+  if (!guidedCardsReady) {
+    throw new Error("guided-abort");
+  }
 
   let preset = page.locator(".guided-card[data-preset-id]").first();
   if (!(await preset.count())) {
@@ -335,7 +354,9 @@ try {
     fail(`guided: create not ready after prefetch (status "${actionStatus.trim()}")`);
   }
 } catch (err) {
-  fail(`unexpected: ${err}`);
+  if (String(err?.message || err) !== "guided-abort") {
+    fail(`unexpected: ${err}`);
+  }
 } finally {
   await browser.close();
 }

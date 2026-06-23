@@ -187,7 +187,12 @@ def test_run_synthetic_tier_c_dry_run_no_execute(monkeypatch):
     publish_catalog(catalog)
     monkeypatch.setattr(settings, "creative_source_bucket", "maliburoad-creative-source-test")
     with patch("app.ops.character_ref_synth.presign_creative_source", return_value="https://example.com/anchor.jpg"):
-        result = run_synthetic_tier(character["id"], tier="C", dry_run=True)
+        with patch("app.ops.characters.load_pipeline_manifest", return_value=None):
+            with patch(
+                "app.ops.characters.save_pipeline_manifest",
+                return_value=f"fan/characters/{character['id']}/pipeline/manifest.json",
+            ):
+                result = run_synthetic_tier(character["id"], tier="C", dry_run=True)
     assert result["tier"] == "C"
     assert result["dry_run"] is True
     assert result["jobs_planned"] == 4
