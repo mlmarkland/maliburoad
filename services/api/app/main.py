@@ -392,6 +392,16 @@ def ops_catalog_characters_suggest(q: str = Query(""), limit: int = Query(8, ge=
     return suggest_character_names(q=q, limit=limit)
 
 
+@app.post("/ops/catalog/scenes/{scene_id}/suggest-characters")
+def ops_catalog_scene_suggest_characters(scene_id: str):
+    from app.ops.character_suggest import suggest_scene_characters
+
+    try:
+        return suggest_scene_characters(scene_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.get("/ops/catalog/characters")
 def ops_catalog_characters():
     from app.ops.characters import list_characters

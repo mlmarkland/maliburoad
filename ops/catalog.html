@@ -300,6 +300,15 @@
               Characters
               <div id="hero-characters-root"></div>
             </label>
+            <div id="hero-character-suggestions" class="character-suggestions" hidden>
+              <p class="placeholder character-suggestions-label">Suggested characters</p>
+              <div id="hero-character-ghosts" class="character-ghost-chips"></div>
+              <div class="action-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="hero-suggest-accept">Accept all</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="hero-suggest-dismiss">Dismiss</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="hero-suggest-refresh">Refresh</button>
+              </div>
+            </div>
             <label class="field-label checkbox-inline">
               <input type="checkbox" id="hero-pin-scene">
               Pin as Quick Create scene
@@ -391,6 +400,15 @@
             <label class="field-label">Mood tags <input type="text" id="enrich-mood-tags"></label>
             <label class="field-label">Locations <input type="text" id="enrich-locations"></label>
             <label class="field-label">Characters <div id="enrich-characters-root"></div></label>
+            <div id="enrich-character-suggestions" class="character-suggestions" hidden>
+              <p class="placeholder character-suggestions-label">Suggested characters</p>
+              <div id="enrich-character-ghosts" class="character-ghost-chips"></div>
+              <div class="action-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="enrich-suggest-accept">Accept all</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="enrich-suggest-dismiss">Dismiss</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="enrich-suggest-refresh">Refresh</button>
+              </div>
+            </div>
             <label class="field-label checkbox-inline"><input type="checkbox" id="enrich-spoiler"> Spoiler</label>
             <div class="action-row">
               <button type="submit" class="btn btn-primary">Save &amp; publish</button>

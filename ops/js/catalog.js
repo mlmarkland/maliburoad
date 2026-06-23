@@ -21,6 +21,9 @@
   let searchTimer = null;
   let playheadSceneTimer = null;
   const characterChipInstances = { hero: null, enrich: null, asset: null };
+  let suggestGeneration = 0;
+  const dismissedSuggestions = new Set();
+  const sceneSuggestionState = { hero: null, enrich: null };
 
   function showError(msg) {
     const el = $("error-banner");
@@ -477,6 +480,7 @@
         end_tc: hero.end_tc,
       });
     }
+    void fetchSceneSuggestions("hero", assetId);
   }
 
   async function loadHeroQueue() {
@@ -666,6 +670,7 @@
         end_tc: scene.end_tc,
       });
     }
+    void fetchSceneSuggestions("enrich", assetId);
   }
 
   async function applyPlayheadScene(scene) {
@@ -913,6 +918,95 @@
     }
   }
 
+  function suggestionDismissKey(editor, sceneId) {
+    return `${editor}:${sceneId}`;
+  }
+
+  function suggestionUi(editor) {
+    const prefix = editor === "hero" ? "hero" : "enrich";
+    return {
+      wrap: $(`${prefix}-character-suggestions`),
+      ghosts: $(`${prefix}-character-ghosts`),
+      chip: characterChipInstances[editor],
+    };
+  }
+
+  function renderGhostSuggestions(editor, payload) {
+    const ui = suggestionUi(editor);
+    if (!ui.wrap || !ui.ghosts) return;
+    const sceneId = payload?.scene_id;
+    const dismissKey = sceneId ? suggestionDismissKey(editor, sceneId) : "";
+    const suggestions = (payload?.suggestions || []).filter((row) => {
+      const current = new Set((ui.chip?.getValues() || []).map((v) => v.toLowerCase()));
+      return !current.has((row.name || "").toLowerCase());
+    });
+    if (!suggestions.length || (dismissKey && dismissedSuggestions.has(dismissKey))) {
+      ui.wrap.hidden = true;
+      ui.ghosts.innerHTML = "";
+      return;
+    }
+    ui.wrap.hidden = false;
+    ui.ghosts.innerHTML = suggestions.map((row) => {
+      const conf = row.confidence != null ? `${Math.round(row.confidence * 100)}%` : "";
+      const source = row.source ? row.source.replace("_", " ") : "";
+      return `<span class="character-ghost-chip" data-name="${row.name}">
+        <strong>${row.name}</strong>
+        <span class="ghost-source">${source}${conf ? ` · ${conf}` : ""}</span>
+      </span>`;
+    }).join("");
+  }
+
+  async function fetchSceneSuggestions(editor, sceneId) {
+    if (!sceneId) return;
+    const generation = ++suggestGeneration;
+    try {
+      const data = await api(`/ops/catalog/scenes/${sceneId}/suggest-characters`, { method: "POST" });
+      if (generation !== suggestGeneration) return;
+      sceneSuggestionState[editor] = data;
+      renderGhostSuggestions(editor, data);
+    } catch (error) {
+      if (generation !== suggestGeneration) return;
+      sceneSuggestionState[editor] = null;
+      const ui = suggestionUi(editor);
+      if (ui.wrap) ui.wrap.hidden = true;
+      if (ui.ghosts) ui.ghosts.innerHTML = "";
+      showError(error.message);
+    }
+  }
+
+  function acceptAllSuggestions(editor) {
+    const payload = sceneSuggestionState[editor];
+    const ui = suggestionUi(editor);
+    if (!payload || !ui.chip) return;
+    const current = ui.chip.getValues() || [];
+    const merged = [...current];
+    for (const row of payload.suggestions || []) {
+      const name = row.name;
+      if (!name) continue;
+      if (!merged.some((v) => v.toLowerCase() === name.toLowerCase())) {
+        merged.push(name);
+      }
+    }
+    ui.chip.setValues(merged);
+    renderGhostSuggestions(editor, payload);
+  }
+
+  function dismissSuggestions(editor) {
+    const payload = sceneSuggestionState[editor];
+    if (!payload?.scene_id) return;
+    dismissedSuggestions.add(suggestionDismissKey(editor, payload.scene_id));
+    const ui = suggestionUi(editor);
+    if (ui.wrap) ui.wrap.hidden = true;
+    if (ui.ghosts) ui.ghosts.innerHTML = "";
+  }
+
+  function refreshSuggestions(editor) {
+    const sceneId = editor === "hero" ? selectedHeroId : selectedEnrichId;
+    if (!sceneId) return;
+    dismissedSuggestions.delete(suggestionDismissKey(editor, sceneId));
+    void fetchSceneSuggestions(editor, sceneId);
+  }
+
   function mountCharacterChips() {
     if (!window.MalibuOpsChipInput) return;
     const mount = window.MalibuOpsChipInput.mount;
@@ -954,7 +1048,12 @@
     $("tab-characters")?.addEventListener("click", () => setMode("characters"));
     $("tab-integrations")?.addEventListener("click", () => setMode("integrations"));
     $("refresh-enrichment")?.addEventListener("click", () => {
-      loadEnrichmentQueue().catch((e) => showError(e.message));
+      if (selectedEnrichId) dismissedSuggestions.delete(suggestionDismissKey("enrich", selectedEnrichId));
+      loadEnrichmentQueue()
+        .then(() => {
+          if (selectedEnrichId) void fetchSceneSuggestions("enrich", selectedEnrichId);
+        })
+        .catch((e) => showError(e.message));
     });
     $("apply-stubs-cell")?.addEventListener("click", () => {
       applyStubsToCell().catch((e) => showError(e.message));
@@ -986,8 +1085,19 @@
       saveEnrich(null, { markReviewed: true }).catch((e) => showError(e.message));
     });
     $("refresh-hero")?.addEventListener("click", () => {
-      loadHeroQueue().catch((e) => showError(e.message));
+      if (selectedHeroId) dismissedSuggestions.delete(suggestionDismissKey("hero", selectedHeroId));
+      loadHeroQueue()
+        .then(() => {
+          if (selectedHeroId) void fetchSceneSuggestions("hero", selectedHeroId);
+        })
+        .catch((e) => showError(e.message));
     });
+    $("hero-suggest-accept")?.addEventListener("click", () => acceptAllSuggestions("hero"));
+    $("hero-suggest-dismiss")?.addEventListener("click", () => dismissSuggestions("hero"));
+    $("hero-suggest-refresh")?.addEventListener("click", () => refreshSuggestions("hero"));
+    $("enrich-suggest-accept")?.addEventListener("click", () => acceptAllSuggestions("enrich"));
+    $("enrich-suggest-dismiss")?.addEventListener("click", () => dismissSuggestions("enrich"));
+    $("enrich-suggest-refresh")?.addEventListener("click", () => refreshSuggestions("enrich"));
     $("rebootstrap-hero")?.addEventListener("click", () => {
       rebootstrapHero().catch((e) => showError(e.message));
     });
