@@ -27,6 +27,8 @@ def test_enrichment_queue_filtered():
     for scene in data["scenes"]:
         assert scene["browse"]["act"] == 1
         assert scene["browse"]["segment"] == 1
+        assert scene.get("start_tc")
+        assert scene.get("end_tc")
 
 
 @patch("app.ops.enrichment.publish_catalog")

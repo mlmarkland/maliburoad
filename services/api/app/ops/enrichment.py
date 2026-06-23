@@ -68,6 +68,7 @@ def _scene_row(scene: dict[str, Any]) -> dict[str, Any]:
         "id": scene.get("id"),
         "title": scene.get("title"),
         "start_tc": scene.get("start_tc"),
+        "end_tc": scene.get("end_tc"),
         "duration_sec": scene.get("duration_sec"),
         "browse": deepcopy(scene.get("browse") or {}),
         "ops": {
