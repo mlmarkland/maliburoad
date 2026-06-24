@@ -274,12 +274,13 @@ def ops_publish_pointer_event(
     pointer: str = Query(...),
     status: str = Query("updated"),
 ):
-    from app.connectivity import publish_pointer_event
-
-    try:
-        return publish_pointer_event(vertical=vertical, pointer=pointer, status=status)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    raise HTTPException(
+        status_code=410,
+        detail=(
+            "Deprecated: use markland-makato-harness/scripts/publish-pointer-event.ps1 "
+            "for corporate PointerChanged publishes (D2b governance)."
+        ),
+    )
 
 
 # --- Ops catalog + gen integrations (PR-11f) ---

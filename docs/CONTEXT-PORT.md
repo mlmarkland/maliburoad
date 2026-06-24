@@ -1,6 +1,6 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-06-22 (post wave-2 + Operator EPS)
+**Updated:** 2026-06-24 (product-first sequencing + governance R0-R1)
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
 **Branch:** `master` (`598a27f`) · **Merged:** PR #4 wave-1 · PR #5 eng wave-2 · PR #6 PR-8 + PR-M2op  
@@ -11,9 +11,22 @@
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
-**Connectivity:** `infra/connectivity/LATEST-CONNECTIVITY.json` · corporate mirror `s3://markland-corporate-ops-100002491542/ops/architecture/connectivity/`
+**Connectivity:** read-only mirror — canonical `markland-makato-harness/infra/connectivity/LATEST-CONNECTIVITY.json`  
+**Corporate governance:** `markland-makato-harness/docs/superpowers/specs/2026-06-23-markland-corporate-verticals-governance-design.md`
 
-**Bootstrap command:** `/maliburoad-bootstrap`  
+## Makato customer sequencing (2026-06-24)
+
+Malibu is the **first Makato Operator customer** (`film_malibu` adapter), not the corporate sprint driver.
+
+| Phase | Malibu role |
+|-------|-------------|
+| **A** (corporate now) | Adapter contract only — `/ops/operator/*`, token, no EventBridge publish |
+| **B** (after product customer-ready) | Adopt Operator READ + corpus manifest |
+| **C** (deferred primary) | Film conversion — OPS-1 heroes, hub SEO, GSC, PR-10 |
+
+**Authority:** `markland-makato-harness/docs/superpowers/specs/2026-06-24-makato-product-first-customer-sequencing-design.md`
+
+**Bootstrap command:** `/maliburoad-bootstrap`
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
 
 ---

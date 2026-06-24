@@ -2,10 +2,11 @@
 
 | Field | Value |
 |-------|-------|
-| **Updated** | 2026-06-22 |
+| **Updated** | 2026-06-24 |
 | **Ranking** | **#1 Makato Operator** (~60% eng) · **Malibu + char refs** reduced (~40%) |
 | **Excluded** | RINX (hard isolation) |
 | **Doctrine** | ENG ships automation; OPS/HITL is Montgomery on catalog, approvals, and cut decisions |
+| **Corporate sprint** | **Phase A** — finish Makato Operator (`markland-makato-harness/docs/superpowers/specs/2026-06-24-makato-product-first-customer-sequencing-design.md`). Malibu film OPS is **Phase C** |
 
 ---
 

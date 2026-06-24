@@ -14,6 +14,7 @@ TEST_OPERATOR_TOKEN = "test-operator-token-secret"
 @pytest.fixture
 def operator_token(monkeypatch):
     monkeypatch.setattr("app.config.settings.markland_operator_token", TEST_OPERATOR_TOKEN)
+    monkeypatch.setattr("app.ops.operator_auth._OPERATOR_TOKEN_CACHE", None)
 
 
 def operator_headers(token: str | None = TEST_OPERATOR_TOKEN) -> dict[str, str]:
@@ -36,9 +37,21 @@ def test_operator_scorecard_rejects_invalid_token(operator_token):
 
 def test_operator_scorecard_unconfigured_token(monkeypatch):
     monkeypatch.setattr("app.config.settings.markland_operator_token", "")
+    monkeypatch.setattr("app.config.settings.operator_token_secret_name", "")
+    monkeypatch.setattr("app.ops.operator_auth._OPERATOR_TOKEN_CACHE", None)
     response = client.get("/ops/operator/scorecard", headers=operator_headers(TEST_OPERATOR_TOKEN))
     assert response.status_code == 503
     assert response.json()["detail"] == "Operator token is not configured"
+
+
+def test_resolve_operator_token_from_secrets_manager(monkeypatch):
+    monkeypatch.setattr("app.config.settings.markland_operator_token", "")
+    monkeypatch.setattr("app.config.settings.operator_token_secret_name", "markland/operator/malibu-adapter-token")
+    monkeypatch.setattr("app.ops.operator_auth._OPERATOR_TOKEN_CACHE", None)
+    with patch("app.ops.operator_auth._fetch_operator_token_from_secrets_manager", return_value=TEST_OPERATOR_TOKEN):
+        from app.ops.operator_auth import resolve_operator_token
+
+        assert resolve_operator_token() == TEST_OPERATOR_TOKEN
 
 
 def test_operator_scorecard_matches_ops_scorecard(operator_token):

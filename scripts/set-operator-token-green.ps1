@@ -46,6 +46,7 @@ if ($cfg.Environment.Variables) {
     $cfg.Environment.Variables.PSObject.Properties | ForEach-Object { $vars[$_.Name] = $_.Value }
 }
 $vars["MARKLAND_OPERATOR_TOKEN"] = $token.Trim()
+$vars["OPERATOR_TOKEN_SECRET_NAME"] = $harnessSecret
 
 $envJson = ($vars.GetEnumerator() | ForEach-Object {
     $v = [string]$_.Value -replace '\\', '\\\\' -replace '"', '\"'
