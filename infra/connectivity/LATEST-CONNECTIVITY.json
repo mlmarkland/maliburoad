@@ -72,5 +72,5 @@
   "mezzanineFactory": "infra/green/LATEST-MEZZANINE.json",
   "nextStep": "green-mezzanine-factory-pr",
   "_mirror_of": "markland-makato-harness/infra/connectivity/LATEST-CONNECTIVITY.json",
-  "_mirror_synced_at": "2026-06-24T04:23:12Z"
+  "_mirror_synced_at": "2026-06-24T04:30:25Z"
 }
