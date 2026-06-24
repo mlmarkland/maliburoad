@@ -171,6 +171,13 @@ gh run list --limit 3
 3. Session summary: `docs/sessions/2026-06-21-conversion-wave1-overnight.md`
 4. Grok transcript (local): `docs/sessions/LATEST-SESSION.json` → `grokTranscript`
 
+## Corporate governance (canonical spec — read-only from this repo)
+
+**Ownership & drift remediation:** `C:\dev\markland-makato-harness\docs\superpowers\specs\2026-06-23-markland-corporate-verticals-governance-design.md`  
+Malibu agents: use `executor: malibu` on PRs; do not deploy harness/terraform from this repo. **PD-1** (corporate runtime account A/B/C) blocks harness R3 only.
+
+---
+
 ## EPS cross-ref (corporate — read-only from this repo)
 
 Malibu vertical feeds Makato Harness Executive Proprioception (Phase 1 weekly brief):
