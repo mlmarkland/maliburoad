@@ -174,7 +174,7 @@ gh run list --limit 3
 ## Corporate governance (canonical spec — read-only from this repo)
 
 **Ownership & drift remediation:** `C:\dev\markland-makato-harness\docs\superpowers\specs\2026-06-23-markland-corporate-verticals-governance-design.md`  
-Malibu agents: use `executor: malibu` on PRs; do not deploy harness/terraform from this repo. **PD-1** (corporate runtime account A/B/C) blocks harness R3 only.
+Malibu agents: use `executor: malibu` on PRs; do not deploy harness/terraform from this repo. **PD-1:** B→A (2026-06-23) — God interim; R3 → dedicated corporate account on exit trigger.
 
 ---
 
