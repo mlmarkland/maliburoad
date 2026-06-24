@@ -3,7 +3,7 @@
 **Updated:** 2026-06-24 (OP8.5→OP10 harness handoff · product-first sequencing)
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
-**Branch:** `master` (`7399b1d`) · **Merged:** wave 1–5 · CR-2 · PR-M2op  
+**Branch:** `master` (`85e20ab`) · **Merged:** wave 1–5 · CR-2 · PR-M2op  
 **Latest session:** `019ef299-7977-7550-80d7-d963f2bff3f8` — see `docs/sessions/LATEST-SESSION.json`  
 **Session summary:** `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`
 **Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)  
@@ -67,7 +67,7 @@ Say: "Continue Malibu Road — [task]"
 
 ```
 /maliburoad-bootstrap
-Branch: master (7399b1d) · waves 1–5 merged · CR-2 deployed green
+Branch: master (85e20ab) · waves 1–5 merged · CR-2 deployed green
 Read: LATEST-SESSION.json → 2026-06-24-op8.5-handoff → PORTFOLIO-PR-CASCADE.md
 Fan track: DONE · Harness OP8.5→OP10 code-complete (prod flags OFF)
 CI: master ~342 pytest · hub-mobile 14 smoke + 21 deep · desktop deep 7
