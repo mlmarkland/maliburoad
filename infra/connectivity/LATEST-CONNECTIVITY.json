@@ -1,5 +1,8 @@
 {
-  "updatedAt": "2026-06-20T01:41:00Z",
+  "_canonical": true,
+  "_canonical_repo": "markland-makato-harness",
+  "_updated_by": "PR-GOV-1a",
+  "updatedAt": "2026-06-24T12:00:00Z",
   "godAccount": "100002491542",
   "greenAccount": "371397508650",
   "secrets": {
@@ -67,5 +70,7 @@
     "flip_conversion_ranking": true
   },
   "mezzanineFactory": "infra/green/LATEST-MEZZANINE.json",
-  "nextStep": "green-mezzanine-factory-pr"
+  "nextStep": "green-mezzanine-factory-pr",
+  "_mirror_of": "markland-makato-harness/infra/connectivity/LATEST-CONNECTIVITY.json",
+  "_mirror_synced_at": "2026-06-24T04:23:12Z"
 }

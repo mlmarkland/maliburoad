@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     ses_recipients: str = ""
     ses_region: str = "us-east-1"
     ses_cross_account_role_arn: str = ""
-    harness_inbox_s3_uri: str = ""
+    harness_inbox_s3_uri: str = ""  # HARNESS_INBOX_S3_URI — canonical inbox mirror (no local harness path)
     corporate_event_bus: str = "markland-corporate-events"
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""

@@ -18,6 +18,7 @@ Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = du
 
 ## Isolation
 
+- **Harness / corporate deploy** → open `C:\dev\markland-makato-harness` (never deploy harness/terraform from maliburoad)
 - **Do not** open, edit, or deploy `C:\dev\rinx`
 - AWS prefix: `maliburoad-*` · prod green `371397508650` · blue `100002491542` · `us-east-1`
 - Full throttle: `/full-throttle` · deploy green: `pwsh scripts/deploy-aws-green.ps1`

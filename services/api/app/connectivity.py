@@ -11,7 +11,12 @@ from app.config import settings
 
 
 def publish_pointer_event(*, vertical: str, pointer: str, status: str = "updated") -> dict[str, Any]:
-    """Publish PointerChanged to corporate EventBridge bus."""
+    """Publish PointerChanged to corporate EventBridge bus.
+
+    Prefer harness/scripts/publish-pointer-event.ps1 for corporate publishes.
+    Malibu route /ops/connectivity/pointer is a legacy adapter; read-only inbox at
+    /ops/connectivity/harness-inbox.
+    """
     import boto3
 
     now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
@@ -47,11 +52,12 @@ def load_harness_hitl_inbox() -> dict[str, Any]:
         obj = boto3.client("s3").get_object(Bucket=bucket, Key=key)
         return json.loads(obj["Body"].read().decode("utf-8"))
 
-    candidates = [
-        Path(r"C:\dev\markland-makato-harness\infra\LATEST-HITL-INBOX.json"),
-        Path(__file__).resolve().parents[3] / "infra" / "harness-hitl-inbox.json",
-    ]
-    for path in candidates:
-        if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))
-    return {"updated_at": None, "count": 0, "items": [], "note": "Run harness scripts/sync_hitl_inbox.py"}
+    stub = Path(__file__).resolve().parents[3] / "infra" / "harness-hitl-inbox.json"
+    if stub.exists():
+        return json.loads(stub.read_text(encoding="utf-8"))
+    return {
+        "updated_at": None,
+        "count": 0,
+        "items": [],
+        "note": "Configure HARNESS_INBOX_S3_URI or run harness scripts/sync_hitl_inbox.py",
+    }

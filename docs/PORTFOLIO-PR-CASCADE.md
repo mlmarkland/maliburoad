@@ -39,49 +39,49 @@ ENG **never** waits on: hero HITL for PR-0, PR-7, PR-8, PR-12, CR-2 script land,
 
 ### Wave 1 — Start now (zero OPS prereq)
 
-| ENG (run now) | OPS (you, parallel) |
-|---------------|---------------------|
-| **PR-OP0** + **PR-OP13** (Operator scaffold + Markland billing exempt) | — |
-| **PR-OP1** (S3 machine-truth tools) | — |
-| **PR-M2op** (`/ops/operator/*` auth routes) | — |
-| **PR-0** (director-cuts API/UI — *ready for your TCs*) | **OPS-0** Enter 3 act end timecodes when ready |
-| **PR-7** (remix history UI — API shipped) | **OPS-1** Hero curation: review heroes 2–32 in Ops catalog |
-| **PR-decode-guided-funnel** (Decode → Guided CTA) | **OPS-1** (same session: hero titles, blurbs, moods) |
+| ENG (run now) | executor | OPS (you, parallel) |
+|---------------|----------|---------------------|
+| **PR-OP0** + **PR-OP13** (Operator scaffold + Markland billing exempt) | harness | — |
+| **PR-OP1** (S3 machine-truth tools) | harness | — |
+| **PR-M2op** (`/ops/operator/*` auth routes) | malibu | — |
+| **PR-0** (director-cuts API/UI — *ready for your TCs*) | malibu | **OPS-0** Enter 3 act end timecodes when ready |
+| **PR-7** (remix history UI — API shipped) | malibu | **OPS-1** Hero curation: review heroes 2–32 in Ops catalog |
+| **PR-decode-guided-funnel** (Decode → Guided CTA) | malibu | **OPS-1** (same session: hero titles, blurbs, moods) |
 
 ### Wave 2 — After Wave 1 ENG merges (still parallel)
 
-| ENG | OPS |
-|-----|-----|
-| **PR-OP2** (film_malibu adapter) | Continue **OPS-1** hero reviews (target 16+ for SEO) |
-| **PR-OP3** (chat + CF Access) | **OPS-CR-1** Upload/assign Tier A anchors (manual; CR-0/1 live) |
-| **PR-8** (extend remix) | **OPS-1** Mark heroes `seo_published` as ready |
-| **PR-4** (enrichment threshold tests) | — |
+| ENG | executor | OPS |
+|-----|----------|-----|
+| **PR-OP2** (film_malibu adapter) | harness | Continue **OPS-1** hero reviews (target 16+ for SEO) |
+| **PR-OP3** (chat + CF Access) | harness | **OPS-CR-1** Upload/assign Tier A anchors (manual; CR-0/1 live) |
+| **PR-8** (extend remix) | malibu | **OPS-1** Mark heroes `seo_published` as ready |
+| **PR-4** (enrichment threshold tests) | malibu | — |
 
 ### Wave 3 — OPS-soft gates
 
-| ENG | OPS |
-|-----|-----|
-| **PR-OP4→OP6** (mission auth + dogfood E2E) | Spot-check 3 Operator workflows |
-| **PR-3** (SEO landers + sitemap) — *ships with stub heroes OK* | **OPS-2** GSC property verify when landers deploy |
-| **PR-12** (swarm hero thumbs) | **OPS-1** More hero reviews improves thumb picks |
-| **PR-CR-2** (mining scripts) — after **OP6** stable | **OPS-CR-2** Pick mining candidates → approve anchors |
+| ENG | executor | OPS |
+|-----|----------|-----|
+| **PR-OP4→OP6** (mission auth + dogfood E2E) | harness | Spot-check 3 Operator workflows |
+| **PR-3** (SEO landers + sitemap) — *ships with stub heroes OK* | malibu | **OPS-2** GSC property verify when landers deploy |
+| **PR-12** (swarm hero thumbs) | malibu | **OPS-1** More hero reviews improves thumb picks |
+| **PR-CR-2** (mining scripts) — after **OP6** stable | malibu | **OPS-CR-2** Pick mining candidates → approve anchors |
 
 ### Wave 4 — Hard-gated
 
-| ENG | OPS |
-|-----|-----|
-| **PR-10a** spike | Requires **G-act** + **G-hero-3** |
-| **PR-10b→10c→11** full-film chain | **G-act**; more heroes help |
-| **PR-CR-3** full cast synthetics | **OPS-CR** batch Tier B approve |
-| **PR-OP7→8** corpus + KB | Corpus ingest manifest approval |
+| ENG | executor | OPS |
+|-----|----------|-----|
+| **PR-10a** spike | malibu | Requires **G-act** + **G-hero-3** |
+| **PR-10b→10c→11** full-film chain | malibu | **G-act**; more heroes help |
+| **PR-CR-3** full cast synthetics | malibu | **OPS-CR** batch Tier B approve |
+| **PR-OP7→8** corpus + KB | harness | Corpus ingest manifest approval |
 
 ### Wave 5 — Revenue / product
 
-| ENG | OPS |
-|-----|-----|
-| **PR-OP9→10** Stripe (EBF) | Pricing / design-partner LOI |
-| **PR-OP11→12** x402 + premium TACTILE (AB) | Delegate-token policy |
-| **PR-13** GSC handoff docs | **OPS-2** Submit sitemap in Search Console |
+| ENG | executor | OPS |
+|-----|----------|-----|
+| **PR-OP9→10** Stripe (EBF) | harness | Pricing / design-partner LOI |
+| **PR-OP11→12** x402 + premium TACTILE (AB) | harness | Delegate-token policy |
+| **PR-13** GSC handoff docs | malibu | **OPS-2** Submit sitemap in Search Console |
 
 ---
 
@@ -132,14 +132,15 @@ P2: PR-13                                         [after PR-3 deploy]
 
 **Spec:** `docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md`
 
-| PR | Track | Paired OPS |
-|----|-------|------------|
-| PR-OP0, OP13 | ENG | — |
-| PR-OP1, M2op | ENG | — |
-| PR-OP2–OP6 | ENG | OPS-OP (spot-check) |
-| PR-OP7–8 | ENG | corpus ingest approve |
-| PR-OP9–12 | ENG | LOI / pricing |
-| PR-H7op | ENG | — |
+| PR | executor | Track | Paired OPS |
+|----|----------|-------|------------|
+| PR-OP0, OP13 | harness | ENG | — |
+| PR-OP1 | harness | ENG | — |
+| PR-M2op | malibu | ENG | — |
+| PR-OP2–OP6 | harness | ENG | OPS-OP (spot-check) |
+| PR-OP7–8 | harness | ENG | corpus ingest approve |
+| PR-OP9–12 | harness | ENG | LOI / pricing |
+| PR-H7op | harness | ENG | — |
 
 ---
 
@@ -147,15 +148,15 @@ P2: PR-13                                         [after PR-3 deploy]
 
 **Spec:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md`
 
-| PR | Track | Status | Paired OPS |
-|----|-------|--------|------------|
-| PR-2, 5, 6a-prep, 6a, 9 | ENG | ✓ Shipped | — |
-| PR-0 | ENG | Next | **OPS-0** |
-| PR-1 fields | ENG | ✓ partial | **OPS-1** (bulk of work) |
-| PR-3, 4 | ENG | Pending | OPS-1 (16+ heroes) |
-| PR-7, 8 | ENG | Next | OPS-1 optional |
-| PR-10a–11 | ENG | Gated | OPS-0, OPS-1 |
-| PR-12, 13 | ENG | Pending | OPS-1, OPS-2 |
+| PR | executor | Track | Status | Paired OPS |
+|----|----------|-------|--------|------------|
+| PR-2, 5, 6a-prep, 6a, 9 | malibu | ENG | ✓ Shipped | — |
+| PR-0 | malibu | ENG | Next | **OPS-0** |
+| PR-1 fields | malibu | ENG | ✓ partial | **OPS-1** (bulk of work) |
+| PR-3, 4 | malibu | ENG | Pending | OPS-1 (16+ heroes) |
+| PR-7, 8 | malibu | ENG | Next | OPS-1 optional |
+| PR-10a–11 | malibu | ENG | Gated | OPS-0, OPS-1 |
+| PR-12, 13 | malibu | ENG | Pending | OPS-1, OPS-2 |
 
 **Canonical chain:** PR-0 → PR-1∥PR-2✓ → PR-3∥PR-4 → hub deploy → PR-7→PR-8 → PR-10* → PR-12 → PR-13
 
@@ -165,11 +166,11 @@ P2: PR-13                                         [after PR-3 deploy]
 
 **Plan:** `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`
 
-| PR | Track | Status | Paired OPS |
-|----|-------|--------|------------|
-| PR-CR-0, CR-1 | ENG | ✓ Shipped | **OPS-CR-1** now |
-| PR-CR-2 | ENG | After OP6 | **OPS-CR-2** after scripts |
-| PR-CR-3, CR-4 | ENG | Later | OPS-CR batch approve |
+| PR | executor | Track | Status | Paired OPS |
+|----|----------|-------|--------|------------|
+| PR-CR-0, CR-1 | malibu | ENG | ✓ Shipped | **OPS-CR-1** now |
+| PR-CR-2 | malibu | ENG | After OP6 | **OPS-CR-2** after scripts |
+| PR-CR-3, CR-4 | malibu | ENG | Later | OPS-CR batch approve |
 
 ---
 
@@ -177,13 +178,13 @@ P2: PR-13                                         [after PR-3 deploy]
 
 **Spec:** `docs/superpowers/specs/2026-06-21-guided-remix-persona-roadmap-design.md`
 
-| PR | Track | Status |
-|----|-------|--------|
-| Phase A (trim, stepper, rate, PR-5) | ENG | ✓ Done |
-| Guided presets + UI | ENG | ✓ Live |
-| PR-decode-guided-funnel | ENG | **Wave 1** |
-| PR-7, PR-8 | ENG | **Wave 1–2** (conversion PRs) |
-| Full film (PR-10/11) | ENG | Gated (OPS-0) |
+| PR | executor | Track | Status |
+|----|----------|-------|--------|
+| Phase A (trim, stepper, rate, PR-5) | malibu | ENG | ✓ Done |
+| Guided presets + UI | malibu | ENG | ✓ Live |
+| PR-decode-guided-funnel | malibu | ENG | **Wave 1** |
+| PR-7, PR-8 | malibu | ENG | **Wave 1–2** (conversion PRs) |
+| Full film (PR-10/11) | malibu | ENG | Gated (OPS-0) |
 
 ---
 
@@ -191,14 +192,14 @@ P2: PR-13                                         [after PR-3 deploy]
 
 **Spec:** `markland-makato-harness/docs/superpowers/specs/2026-06-19-mid-roadmap-reevaluation-2-platform-v1.md`
 
-| Item | Track | Status |
-|------|-------|--------|
-| Malibu composite D | — | ✓ Done |
-| Placement 1b smokes | ENG | ✓ Done |
-| Swarm phase 1 smoke | ENG | ✓ Done |
-| Org SCPs | ENG | Open |
-| PointerChanged → EPS | ENG | Open |
-| Blue teardown | OPS | Deferred HITL |
+| Item | executor | Track | Status |
+|------|----------|-------|--------|
+| Malibu composite D | corporate | — | ✓ Done |
+| Placement 1b smokes | malibu | ENG | ✓ Done |
+| Swarm phase 1 smoke | malibu | ENG | ✓ Done |
+| Org SCPs | corporate | ENG | Open |
+| PointerChanged → EPS | harness | ENG | Open |
+| Blue teardown | corporate | OPS | Deferred HITL |
 
 Operator **PR-OP5** adds `makato_operator` EPS node + spoke mirror.
 

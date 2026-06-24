@@ -31,6 +31,15 @@ if (-not $existing) {
     Write-Host "Using existing secret $secretName"
 }
 
+$harnessSecret = "markland/operator/malibu-adapter-token"
+aws secretsmanager put-secret-value --secret-id $harnessSecret --secret-string $token --region $Region 2>$null
+if ($LASTEXITCODE -ne 0) {
+    aws secretsmanager create-secret --name $harnessSecret --secret-string $token --region $Region | Out-Null
+    Write-Host "Created harness secret $harnessSecret"
+} else {
+    Write-Host "Dual-wrote token to harness secret $harnessSecret"
+}
+
 $cfg = aws lambda get-function-configuration --function-name maliburoad-api --region $Region | ConvertFrom-Json
 $vars = @{}
 if ($cfg.Environment.Variables) {
