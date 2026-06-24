@@ -1,10 +1,11 @@
 {
-  "sessionId": "019eeb41-639c-7f82-b2c0-747c6d08ba61",
+  "sessionId": "019ef299-7977-7550-80d7-d963f2bff3f8",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
   "featureBranch": null,
-  "updatedAt": "2026-06-23T02:50:00Z",
-  "title": "Wave 5 ENG — Operator depth sprint (OP8 live ingest, dogfood scorecard E2E, jobs hygiene, hub-seo CI)",
+  "updatedAt": "2026-06-24T20:00:00Z",
+  "title": "OP8.5→OP10 corporate formation handoff — docs, context, commit materials",
+  "summaryFile": "docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md",
   "gscHandoff": "docs/gsc-handoff.md",
   "overnightWave3": {
     "mergedAt": "2026-06-22T07:00:00Z",
@@ -28,7 +29,7 @@
   "characterRefFactorySpec": "docs/superpowers/specs/2026-06-21-character-reference-factory-design.md",
   "characterRefFactoryPlan": "docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md",
   "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
-  "lastCommit": "5700834",
+  "lastCommit": "d1faaa6",
   "overnightWave1": {
     "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
     "prState": "merged",
@@ -110,15 +111,27 @@
   "makatoOperator": {
     "spec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
     "harnessRepo": "C:\\dev\\markland-makato-harness",
-    "harnessCommit": "36e9873",
+    "harnessCommit": "6bb7d84",
+    "harnessPytest": { "passed": 197, "skipped": 1 },
     "chatUi": "https://operator.marklandmakato.one/",
     "chatApi": "https://operator.marklandmakato.one/v1/tenants/markland/chat",
     "launcher": "markland-makato-harness/scripts/open-operator-chat.ps1",
-    "prsCompleted": ["PR-OP0", "PR-OP1", "PR-OP2", "PR-OP3", "PR-OP4", "PR-OP5", "PR-OP6", "PR-H7op", "PR-OP7", "PR-OP8", "PR-OP11", "PR-OP13"],
-    "prsNext": ["PR-OP9-Stripe-G4-gate"],
+    "prsCompleted": ["PR-OP0", "PR-OP1", "PR-OP2", "PR-OP3", "PR-OP4", "PR-OP5", "PR-OP6", "PR-H7op", "PR-OP7", "PR-OP8", "PR-OP11", "PR-OP12", "PR-OP13", "PR-OP8.5-0", "PR-OP8.5-1", "PR-OP8.5-2", "PR-OP8.5-2a", "PR-OP8.5-3", "PR-OP8.5-4", "PR-OP8.5-5", "PR-OP8.5-6", "PR-OP9", "PR-OP9b", "PR-OP10"],
+    "prsNext": [],
+    "corporateFormationSpec": "markland-makato-harness/docs/superpowers/specs/2026-06-24-corporate-formation-payments-agent-design.md",
+    "corporateFormationHandoff": "markland-makato-harness/docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md",
+    "phaseACustomerReady": false,
+    "prodBillingEnabled": false,
     "epsNode": "makato_operator",
     "epsBriefId": "eps-20260622",
     "s3Spoke": "s3://markland-corporate-ops-100002491542/ops/architecture/operator/"
+  },
+  "corporateFormationHandoff": {
+    "mergedAt": "2026-06-24T20:00:00Z",
+    "harnessCommit": "6bb7d84",
+    "status": "code_complete_deployed",
+    "gatesPending": ["g3_principal_dogfood_1wk_intensive", "g4_external_billing", "principal_atlas_kyc"],
+    "malibuRole": "phase_a_adapter_only_billing_exempt"
   },
   "ci": {
     "workflow": ".github/workflows/ci.yml",
@@ -174,9 +187,9 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "OPS-hero-curation-seo-publish-GSC-harness-deploy-wave5",
+  "nextStep": "pivot-pick-path-g3-staging-atlas-or-malibu-phase-c",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
-  "makatoOperatorStatus": "op6-dogfood-corpus-kb-x402-scaffold-deployed",
+  "makatoOperatorStatus": "op8.5-op10-code-complete-prod-flags-off-g3-pending",
   "portfolioPrCascade": "docs/PORTFOLIO-PR-CASCADE.md",
   "engOpsSplit": "OPS-1-hero-16-seo-published-OPS-2-GSC-harness-OP7-corpus-ingest",
   "characterRefFactoryPrOrder": [
@@ -278,5 +291,5 @@
   "epsBriefId": "eps-20260622",
   "epsPortfolioNodes": ["corporate_aws", "makato_harness", "makato_operator", "malibu_road", "rinx_pac"],
   "makatoHarness": "C:\\dev\\markland-makato-harness",
-  "grokTranscript": "C:\\Users\\19727\\.grok\\sessions\\C%3A%5Cdev%5Cmaliburoad\\019eeb41-639c-7f82-b2c0-747c6d08ba61\\updates.jsonl"
+  "grokTranscript": "C:\\Users\\19727\\.grok\\sessions\\C%3A%5Cdev%5Cmaliburoad\\019ef299-7977-7550-80d7-d963f2bff3f8\\updates.jsonl"
 }

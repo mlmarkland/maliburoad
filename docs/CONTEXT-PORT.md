@@ -1,11 +1,11 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-06-24 (product-first sequencing + governance R0-R1)
+**Updated:** 2026-06-24 (OP8.5→OP10 harness handoff · product-first sequencing)
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
-**Branch:** `master` (`598a27f`) · **Merged:** PR #4 wave-1 · PR #5 eng wave-2 · PR #6 PR-8 + PR-M2op  
-**Latest session:** `019eeb41-639c-7f82-b2c0-747c6d08ba61` — see `docs/sessions/LATEST-SESSION.json`  
-**Session summary:** `docs/sessions/2026-06-21-conversion-wave1-overnight.md`
+**Branch:** `master` (`d1faaa6`) · **Merged:** wave 1–5 · CR-2 · PR-M2op  
+**Latest session:** `019ef299-7977-7550-80d7-d963f2bff3f8` — see `docs/sessions/LATEST-SESSION.json`  
+**Session summary:** `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`
 **Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)  
 **Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
@@ -25,6 +25,8 @@ Malibu is the **first Makato Operator customer** (`film_malibu` adapter), not th
 | **C** (deferred primary) | Film conversion — OPS-1 heroes, hub SEO, GSC, PR-10 |
 
 **Authority:** `markland-makato-harness/docs/superpowers/specs/2026-06-24-makato-product-first-customer-sequencing-design.md`
+
+**Harness status (2026-06-24):** OP8.5→OP10 **code-complete + deployed** (`6bb7d84`, pytest 197). Prod operator flags OFF. Phase A `customer_ready: false` — G3 dogfood pending. See harness `docs/CONTEXT-PORT.md` and `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`.
 
 **Bootstrap command:** `/maliburoad-bootstrap`
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
@@ -54,7 +56,7 @@ Hard rules:
 - HITL before public outreach. Run commands yourself. Full-bundle deploy only.
 
 Fan track + Guided Remix + Grok Advanced on master. Wave 1–2 merged and deployed green (browse sort, hero SEO ops, CR-0/1, PR-6a/9, PR-7 history, decode funnel, PR-8 extend remix, PR-M2op operator auth). Makato Operator live at operator.marklandmakato.one (harness PR-OP0–OP5; EPS node makato_operator, brief eps-20260622).
-Next Malibu ENG: PR-0 director cuts ∥ PR-3 SEO landers (OPS: Montgomery hero curation). Next harness ENG: PR-OP6 dogfood E2E.
+Next Malibu ENG (Phase C): hero curation → seo_published → GSC. Harness corporate lane code-complete — next gates G3 / G4 / Principal Atlas/KYB (Principal OPS or harness staging wire).
 
 Say: "Continue Malibu Road — [task]"
 ```
@@ -65,12 +67,12 @@ Say: "Continue Malibu Road — [task]"
 
 ```
 /maliburoad-bootstrap
-Branch: master (598a27f) · PR #4–#6 merged (wave 1–2 + PR-8/M2op)
-Read: LATEST-SESSION.json → conversion-phase-design rev 4 → PORTFOLIO-PR-CASCADE.md
-Fan track: DONE · Eng wave 2 shipped (CR-0/1, PR-6a/9, PR-7, decode funnel, PR-8, PR-M2op)
-CI: master ~319 pytest · hub-mobile 14 smoke + 21 deep · desktop deep 7
-Operator: https://operator.marklandmakato.one/ · harness PR-OP5 EPS node live · brief eps-20260622
-Next: PR-0 ∥ PR-3 (OPS hero curation) · harness PR-OP6 dogfood E2E
+Branch: master (d1faaa6) · waves 1–5 merged · CR-2 deployed green
+Read: LATEST-SESSION.json → 2026-06-24-op8.5-handoff → PORTFOLIO-PR-CASCADE.md
+Fan track: DONE · Harness OP8.5→OP10 code-complete (prod flags OFF)
+CI: master ~342 pytest · hub-mobile 14 smoke + 21 deep · desktop deep 7
+Operator: https://operator.marklandmakato.one/ · harness 6bb7d84 · pytest 197
+Next: pick path — G3 dogfood · staging wire · Atlas/KYB · Malibu Phase C hero/GSC
 Studio: https://www.montgomerymarkland.com/studio.html
 ```
 
@@ -86,12 +88,30 @@ Studio: https://www.montgomerymarkland.com/studio.html
 
 ---
 
-## Where we are (2026-06-22)
+## Commercial entity (harness canonical — read-only)
+
+Makato Operator dual-rail billing requires a legal entity + payment processor KYB. Engineering lane **OP8.5→OP10** is **code-complete** in harness; commercial launch blocked on Principal OPS gates.
+
+| Topic | Harness path |
+|-------|--------------|
+| Formation + payments spec | `docs/superpowers/specs/2026-06-24-corporate-formation-payments-agent-design.md` |
+| Implementation plan | `docs/superpowers/plans/2026-06-24-corporate-formation-payments-agent.md` |
+| Session handoff | `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md` |
+| Phase A checklist | `infra/governance/PHASE-A-CHECKLIST.json` |
+| Stripe launch runbook | `docs/runbooks/stripe-billing-launch.md` |
+
+**Recommended stack:** Stripe Atlas + Stripe Billing v1. **HITL classes:** `principal_legal`, `principal_kyc` only.
+
+**Malibu:** `tenant_markland_billing_exempt=true` until Phase B external billing adoption.
+
+---
+
+## Where we are (2026-06-24)
 
 | Item | Status |
 |------|--------|
 | Hub + API + Ops | **Live** on green `371397508650` — DNS 2f complete |
-| **Makato Operator** | **Live** — `operator.marklandmakato.one` (browser UI + POST chat API); harness `d2ebe8b` PR-OP0–OP5 |
+| **Makato Operator** | **Live** — `operator.marklandmakato.one`; harness `6bb7d84` OP0–OP13 + OP8.5→OP10 (prod flags OFF) |
 | **master branch** | **Merged** — PR #4 wave-1 · PR #5 eng wave-2 · PR #6 PR-8 + PR-M2op |
 | **GitHub Actions CI** | **Green** — `master` ~319 pytest · hub-mobile 14 smoke + 21 deep · desktop deep 7 |
 | Mezzanine + 886 scenes | **Complete** (PR-11i) · v1-hls-standard parity encode active |
@@ -110,8 +130,8 @@ Studio: https://www.montgomerymarkland.com/studio.html
 | Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge |
 | Dual SES exit | **Complete** — Malibu HITL + Harness EPS weekly send |
 | **Char ref factory** | **CR-0/1 live** — schema + plan attach; next CR-2 after OP6 dogfood gate |
-| **Next Malibu ENG** | PR-0 director cuts ∥ PR-3 SEO landers (OPS hero reviews unblock G-hero-16) |
-| **Next harness ENG** | PR-OP6 — 3 dogfood E2E workflows + feature flags |
+| **Next Malibu ENG** | Phase C: hero curation → `seo_published` → GSC (`docs/gsc-handoff.md`) |
+| **Next harness** | G3 dogfood (Principal) · G4 → OP9b prod flip · Principal Atlas/KYB |
 | **Deferred** | PR-11h v2 Pika · sourceless toggle · casual Quick defaults · blue teardown (HITL) · CI grok-live scheduled |
 | **EPS (corporate)** | `eps-20260622` — 5-node portfolio incl. `makato_operator`; S3 `ops/architecture/eps/` + `operator/` |
 

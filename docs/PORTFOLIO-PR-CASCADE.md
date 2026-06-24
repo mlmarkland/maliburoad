@@ -30,7 +30,7 @@
 | **G-hero-16** | ≥16 heroes reviewed + `seo_published` | PR-3 deploy gate meaningful; PR-4 live threshold |
 | **G-cr-anchor** | Tier A anchors approved for prove cast (3–5 chars) | CR-2 synth batch HITL meaning |
 | **G-op6** | Operator dogfood workflows verified (Montgomery spot-check) | PR-CR-2 scheduling priority |
-| **G4** | Design-partner LOI or 4wk Operator usage | PR-OP9 Stripe, PR-OP10 |
+| **G4** | Design-partner LOI or G3 complete | PR-OP9b prod billing flip only (OP9/OP10 code-complete) |
 
 ENG **never** waits on: hero HITL for PR-0, PR-7, PR-8, PR-12, CR-2 script land, or Operator P0.
 
@@ -106,7 +106,8 @@ P2: PR-10a → PR-10b → PR-10c → PR-11            [needs G-act]
 
 P1: PR-OP7 → PR-OP8                               [P2 corpus]
 P1: PR-OP11 → PR-OP12                             [P3b crypto]
-P1: PR-OP9 → PR-OP10                              [G4 gate]
+P1: PR-OP8.5→OP10 ✓                               [code-complete]
+P1: PR-OP9b prod flip                             [G4-external-billing gate]
 P1: PR-H7op
 
 P2: PR-13                                         [after PR-3 deploy]
@@ -140,7 +141,8 @@ P2: PR-13                                         [after PR-3 deploy]
 | PR-M2op | malibu | ENG | — |
 | PR-OP2–OP6 | harness | ENG | OPS-OP (spot-check) |
 | PR-OP7–8 | harness | ENG | corpus ingest approve |
-| PR-OP9–12 | harness | ENG | LOI / pricing |
+| PR-OP8.5→OP10 | harness | ENG | ✓ Code-complete (prod flags OFF) |
+| PR-OP9b prod flip | harness | ENG | G4-external-billing |
 | PR-H7op | harness | ENG | — |
 
 ---
@@ -198,8 +200,9 @@ P2: PR-13                                         [after PR-3 deploy]
 | Malibu composite D | corporate | — | ✓ Done |
 | Placement 1b smokes | malibu | ENG | ✓ Done |
 | Swarm phase 1 smoke | malibu | ENG | ✓ Done |
-| Org SCPs | corporate | ENG | Open |
-| PointerChanged → EPS | harness | ENG | Open |
+| Org SCPs | corporate | ENG | ✓ Done |
+| OP8.5→OP10 formation + Stripe | harness | ENG | ✓ Code-complete (2026-06-24) |
+| PointerChanged → EPS | harness | ENG | ✓ Done |
 | Blue teardown | corporate | OPS | Deferred HITL |
 
 Operator **PR-OP5** adds `makato_operator` EPS node + spoke mirror.
@@ -253,6 +256,7 @@ Blue teardown · PR-11h v2 · sourceless Advanced · casual Quick defaults · CI
 | Char refs | `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md` |
 | Guided Remix | `docs/superpowers/specs/2026-06-21-guided-remix-persona-roadmap-design.md` |
 | Harness | `C:\dev\markland-makato-harness\docs\superpowers\specs\2026-06-19-mid-roadmap-reevaluation-2-platform-v1.md` |
+| Corporate formation | `markland-makato-harness/docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md` |
 
 ---
 

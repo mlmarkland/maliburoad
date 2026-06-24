@@ -9,6 +9,13 @@ Canonical domain: `montgomerymarkland.com` (GoDaddy → AWS) · Redirect: `malib
 - **Director:** Montgomery Markland
 - **Platform job:** Convert trailer awareness → Tubi/Amazon watches + review advocacy via agentic swarm marketing
 
+## Corporate governance (PD-1 B→A)
+
+- Tag PRs: `executor: malibu`
+- Do not deploy harness/terraform or edit `markland-makato-harness` from this repo
+- Canonical governance: harness `docs/superpowers/specs/2026-06-23-markland-corporate-verticals-governance-design.md`
+- **Product-first sequencing:** harness `docs/superpowers/specs/2026-06-24-makato-product-first-customer-sequencing-design.md` — Phase A product finish before Malibu customer adoption; film conversion OPS is **Phase C**
+
 ## Hard isolation from RINX
 
 RINX PAC (`C:\dev\rinx`, `rinx.win`) is a **separate closed project**. Malibu Road work must:
@@ -42,7 +49,7 @@ Read at session start:
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step:** **master** (`88b6d99`) · Overnight Tier 1+2 merged · Malibu wave3+CR-2 deployed green · Harness `7ec841a` OP6/H7op/OP7/OP8/OP11/OP13 + corporate EPS automation. Green prod `371397508650`. Next OPS: hero curation → `seo_published` → GSC (`docs/gsc-handoff.md`). Next ENG: harness OP7 corpus ingest live · PR-10a after G-act. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
+**Current step:** **master** (`d1faaa6`) · Malibu wave 1–5 + CR-2 deployed green · Harness `6bb7d84` OP8.5→OP10 corporate formation + Stripe billing **code-complete** (prod flags OFF). Green prod `371397508650`. Phase A `customer_ready: false` — G3 dogfood pending. **Next paths (pick one):** Principal G3 week · harness staging wire · Atlas/KYB · Malibu Phase C hero/GSC. Handoff: `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
 
 ## AWS
 
