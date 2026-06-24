@@ -26,7 +26,7 @@ Malibu is the **first Makato Operator customer** (`film_malibu` adapter), not th
 
 **Authority:** `markland-makato-harness/docs/superpowers/specs/2026-06-24-makato-product-first-customer-sequencing-design.md`
 
-**Harness status (2026-06-24):** OP8.5→OP10 **code-complete + deployed** (`6bb7d84`, pytest 197). Prod operator flags OFF. Phase A `customer_ready: false` — G3 dogfood pending. See harness `docs/CONTEXT-PORT.md` and `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`.
+**Harness status (2026-06-24):** OP8.5→OP10 code-complete. **Corporate Sandbox** program active — bootstrap in harness workspace: `/makato-harness-bootstrap`. Malibu sessions are Phase C film only. See `markland-makato-harness/docs/superpowers/specs/2026-06-24-makato-corporate-sandbox-design.md`.
 
 **Bootstrap command:** `/maliburoad-bootstrap`
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`
@@ -85,6 +85,18 @@ Studio: https://www.montgomerymarkland.com/studio.html
 1. **Public hub** (`www.montgomerymarkland.com`) — watch router, SEO, decode ritual, fan studio
 2. **Command center** (`ops.montgomerymarkland.com`) — scorecard, catalog, HITL
 3. **AWS swarm plane** — Bedrock multi-agent + Step Functions (`maliburoad-*` only)
+
+---
+
+## Corporate sandbox (harness canonical — read-only)
+
+Corporate/harness/operator work **must** session in `C:\dev\markland-makato-harness` with `/makato-harness-bootstrap`. This maliburoad workspace is **not** the corporate actor home.
+
+| Topic | Harness path |
+|-------|--------------|
+| Sandbox spec | `docs/superpowers/specs/2026-06-24-makato-corporate-sandbox-design.md` |
+| Bootstrap | `docs/sessions/BOOTSTRAP-2026-06-24-corporate-sandbox.md` |
+| Harness session | `docs/sessions/LATEST-SESSION.json` |
 
 ---
 

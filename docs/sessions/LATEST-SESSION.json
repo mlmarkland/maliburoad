@@ -187,7 +187,11 @@
     "flipped_at": "2026-06-20T03:30:00Z",
     "accepted_by": "Montgomery Markland"
   },
-  "nextStep": "pivot-pick-path-g3-staging-atlas-or-malibu-phase-c",
+  "harnessSessionPointer": "C:\\dev\\markland-makato-harness\\docs\\sessions\\LATEST-SESSION.json",
+  "harnessBootstrapCommand": "/makato-harness-bootstrap",
+  "corporateActorWorkspace": "C:\\dev\\markland-makato-harness",
+  "malibuRole": "phase_c_film_only",
+  "nextStep": "film-phase-c-hero-gsc-or-defer-to-harness-corporate-sandbox",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
   "makatoOperatorStatus": "op8.5-op10-code-complete-prod-flags-off-g3-pending",
   "portfolioPrCascade": "docs/PORTFOLIO-PR-CASCADE.md",
