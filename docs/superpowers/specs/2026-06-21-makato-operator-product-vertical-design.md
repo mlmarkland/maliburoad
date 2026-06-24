@@ -81,7 +81,7 @@ The sellable asset is not “a chatbot.” It is **executive proprioception as a
 |----|------|----------------|
 | G1 | **Independence (D)** — no Hermes/Nous in production | Zero `nousresearch/hermes-agent` images in prod inventory |
 | G2 | **Product shape (B)** — multi-tenant from day one | Every API call, S3 key, audit row carries `tenant_id` |
-| G3 | **Customer zero** — Montgomery uses Operator ≥3×/week | 4 consecutive weeks within 90 days of P0 |
+| G3 | **Customer zero** — Montgomery uses Operator daily | **1 intensive week** (5 consecutive days, all 3 dogfood workflows per session) within 90 days of P0 |
 | G4 | **Revenue path** — design-partner LOI or paid pilot | 1 external tenant or LOI before P3 billing ships |
 | G5 | **Malibu adapter** — scorecard + catalog + session pointers | 3 dogfood workflows pass E2E |
 | G6 | **Ranking 1** — Operator primary; Malibu parallel reduced | Sprint plan shows Operator ≥60% corporate eng capacity |

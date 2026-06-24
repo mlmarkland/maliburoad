@@ -123,7 +123,7 @@ P2: PR-13                                         [after PR-3 deploy]
 | **OPS-2** | GSC — verify property, submit sitemap | After PR-3 hub deploy | PR-13 complete |
 | **OPS-CR-1** | Character refs — Tier A manual anchors (prove 3–5 cast) | 6 angles × principals | CR-2 synth HITL |
 | **OPS-CR-2** | Mining picks — approve top-3 candidates per slot | After CR-2 scripts | Tier B live |
-| **OPS-OP** | Operator dogfood — 3 workflows × ≥3×/week | 4 consecutive weeks | G4, product confidence |
+| **OPS-OP** | Operator dogfood — 3 workflows, 1 session/day | **1 intensive week** (5 consecutive days) | G3 customer-ready |
 
 **OPS does not block:** Operator P0, PR-7/8, PR-12, PR-CR-2 script delivery.
 
