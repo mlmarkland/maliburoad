@@ -29,7 +29,7 @@
   "characterRefFactorySpec": "docs/superpowers/specs/2026-06-21-character-reference-factory-design.md",
   "characterRefFactoryPlan": "docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md",
   "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
-  "lastCommit": "d1faaa6",
+  "lastCommit": "7399b1d",
   "overnightWave1": {
     "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
     "prState": "merged",
@@ -111,7 +111,7 @@
   "makatoOperator": {
     "spec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
     "harnessRepo": "C:\\dev\\markland-makato-harness",
-    "harnessCommit": "6bb7d84",
+    "harnessCommit": "b7d0c0c",
     "harnessPytest": { "passed": 197, "skipped": 1 },
     "chatUi": "https://operator.marklandmakato.one/",
     "chatApi": "https://operator.marklandmakato.one/v1/tenants/markland/chat",
@@ -128,7 +128,7 @@
   },
   "corporateFormationHandoff": {
     "mergedAt": "2026-06-24T20:00:00Z",
-    "harnessCommit": "6bb7d84",
+    "harnessCommit": "b7d0c0c",
     "status": "code_complete_deployed",
     "gatesPending": ["g3_principal_dogfood_1wk_intensive", "g4_external_billing", "principal_atlas_kyc"],
     "malibuRole": "phase_a_adapter_only_billing_exempt"

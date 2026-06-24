@@ -49,7 +49,7 @@ Read at session start:
 **Bootstrap file:** `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md`  
 **Session pointer:** `docs/sessions/LATEST-SESSION.json`
 
-**Current step:** **master** (`d1faaa6`) · Malibu wave 1–5 + CR-2 deployed green · Harness `6bb7d84` OP8.5→OP10 corporate formation + Stripe billing **code-complete** (prod flags OFF). Green prod `371397508650`. Phase A `customer_ready: false` — G3 dogfood pending. **Next paths (pick one):** Principal G3 week · harness staging wire · Atlas/KYB · Malibu Phase C hero/GSC. Handoff: `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
+**Current step:** **master** (`7399b1d`) · Malibu wave 1–5 + CR-2 deployed green · Harness `6bb7d84` OP8.5→OP10 corporate formation + Stripe billing **code-complete** (prod flags OFF). Green prod `371397508650`. Phase A `customer_ready: false` — G3 dogfood pending. **Next paths (pick one):** Principal G3 week · harness staging wire · Atlas/KYB · Malibu Phase C hero/GSC. Handoff: `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`. Commands: `/maliburoad-bootstrap` · `/full-throttle` · `/execute-plan`.
 
 ## AWS
 
