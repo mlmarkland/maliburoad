@@ -4,9 +4,12 @@
 |-------|-------|
 | **Date** | 2026-06-24 |
 | **Status** | Draft — awaiting principal sign-off |
-| **Repo** | `C:\dev\maliburoad` |
-| **Platform** | `markland-makato-harness/docs/superpowers/specs/2026-06-24-intelligence-fractalizer-platform-design.md` |
+| **Repo** | `C:\dev\maliburoad` — **spoke only** (downstream) |
+| **Apex platform** | `markland-makato-harness` — canonical FIF infra |
+| **Harness pointer** | `markland-makato-harness/infra/fractalizer/LATEST-FRACTALIZER.json` |
+| **Canonical manifest** | `markland-makato-harness/config/fractalizer-manifests/markland/film_malibu.json` |
 | **Tenant / vertical** | `markland` / `film_malibu` |
+| **Deployment tier** | `spoke_downstream` — implements **after** `makato_corp` + `s2r` stubs |
 | **AWS Green** | `371397508650` · `us-east-1` |
 | **Wedge** | **A** OPS hero + character mining · **B** Swarm clip+hook craft |
 | **Supersedes** | `2026-06-24-nvidia-film-intelligence-plane-design.md` |
@@ -15,14 +18,16 @@
 
 ## 1. Executive summary
 
-**Film Intelligence Fractalizer (FIF)** is the Malibu implementation of the harness-canonical **Intelligence Fractalizer Platform**. It fractalizes film intelligence into per-task **fractalizers**, each bound to the best backend after eval (Bedrock, NVIDIA VSS/NIM, Rekognition, Transcribe — not one vendor).
+**Film Intelligence Fractalizer (FIF)** at Malibu is the **downstream spoke** for `film_malibu` — last in harness `deployment_order`, after `makato_corp/corporate_ops` and `s2r/construction_ops` stubs validate the apex platform.
 
 | Principle | Rule |
 |-----------|------|
-| **Canonical truth** | Entity graph keyed by `scene_id` — not any vector DB |
+| **Apex infra** | Harness owns manifests, API, indexer SFN, entity graph canonical S3, eval |
+| **Malibu role** | Corpus data (green bucket) + ops/swarm UI adapters calling harness API |
+| **Canonical truth** | Entity graph in corporate ops S3 under `fractalizer/markland/film_malibu/` |
 | **HITL** | Agents author; principal **rejects** only; silence = accept |
-| **Eval** | Per-slot winners (E1–E7); fills `FILM-INTEL-FRACTALIZER-MANIFEST.json` |
-| **Extensibility** | Same platform redeploys to S2R `construction_ops` (harness stub in v1) |
+| **Eval** | Per-slot winners (E1–E7); updates **harness** manifest only |
+| **Local mirror** | `infra/green/FILM-INTEL-FRACTALIZER-MANIFEST.json` is read-only `_mirror_of` |
 
 ---
 
@@ -41,32 +46,29 @@
 ## 3. Architecture
 
 ```
-fan/catalog.json + mezzanine (LATEST-MEZZANINE.json)
+APEX (harness 725652782233)
+  makato-harness-fractalizer-indexer SFN
+  GET/POST /v1/fractalizer/{tenant}/{vertical}/...
+        │
+        │ cross-account read
+        ▼
+Malibu corpus (green 371397508650)
+  fan/catalog.json + mezzanine (LATEST-MEZZANINE.json)
         │
         ▼
-maliburoad-film-indexer (SFN)
-  ├─ caption.dense fractalizers (VSS LVS ∥ BDA → eval winner)
-  ├─ retrieve.* index writers
-  ├─ index.faces (Rekognition)
-  └─ transcribe → text index
-        │
-        ▼
-Scene entity graph
-  S3 fan/film/intel/{run_id}/entities/{scene_id}/
-  Dynamo maliburoad-film-scene-intel
-  Pointer infra/green/LATEST-FILM-INTEL.json
-  Manifest infra/green/FILM-INTEL-FRACTALIZER-MANIFEST.json
+Canonical entity graph (corporate ops S3)
+  ops/architecture/fractalizer/markland/film_malibu/entities/{scene_id}/
         │
    ┌────┴────┐
    ▼         ▼
- OPS (A)   Swarm (B)
+ OPS (A)   Swarm (B)   ← maliburoad spoke: UI + supervisor call harness API
  reject    reject
- ledger    ledger
 ```
 
 ### 3.1 Fractalizer manifest (Malibu v0 — pre-eval)
 
-Path: `infra/green/FILM-INTEL-FRACTALIZER-MANIFEST.json`  
+**Canonical path (harness only):** `config/fractalizer-manifests/markland/film_malibu.json`  
+**Malibu mirror:** `infra/green/FILM-INTEL-FRACTALIZER-MANIFEST.json` (`_mirror_of` harness)  
 Schema: `markland-makato-harness/schemas/intelligence-fractalizer-manifest.schema.json`
 
 | Slot | Primary (hypothesis) | Challengers | Fusion |
@@ -88,7 +90,7 @@ Post-eval: update `primary` and `eval_scores` per slot; no wholesale vendor flip
 
 | Agent | Slots used | Orchestrator |
 |-------|------------|--------------|
-| **Film Indexer** | caption, retrieve, index.faces, transcribe | Mezzanine SFN post-step |
+| **Film Indexer** | caption, retrieve, index.faces, transcribe | Harness indexer SFN (triggered on mezzanine promote via spoke event) |
 | **Scene Scout** | retrieve.visual + retrieve.text | Ops API |
 | **Hero Curator** | rank.hitl, craft.copy (draft blurbs) | Ops API |
 | **Character Miner** | mine.anchors, index.faces | Ops API / PR-CR |
@@ -113,9 +115,7 @@ Exposure window (ops UI / placement queue)
 
 Reject ledger:
 
-`s3://maliburoad-creatives-source-371397508650/fan/film/intel/rejects.jsonl`
-
-Also mirrored to corporate ops for EPS ingest (optional):  
+**Canonical (harness):**  
 `s3://markland-corporate-ops-100002491542/ops/architecture/fractalizer/markland/film_malibu/rejects.jsonl`
 
 ---
@@ -140,19 +140,11 @@ Hold-out: 50 scenes not in E1–E3 training set before full 886 index.
 
 ## 6. Data model
 
-### 6.1 `LATEST-FILM-INTEL.json`
+### 6.1 Intel pointer (harness canonical)
 
-```json
-{
-  "status": "active",
-  "run_id": "20260624T120000Z",
-  "mezzanine_profile": "v1-hls-standard",
-  "entity_count": 886,
-  "manifest": "infra/green/FILM-INTEL-FRACTALIZER-MANIFEST.json",
-  "graph_prefix": "fan/film/intel/20260624T120000Z/entities/",
-  "indexed_at": "2026-06-24T12:00:00Z"
-}
-```
+`markland-makato-harness/infra/fractalizer/intel/markland/film_malibu.json`
+
+Malibu may mirror run status in `infra/green/LATEST-FILM-INTEL.json` (`_mirror_of` harness).
 
 ### 6.2 Per-scene entity (S3 + Dynamo mirror)
 
@@ -171,19 +163,25 @@ Hold-out: 50 scenes not in E1–E3 training set before full 886 index.
 
 ---
 
-## 7. API surfaces (Malibu)
+## 7. API surfaces
+
+### 7.1 Apex (harness — canonical)
 
 | Method | Path | Fractalizer slots |
 |--------|------|-------------------|
-| `POST` | `/ops/film/search` | retrieve.* |
-| `POST` | `/ops/film/hero-lane/suggest` | rank.hitl, craft.copy |
-| `POST` | `/ops/film/characters/{id}/mine-anchors` | mine.anchors |
-| `POST` | `/ops/film/reject` | reject ledger |
-| `GET` | `/ops/film/intel/status` | manifest + pointer |
-| `POST` | `/internal/swarm/craft` | craft.* |
-| `POST` | `/internal/swarm/verify-clip` | verify.multimodal |
+| `POST` | `/v1/fractalizer/{tenant}/{vertical}/retrieve` | retrieve.* |
+| `POST` | `/v1/fractalizer/{tenant}/{vertical}/rank` | rank.hitl |
+| `POST` | `/v1/fractalizer/{tenant}/{vertical}/mine` | mine.anchors |
+| `POST` | `/v1/fractalizer/{tenant}/{vertical}/craft` | craft.* |
+| `POST` | `/v1/fractalizer/{tenant}/{vertical}/verify` | verify.multimodal |
+| `POST` | `/v1/fractalizer/{tenant}/{vertical}/reject` | reject ledger |
+| `GET` | `/v1/fractalizer/{tenant}/{vertical}/status` | manifest + pointer |
 
-Clip playback: existing `GET /fan/assets/{id}/preview-clip`.
+### 7.2 Spoke (maliburoad — thin proxy)
+
+Ops and swarm call harness apex API (SigV4 / spoke token). Optional local routes `/ops/film/*` are **proxies only** — no fractalizer logic in maliburoad.
+
+Clip playback: existing `GET /fan/assets/{id}/preview-clip` (maliburoad).
 
 ---
 
@@ -201,17 +199,26 @@ Copy **always** `bedrock.converse` unless eval dethrones (unlikely).
 
 ---
 
-## 9. AWS resources (green)
+## 9. AWS resources
+
+### 9.1 Apex (harness `725652782233`)
 
 | Resource | Name |
 |----------|------|
-| SFN | `maliburoad-film-indexer` |
-| DynamoDB | `maliburoad-film-scene-intel` |
-| S3 | `fan/film/intel/` on creatives bucket |
-| Secrets | `maliburoad/film-intel/*` (NIM, Bedrock, OS if used) |
-| Vector | Per fractalizer — Bedrock KB collection, OpenSearch, or NVIDIA index (allowed in parallel) |
+| SFN | `makato-harness-fractalizer-indexer` |
+| API | Operator API GW `/v1/fractalizer/*` |
+| S3 canonical | `markland-corporate-ops-100002491542/ops/architecture/fractalizer/` |
+| IAM | Cross-account read role → malibu creatives bucket |
 
-No god account writes. Index on mezzanine promote (HITL-gated).
+### 9.2 Spoke (malibu green `371397508650`)
+
+| Resource | Role |
+|----------|------|
+| S3 creatives | Corpus source only (`fan/catalog.json`, mezzanine) |
+| Lambda proxy | Optional ops/swarm → harness API |
+| Secrets | None for fractalizer backends (apex holds) |
+
+No fractalizer indexer SFN in maliburoad. Index on mezzanine promote emits event to harness apex.
 
 ---
 
