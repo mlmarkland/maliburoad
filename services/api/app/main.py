@@ -1015,6 +1015,28 @@ def fan_asset_thumbs_batch(ids: str = Query(..., min_length=1)):
     return batch_thumb_urls(asset_ids)
 
 
+@app.get("/fan/assets/loop-previews")
+def fan_asset_loop_previews_batch(ids: str = Query(..., min_length=1)):
+    from app.fan.catalog_api import batch_loop_preview_urls
+
+    asset_ids = [part.strip() for part in ids.split(",") if part.strip()]
+    if not asset_ids:
+        raise HTTPException(status_code=400, detail="ids query parameter is required")
+    if len(asset_ids) > 24:
+        raise HTTPException(status_code=400, detail="Maximum 24 asset ids per request")
+    return batch_loop_preview_urls(asset_ids)
+
+
+@app.get("/fan/assets/{asset_id}/loop-preview")
+def fan_asset_loop_preview(asset_id: str):
+    from app.fan.catalog_api import asset_loop_preview_url
+
+    try:
+        return asset_loop_preview_url(asset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @app.get("/fan/assets/{asset_id}/thumb")
 def fan_asset_thumb(asset_id: str):
     try:

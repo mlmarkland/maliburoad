@@ -371,6 +371,35 @@ def asset_thumb_url(asset_id: str) -> dict[str, Any]:
     }
 
 
+def asset_loop_preview_url(asset_id: str) -> dict[str, Any]:
+    asset_id = validate_asset_id(asset_id)
+    asset = get_asset(asset_id, include_spoilers=True)
+    if not asset:
+        raise ValueError(f"Unknown asset_id: {asset_id}")
+    loop_key = asset.get("loop_preview_key")
+    if not loop_key:
+        raise ValueError(f"Asset {asset_id} has no loop_preview_key")
+    return {
+        "asset_id": asset_id,
+        "url": presigned_thumb_url(loop_key),
+        "expires_in": 3600,
+        "start_tc": asset.get("start_tc"),
+        "end_tc": asset.get("end_tc"),
+        "duration_sec": asset.get("duration_sec"),
+    }
+
+
+def batch_loop_preview_urls(asset_ids: list[str]) -> dict[str, Any]:
+    loops: list[dict[str, Any]] = []
+    errors: list[dict[str, str]] = []
+    for raw_id in asset_ids:
+        try:
+            loops.append(asset_loop_preview_url(raw_id))
+        except ValueError as exc:
+            errors.append({"asset_id": raw_id, "error": str(exc)})
+    return {"loops": loops, "errors": errors}
+
+
 def _resolve_asset(source_type: str, asset_id: str, *, decoder_unlocked: bool) -> dict[str, Any]:
     if source_type not in SOURCE_TYPES:
         raise ValueError(f"Invalid source_type: {source_type}")
