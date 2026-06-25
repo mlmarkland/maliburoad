@@ -93,7 +93,13 @@
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || `Request failed (${res.status})`);
+      const detail = err.detail;
+      const message = typeof detail === "string"
+        ? detail
+        : detail
+          ? JSON.stringify(detail)
+          : `Request failed (${res.status})`;
+      throw new Error(message);
     }
     return res.json();
   }

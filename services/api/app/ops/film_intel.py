@@ -68,7 +68,9 @@ def _proxy_harness(
         raw = exc.read().decode("utf-8", errors="replace")
         try:
             parsed = json.loads(raw)
-            message = parsed.get("error") or parsed.get("detail") or raw
+            message = parsed.get("detail") or parsed.get("error") or raw
+            if isinstance(message, dict):
+                message = json.dumps(message)
         except json.JSONDecodeError:
             message = raw or exc.reason
         raise HTTPException(status_code=exc.code, detail=message) from exc
