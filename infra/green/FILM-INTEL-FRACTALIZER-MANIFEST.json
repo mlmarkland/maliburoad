@@ -1,12 +1,111 @@
 {
-  "_canonical": false,
-  "_canonical_repo": "markland-makato-harness",
-  "_mirror_of": "config/fractalizer-manifests/markland/film_malibu.json",
-  "_mirror_synced_at": "2026-06-24T18:00:00Z",
-  "tenant_id": "markland",
-  "vertical_id": "film_malibu",
+  "entity_type": "scene",
   "deployment_tier": "spoke_downstream",
-  "note": "Read-only mirror — edit harness manifest only; sync via publish-fractalizer-spoke.ps1",
+  "intel_pointer": "infra/fractalizer/intel/markland/film_malibu.json",
+  "corpus_account": "371397508650",
+  "updated_at": "2026-06-24T18:00:00Z",
+  "entity_graph_prefix": "s3://markland-corporate-ops-100002491542/ops/architecture/fractalizer/markland/film_malibu/entities/",
+  "_mirror_of": "config/fractalizer-manifests/markland/film_malibu.json",
+  "note": "Read-only mirror — edit harness manifest only; sync via sync-fractalizer-mirror.ps1",
+  "reject_ledger_s3": "s3://markland-corporate-ops-100002491542/ops/architecture/fractalizer/markland/film_malibu/rejects.jsonl",
+  "tenant_id": "markland",
+  "implements_after": [
+    "makato_corp",
+    "s2r/construction_ops"
+  ],
+  "_canonical_repo": "markland-makato-harness",
   "harness_pointer": "markland-makato-harness/infra/fractalizer/LATEST-FRACTALIZER.json",
-  "status": "eval"
+  "_canonical": false,
+  "status": "eval",
+  "vertical_id": "film_malibu",
+  "corpus_pointer": "s3://maliburoad-creatives-source-371397508650/fan/catalog.json",
+  "_mirror_synced_at": "2026-06-25T02:54:35Z",
+  "slots": {
+    "retrieve.visual": {
+      "primary": "nvidia.cosmos-embed",
+      "challengers": [
+        "bedrock.nova-multimodal"
+      ],
+      "fusion": "rrf",
+      "eval_scores": {}
+    },
+    "retrieve.text": {
+      "primary": "bedrock.kb",
+      "challengers": [
+        "aws.transcribe"
+      ],
+      "fusion": "rrf",
+      "eval_scores": {}
+    },
+    "caption.dense": {
+      "primary": "nvidia.vss.lvs",
+      "challengers": [
+        "bedrock.bda"
+      ],
+      "fusion": "cascade",
+      "eval_scores": {}
+    },
+    "summary.aggregate": {
+      "primary": "nvidia.vss.lvs",
+      "challengers": [
+        "bedrock.converse"
+      ],
+      "fusion": "cascade",
+      "eval_scores": {}
+    },
+    "rank.hitl": {
+      "primary": "bedrock.converse",
+      "challengers": [],
+      "fusion": "none",
+      "note": "Input from fusion retrieve ranks",
+      "eval_scores": {}
+    },
+    "index.faces": {
+      "primary": "aws.rekognition",
+      "challengers": [],
+      "fusion": "none",
+      "eval_scores": {}
+    },
+    "mine.anchors": {
+      "primary": "aws.rekognition",
+      "challengers": [
+        "bedrock.converse"
+      ],
+      "fusion": "cascade",
+      "eval_scores": {}
+    },
+    "craft.clip": {
+      "primary": null,
+      "challengers": [
+        "nvidia.cosmos-embed",
+        "bedrock.nova-multimodal"
+      ],
+      "fusion": "rrf",
+      "note": "Primary set after E1/E6 eval",
+      "eval_scores": {}
+    },
+    "craft.copy": {
+      "primary": "bedrock.converse",
+      "challengers": [],
+      "fusion": "none",
+      "eval_scores": {}
+    },
+    "verify.multimodal": {
+      "primary": "bedrock.converse",
+      "challengers": [
+        "nvidia.vss.verify"
+      ],
+      "fusion": "vote",
+      "eval_scores": {}
+    },
+    "finetune.embed": {
+      "primary": null,
+      "challengers": [
+        "nvidia.tao.cosmos-embed"
+      ],
+      "fusion": "none",
+      "note": "FIF-T1 deferred"
+    }
+  },
+  "eval_run_id": null
 }
