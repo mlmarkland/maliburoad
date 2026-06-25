@@ -140,12 +140,45 @@
     if ($("eval-run-id")) $("eval-run-id").textContent = data.eval_run_id || "—";
   }
 
+  function renderSympathyMap(data) {
+    const table = $("sympathy-table");
+    const body = $("sympathy-body");
+    const empty = $("sympathy-empty");
+    if (!body) return;
+    const weights = data?.character_weights || {};
+    const keys = Object.keys(weights);
+    if (!keys.length) {
+      if (table) table.hidden = true;
+      if (empty) { empty.hidden = false; empty.textContent = "No sympathy weights for this POV."; }
+      return;
+    }
+    if (empty) empty.hidden = true;
+    if (table) table.hidden = false;
+    body.replaceChildren();
+    for (const name of keys.sort((a, b) => weights[b] - weights[a])) {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${name}</td><td>${weights[name]}</td>`;
+      body.appendChild(row);
+    }
+  }
+
+  async function loadSympathyMap() {
+    const pov = getSelectedPov();
+    try {
+      const data = await api(`/ops/film/sympathy-map?pov=${encodeURIComponent(pov)}`);
+      renderSympathyMap(data);
+    } catch {
+      renderSympathyMap(null);
+    }
+  }
+
   async function refreshStatus() {
     const button = $("refresh-status");
     setButtonBusy(button, true, { busyLabel: "Refreshing…" });
     try {
       const data = await api("/ops/film/status");
       renderStatus(data);
+      await loadSympathyMap();
       showSuccess("Status updated.");
     } catch (error) {
       showError(error.message);
@@ -633,6 +666,7 @@
     document.querySelectorAll('input[name="pov-frame"]').forEach((input) => {
       input.addEventListener("change", () => {
         if (lastSceneHits.length) renderSceneResults(lastSceneHits);
+        loadSympathyMap();
       });
     });
   }

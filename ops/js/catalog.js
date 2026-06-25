@@ -49,6 +49,41 @@
     return "";
   }
 
+  async function filmRejectApi(body) {
+    const token = (
+      sessionStorage.getItem("maliburoad_operator_token") ||
+      cfg.operatorToken ||
+      ""
+    ).trim();
+    if (!token) {
+      throw new Error("Operator token required — save token on Scene Scout (Film Intel) first.");
+    }
+    const rejectApi = window.MALIBU_FRACTALIZER_REJECT;
+    const payload = rejectApi?.buildRejectBody?.({
+      slot: "rank.hitl",
+      entityId: selectedHeroId,
+      artifactType: "hero_candidate",
+      reason: body.reason,
+      structured: body.structured || null,
+    }) || body;
+    return api("/ops/film/reject", {
+      method: "POST",
+      headers: { "X-Markland-Operator-Token": token },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async function rejectHeroFractalizer() {
+    if (!selectedHeroId) {
+      showError("Select a hero scene first.");
+      return;
+    }
+    const reason = (prompt("Fractalizer reject reason (NLP):") || "").trim();
+    if (!reason) return;
+    await filmRejectApi({ reason });
+    showSuccess(`Fractalizer reject recorded for ${selectedHeroId}.`);
+  }
+
   async function api(path, options = {}) {
     const misconfigured = apiMisconfiguredMessage();
     if (misconfigured) throw new Error(misconfigured);
@@ -1104,6 +1139,9 @@
     $("hero-form")?.addEventListener("submit", (e) => saveHero(e));
     $("hero-mark-reviewed")?.addEventListener("click", () => {
       saveHero(null, { markReviewed: true }).catch((e) => showError(e.message));
+    });
+    $("hero-fractalizer-reject")?.addEventListener("click", () => {
+      rejectHeroFractalizer().catch((e) => showError(e.message));
     });
     $("film-acts-form")?.addEventListener("submit", saveFilmActs);
     $("refresh-film-acts")?.addEventListener("click", () => {
