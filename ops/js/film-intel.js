@@ -9,6 +9,17 @@
   let selectedHit = null;
   let statusPayload = null;
 
+  function setButtonBusy(button, busy, { busyLabel, idleLabel } = {}) {
+    if (!button) return;
+    if (!button.dataset.idleLabel) {
+      button.dataset.idleLabel = idleLabel || button.textContent.trim();
+    }
+    button.disabled = busy;
+    button.classList.toggle("is-busy", busy);
+    button.setAttribute("aria-busy", busy ? "true" : "false");
+    button.textContent = busy ? (busyLabel || "Working…") : button.dataset.idleLabel;
+  }
+
   function showError(msg) {
     const el = $("error-banner");
     if (!el) return;
@@ -123,11 +134,16 @@
   }
 
   async function refreshStatus() {
+    const button = $("refresh-status");
+    setButtonBusy(button, true, { busyLabel: "Refreshing…" });
     try {
       const data = await api("/ops/film/status");
       renderStatus(data);
+      showSuccess("Status updated.");
     } catch (error) {
       showError(error.message);
+    } finally {
+      setButtonBusy(button, false);
     }
   }
 

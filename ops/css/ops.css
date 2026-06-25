@@ -869,6 +869,11 @@ th {
   width: fit-content;
 }
 
+.btn.is-busy {
+  opacity: 0.75;
+  cursor: wait;
+}
+
 @media (max-width: 900px) {
   .catalog-grid,
   .film-intel-grid {
