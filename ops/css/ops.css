@@ -834,7 +834,66 @@ th {
   padding: 0.75rem;
   background: rgba(0, 0, 0, 0.2);
   display: grid;
+  gap: 0.6rem;
+}
+
+.scene-result-body {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.scene-thumb-wrap {
+  width: 96px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(196, 77, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scene-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.scene-thumb-placeholder {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 0.35rem;
+}
+
+.scene-result-copy {
+  display: grid;
   gap: 0.35rem;
+  min-width: 0;
+}
+
+.scene-result-title {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.scene-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.scene-chip {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 255, 213, 0.25);
+  color: var(--neon);
+  background: rgba(0, 255, 213, 0.08);
 }
 
 .scene-meta {

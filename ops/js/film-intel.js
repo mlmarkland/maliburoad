@@ -147,6 +147,65 @@
     }
   }
 
+  function formatDuration(sec) {
+    if (sec == null || Number.isNaN(Number(sec))) return null;
+    const value = Number(sec);
+    return value >= 10 ? `${value.toFixed(1)}s` : `${value.toFixed(2)}s`;
+  }
+
+  function sceneHeadline(hit) {
+    const characters = (hit.characters || []).filter(Boolean);
+    if (characters.length) return characters.join(", ");
+    if (hit.title && !/^Scene \d+$/i.test(hit.title)) return hit.title;
+    const parts = [hit.era_label, hit.segment_label, hit.act_segment].filter(Boolean);
+    if (parts.length) return parts.join(" · ");
+    return hit.title || hit.scene_id;
+  }
+
+  function sceneContextLine(hit) {
+    const parts = [];
+    if (hit.start_tc && hit.end_tc) parts.push(`${hit.start_tc} → ${hit.end_tc}`);
+    const duration = formatDuration(hit.duration_sec);
+    if (duration) parts.push(duration);
+    if (hit.act_segment) parts.push(hit.act_segment);
+    if (hit.era_label) parts.push(hit.era_label);
+    if (hit.segment_label) parts.push(hit.segment_label);
+    parts.push(hit.scene_id);
+    if (hit.score != null) parts.push(`score ${Number(hit.score).toFixed(2)}`);
+    if (hit.hero_rank != null) parts.push(`hero #${hit.hero_rank}`);
+    return parts.join(" · ");
+  }
+
+  function sceneSummary(hit) {
+    if (hit.decode_blurb) return hit.decode_blurb;
+    const bits = [];
+    if ((hit.characters || []).length) bits.push(`Characters: ${hit.characters.join(", ")}`);
+    if ((hit.mood_tags || []).length) bits.push(`Mood: ${hit.mood_tags.join(", ")}`);
+    if ((hit.locations || []).length) bits.push(`Location: ${hit.locations.join(", ")}`);
+    if (hit.start_tc) bits.push(`Playhead ${hit.start_tc}`);
+    return bits.join(" — ") || "No enrichment blurb yet for this scene.";
+  }
+
+  async function loadSceneThumb(container, sceneId) {
+    if (!container || !sceneId) return;
+    try {
+      const data = await api(`/fan/assets/${encodeURIComponent(sceneId)}/thumb`);
+      if (!data?.url) return;
+      const img = document.createElement("img");
+      img.src = data.url;
+      img.alt = `Preview for ${sceneId}`;
+      img.className = "scene-thumb";
+      img.loading = "lazy";
+      container.replaceChildren(img);
+    } catch {
+      container.replaceChildren();
+      const placeholder = document.createElement("span");
+      placeholder.className = "scene-thumb-placeholder";
+      placeholder.textContent = "No preview";
+      container.appendChild(placeholder);
+    }
+  }
+
   function renderSceneResults(hits) {
     const list = $("scene-results");
     if (!list) return;
@@ -162,20 +221,52 @@
     for (const hit of hits) {
       const item = document.createElement("li");
       item.className = "scene-result-item";
+
+      const body = document.createElement("div");
+      body.className = "scene-result-body";
+
+      const thumb = document.createElement("div");
+      thumb.className = "scene-thumb-wrap";
+      loadSceneThumb(thumb, hit.scene_id);
+
+      const copy = document.createElement("div");
+      copy.className = "scene-result-copy";
+
       const title = document.createElement("strong");
-      title.textContent = hit.title || hit.scene_id;
+      title.className = "scene-result-title";
+      title.textContent = sceneHeadline(hit);
+
       const meta = document.createElement("span");
       meta.className = "scene-meta";
-      meta.textContent = `${hit.scene_id} · score ${hit.score ?? "—"}`;
+      meta.textContent = sceneContextLine(hit);
+
       const blurb = document.createElement("p");
       blurb.className = "scene-blurb";
-      blurb.textContent = hit.decode_blurb || "";
+      blurb.textContent = sceneSummary(hit);
+
+      if ((hit.characters || []).length) {
+        const chips = document.createElement("div");
+        chips.className = "scene-chips";
+        for (const name of hit.characters) {
+          const chip = document.createElement("span");
+          chip.className = "scene-chip";
+          chip.textContent = name;
+          chips.appendChild(chip);
+        }
+        copy.append(title, meta, blurb, chips);
+      } else {
+        copy.append(title, meta, blurb);
+      }
+
+      body.append(thumb, copy);
+      item.appendChild(body);
+
       const rejectBtn = document.createElement("button");
       rejectBtn.type = "button";
       rejectBtn.className = "btn btn-secondary btn-sm";
       rejectBtn.textContent = "Reject";
       rejectBtn.addEventListener("click", () => selectHit(hit));
-      item.append(title, meta, blurb, rejectBtn);
+      item.appendChild(rejectBtn);
       list.appendChild(item);
     }
   }
