@@ -6,6 +6,27 @@ data "aws_caller_identity" "current" {}
 locals {
   creatives_source_bucket  = "maliburoad-creatives-source-${data.aws_caller_identity.current.account_id}"
   creatives_derived_bucket = "maliburoad-creatives-derived-${data.aws_caller_identity.current.account_id}"
+  harness_lambda_role_arn  = "arn:aws:iam::725652782233:role/makato-harness-lambda"
+}
+
+data "aws_iam_policy_document" "creatives_source_harness_read" {
+  statement {
+    sid    = "HarnessFractalizerCorpusRead"
+    effect = "Allow"
+    principals {
+      type        = "AWS"
+      identifiers = [local.harness_lambda_role_arn]
+    }
+    actions = ["s3:GetObject"]
+    resources = [
+      "${aws_s3_bucket.creatives_source.arn}/fan/*",
+    ]
+  }
+}
+
+resource "aws_s3_bucket_policy" "creatives_source_harness_read" {
+  bucket = aws_s3_bucket.creatives_source.id
+  policy = data.aws_iam_policy_document.creatives_source_harness_read.json
 }
 
 resource "aws_s3_bucket" "creatives_source" {
