@@ -39,7 +39,7 @@ def ffmpeg_bin(repo_root: Path) -> str | None:
 
 def scene_loop_from_mezzanine(
     *,
-    mezzanine_mp4: Path,
+    mezzanine_source: str,
     start_tc: str,
     duration_sec: float,
     out_path: Path,
@@ -55,7 +55,7 @@ def scene_loop_from_mezzanine(
         "-ss",
         start_tc,
         "-i",
-        str(mezzanine_mp4),
+        mezzanine_source,
         "-t",
         f"{duration:.3f}",
         "-vf",
@@ -71,7 +71,7 @@ def scene_loop_from_mezzanine(
         str(out_path),
     ]
     try:
-        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=120)
+        subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=300)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return False
     return out_path.exists() and out_path.stat().st_size >= 2048
@@ -97,6 +97,8 @@ def generate_loops(
     loop_dir: Path,
     force: bool,
     patch_only: bool,
+    mezzanine_uri: str | None = None,
+    scene_ids: list[str] | None = None,
 ) -> tuple[int, int, list[str]]:
     catalog = load_catalog(catalog_path)
     created = 0
@@ -111,11 +113,26 @@ def generate_loops(
 
     mezzanine_mp4 = source_dir / "film" / "source" / "MalibuRoad_MotionPicture.mp4"
     ffmpeg = ffmpeg_bin(REPO_ROOT)
-    if not ffmpeg or not mezzanine_mp4.exists():
-        raise SystemExit("ffmpeg and mezzanine MP4 required (fan-ingest/film/source/)")
+    if mezzanine_uri:
+        mezzanine_source = mezzanine_uri
+    elif mezzanine_mp4.exists():
+        mezzanine_source = str(mezzanine_mp4)
+    else:
+        mezzanine_source = ""
+    if not ffmpeg or not mezzanine_source:
+        raise SystemExit(
+            "ffmpeg and mezzanine source required "
+            "(local fan-ingest/film/source/ or --mezzanine-uri)"
+        )
 
-    for scene in (catalog.get("assets") or {}).get("scenes") or []:
+    scene_filter = set(scene_ids) if scene_ids else None
+    scenes = (catalog.get("assets") or {}).get("scenes") or []
+    if scene_filter is None:
+        print(f"Encoding loops for {len(scenes)} catalog scenes...")
+    for idx, scene in enumerate(scenes, start=1):
         scene_id = scene.get("id")
+        if scene_filter is not None and scene_id not in scene_filter:
+            continue
         start_tc = scene.get("start_tc")
         duration_sec = float(scene.get("duration_sec") or 0)
         if not scene_id or not start_tc or duration_sec <= 0:
@@ -126,13 +143,15 @@ def generate_loops(
             skipped += 1
             continue
         if scene_loop_from_mezzanine(
-            mezzanine_mp4=mezzanine_mp4,
+            mezzanine_source=mezzanine_source,
             start_tc=start_tc,
             duration_sec=duration_sec,
             out_path=out_path,
             ffmpeg=ffmpeg,
         ):
             created += 1
+            if created % 25 == 0 or created == 1:
+                print(f"  progress: {created} created, {skipped} skipped ({idx}/{len(scenes)})")
         else:
             missing.append(f"{scene_id}: ffmpeg loop encode failed")
 
@@ -149,15 +168,34 @@ def main() -> int:
     parser.add_argument("--loop-dir", type=Path, default=None)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--patch-catalog-only", action="store_true")
+    parser.add_argument(
+        "--mezzanine-uri",
+        type=str,
+        default=None,
+        help="HTTP(S) or file URI for mezzanine MP4 (e.g. S3 presigned URL)",
+    )
+    parser.add_argument(
+        "--scene-ids",
+        type=str,
+        default=None,
+        help="Comma-separated scene ids to encode (default: all)",
+    )
     args = parser.parse_args()
     loop_dir = args.loop_dir or (args.source_dir / "loops")
     loop_dir.mkdir(parents=True, exist_ok=True)
+    scene_ids = (
+        [s.strip() for s in args.scene_ids.split(",") if s.strip()]
+        if args.scene_ids
+        else None
+    )
     created, skipped, missing = generate_loops(
         catalog_path=args.catalog,
         source_dir=args.source_dir,
         loop_dir=loop_dir,
         force=args.force,
         patch_only=args.patch_catalog_only,
+        mezzanine_uri=args.mezzanine_uri,
+        scene_ids=scene_ids,
     )
     print(f"Loops created: {created}")
     print(f"Loops skipped: {skipped}")
