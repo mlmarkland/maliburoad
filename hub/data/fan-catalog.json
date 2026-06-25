@@ -12666,7 +12666,11 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15.0
+          "detect_threshold": 15.0,
+          "characters": [
+            "Raymond Forrester"
+          ],
+          "enrichment_source": "ops_manual"
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -12674,11 +12678,11 @@
           "needs_review": true
         },
         "browse": {
-          "act": 1,
-          "segment": 3,
-          "act_segment": "A1.3",
-          "era_label": "1960",
-          "segment_label": "Climax"
+          "act": 2,
+          "segment": 1,
+          "act_segment": "A2.1",
+          "era_label": "1972",
+          "segment_label": "Prelude"
         },
         "loop_preview_key": "fan/loops/scene-274.webm"
       },
