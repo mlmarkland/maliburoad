@@ -2,7 +2,7 @@
   "_canonical": true,
   "_canonical_repo": "markland-makato-harness",
   "_updated_by": "PR-GOV-1a",
-  "updatedAt": "2026-06-24T12:00:00Z",
+  "updatedAt": "2026-06-24T18:00:00Z",
   "godAccount": "100002491542",
   "greenAccount": "371397508650",
   "secrets": {
@@ -15,7 +15,12 @@
     "crossAccountRole": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
     "greenLambdaAssumePolicy": "maliburoad-assume-ses-sender",
     "lambdaEnv": "SES_CROSS_ACCOUNT_ROLE_ARN",
-    "note": "Corporate plane — permanent; see email_planes for Malibu D2C future"
+    "productionAccess": true,
+    "exitedSandboxAt": "2026-06-24",
+    "maxSendsPer24h": 50000,
+    "maxSendRatePerSecond": 14,
+    "statusDoc": "markland-makato-harness/docs/handoff/SES-PRODUCTION-STATUS.json",
+    "note": "Corporate plane — production access live; Malibu D2C plane separate (montgomerymarkland.com)"
   },
   "email_planes": "infra/green/EMAIL-PLANES.json",
   "eventBridge": {
@@ -72,5 +77,5 @@
   "mezzanineFactory": "infra/green/LATEST-MEZZANINE.json",
   "nextStep": "green-mezzanine-factory-pr",
   "_mirror_of": "markland-makato-harness/infra/connectivity/LATEST-CONNECTIVITY.json",
-  "_mirror_synced_at": "2026-06-24T04:30:25Z"
+  "_mirror_synced_at": "2026-06-24T18:00:00Z"
 }

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-06-20T04:00:00Z",
+  "updated_at": "2026-06-24T18:00:00Z",
   "green_account": "371397508650",
   "corporate_account": "100002491542",
   "planes": {
@@ -10,7 +10,12 @@
       "adapter": "ses_cross_account",
       "role_arn": "arn:aws:iam::100002491542:role/maliburoad-ses-sender",
       "from_identities": ["ops@marklandmakato.one", "eps@marklandmakato.one"],
-      "use_cases": ["eps_weekly", "hitl_placement_tests", "internal_ops"],
+      "use_cases": ["eps_weekly", "hitl_placement_tests", "internal_ops", "campaign_mode_hitl"],
+      "ses_production_access": true,
+      "exited_sandbox_at": "2026-06-24",
+      "max_sends_per_24h": 50000,
+      "max_send_rate_per_second": 14,
+      "status_doc": "markland-makato-harness/docs/handoff/SES-PRODUCTION-STATUS.json",
       "remove_by": "not_planned_corporate_stays_in_management"
     },
     "malibu_d2c": {

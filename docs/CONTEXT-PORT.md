@@ -1,6 +1,6 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-06-24 (OP8.5→OP10 harness handoff · product-first sequencing)
+**Updated:** 2026-06-24 (OP8.5→OP10 harness handoff · SES production live · product-first sequencing)
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
 **Branch:** `master` (`85e20ab`) · **Merged:** wave 1–5 · CR-2 · PR-M2op  
@@ -12,6 +12,7 @@
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
 **Connectivity:** read-only mirror — canonical `markland-makato-harness/infra/connectivity/LATEST-CONNECTIVITY.json`  
+**SES production:** God account `100002491542` — **50k/day**, **14/s** (exited sandbox 2026-06-24) · `markland-makato-harness/docs/handoff/SES-PRODUCTION-STATUS.json`  
 **Corporate governance:** `markland-makato-harness/docs/superpowers/specs/2026-06-23-markland-corporate-verticals-governance-design.md`
 
 ## Makato customer sequencing (2026-06-24)

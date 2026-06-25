@@ -3,7 +3,7 @@
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
   "featureBranch": null,
-  "updatedAt": "2026-06-24T20:00:00Z",
+  "updatedAt": "2026-06-24T22:00:00Z",
   "title": "OP8.5→OP10 corporate formation handoff — docs, context, commit materials",
   "summaryFile": "docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md",
   "gscHandoff": "docs/gsc-handoff.md",
@@ -234,6 +234,22 @@
   },
   "connectivityLive": true,
   "dualSesExitComplete": true,
+  "sesProductionAccess": {
+    "live": true,
+    "account": "100002491542",
+    "exitedSandboxAt": "2026-06-24",
+    "maxSendsPer24h": 50000,
+    "maxSendRatePerSecond": 14,
+    "statusDoc": "markland-makato-harness/docs/handoff/SES-PRODUCTION-STATUS.json",
+    "formerlyDeferredUnblocked": [
+      "pr-1b-d-x-live",
+      "pr-1b-e-telegram-live",
+      "agentic-swarm-phase1",
+      "eps-weekly-ses-send",
+      "x-telegram-placement-live",
+      "campaign-mode-ses"
+    ]
+  },
   "sesSmokeBundleId": "90413d7f-6744-4efa-a0e2-ff607f69e9d7",
   "lastGreenDeploy": "2026-06-21T06:30:00Z",
   "roadmapMode": "dual-track-fan-weighted",
