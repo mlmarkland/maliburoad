@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | **Date** | 2026-06-24 |
-| **Status** | Draft — awaiting principal sign-off |
+| **Status** | **Superseded** — see `2026-06-24-film-intelligence-fractalizer-design.md` |
 | **Repo** | `C:\dev\maliburoad` |
 | **AWS Green** | `371397508650` · `us-east-1` · prefix `maliburoad-*` |
 | **Harness spoke** | Read-only MCP tools + EPS node pointer (`markland-makato-harness`) |
@@ -11,6 +11,10 @@
 | **NVIDIA stack** | Metropolis VSS 3 (primary) · TAO 7 (phase 2 fine-tune) · Cosmos 3 (deferred) |
 | **Wedge** | **A** OPS hero curation + character mining · **B** Swarm clip+hook craft |
 | **Deployment** | **D** — NIM API indexing now; migrate to green EKS GPU jobs when proven |
+
+---
+
+> **Superseded 2026-06-24** by Film Intelligence Fractalizer (FIF) and harness Intelligence Fractalizer Platform. This NVIDIA-only monolith is retained for historical context only.
 
 ---
 

@@ -1,0 +1,81 @@
+{
+  "tenant_id": "markland",
+  "vertical_id": "film_malibu",
+  "entity_type": "scene",
+  "status": "eval",
+  "corpus_pointer": "s3://maliburoad-creatives-source-371397508650/fan/catalog.json",
+  "reject_ledger_s3": "s3://maliburoad-creatives-source-371397508650/fan/film/intel/rejects.jsonl",
+  "intel_pointer": "infra/green/LATEST-FILM-INTEL.json",
+  "eval_run_id": null,
+  "updated_at": "2026-06-24T12:00:00Z",
+  "slots": {
+    "retrieve.visual": {
+      "primary": "nvidia.cosmos-embed",
+      "challengers": ["bedrock.nova-multimodal"],
+      "fusion": "rrf",
+      "eval_scores": {}
+    },
+    "retrieve.text": {
+      "primary": "bedrock.kb",
+      "challengers": ["aws.transcribe"],
+      "fusion": "rrf",
+      "eval_scores": {}
+    },
+    "caption.dense": {
+      "primary": "nvidia.vss.lvs",
+      "challengers": ["bedrock.bda"],
+      "fusion": "cascade",
+      "eval_scores": {}
+    },
+    "summary.aggregate": {
+      "primary": "nvidia.vss.lvs",
+      "challengers": ["bedrock.converse"],
+      "fusion": "cascade",
+      "eval_scores": {}
+    },
+    "rank.hitl": {
+      "primary": "bedrock.converse",
+      "challengers": [],
+      "fusion": "none",
+      "note": "Input from fusion retrieve ranks",
+      "eval_scores": {}
+    },
+    "index.faces": {
+      "primary": "aws.rekognition",
+      "challengers": [],
+      "fusion": "none",
+      "eval_scores": {}
+    },
+    "mine.anchors": {
+      "primary": "aws.rekognition",
+      "challengers": ["bedrock.converse"],
+      "fusion": "cascade",
+      "eval_scores": {}
+    },
+    "craft.clip": {
+      "primary": null,
+      "challengers": ["nvidia.cosmos-embed", "bedrock.nova-multimodal"],
+      "fusion": "rrf",
+      "note": "Primary set after E1/E6 eval",
+      "eval_scores": {}
+    },
+    "craft.copy": {
+      "primary": "bedrock.converse",
+      "challengers": [],
+      "fusion": "none",
+      "eval_scores": {}
+    },
+    "verify.multimodal": {
+      "primary": "bedrock.converse",
+      "challengers": ["nvidia.vss.verify"],
+      "fusion": "vote",
+      "eval_scores": {}
+    },
+    "finetune.embed": {
+      "primary": null,
+      "challengers": ["nvidia.tao.cosmos-embed"],
+      "fusion": "none",
+      "note": "FIF-T1 deferred"
+    }
+  }
+}
