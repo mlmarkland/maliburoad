@@ -16,6 +16,7 @@ from app.ops.fan_gallery import (
     get_ops_fan_job_preview,
     list_ops_fan_jobs,
 )
+from app.ops.film_intel import router as film_intel_router
 from app.ops.operator_auth import require_operator_token
 from app.place.hitl import (
     BundleStatus,
@@ -56,6 +57,7 @@ from app.scorecard import compute_scorecard
 from app.router import build_redirect
 
 app = FastAPI(title="Malibu Road API", version="0.1.0")
+app.include_router(film_intel_router)
 
 def _cors_origins() -> list[str]:
     raw = settings.cors_origins.strip()

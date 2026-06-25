@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     mezzanine_source_key: str = "fan/film/source/MalibuRoad_MotionPicture.mp4"
     markland_operator_token: str = ""
     operator_token_secret_name: str = "markland/operator/malibu-adapter-token"
+    harness_fractalizer_url: str = "https://operator.marklandmakato.one"
 
 
 settings = Settings()

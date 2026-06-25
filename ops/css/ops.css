@@ -816,8 +816,62 @@ th {
   margin-bottom: 0.5rem;
 }
 
+.film-intel-grid {
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+}
+
+.scene-result-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.scene-result-item {
+  border: 1px solid rgba(196, 77, 255, 0.2);
+  border-radius: 8px;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.scene-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.scene-blurb {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.status-badge.ok {
+  color: var(--ok);
+}
+
+.status-badge.warn {
+  color: var(--gold);
+}
+
+.token-field,
+.search-field {
+  display: grid;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.btn-sm {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.8rem;
+  width: fit-content;
+}
+
 @media (max-width: 900px) {
-  .catalog-grid {
+  .catalog-grid,
+  .film-intel-grid {
     grid-template-columns: 1fr;
   }
 }

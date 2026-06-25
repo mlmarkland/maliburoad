@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Malibu Road — Film Intel</title>
+  <link rel="stylesheet" href="/css/ops.css">
+</head>
+<body>
+  <header class="ops-header">
+    <h1>Malibu <span>Road</span> Film Intel</h1>
+    <nav class="ops-nav">
+      <a href="/index.html">Scorecard</a>
+      <a href="/hitl.html">Approve &amp; Push</a>
+      <a href="/catalog.html">Fan Catalog</a>
+      <a href="/film-intel.html" class="active">Scene Scout</a>
+    </nav>
+  </header>
+
+  <main class="ops-main film-intel-layout">
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <div id="success-banner" class="success-banner" role="status"></div>
+
+    <section class="card" id="token-card" hidden>
+      <h2>Operator token</h2>
+      <p class="placeholder">Paste the Malibu adapter token once per browser session.</p>
+      <div class="filter-row">
+        <label class="token-field">
+          Token
+          <input type="password" id="operator-token-input" autocomplete="off" placeholder="X-Markland-Operator-Token">
+        </label>
+        <button type="button" class="btn btn-primary" id="save-operator-token">Save token</button>
+      </div>
+    </section>
+
+    <section class="card" id="status-card">
+      <h2>Fractalizer status</h2>
+      <div class="metric-row">
+        <span>Manifest</span>
+        <strong id="manifest-status" class="status-badge">—</strong>
+      </div>
+      <div class="metric-row"><span>Indexed entities</span><strong id="indexed-count">—</strong></div>
+      <div class="metric-row"><span>Last run</span><code id="last-run-id">—</code></div>
+      <div class="metric-row"><span>Eval run</span><code id="eval-run-id">—</code></div>
+      <button type="button" class="btn btn-secondary" id="refresh-status">Refresh status</button>
+    </section>
+
+    <section class="ops-grid film-intel-grid">
+      <article class="card">
+        <h2>Scene Scout</h2>
+        <p class="placeholder">Semantic retrieve against the film_malibu entity graph (reject-only HITL).</p>
+        <div class="filter-row">
+          <label class="search-field">
+            Query
+            <input type="search" id="scene-query" placeholder="meditative beach at dawn">
+          </label>
+          <label>
+            Limit
+            <select id="scene-limit">
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-primary" id="search-scenes">Search scenes</button>
+        </div>
+        <ul id="scene-results" class="scene-result-list"></ul>
+      </article>
+
+      <article class="card hitl-detail" id="reject-panel">
+        <h2>Reject candidate</h2>
+        <p class="placeholder" id="no-scene-selection">Select a scene hit to reject with reason.</p>
+        <div id="reject-form" hidden>
+          <div class="metric-row"><span>Scene</span><code id="reject-entity-id"></code></div>
+          <div class="metric-row"><span>Title</span><span id="reject-title"></span></div>
+          <div class="metric-row"><span>Score</span><span id="reject-score"></span></div>
+          <label>
+            Slot
+            <select id="reject-slot">
+              <option value="rank.hitl">rank.hitl</option>
+              <option value="retrieve.visual">retrieve.visual</option>
+              <option value="retrieve.text">retrieve.text</option>
+            </select>
+          </label>
+          <label>
+            Artifact type
+            <select id="reject-artifact-type">
+              <option value="hero_candidate">hero_candidate</option>
+              <option value="retrieve_hit">retrieve_hit</option>
+              <option value="bundle_draft">bundle_draft</option>
+            </select>
+          </label>
+          <label>
+            Reason
+            <textarea id="reject-reason" rows="4" placeholder="wrong act; not hero-worthy"></textarea>
+          </label>
+          <div class="filter-row">
+            <button type="button" class="btn btn-danger" id="submit-reject">Reject</button>
+            <button type="button" class="btn btn-secondary" id="cancel-reject">Cancel</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/film-intel.js"></script>
+</body>
+</html>

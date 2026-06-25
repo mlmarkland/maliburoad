@@ -27,7 +27,7 @@ try {
     Write-Host "Syncing ops to s3://$OpsBucket..."
     aws s3 sync $OpsDist "s3://$OpsBucket" --delete --region $Region
     Write-Host "Invalidating CloudFront $OpsCfId..."
-    aws cloudfront create-invalidation --distribution-id $OpsCfId --paths "/catalog.html" "/js/hitl.js" "/hitl.html" "/js/*" "/css/*" | Out-Null
+    aws cloudfront create-invalidation --distribution-id $OpsCfId --paths "/catalog.html" "/film-intel.html" "/js/hitl.js" "/js/film-intel.js" "/hitl.html" "/js/*" "/css/*" | Out-Null
     Write-Host "Ops deployed to green."
 } finally {
     Pop-Location
