@@ -8,7 +8,7 @@ import urllib.request
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.config import settings
 from app.ops.operator_auth import OPERATOR_TOKEN_HEADER, require_operator_token, resolve_operator_token
@@ -25,12 +25,32 @@ class FilmRetrieveIn(BaseModel):
     slot: str = Field("retrieve.visual", pattern=r"^(retrieve\.visual|retrieve\.text)$")
 
 
+class FilmRejectStructured(BaseModel):
+    correction_type: str | None = None
+    targets: dict[str, Any] = Field(default_factory=dict)
+    affected_entity_ids: list[str] = Field(default_factory=list)
+
+
 class FilmRejectIn(BaseModel):
     slot: str = Field(..., min_length=1)
     entity_id: str = Field(..., min_length=1)
     artifact_type: str = Field(..., min_length=1)
-    reason: str = Field(..., min_length=1)
+    reason: str = ""
+    structured: FilmRejectStructured | None = None
     agent_run_id: str | None = None
+
+    @model_validator(mode="after")
+    def require_reason_or_structured(self) -> FilmRejectIn:
+        if not (self.reason or "").strip() and self.structured is None:
+            raise ValueError("at least one of reason or structured is required")
+        return self
+
+
+class FilmColdStartIn(BaseModel):
+    media_uri: str = Field(..., min_length=1)
+    title: str | None = None
+    context_hints: str | None = None
+    uploads: list[str] = Field(default_factory=list)
 
 
 def _harness_base_url() -> str:
@@ -104,9 +124,55 @@ def film_reject(
     _: None = Depends(require_operator_token),
 ) -> dict[str, Any]:
     token = resolve_operator_token()
+    payload = body.model_dump(exclude_none=True)
     return _proxy_harness(
         "POST",
         _fractalizer_path("reject"),
+        body=payload,
+        operator_token=token,
+    )
+
+
+@router.post("/cold-start")
+def film_cold_start(
+    body: FilmColdStartIn,
+    _: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    token = resolve_operator_token()
+    return _proxy_harness(
+        "POST",
+        _fractalizer_path("cold-start"),
         body=body.model_dump(exclude_none=True),
+        operator_token=token,
+    )
+
+
+@router.get("/metrics")
+def film_metrics(_: None = Depends(require_operator_token)) -> dict[str, Any]:
+    token = resolve_operator_token()
+    return _proxy_harness("GET", _fractalizer_path("metrics"), operator_token=token)
+
+
+@router.get("/sympathy-map")
+def film_sympathy_map(
+    pov: str = "audience",
+    _: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    token = resolve_operator_token()
+    suffix = _fractalizer_path("sympathy-map")
+    if pov:
+        suffix = f"{suffix}?pov={pov}"
+    return _proxy_harness("GET", suffix, operator_token=token)
+
+
+@router.get("/provenance/{entity_id}")
+def film_provenance(
+    entity_id: str,
+    _: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    token = resolve_operator_token()
+    return _proxy_harness(
+        "GET",
+        _fractalizer_path(f"artifacts/{entity_id}/provenance"),
         operator_token=token,
     )

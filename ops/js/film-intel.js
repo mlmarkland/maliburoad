@@ -8,6 +8,8 @@
 
   let selectedHit = null;
   let statusPayload = null;
+  let lastSceneHits = [];
+  const rejectApi = window.MALIBU_FRACTALIZER_REJECT;
   const loopUrlBySceneId = new Map();
   const previewClipCache = new Map();
   let loopObserver = null;
@@ -428,11 +430,40 @@
     }
   }
 
+  function getSelectedPov() {
+    const checked = document.querySelector('input[name="pov-frame"]:checked');
+    return checked?.value || "audience";
+  }
+
+  function filterHitsByPov(hits, pov) {
+    if (!pov || pov === "all") return hits;
+    return hits.filter((hit) => {
+      const claims = hit.protagonist_claims || hit.pov_claims || [];
+      if (!claims.length) return true;
+      return claims.some((c) => c.pov === pov || c.pov === "all");
+    });
+  }
+
+  async function loadProvenance(sceneId) {
+    const details = $("reject-provenance-details");
+    const body = $("reject-provenance-body");
+    if (!details || !body) return;
+    try {
+      const data = await api(`/ops/film/provenance/${encodeURIComponent(sceneId)}`);
+      body.textContent = JSON.stringify(data, null, 2);
+      details.hidden = false;
+    } catch {
+      details.hidden = true;
+    }
+  }
+
   function renderSceneResults(hits) {
     const list = $("scene-results");
     if (!list) return;
+    const pov = getSelectedPov();
+    const filtered = filterHitsByPov(hits, pov);
     list.replaceChildren();
-    if (!hits.length) {
+    if (!filtered.length) {
       const empty = document.createElement("li");
       empty.className = "placeholder";
       empty.textContent = "No matching scenes.";
@@ -440,7 +471,7 @@
       return;
     }
 
-    for (const hit of hits) {
+    for (const hit of filtered) {
       const item = document.createElement("li");
       item.className = "scene-result-item";
 
@@ -506,6 +537,7 @@
         body: JSON.stringify({ query, limit }),
       });
       const hits = data.hits || [];
+      lastSceneHits = hits;
       ensureLoopObserver();
       await loadLoopUrls(hits.map((h) => h.scene_id).filter(Boolean));
       renderSceneResults(hits);
@@ -529,6 +561,7 @@
     resetScrubPanel();
     const details = $("reject-scrub-details");
     if (details) details.open = false;
+    loadProvenance(hit.scene_id);
   }
 
   function clearRejectSelection() {
@@ -553,26 +586,33 @@
       return;
     }
     const reason = ($("reject-reason")?.value || "").trim();
-    if (!reason) {
-      showError("Rejection reason is required.");
+    const structured = rejectApi?.parseStructuredFromForm?.($("reject-form")) || null;
+    if (!reason && !structured) {
+      showError("Enter an NLP reason or structured correction.");
       return;
     }
     const slot = $("reject-slot")?.value || "rank.hitl";
     const artifactType = $("reject-artifact-type")?.value || "hero_candidate";
     const agentRunId = statusPayload?.intel?.last_run_id || statusPayload?.eval_run_id || null;
-    const body = {
+    const body = rejectApi?.buildRejectBody?.({
+      slot,
+      entityId: selectedHit.scene_id,
+      artifactType,
+      reason,
+      structured,
+      agentRunId,
+    }) || {
       slot,
       entity_id: selectedHit.scene_id,
       artifact_type: artifactType,
       reason,
     };
-    if (agentRunId) body.agent_run_id = agentRunId;
 
     try {
-      await api("/ops/film/reject", {
-        method: "POST",
-        body: JSON.stringify(body),
-      });
+      const result = rejectApi
+        ? await rejectApi.submitFractalizerReject(api, body)
+        : await api("/ops/film/reject", { method: "POST", body: JSON.stringify(body) });
+      rejectApi?.renderIntentPreview?.($("reject-intent-preview"), result);
       showSuccess(`Rejected ${selectedHit.scene_id}.`);
       clearRejectSelection();
     } catch (error) {
@@ -590,6 +630,11 @@
     });
     $("submit-reject")?.addEventListener("click", submitReject);
     $("cancel-reject")?.addEventListener("click", clearRejectSelection);
+    document.querySelectorAll('input[name="pov-frame"]').forEach((input) => {
+      input.addEventListener("change", () => {
+        if (lastSceneHits.length) renderSceneResults(lastSceneHits);
+      });
+    });
   }
 
   function init() {

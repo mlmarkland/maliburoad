@@ -46,6 +46,18 @@
       <button type="button" class="btn btn-secondary" id="refresh-status">Refresh status</button>
     </section>
 
+    <section class="card" id="pov-card">
+      <h2>POV frame</h2>
+      <p class="placeholder">Filter protagonist claims and sympathy by narrative gradient tier.</p>
+      <div class="filter-row pov-toggle-row" role="group" aria-label="POV frame">
+        <label><input type="radio" name="pov-frame" value="ludic"> Ludic</label>
+        <label><input type="radio" name="pov-frame" value="audience" checked> Audience</label>
+        <label><input type="radio" name="pov-frame" value="scene"> Scene</label>
+        <label><input type="radio" name="pov-frame" value="directorial"> Directorial</label>
+        <label><input type="radio" name="pov-frame" value="all"> All</label>
+      </div>
+    </section>
+
     <section class="ops-grid film-intel-grid">
       <article class="card">
         <h2>Scene Scout</h2>
@@ -113,10 +125,40 @@
               <option value="bundle_draft">bundle_draft</option>
             </select>
           </label>
+          <details class="structured-reject-details">
+            <summary>Structured correction</summary>
+            <label>
+              POV scope
+              <select id="reject-structured-pov" data-fractalizer-pov>
+                <option value="">—</option>
+                <option value="ludic">ludic</option>
+                <option value="audience">audience</option>
+                <option value="scene">scene</option>
+                <option value="directorial">directorial</option>
+              </select>
+            </label>
+            <label>
+              Correction type
+              <select id="reject-correction-type" data-fractalizer-correction-type>
+                <option value="demote">demote</option>
+                <option value="promote">promote</option>
+                <option value="negate">negate</option>
+              </select>
+            </label>
+            <label>
+              Subject
+              <input type="text" id="reject-subject" data-fractalizer-subject placeholder="Raymond Forrester">
+            </label>
+          </details>
           <label>
-            Reason
-            <textarea id="reject-reason" rows="4" placeholder="wrong act; not hero-worthy"></textarea>
+            Reason (NLP)
+            <textarea id="reject-reason" rows="4" placeholder="Raymond is witness here, not hero — melancholy Act 1"></textarea>
           </label>
+          <p class="placeholder" id="reject-intent-preview" hidden></p>
+          <details id="reject-provenance-details" class="provenance-details" hidden>
+            <summary>Provenance</summary>
+            <pre id="reject-provenance-body"></pre>
+          </details>
           <div class="filter-row">
             <button type="button" class="btn btn-danger" id="submit-reject">Reject</button>
             <button type="button" class="btn btn-secondary" id="cancel-reject">Cancel</button>
@@ -127,6 +169,7 @@
   </main>
 
   <script src="/js/config.js"></script>
+  <script src="/js/fractalizer-reject.js"></script>
   <script src="/js/film-intel.js"></script>
 </body>
 </html>

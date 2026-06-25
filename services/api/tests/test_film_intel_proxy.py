@@ -96,6 +96,41 @@ def test_film_reject_proxies_harness(operator_token, monkeypatch):
     )
 
 
+def test_film_cold_start_proxies_harness(operator_token, monkeypatch):
+    monkeypatch.setattr(
+        "app.config.settings.harness_fractalizer_url",
+        "https://operator.marklandmakato.one",
+    )
+    payload = {"run_id": "coldstart-test", "status": "active", "indexed_count": 42}
+    with patch("app.ops.film_intel._proxy_harness", return_value=payload) as mock_proxy:
+        response = client.post(
+            "/ops/film/cold-start",
+            json={"media_uri": "s3://bucket/malibu.mp4", "title": "Malibu Road"},
+            headers=operator_headers(),
+        )
+    assert response.status_code == 200
+    assert response.json()["indexed_count"] == 42
+    mock_proxy.assert_called_once()
+
+
+def test_film_reject_structured_only(operator_token, monkeypatch):
+    monkeypatch.setattr(
+        "app.config.settings.harness_fractalizer_url",
+        "https://operator.marklandmakato.one",
+    )
+    body = {
+        "slot": "rank.hitl",
+        "entity_id": "scene-042",
+        "artifact_type": "hero_candidate",
+        "reason": "",
+        "structured": {"correction_type": "demote", "targets": {"pov": "scene"}},
+    }
+    with patch("app.ops.film_intel._proxy_harness", return_value={"entry": body}) as mock_proxy:
+        response = client.post("/ops/film/reject", json=body, headers=operator_headers())
+    assert response.status_code == 200
+    mock_proxy.assert_called_once()
+
+
 def test_film_retrieve_forwards_harness_error(operator_token, monkeypatch):
     monkeypatch.setattr(
         "app.config.settings.harness_fractalizer_url",
