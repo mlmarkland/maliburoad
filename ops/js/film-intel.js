@@ -8,6 +8,11 @@
 
   let selectedHit = null;
   let statusPayload = null;
+  const loopUrlBySceneId = new Map();
+  const previewClipCache = new Map();
+  let loopObserver = null;
+  let scrubClipDuration = 0;
+  let scrubClipStartSec = 0;
 
   function setButtonBusy(button, busy, { busyLabel, idleLabel } = {}) {
     if (!button) return;
@@ -186,6 +191,223 @@
     return bits.join(" — ") || "No enrichment blurb yet for this scene.";
   }
 
+  function parseTc(tc) {
+    const m = /^(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?$/.exec((tc || "").trim());
+    if (!m) return 0;
+    const base = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+    const frac = m[4] ? Number(m[4].padEnd(3, "0").slice(0, 3)) / 1000 : 0;
+    return base + frac;
+  }
+
+  function formatTc(seconds) {
+    const total = Math.max(0, Number(seconds) || 0);
+    const h = Math.floor(total / 3600);
+    const rem = total % 3600;
+    const m = Math.floor(rem / 60);
+    const s = rem % 60;
+    const whole = Math.floor(s);
+    const ms = Math.round((s - whole) * 1000);
+    if (ms > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${String(ms).padStart(3, "0").slice(0, 3)}`;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(whole).padStart(2, "0")}`;
+  }
+
+  function createLoopVideo(url, { small = true } = {}) {
+    const wrap = document.createElement("div");
+    wrap.className = `scene-loop-wrap ${small ? "scene-loop-wrap--sm" : "scene-loop-wrap--lg"}`;
+    const video = document.createElement("video");
+    video.className = "scene-loop";
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "none";
+    video.src = url;
+    wrap.appendChild(video);
+    if (loopObserver) loopObserver.observe(wrap);
+    return { wrap, video };
+  }
+
+  async function loadLoopUrls(sceneIds) {
+    loopUrlBySceneId.clear();
+    if (!sceneIds.length) return;
+    const ids = sceneIds.slice(0, 24).join(",");
+    try {
+      const data = await api(`/fan/assets/loop-previews?ids=${encodeURIComponent(ids)}`);
+      for (const row of data.loops || []) {
+        if (row.asset_id && row.url) loopUrlBySceneId.set(row.asset_id, row.url);
+      }
+    } catch {
+      /* fall back to thumbs per row */
+    }
+  }
+
+  async function loadSceneThumbFallback(container, sceneId) {
+    await loadSceneThumb(container, sceneId);
+  }
+
+  function mountResultPreview(container, sceneId) {
+    const url = loopUrlBySceneId.get(sceneId);
+    if (!url) {
+      container.className = "scene-thumb-wrap";
+      void loadSceneThumbFallback(container, sceneId);
+      return;
+    }
+    const { wrap, video } = createLoopVideo(url, { small: true });
+    video.addEventListener("error", () => {
+      container.replaceChildren();
+      container.className = "scene-thumb-wrap";
+      void loadSceneThumbFallback(container, sceneId);
+    });
+    container.replaceChildren(wrap);
+  }
+
+  function ensureLoopObserver() {
+    if (loopObserver) return;
+    loopObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target.querySelector("video.scene-loop");
+          if (!video) continue;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+            void video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      },
+      { threshold: [0, 0.35, 1] }
+    );
+  }
+
+  function bindRejectLoop(hit) {
+    const wrap = $("reject-loop-wrap");
+    const video = $("reject-loop-video");
+    const playBtn = $("reject-loop-play");
+    if (!wrap || !video) return;
+    const url = loopUrlBySceneId.get(hit.scene_id);
+    wrap.hidden = !url;
+    if (!url) return;
+    video.src = url;
+    video.currentTime = 0;
+    void video.play().catch(() => {
+      if (playBtn) playBtn.hidden = false;
+    });
+    if (playBtn) {
+      playBtn.hidden = true;
+      playBtn.onclick = () => void video.play().catch(() => showError("Could not start playback."));
+    }
+  }
+
+  function resetScrubPanel() {
+    for (const id of [
+      "reject-scrub-video-wrap",
+      "reject-scrub-transport",
+      "reject-scrub-playhead-row",
+      "reject-scrub-loop-wrap",
+    ]) {
+      const el = $(id);
+      if (el) el.hidden = true;
+    }
+    const status = $("reject-scrub-status");
+    if (status) {
+      status.textContent = "Opens a seekable clip for frame-level verify.";
+      status.hidden = false;
+    }
+    const video = $("reject-scrub-video");
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+    scrubClipDuration = 0;
+    scrubClipStartSec = 0;
+  }
+
+  async function loadScrubClip(hit) {
+    const cacheKey = `${hit.scene_id}|${hit.start_tc}|${hit.end_tc}`;
+    const status = $("reject-scrub-status");
+    const videoWrap = $("reject-scrub-video-wrap");
+    const transport = $("reject-scrub-transport");
+    const playheadRow = $("reject-scrub-playhead-row");
+    const loopWrap = $("reject-scrub-loop-wrap");
+    const video = $("reject-scrub-video");
+    if (!hit.start_tc || !hit.end_tc || !video) return;
+
+    if (status) {
+      status.textContent = "Generating preview…";
+      status.hidden = false;
+    }
+
+    let clip = previewClipCache.get(cacheKey);
+    if (!clip) {
+      try {
+        const params = new URLSearchParams({ start_tc: hit.start_tc, end_tc: hit.end_tc });
+        clip = await api(`/fan/assets/${encodeURIComponent(hit.scene_id)}/preview-clip?${params}`);
+        previewClipCache.set(cacheKey, clip);
+      } catch (error) {
+        if (status) status.textContent = error.message || "Scrub unavailable.";
+        return;
+      }
+    }
+
+    scrubClipStartSec = parseTc(hit.start_tc);
+    scrubClipDuration = Number(clip.duration_sec) || Math.max(0, parseTc(hit.end_tc) - scrubClipStartSec);
+    video.src = clip.url;
+    video.currentTime = 0;
+    if (status) status.hidden = true;
+    if (videoWrap) videoWrap.hidden = false;
+    if (transport) transport.hidden = false;
+    if (playheadRow) playheadRow.hidden = false;
+    if (loopWrap) loopWrap.hidden = false;
+    syncScrubPlayhead(0);
+  }
+
+  function syncScrubPlayhead(offsetSec) {
+    const playhead = $("reject-scrub-playhead");
+    const range = $("reject-scrub-range");
+    if (playhead) playhead.textContent = formatTc(scrubClipStartSec + offsetSec);
+    if (range && scrubClipDuration > 0 && !range.matches(":active")) {
+      range.value = String((offsetSec / scrubClipDuration) * 1000);
+    }
+  }
+
+  function bindScrubTransport(hit) {
+    const details = $("reject-scrub-details");
+    const video = $("reject-scrub-video");
+    const range = $("reject-scrub-range");
+    const loopCb = $("reject-scrub-loop");
+    if (!details || details.dataset.bound === "1") return;
+    details.dataset.bound = "1";
+
+    details.addEventListener("toggle", () => {
+      if (!details.open || !selectedHit) return;
+      void loadScrubClip(selectedHit);
+    });
+
+    video?.addEventListener("timeupdate", () => {
+      if (!video || scrubClipDuration <= 0) return;
+      syncScrubPlayhead(video.currentTime || 0);
+      if (loopCb?.checked && (video.currentTime || 0) >= scrubClipDuration - 0.05) {
+        video.currentTime = 0;
+      }
+    });
+
+    range?.addEventListener("input", () => {
+      if (!video || scrubClipDuration <= 0) return;
+      const pct = Number(range.value) / 1000;
+      video.currentTime = pct * scrubClipDuration;
+      syncScrubPlayhead(video.currentTime);
+    });
+
+    $("reject-scrub-back")?.addEventListener("click", () => {
+      if (!video) return;
+      video.currentTime = Math.max(0, (video.currentTime || 0) - 1);
+    });
+    $("reject-scrub-fwd")?.addEventListener("click", () => {
+      if (!video || scrubClipDuration <= 0) return;
+      video.currentTime = Math.min(scrubClipDuration, (video.currentTime || 0) + 1);
+    });
+  }
+
   async function loadSceneThumb(container, sceneId) {
     if (!container || !sceneId) return;
     try {
@@ -227,7 +449,7 @@
 
       const thumb = document.createElement("div");
       thumb.className = "scene-thumb-wrap";
-      loadSceneThumb(thumb, hit.scene_id);
+      mountResultPreview(thumb, hit.scene_id);
 
       const copy = document.createElement("div");
       copy.className = "scene-result-copy";
@@ -283,7 +505,10 @@
         method: "POST",
         body: JSON.stringify({ query, limit }),
       });
-      renderSceneResults(data.hits || []);
+      const hits = data.hits || [];
+      ensureLoopObserver();
+      await loadLoopUrls(hits.map((h) => h.scene_id).filter(Boolean));
+      renderSceneResults(hits);
       showSuccess(`Found ${data.hit_count ?? 0} scene(s).`);
     } catch (error) {
       showError(error.message);
@@ -300,6 +525,10 @@
     if ($("reject-title")) $("reject-title").textContent = hit.title || "—";
     if ($("reject-score")) $("reject-score").textContent = hit.score ?? "—";
     if ($("reject-reason")) $("reject-reason").value = "";
+    bindRejectLoop(hit);
+    resetScrubPanel();
+    const details = $("reject-scrub-details");
+    if (details) details.open = false;
   }
 
   function clearRejectSelection() {
@@ -308,6 +537,14 @@
     const form = $("reject-form");
     if (noSel) noSel.hidden = false;
     if (form) form.hidden = true;
+    const wrap = $("reject-loop-wrap");
+    const video = $("reject-loop-video");
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+    }
+    if (wrap) wrap.hidden = true;
+    resetScrubPanel();
   }
 
   async function submitReject() {
@@ -344,6 +581,7 @@
   }
 
   function bindEvents() {
+    bindScrubTransport();
     $("save-operator-token")?.addEventListener("click", saveToken);
     $("refresh-status")?.addEventListener("click", refreshStatus);
     $("search-scenes")?.addEventListener("click", searchScenes);

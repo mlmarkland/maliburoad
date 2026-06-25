@@ -72,6 +72,28 @@
         <h2>Reject candidate</h2>
         <p class="placeholder" id="no-scene-selection">Select a scene hit to reject with reason.</p>
         <div id="reject-form" hidden>
+          <div id="reject-loop-wrap" class="scene-loop-wrap scene-loop-wrap--lg" hidden>
+            <video id="reject-loop-video" class="scene-loop" muted loop playsinline preload="none"></video>
+            <button type="button" class="btn btn-ghost btn-sm scene-loop-play" id="reject-loop-play" hidden>Play preview</button>
+          </div>
+          <details id="reject-scrub-details" class="scene-scrub-details">
+            <summary>Scrub scene</summary>
+            <p class="placeholder scene-scrub-status" id="reject-scrub-status">Opens a seekable clip for frame-level verify.</p>
+            <div class="scene-scrub-video-wrap" hidden id="reject-scrub-video-wrap">
+              <video id="reject-scrub-video" class="scene-scrub-video" controls playsinline preload="metadata"></video>
+            </div>
+            <div class="scene-scrub-transport" hidden id="reject-scrub-transport">
+              <button type="button" class="btn btn-ghost btn-sm" id="reject-scrub-back">−1s</button>
+              <input type="range" id="reject-scrub-range" class="scene-scrub-range" min="0" max="1000" value="0" aria-label="Scene position">
+              <button type="button" class="btn btn-ghost btn-sm" id="reject-scrub-fwd">+1s</button>
+            </div>
+            <div class="metric-row" hidden id="reject-scrub-playhead-row">
+              <span>Playhead</span><code id="reject-scrub-playhead">00:00:00</code>
+            </div>
+            <label class="checkbox-inline" hidden id="reject-scrub-loop-wrap">
+              <input type="checkbox" id="reject-scrub-loop" checked> Loop scene
+            </label>
+          </details>
           <div class="metric-row"><span>Scene</span><code id="reject-entity-id"></code></div>
           <div class="metric-row"><span>Title</span><span id="reject-title"></span></div>
           <div class="metric-row"><span>Score</span><span id="reject-score"></span></div>
