@@ -13,7 +13,7 @@
     2: ["The Albatross Hotel", "Lost Hills", "1972 noir streets"],
     3: ["The Lasko House", "Present-day Malibu", "Desert highway"],
   };
-  const CHARACTER_STUBS = ["Alex", "Morgan", "The Director"];
+  const CHARACTER_STUBS = ["The Director"];
 
   let ctx = null;
   let state = defaultState();

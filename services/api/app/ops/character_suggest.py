@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from app.fan.facets import CHARACTER_STUBS
+from app.fan.facets import CHARACTER_STUBS, LEGACY_CHARACTER_STUBS
 from app.ops.catalog import load_mutable_catalog
 from app.ops.character_utils import slugify_character_name
 from app.fan.timecode import parse_tc
@@ -15,7 +15,7 @@ from app.ops.characters import load_cast_bible
 NEIGHBOR_RADIUS = 2
 NEIGHBOR_CONFIDENCE = 0.55
 
-_STUB_SET = frozenset(CHARACTER_STUBS)
+_STUB_SET = frozenset(CHARACTER_STUBS) | LEGACY_CHARACTER_STUBS
 _suggest_cache: dict[str, tuple[str, list[dict[str, Any]]]] = {}
 
 

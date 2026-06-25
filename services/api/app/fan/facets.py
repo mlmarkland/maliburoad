@@ -16,7 +16,10 @@ ERA_LOCATION_STUBS: dict[int, list[str]] = {
     3: ["The Lasko House", "Present-day Malibu", "Desert highway"],
 }
 
-CHARACTER_STUBS = ["Alex", "Morgan", "The Director"]
+CHARACTER_STUBS = ["The Director"]
+
+# Legacy bootstrap names — never surface after cast-bible; still filter in suggest.
+LEGACY_CHARACTER_STUBS = frozenset({"Alex", "Morgan"})
 
 HERO_TARGET_MIN = 30
 HERO_TARGET_MAX = 50
