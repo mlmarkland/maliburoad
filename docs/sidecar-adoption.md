@@ -3,3 +3,4 @@ sidecar adoption note
 ## Harness PR-08 EPS2 link
 ## PR-08 EPS2 sidecar adoption progress
 ## EPS2 + sidecar adoption progress
+## Linked to harness pr-08 EPS2
