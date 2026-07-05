@@ -1,0 +1,1 @@
+sidecar adoption note
