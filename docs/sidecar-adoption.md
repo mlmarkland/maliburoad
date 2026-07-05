@@ -14,3 +14,4 @@ sidecar adoption note
 ## Synced with bg master verif + pr-07/08 + roadmap update
 ## Full throttle sync 2026-07-05: pr-08 EPS2 scorecard advanced + pr-07 G3 + master roadmap + 334p sidecar
 ## mantle tests + PR-06 foundation 2026-07-05 full throttle
+## bg master verif 334p + mantle tests + pr-07/08 advances 2026-07-05
