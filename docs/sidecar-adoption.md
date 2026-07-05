@@ -40,3 +40,4 @@ sidecar adoption note
 
 ## full throttle 2026-07-05 next prs
 ## PR-06 bg start
+## full throttle PR-06 Mantle 2026-07-05
