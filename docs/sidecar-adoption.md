@@ -54,3 +54,5 @@ sidecar adoption note
 ## bg pr-06 create
 ## bg pr-06 create
 ## bg pr-06 create
+
+## full throttle 2026-07-05 pr-06/07/08 advance + sidecar
