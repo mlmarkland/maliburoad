@@ -37,3 +37,5 @@ sidecar adoption note
 ## PR-06 bg start
 ## full throttle 2026-07-05 PR-07/08 advance: 334p + mantle PR-06 + EPS2 + G3
 ## full throttle PR stack 2026-07-05
+
+## full throttle 2026-07-05 next prs
