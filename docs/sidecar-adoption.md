@@ -20,3 +20,4 @@ sidecar adoption note
 ## PR-06 started by bg (mantle basic + tests) 2026-07-05
 ## PR-06 bg mantle start
 ## PR-06 bg start
+## PR-06 bg start
