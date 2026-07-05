@@ -4,3 +4,4 @@ sidecar adoption note
 ## PR-08 EPS2 sidecar adoption progress
 ## EPS2 + sidecar adoption progress
 ## Linked to harness pr-08 EPS2
+## Synced with master verif + pr-08
