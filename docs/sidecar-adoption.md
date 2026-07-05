@@ -60,3 +60,4 @@ sidecar adoption note
 ## bg basic overwrite processed 2026-07-05
 ## bg pr-06 recreate processed
 ## bg pr-06 recreate processed 2026-07-05
+## bg pr-06 recreate processed 2026-07-05
