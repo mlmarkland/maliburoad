@@ -51,3 +51,4 @@ sidecar adoption note
 ## bg pr-06 create/advance
 ## PR-06 bg start
 ## bg pr-06 status
+## bg pr-06 create
