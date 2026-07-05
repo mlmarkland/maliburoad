@@ -19,3 +19,4 @@ sidecar adoption note
 ## pr-06 created by bg + full verif 334p 2026-07-05
 ## PR-06 started by bg (mantle basic + tests) 2026-07-05
 ## PR-06 bg mantle start
+## PR-06 bg start
