@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-06-20T08:35:22Z",
-  "last_green_deploy": "2026-06-20T08:35:22Z",
+  "updated_at": "2026-06-24T04:53:09Z",
+  "last_green_deploy": "2026-06-24T04:53:09Z",
   "phase": "corporate_aws_phase2_parallel_stack",
   "blue_account": "100002491542",
   "green_account": "371397508650",
@@ -9,15 +9,15 @@
   "green_ops_url": "https://ops.montgomerymarkland.com",
   "green_api_url": "https://vxxd0sswab.execute-api.us-east-1.amazonaws.com/prod",
   "blue_cloudfront": {
-    "hub": "E2NCP6GFMOAJZT",
-    "ops": "EFX2BJDHBD15I"
+    "ops": "EFX2BJDHBD15I",
+    "hub": "E2NCP6GFMOAJZT"
   },
   "green_cloudfront_deploy": {
-    "note": "Non-aliased smoke CF from green deploy",
-    "hub": "EJGLYR4LZWV5L",
-    "ops_domain": "d3adnzxyu51kst.cloudfront.net",
-    "ops": "E3FW2OCJQ3CLTH",
-    "hub_domain": "d24i1vxn0olb4y.cloudfront.net"
+    "ops": "E3GOASYZDX962A",
+    "hub": "E1EMHTICL66F92",
+    "ops_domain": "d4e3am8fdvacl.cloudfront.net",
+    "hub_domain": "d24hltaurfr8wv.cloudfront.net",
+    "note": "Non-aliased smoke CF from green deploy"
   },
   "next_steps": [
     "PR-1b-f PlaceWorkflow Step Functions + bundle audit trail",
