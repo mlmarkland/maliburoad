@@ -57,3 +57,4 @@ sidecar adoption note
 
 ## full throttle 2026-07-05 pr-06/07/08 advance + sidecar
 ## full throttle bg process 2026-07-05
+## bg basic overwrite processed 2026-07-05
