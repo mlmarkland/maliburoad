@@ -7,3 +7,4 @@ sidecar adoption note
 ## Synced with master verif + pr-08
 ## Synced with master verif + roadmap update
 ## Synced with master verif + roadmap update
+## Synced with bg master verif + pr-07/08
