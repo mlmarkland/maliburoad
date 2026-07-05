@@ -17,3 +17,4 @@ sidecar adoption note
 ## bg master verif 334p + mantle tests + pr-07/08 advances 2026-07-05
 ## pr-06-grok-mantle created + verified (bg 2026-07-05)
 ## pr-06 created by bg + full verif 334p 2026-07-05
+## PR-06 started by bg (mantle basic + tests) 2026-07-05
