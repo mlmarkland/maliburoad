@@ -220,6 +220,18 @@ for (const file of htmlFiles) {
   if (page) {
     html = injectSeo(html, page);
   }
+  if (!html.includes("sidecar.css")) {
+    html = html.replace(
+      "</head>",
+      '  <link rel="stylesheet" href="/css/sidecar.css">\n</head>'
+    );
+  }
+  if (!html.includes("sidecar.js")) {
+    html = html.replace(
+      "</body>",
+      '  <script src="/js/sidecar.js"></script>\n</body>'
+    );
+  }
   writeFileSync(destPath, html);
 }
 

@@ -2,7 +2,7 @@
 param(
     [string]$GreenAccount = "371397508650",
     [string]$Region = "us-east-1",
-    [string]$HubCfId = "EJGLYR4LZWV5L"
+    [string]$HubCfId = "E1CEMD37AH0RFZ"
 )
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path $PSScriptRoot -Parent
