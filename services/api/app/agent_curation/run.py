@@ -88,11 +88,21 @@ def run_curation(
         try:
             from app.agent_curation.scene_tag_enrich import apply_scene_tag_enrich
 
+            voice_by_scene = None
+            voice_path = (flags.get("scene_tag_voice_activity_path") or "").strip()
+            if flags.get("scene_tag_use_voice_match", True) and voice_path:
+                from app.agent_curation.scene_tag_enrich import (
+                    load_voice_activity_for_scenes,
+                )
+
+                voice_by_scene = load_voice_activity_for_scenes(voice_path) or None
+
             r = apply_scene_tag_enrich(
                 catalog,
                 dry_run=dry_run,
                 max_chars=int(flags.get("scene_tag_max_chars") or 6),
                 use_face_match=bool(flags.get("scene_tag_use_face_match", True)),
+                use_voice_match=bool(flags.get("scene_tag_use_voice_match", True)),
                 use_bible_mention=bool(flags.get("scene_tag_use_bible_mention", True)),
                 use_neighbor=bool(flags.get("scene_tag_use_neighbor", False)),
                 use_continuity=bool(flags.get("scene_tag_use_continuity", True)),
@@ -102,6 +112,7 @@ def run_curation(
                 face_threshold=float(flags.get("scene_tag_face_threshold") or 96.0),
                 respect_ops_manual=bool(flags.get("scene_tag_respect_ops_manual", True)),
                 fill_metadata=bool(flags.get("scene_tag_fill_metadata", True)),
+                voice_by_scene=voice_by_scene,
             )
             report["agents"].append(r)
             report["field_writes_total"] += int(r.get("field_writes") or 0)

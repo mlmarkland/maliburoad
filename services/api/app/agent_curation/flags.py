@@ -51,6 +51,7 @@ _DEFAULTS: dict[str, Any] = {
     "scene_tag_max_chars": 6,
     "scene_tag_face_threshold": 96.0,
     "scene_tag_use_face_match": True,
+    "scene_tag_use_voice_match": True,  # off-screen speech = in scene (needs voice_by_scene data)
     "scene_tag_use_bible_mention": True,
     "scene_tag_use_neighbor": False,
     "scene_tag_use_continuity": True,

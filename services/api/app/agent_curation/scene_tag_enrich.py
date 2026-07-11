@@ -1,12 +1,16 @@
-"""Track E — full-catalog known-cast tag + baseline metadata (no HITL approve).
+"""Track E / P4 — full-catalog known-cast tag + baseline metadata (no HITL approve).
 
 Policy: agent_curation may write metadata.characters for all scenes.
-Preserves ops_manual chips; strips stubs; bible-only names.
+Preserves ops_manual chips; strips stubs; primary evidence only.
+
+Primary write authority: face_match, voice_match (off-screen speech = present),
+bible_mention, continuity_cluster (face∪voice over tight start_tc gaps).
+Neighbor is never sole write authority.
 
 Case study 2026-07-11 scene-054:
   Face match only Dorothy Crowder; Sally/Raymond arrived via neighbor contagion
-  across act_segment A1.1. Neighbor must NOT write names that lack face/bible
-  evidence on the target scene.
+  across act_segment A1.1. Neighbor must NOT write names that lack face/voice/bible
+  evidence on the target scene. Continuity + voice restore true co-presence.
 """
 from __future__ import annotations
 
@@ -19,11 +23,14 @@ logger = logging.getLogger(__name__)
 STUB_NAMES = frozenset({"Alex", "Morgan", "The Director", "Extra"})
 AGENT_SOURCE = "agent_curation"
 
-# Write-authoritative sources (on-screen, text, or tight continuity subparts)
-PRIMARY_SOURCES = frozenset({"face_match", "bible_mention", "continuity_cluster"})
+# Write-authoritative sources (on-screen, voice, text, or tight continuity subparts)
+PRIMARY_SOURCES = frozenset(
+    {"face_match", "voice_match", "bible_mention", "continuity_cluster"}
+)
 # Neighbor is ranking/context only — never sole write authority
 NEIGHBOR_SOURCE = "neighbor"
 CONTINUITY_SOURCE = "continuity_cluster"
+VOICE_SOURCE = "voice_match"
 
 
 def parse_tc_seconds(tc: str) -> float:
@@ -136,7 +143,7 @@ def names_from_evidence(
     allow_neighbor_only_when_empty: bool = False,
     max_neighbor_only: int = 0,
 ) -> tuple[list[str], list[str], dict[str, list[str]]]:
-    """Keep only primary-evidence names (face_match / bible_mention).
+    """Keep only primary-evidence names (face/voice/bible/continuity).
 
     Neighbor-only names are dropped unless allow_neighbor_only_when_empty and
     there are zero primary hits (sparse fill, capped).
@@ -336,12 +343,87 @@ def _fill_metadata_empty(meta: dict[str, Any], scene: dict[str, Any]) -> int:
     return writes
 
 
+def _voice_match_suggestions(
+    scene_id: str,
+    voice_by_scene: dict[str, list[str]] | None,
+) -> list[dict[str, Any]]:
+    """PRIMARY evidence from enrolled speaker activity (off-screen speech counts)."""
+    if not voice_by_scene:
+        return []
+    names = voice_by_scene.get(scene_id) or []
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for raw in names:
+        name = (raw or "").strip()
+        if not name or name in STUB_NAMES or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        out.append(
+            {
+                "name": name,
+                "source": VOICE_SOURCE,
+                "confidence": 0.95,
+            }
+        )
+    return out
+
+
+def load_voice_activity_for_scenes(path: str | None) -> dict[str, list[str]]:
+    """Load scene_id -> display names from a voice activity JSON file.
+
+    Accepts either:
+      {"by_scene": {"s1": ["Raymond Forrester", ...]}}
+      {"s1": ["Raymond Forrester", ...]}  # bare map
+
+    Returns {} on missing path / parse errors (never raises for product runs).
+    """
+    if not path:
+        return {}
+    try:
+        from pathlib import Path
+
+        p = Path(path)
+        if not p.is_file():
+            return {}
+        import json
+
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return {}
+        raw = data.get("by_scene") if isinstance(data.get("by_scene"), dict) else data
+        out: dict[str, list[str]] = {}
+        for sid, names in (raw or {}).items():
+            if not isinstance(sid, str) or not sid:
+                continue
+            if isinstance(names, list):
+                cleaned = [
+                    str(n).strip()
+                    for n in names
+                    if str(n).strip() and str(n).strip() not in STUB_NAMES
+                ]
+                if cleaned:
+                    # de-dupe preserve order
+                    seen: set[str] = set()
+                    uniq: list[str] = []
+                    for n in cleaned:
+                        k = n.lower()
+                        if k not in seen:
+                            seen.add(k)
+                            uniq.append(n)
+                    out[sid] = uniq
+        return out
+    except Exception as exc:
+        logger.debug("load_voice_activity_for_scenes skip path=%s: %s", path, exc)
+        return {}
+
+
 def apply_scene_tag_enrich(
     catalog: dict[str, Any],
     *,
     dry_run: bool = False,
     max_chars: int = 6,
     use_face_match: bool = True,
+    use_voice_match: bool = True,
     use_bible_mention: bool = True,
     use_neighbor: bool = False,
     use_continuity: bool = True,
@@ -351,12 +433,18 @@ def apply_scene_tag_enrich(
     fill_metadata: bool = True,
     replace_agent: bool = True,
     scene_ids: list[str] | None = None,
+    voice_by_scene: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
     """Tag catalog scenes with known-cast characters.
 
-    Primary evidence: face_match, bible_mention, and continuity_cluster (face∪
-    primary cast over tight start_tc gaps). Neighbor signals are diagnostics only
-    and never sole write authority (default use_neighbor=False).
+    Primary evidence: face_match, voice_match (off-screen speech = present),
+    bible_mention, and continuity_cluster (face∪voice primary cast over tight
+    start_tc gaps). Neighbor signals are diagnostics only and never sole write
+    authority (default use_neighbor=False).
+
+    voice_by_scene maps scene_id -> display names active via voice in that scene.
+    When use_voice_match is True and voice_by_scene is provided, those names are
+    written with source voice_match (same write authority as face_match).
 
     replace_agent=True clears prior agent_curation character lists so neighbor
     contamination from earlier runs does not persist.
@@ -368,6 +456,7 @@ def apply_scene_tag_enrich(
     scenes_empty = 0
     neighbor_dropped = 0
     continuity_added = 0
+    voice_names_added = 0
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     # Scope: only scenes we will tag (and their catalog peers for continuity TCs)
@@ -382,9 +471,10 @@ def apply_scene_tag_enrich(
     # use full catalog scene list for clustering so multi-subpart groups stay intact.
     cluster_scenes = [s for s in scenes if isinstance(s, dict) and s.get("id")]
 
-    # Pass 1: collect face/bible primary names per scene
+    # Pass 1: collect face/voice/bible primary names per scene
     per_scene_suggested: dict[str, list[dict[str, Any]]] = {}
     primary_by_scene: dict[str, list[str]] = {}
+    primary_src_keys = {"face_match", "voice_match", "bible_mention"}
 
     for scene in target_scenes:
         sid = scene["id"]
@@ -397,6 +487,15 @@ def apply_scene_tag_enrich(
             suggested.extend(
                 _face_match_suggestions(scene, threshold=face_threshold)
             )
+        if use_voice_match and voice_by_scene:
+            voice_rows = _voice_match_suggestions(sid, voice_by_scene)
+            if voice_rows:
+                before = {r["name"].lower() for r in suggested}
+                for row in voice_rows:
+                    if row["name"].lower() not in before:
+                        suggested.append(row)
+                        voice_names_added += 1
+                        before.add(row["name"].lower())
         if use_neighbor:
             # Collect only — filtered out unless also primary
             before = {r["name"].lower() for r in suggested}
@@ -409,14 +508,14 @@ def apply_scene_tag_enrich(
 
         per_scene_suggested[sid] = suggested
         ev = collect_evidence(suggested)
+        # face ∪ voice ∪ bible feed continuity union (off-screen speech spreads)
         primary_by_scene[sid] = [
             slot["name"]
             for slot in ev.values()
-            if slot["primary"]
-            and (slot["sources"] & {"face_match", "bible_mention"})
+            if slot["primary"] and (slot["sources"] & primary_src_keys)
         ]
 
-    # Pass 1b: continuity union — share primary face/bible within tight clusters
+    # Pass 1b: continuity union — share primary face/voice/bible within tight clusters
     if use_continuity and primary_by_scene:
         # Include non-target peers that have empty primary so cluster math uses their TCs;
         # only primary names from collected scenes participate in the union set.
@@ -443,7 +542,7 @@ def apply_scene_tag_enrich(
                 primary_set.add(name.lower())
                 continuity_added += 1
 
-    # Pass 2: write primary (+ continuity) evidence only
+    # Pass 2: write primary (+ voice + continuity) evidence only
     for scene in target_scenes:
         sid = scene["id"]
         meta = scene.setdefault("metadata", {})
@@ -500,10 +599,12 @@ def apply_scene_tag_enrich(
         "scenes_empty": scenes_empty,
         "neighbor_only_dropped": neighbor_dropped,
         "continuity_names_added": continuity_added,
+        "voice_names_added": voice_names_added,
         "use_continuity": use_continuity,
         "use_neighbor": use_neighbor,
+        "use_voice_match": use_voice_match and bool(voice_by_scene),
         "dry_run": dry_run,
         "replace_agent": replace_agent,
         "coverage": round(scenes_tagged / max(1, total), 4),
-        "policy": "primary_evidence_plus_continuity_v3",
+        "policy": "primary_evidence_face_voice_continuity_v4",
     }

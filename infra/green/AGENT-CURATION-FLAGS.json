@@ -39,6 +39,7 @@
   "scene_tag_max_chars": 6,
   "scene_tag_face_threshold": 96.0,
   "scene_tag_use_face_match": true,
+  "scene_tag_use_voice_match": true,
   "scene_tag_use_bible_mention": true,
   "scene_tag_use_neighbor": false,
   "scene_tag_use_continuity": true,

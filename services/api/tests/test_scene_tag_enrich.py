@@ -131,7 +131,56 @@ def test_apply_clears_neighbor_contamination_on_replace():
     scene = catalog["assets"]["scenes"][0]
     # Title has no cast names → characters cleared (not neighbor re-fill)
     assert scene["metadata"]["characters"] == []
-    assert report["policy"] == "primary_evidence_plus_continuity_v3"
+    assert report["policy"] == "primary_evidence_face_voice_continuity_v4"
+
+
+def test_voice_match_tags_offscreen():
+    """Off-screen speech tags scene with no face (product presence rule)."""
+    catalog = {
+        "assets": {
+            "scenes": [
+                {
+                    "id": "s1",
+                    "start_tc": "00:00:10",
+                    "title": "silent face",
+                    "metadata": {},
+                },
+                {
+                    "id": "s2",
+                    "start_tc": "00:00:12",
+                    "title": "cutaway",
+                    "metadata": {},
+                },
+            ]
+        }
+    }
+    # no face, bible none; voice on cutaway only
+    report = apply_scene_tag_enrich(
+        catalog,
+        dry_run=False,
+        use_face_match=False,
+        use_bible_mention=False,
+        voice_by_scene={"s2": ["Raymond Forrester"]},
+    )
+    assert "Raymond Forrester" in catalog["assets"]["scenes"][1]["metadata"]["characters"]
+    assert (
+        "voice_match"
+        in catalog["assets"]["scenes"][1]["metadata"]["character_evidence"][
+            "Raymond Forrester"
+        ]
+    )
+    assert report["voice_names_added"] >= 1
+    # s1 has no voice and no face/bible → empty (unless continuity from s2)
+    # gap 2s ≤ 18s → continuity may add Raymond to s1 with continuity_cluster
+    s1_chars = catalog["assets"]["scenes"][0]["metadata"].get("characters") or []
+    if s1_chars:
+        assert "Raymond Forrester" in s1_chars
+        assert "continuity_cluster" in (
+            catalog["assets"]["scenes"][0]["metadata"]
+            .get("character_evidence", {})
+            .get("Raymond Forrester")
+            or []
+        )
 
 
 def test_build_continuity_clusters_gap():
