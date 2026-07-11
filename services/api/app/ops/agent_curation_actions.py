@@ -1,6 +1,8 @@
 """Ops push-button actions for agent curation + identity expand.
 
-Long jobs run in a background thread; status is polled from a local/S3-friendly JSON file.
+Long jobs:
+  - Local: background thread with single-flight lock.
+  - Lambda: chunked async self-invoke (identity film) — no daemon threads.
 """
 from __future__ import annotations
 
@@ -60,6 +62,15 @@ def _write_job(job: dict[str, Any]) -> None:
         path.write_text(json.dumps(job, indent=2, default=str) + "\n", encoding="utf-8")
     except OSError as exc:
         logger.warning("job status write failed: %s", exc)
+    # Mirror to S3 on Lambda so poll works across invokes
+    try:
+        from app.agent_curation.identity_chunk import save_job
+        from app.agent_curation.paths import in_lambda
+
+        if in_lambda():
+            save_job(job)
+    except Exception:
+        pass
 
 
 def _read_job(job_id: str) -> dict[str, Any] | None:
@@ -71,8 +82,13 @@ def _read_job(job_id: str) -> dict[str, Any] | None:
         try:
             return json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
-            return None
-    return None
+            pass
+    try:
+        from app.agent_curation.identity_chunk import load_job
+
+        return load_job(job_id)
+    except Exception:
+        return None
 
 
 class AgentCurationRunBody(BaseModel):
@@ -82,7 +98,7 @@ class AgentCurationRunBody(BaseModel):
         ...,
         description=(
             "full_curation | identity_expand | identity_subset | identity_secondary | "
-            "character_refs | dry_run_curation"
+            "character_refs | dry_run_curation | re_enroll"
         ),
     )
     slugs: list[str] | None = None
@@ -94,9 +110,14 @@ class AgentCurationRunBody(BaseModel):
     dry_run: bool = False
     reset_collection: bool = False
     web_bootstrap: bool = False  # OFF — film-only default; never for secondary cast
+    chunk_samples: int = 8  # film samples per Lambda chunk
+    force_local_thread: bool = False  # debug: skip chunk path even on Lambda
 
 
 def _run_job(job_id: str, body: AgentCurationRunBody) -> None:
+    from app.agent_curation.job_lock import lock_for_mode, release
+
+    lock_name = lock_for_mode(body.mode)
     job = _read_job(job_id) or {"job_id": job_id}
     job["status"] = "running"
     job["started_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -120,19 +141,33 @@ def _run_job(job_id: str, body: AgentCurationRunBody) -> None:
                 "publish": result.get("publish"),
             }
 
+        elif mode == "re_enroll":
+            from app.agent_curation.identity_expand import re_enroll_from_preview
+            from app.agent_curation.paths import char_ref_preview_dir
+
+            result = re_enroll_from_preview(
+                char_ref_preview_dir(),
+                reset_collection=body.reset_collection,
+                slugs=list(body.slugs) if body.slugs else None,
+            )
+            job["result_summary"] = result
+
         elif mode in {"identity_secondary", "identity_film_unknown"}:
-            # Film-only parallel timeline harvest → generic Film-Unknown-* names (Principal renames)
-            # NEVER web images.
+            from app.agent_curation.paths import in_lambda, repo_root
+
+            if in_lambda():
+                raise RuntimeError(
+                    "identity_secondary film-unknown harvest is CLI-only on green "
+                    "(scripts/run-film-unknown-parallel.py). Lambda has no repo checkout."
+                )
             import subprocess
             import sys
-            from app.agent_curation.paths import repo_root
 
             root = repo_root()
             if not root:
                 raise RuntimeError("repo_root required for film-unknown parallel scan")
             script = root / "scripts" / "run-film-unknown-parallel.py"
             env = dict(os.environ)
-            # inherit AWS creds from Lambda/local assume-role
             proc = subprocess.run(
                 [sys.executable, str(script)],
                 cwd=str(root),
@@ -169,8 +204,7 @@ def _run_job(job_id: str, body: AgentCurationRunBody) -> None:
             else:
                 slugs = list(body.slugs) if body.slugs else None
 
-            # Web bootstrap ONLY for explicit identity_expand when flag set —
-            # never for secondary cast wave (Principal: film-only).
+            # Web bootstrap ONLY when explicitly requested — never for secondary cast.
             if body.web_bootstrap and mode == "identity_expand" and slugs:
                 try:
                     from app.agent_curation.identity_web_bootstrap import bootstrap_missing_seeds
@@ -206,7 +240,6 @@ def _run_job(job_id: str, body: AgentCurationRunBody) -> None:
             from app.agent_curation.character_ref_agent import PROOF_CHARACTERS, run_character_ref_agent
 
             names = body.slugs or list(PROOF_CHARACTERS)
-            # slugs may be display names or slug-like — character_ref_agent wants names
             result = run_character_ref_agent(
                 character_names=list(names),
                 dry_run=body.dry_run,
@@ -234,6 +267,11 @@ def _run_job(job_id: str, body: AgentCurationRunBody) -> None:
         job["error"] = str(exc)
         job["message"] = str(exc)
         job["finished_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    finally:
+        try:
+            release(lock_name, job_id=job_id)
+        except Exception:
+            pass
     _write_job(job)
 
 
@@ -265,10 +303,96 @@ def list_recent_jobs(limit: int = 20) -> dict[str, Any]:
     return {"jobs": jobs}
 
 
+@router.get("/lock")
+def get_identity_lock() -> dict[str, Any]:
+    from app.agent_curation.job_lock import get_lock, LOCK_NAME_IDENTITY
+
+    return {"lock": get_lock(LOCK_NAME_IDENTITY)}
+
+
 @router.post("/run")
 def start_agent_curation_run(body: AgentCurationRunBody) -> dict[str, Any]:
-    """Start a background agentic job (push-button). Poll GET /status/{job_id}."""
+    """Start a background/chunked agentic job. Poll GET /status/{job_id}."""
+    from app.agent_curation.job_lock import lock_for_mode, try_acquire
+    from app.agent_curation.paths import in_lambda
+
+    mode = (body.mode or "").strip().lower()
     job_id = uuid.uuid4().hex[:12]
+    lock_name = lock_for_mode(mode)
+
+    # Single-flight for heavy modes (dry_run_curation still locks full_curation lane)
+    heavy = mode in {
+        "identity_expand",
+        "identity_subset",
+        "identity_secondary",
+        "identity_film_unknown",
+        "full_curation",
+        "dry_run_curation",
+        "character_refs",
+        "re_enroll",
+    }
+    if heavy:
+        ok, existing = try_acquire(
+            lock_name,
+            job_id=job_id,
+            ttl_sec=3600,
+            meta={"mode": mode},
+        )
+        if not ok:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": "job_lock_busy",
+                    "message": "Another identity/curation job is running",
+                    "lock": existing,
+                },
+            )
+
+    # Lambda: chunked identity expand (async self-invoke chain)
+    use_chunks = (
+        in_lambda()
+        and not body.force_local_thread
+        and mode in {"identity_expand", "identity_subset"}
+        and (body.scan_film or body.dry_run)
+    )
+    if use_chunks:
+        from app.agent_curation.identity_chunk import start_chunked_identity_job
+
+        if mode == "identity_subset" and not body.slugs:
+            raise HTTPException(status_code=400, detail="identity_subset requires slugs")
+        job = start_chunked_identity_job(
+            job_id=job_id,
+            soft_max=body.soft_max,
+            threshold=body.threshold,
+            film_samples=body.film_samples,
+            scan_film=body.scan_film and not body.dry_run,
+            scan_thumbs=body.scan_thumbs,
+            reset_collection=body.reset_collection,
+            slugs=list(body.slugs) if body.slugs else None,
+            chunk_samples=body.chunk_samples,
+            dry_run=body.dry_run,
+        )
+        job["params"] = body.model_dump()
+        job["execution"] = "lambda_chunked"
+        _write_job(job)
+        return {
+            "job_id": job_id,
+            "status": "queued",
+            "poll": f"/ops/catalog/agent-curation/status/{job_id}",
+            "mode": mode,
+            "execution": "lambda_chunked",
+            "chunk_samples": body.chunk_samples,
+        }
+
+    if mode in {"identity_secondary", "identity_film_unknown"} and in_lambda():
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "error": "cli_only",
+                "message": "Film-unknown harvest is CLI-only (scripts/run-film-unknown-parallel.py)",
+            },
+        )
+
     job = {
         "job_id": job_id,
         "status": "queued",
@@ -276,6 +400,7 @@ def start_agent_curation_run(body: AgentCurationRunBody) -> dict[str, Any]:
         "params": body.model_dump(),
         "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "message": "queued",
+        "execution": "thread",
     }
     _write_job(job)
     t = threading.Thread(target=_run_job, args=(job_id, body), daemon=True)
@@ -285,6 +410,7 @@ def start_agent_curation_run(body: AgentCurationRunBody) -> dict[str, Any]:
         "status": "queued",
         "poll": f"/ops/catalog/agent-curation/status/{job_id}",
         "mode": body.mode,
+        "execution": "thread",
     }
 
 

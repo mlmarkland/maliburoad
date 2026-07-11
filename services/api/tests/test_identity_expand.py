@@ -15,6 +15,7 @@ from app.agent_curation.identity_expand import (
     crop_face,
     display_from_slug,
     diverse_enough,
+    external_id_for_crop,
     hamming,
     is_posterish,
     load_cast_slugs,
@@ -71,6 +72,20 @@ def test_load_cast_slugs_includes_full_bible():
     assert "hugo-von-brandt" in slugs
     # every entry has actor linkage field
     assert all("actor_name" in c for c in cast)
+
+
+def test_external_id_stable_for_same_bytes():
+    raw = _solid_jpeg()
+    a = external_id_for_crop("robert-malark", raw, kind="seed")
+    b = external_id_for_crop("robert-malark", raw, kind="seed")
+    assert a == b
+    assert a.startswith("robert-malark__seed_")
+    assert len(a) <= 255
+
+
+def test_slug_aliases_typos():
+    assert slug_from_filename("Labiance-Reference01.jpg") == "labianca"
+    assert slug_from_filename("Dorotty-Crowder-Reference01.jpg") == "dorothy-crowder"
 
 
 def test_to_jpeg_and_ahash():

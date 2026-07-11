@@ -82,9 +82,24 @@ _NAME_ALIASES = {
     "paul-gar-on": "paul-garcon",  # pre-NFKD slugify of Garçon
     "paul-garçon": "paul-garcon",
     "labiance": "labianca",
+    "labianca": "labianca",
     "la-bianca": "labianca",
     "harlod-gern": "harold-gern",
+    "dorotty-crowder": "dorothy-crowder",
+    "convicted-murdererer": "convicted-murderer",
+    "convicted-murder": "convicted-murderer",
+    "complainant-at-sherris-office": "complainant-at-sheriffs-station",
+    "complainant-at-sherrifs-office": "complainant-at-sheriffs-station",
+    "robert-malark": "robert-malark",
+    "jeremy-craven": "robert-malark",  # actor → character (cue searches)
 }
+
+
+def external_id_for_crop(slug: str, crop_bytes: bytes, *, kind: str = "face") -> str:
+    """Stable Rekognition ExternalImageId: slug__kind_md5 — re-enroll safe on renames."""
+    h = hashlib.md5(crop_bytes).hexdigest()[:10]
+    safe_kind = re.sub(r"[^a-zA-Z0-9_-]", "", kind)[:24] or "face"
+    return f"{slug}__{safe_kind}_{h}"[:255]
 
 
 def default_preview_dir() -> Path:
@@ -580,19 +595,32 @@ def diverse_enough(
 
 
 def _ffmpeg_bin() -> str | None:
+    import os
     from app.agent_curation.paths import repo_root
 
-    candidates = [
-        Path(r"C:\dev\maliburoad\scripts\tools\ffmpeg\bin\ffmpeg.exe"),
-        Path(r"C:\ffmpeg\bin\ffmpeg.exe"),
-    ]
+    env = (os.environ.get("FFMPEG_PATH") or "").strip()
+    candidates: list[Path] = []
+    if env:
+        candidates.append(Path(env))
+    candidates.extend(
+        [
+            Path("/var/task/bin/ffmpeg"),  # green API Lambda package
+            Path("/opt/bin/ffmpeg"),
+            Path(r"C:\dev\maliburoad\scripts\tools\ffmpeg\bin\ffmpeg.exe"),
+            Path(r"C:\ffmpeg\bin\ffmpeg.exe"),
+        ]
+    )
     root = repo_root()
     if root:
         candidates.insert(0, root / "scripts" / "tools" / "ffmpeg" / "bin" / "ffmpeg.exe")
     for c in candidates:
         if c.exists():
             return str(c)
-    return None
+    # PATH lookup
+    import shutil
+
+    which = shutil.which("ffmpeg")
+    return which
 
 
 def _list_scene_thumb_keys(bucket: str, limit: int = 500) -> list[str]:
@@ -676,15 +704,20 @@ def expand_full_film(
     film_start_frac: float = 0.0,
     film_end_frac: float = 1.0,
     require_grayscale: bool = False,
+    sample_offset: int = 0,
+    max_samples_this_run: int | None = None,
 ) -> dict[str, Any]:
     """Sample film in [start_frac, end_frac] of duration; face-crop singles + distinction.
 
     Third act / last third: film_start_frac=2/3, film_end_frac=1.0.
     Middle act: 1/3 .. 2/3. B&W-only: require_grayscale=True (any window).
+
+    Chunking (Lambda-safe): ``sample_offset`` + ``max_samples_this_run`` process a
+    slice of the sample grid so each invocation stays under Lambda timeout.
     """
     ff = _ffmpeg_bin()
     if not ff:
-        return {"error": "ffmpeg_not_found", "saved": 0}
+        return {"error": "ffmpeg_not_found", "saved": 0, "next_offset": sample_offset, "done": True}
 
     import boto3
 
@@ -694,10 +727,13 @@ def expand_full_film(
         Params={"Bucket": bucket, "Key": source_key},
         ExpiresIn=10800,
     )
+    probe_bin = ff.replace("ffmpeg.exe", "ffprobe.exe")
+    if probe_bin == ff:
+        probe_bin = ff.replace("ffmpeg", "ffprobe")
     try:
         probe = subprocess.run(
             [
-                ff.replace("ffmpeg.exe", "ffprobe.exe").replace("ffmpeg", "ffprobe"),
+                probe_bin,
                 "-v",
                 "error",
                 "-show_entries",
@@ -722,10 +758,16 @@ def expand_full_film(
     step = max(3.0, window / (samples + 1))
     known = set(enrolled_slugs)
     saved = 0
+    offset = max(0, int(sample_offset))
+    limit = int(max_samples_this_run) if max_samples_this_run is not None else samples
+    limit = max(1, limit)
+    end_i = min(samples, offset + limit)
+    stopped_soft_max = False
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
-        for i in range(samples):
+        for i in range(offset, end_i):
             if all(len(singles.get(s) or []) >= soft_max for s in enrolled_slugs):
+                stopped_soft_max = True
                 break
             t = t_lo + step * (i + 1)
             if t >= t_hi:
@@ -735,7 +777,7 @@ def expand_full_film(
                 subprocess.run(
                     [ff, "-y", "-ss", str(t), "-i", url, "-frames:v", "1", "-q:v", "2", str(out)],
                     capture_output=True,
-                    timeout=120,
+                    timeout=90,
                 )
             except Exception:
                 continue
@@ -776,12 +818,19 @@ def expand_full_film(
                 soft_max=soft_max,
                 min_seconds=min_seconds,
             )
+    next_offset = end_i
+    done = stopped_soft_max or next_offset >= samples or all(
+        len(singles.get(s) or []) >= soft_max for s in enrolled_slugs
+    )
     return {
         "duration_sec": duration,
         "frames_accepted": saved,
         "ffmpeg": ff,
         "window": {"start_frac": start_f, "end_frac": end_f, "t_lo": t_lo, "t_hi": t_hi},
         "samples": samples,
+        "sample_offset": offset,
+        "next_offset": next_offset,
+        "done": done,
         "require_grayscale": require_grayscale,
     }
 
@@ -937,7 +986,7 @@ def _accept_hits(
         try:
             enroll_face_crop(
                 crop,
-                external_image_id=f"{slug}__{source}{n:02d}",
+                external_image_id=external_id_for_crop(slug, crop, kind=source),
                 collection_id=collection_id,
             )
         except Exception:
@@ -1094,7 +1143,7 @@ def run_identity_expand(
             seed_i += 1
             er = enroll_face_crop(
                 payload,
-                external_image_id=f"{slug}__seed{seed_i:02d}",
+                external_image_id=external_id_for_crop(slug, payload, kind="seed"),
                 collection_id=collection_id,
             )
             enroll_log.append({"slug": slug, "path": str(path), **{k: v for k, v in er.items() if k != "crop_bytes"}})
@@ -1135,7 +1184,7 @@ def run_identity_expand(
                 if crop:
                     enroll_face_crop(
                         crop,
-                        external_image_id=f"{slug}__distseed{idx+1}",
+                        external_image_id=external_id_for_crop(slug, crop, kind="distseed"),
                         collection_id=collection_id,
                     )
                     enrolled_ok.append(slug)
@@ -1255,12 +1304,76 @@ def enroll_principal_refs(
             try:
                 jpeg = to_jpeg_bytes(path=path)
                 er = enroll_face_crop(
-                    jpeg, external_image_id=f"{slug}__seed{i:02d}", collection_id=collection_id
+                    jpeg,
+                    external_image_id=external_id_for_crop(slug, jpeg, kind="seed"),
+                    collection_id=collection_id,
                 )
                 enrolled.append({"slug": slug, "path": str(path), **er})
             except Exception as exc:
                 enrolled.append({"slug": slug, "path": str(path), "error": str(exc)})
     return {"collection_id": collection_id, "enrolled": enrolled}
+
+
+def re_enroll_from_preview(
+    preview_dir: Path | None = None,
+    *,
+    collection_id: str = COLLECTION_ID,
+    reset_collection: bool = False,
+    slugs: list[str] | None = None,
+) -> dict[str, Any]:
+    """Re-IndexFaces from local singles using stable content-hash ExternalImageIds.
+
+    Does **not** reset the collection unless explicitly requested. Safe post-purge
+    hygiene: same crop bytes → same ExternalImageId (overwrite).
+    """
+    from app.agent_curation.paths import char_ref_preview_dir
+
+    preview = preview_dir or char_ref_preview_dir()
+    ensure_collection(collection_id, reset=reset_collection)
+    want = set(slugs) if slugs else None
+    enrolled: list[dict[str, Any]] = []
+    skipped = 0
+    if not preview.exists():
+        return {
+            "collection_id": collection_id,
+            "enrolled": [],
+            "skipped": 0,
+            "error": "preview_missing",
+        }
+    for path in sorted(preview.iterdir()):
+        if not path.is_file() or path.suffix.lower() not in {".jpg", ".jpeg"}:
+            continue
+        if "Distinction" in path.name or "distinction" in path.name:
+            continue
+        slug = slug_from_filename(path.name)
+        if not slug or slug.startswith("dual-"):
+            skipped += 1
+            continue
+        slug = _NAME_ALIASES.get(slug, slug)
+        if want is not None and slug not in want:
+            continue
+        try:
+            jpeg = to_jpeg_bytes(path=path)
+            if is_posterish(jpeg):
+                skipped += 1
+                continue
+            er = enroll_face_crop(
+                jpeg,
+                external_image_id=external_id_for_crop(slug, jpeg, kind="re"),
+                collection_id=collection_id,
+            )
+            enrolled.append({"slug": slug, "path": path.name, **{k: v for k, v in er.items() if k != "crop_bytes"}})
+        except Exception as exc:
+            enrolled.append({"slug": slug, "path": path.name, "error": str(exc)})
+    ok = sum(1 for e in enrolled if e.get("face_count"))
+    return {
+        "collection_id": collection_id,
+        "reset": reset_collection,
+        "enrolled_ok": ok,
+        "attempted": len(enrolled),
+        "skipped": skipped,
+        "enrolled": enrolled[:50],  # cap log size
+    }
 
 
 def renumber_canonical(

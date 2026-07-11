@@ -352,13 +352,13 @@
           </label>
           <label class="field-label checkbox-inline">
             <input type="checkbox" id="agent-identity-scan-film" checked>
-            Scan full film (slow, local/ffmpeg)
+            Scan full film (chunked on green Lambda; local thread offline)
           </label>
           <label class="field-label checkbox-inline">
             <input type="checkbox" id="agent-identity-web-bootstrap">
             Web-bootstrap missing seeds (OFF by default — secondary cast is film-only POE)
           </label>
-          <p class="placeholder">Secondary cast button uses <strong>film-only process of elimination</strong> (no web images). Paul/Old Wise seeds grow from mezzanine; unseeded secondaries cluster from faces that do not match known cast.</p>
+          <p class="placeholder">Identity jobs are <strong>single-flight</strong> (409 if busy). On green API, film expand runs as <strong>Lambda chunk chain</strong> (async self-invoke, ~8 frames/chunk). Secondary film-unknown harvest is CLI-only. Kill switch: <code>AGENT_CURATION_AUTOPUBLISH=0</code>.</p>
           <div class="action-row agent-run-row">
             <button type="button" class="btn btn-primary" id="agent-run-full-curation" title="run_curation() end-to-end">Full curation plane</button>
             <button type="button" class="btn btn-ghost" id="agent-run-dry-curation">Dry-run curation</button>

@@ -227,17 +227,19 @@ Grok memory: workspace `MEMORY.md` bullet + this path.
 
 ---
 
-## 10. Open cleanup before calling API “production-clean”
+## 10. Production harden (2026-07-11) — fixed for green deploy
 
-See session commit notes. Not blockers for **code on feature branch**, but relevant before green API/ops deploy:
+| # | Issue | Fix |
+|---|--------|-----|
+| 1 | Parallel ops jobs | Single-flight lock (`job_lock.py`); POST `/run` → 409 if busy |
+| 2 | Flags | `identity_web_bootstrap: false`, soft max 24, threshold 96; kill `AGENT_CURATION_AUTOPUBLISH=0` |
+| 3 | Collection hygiene | `external_id_for_crop(slug, bytes)` content-hash IDs; `re_enroll` mode; **no** reset by default |
+| 4 | Lambda timeout | Chunked film expand: async self-invoke `identity_expand_chunk` (~8 frames/chunk) + ffmpeg in API zip |
+| 5 | Naming debt | Expanded `_NAME_ALIASES` (Labiance, Dorotty, Sherris…); no mass renames |
+| 6 | Branch | Merge feature → master then `deploy-api-green` + `deploy-ops-green` |
 
-1. **Staging / archive hygiene** — `_film_unknown_staging`, `_archive_pre_fullfilm`, `_parallel_logs` stay out of product git (local only).  
-2. **Typo / naming debt** — residual misspellings in older stems; prefer aliases over mass renames mid-flight.  
-3. **Collection hygiene** — re-enroll after large purges; ExternalImageId discipline.  
-4. **Soft-max / parallel job races** — fine for CLI; API background jobs need lock or single-writer if multiple ops clicks.  
-5. **Flags defaults** — confirm `web_bootstrap` false and soft max in green flags before deploy.  
-6. **Tests** — unit tests for expand/actions exist; still worth a dry-run against green with autopublish kill-switch on.  
-7. **Tier A/B promote path** — still separate from identity densify.
+**Still CLI-only:** `identity_secondary` / film-unknown parallel harvest (needs repo scripts).  
+**Tier A/B promote** still separate from identity densify.
 
 ---
 

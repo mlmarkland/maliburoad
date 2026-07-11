@@ -24,7 +24,7 @@
   ],
   "publish_s3": true,
   "rebuild_hub": false,
-  "note": "Cast bible SSOT. Character refs: Bing actor images (Google captcha-walled) \u2192 Tier A + Tier B. Permanent AC-5.",
+  "note": "Cast bible SSOT. Identity: face-crop >=96%, film-only secondary, identity_web_bootstrap OFF. Kill AGENT_CURATION_AUTOPUBLISH=0.",
   "run_identity_expand": true,
   "identity_expand_threshold": 96.0,
   "identity_expand_soft_max": 24,
@@ -32,5 +32,7 @@
   "identity_expand_scan_film": true,
   "identity_expand_scan_thumbs": true,
   "identity_expand_reset_collection": false,
+  "identity_web_bootstrap": false,
+  "identity_chunk_samples": 8,
   "identity_expand_slugs": null
 }

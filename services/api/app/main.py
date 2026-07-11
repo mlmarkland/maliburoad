@@ -1279,6 +1279,11 @@ def handler(event, context):
             dry = bool(event.get("dry_run"))
             report = run_curation(dry_run=dry, force_no_publish=bool(event.get("force_no_publish")))
             return {"ok": True, "report": report}
+        if action == "identity_expand_chunk":
+            from app.agent_curation.identity_chunk import process_identity_chunk
+
+            return process_identity_chunk(event)
+
     if _mangum_handler is None:
         raise RuntimeError("Mangum handler is not available")
     return _mangum_handler(event, context)

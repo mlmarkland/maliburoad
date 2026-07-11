@@ -42,11 +42,13 @@ _DEFAULTS: dict[str, Any] = {
     "identity_expand_scan_film": True,
     "identity_expand_scan_thumbs": True,
     "identity_expand_reset_collection": False,
+    "identity_web_bootstrap": False,  # never auto web-seed obscure cast
+    "identity_chunk_samples": 8,  # Lambda film chunk size
     # null = all cast-bible characters that have ≥1 local seed
     "identity_expand_slugs": None,
     "publish_s3": True,
     "rebuild_hub": False,
-    "note": "Cast bible SSOT. Identity: face-crop singles + distinction pairs from full film (≥96%). Character refs Tier A/B separate. Kill via AGENT_CURATION_AUTOPUBLISH=0.",
+    "note": "Cast bible SSOT. Identity: face-crop ≥96%, film-only secondary, web_bootstrap OFF. Kill via AGENT_CURATION_AUTOPUBLISH=0.",
 }
 
 _S3_FLAGS_BUCKET = os.environ.get(

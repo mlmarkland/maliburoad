@@ -31,7 +31,28 @@ $CastBibleSrc = Join-Path $RepoRoot "data\cast-bible.json"
 if (Test-Path $CastBibleSrc) {
     Copy-Item $CastBibleSrc (Join-Path $BuildDir "data\cast-bible.json") -Force
 }
+# Prefer services/api/data cast bible if present
+$CastBibleApi = Join-Path $RepoRoot "services\api\data\cast-bible.json"
+if (Test-Path $CastBibleApi) {
+    New-Item -ItemType Directory -Path (Join-Path $BuildDir "data") -Force | Out-Null
+    Copy-Item $CastBibleApi (Join-Path $BuildDir "data\cast-bible.json") -Force
+}
 Copy-Item (Join-Path $RepoRoot "hub\platforms.json") $BuildDir
+
+# ffmpeg/ffprobe for chunked identity film expand on Lambda
+$BinDir = Join-Path $BuildDir "bin"
+New-Item -ItemType Directory -Path $BinDir -Force | Out-Null
+$FfmpegSrc = Join-Path $RepoRoot "deploy\ffmpeg-linux\ffmpeg"
+$FfprobeSrc = Join-Path $RepoRoot "deploy\ffmpeg-linux\ffprobe"
+if (Test-Path $FfmpegSrc) {
+    Copy-Item $FfmpegSrc (Join-Path $BinDir "ffmpeg") -Force
+    Write-Host "Packaged Lambda ffmpeg from deploy/ffmpeg-linux"
+} else {
+    Write-Host "WARN: deploy/ffmpeg-linux/ffmpeg missing — film chunks need FFMPEG_PATH"
+}
+if (Test-Path $FfprobeSrc) {
+    Copy-Item $FfprobeSrc (Join-Path $BinDir "ffprobe") -Force
+}
 
 if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
 Compress-Archive -Path (Join-Path $BuildDir "*") -DestinationPath $ZipPath -Force
@@ -49,9 +70,27 @@ Remove-Item Env:AWS_PROFILE -ErrorAction SilentlyContinue
 Write-Host "Updating maliburoad-api in green $GreenAccount..."
 aws lambda update-function-code --function-name maliburoad-api --zip-file "fileb://$ZipPath" --region $Region | Out-Null
 aws lambda wait function-updated --function-name maliburoad-api
+# Keep timeout 300s; set FFMPEG_PATH for chunked film expand; kill-switch ready via env
+$EnvJson = @{
+    Variables = @{
+        FFMPEG_PATH = "/var/task/bin/ffmpeg"
+        AGENT_CURATION_JOB_S3 = "1"
+    }
+} | ConvertTo-Json -Compress -Depth 5
+# Merge with existing env vars (preserve secrets)
+$existing = aws lambda get-function-configuration --function-name maliburoad-api --region $Region --output json | ConvertFrom-Json
+$vars = @{}
+if ($existing.Environment -and $existing.Environment.Variables) {
+    $existing.Environment.Variables.PSObject.Properties | ForEach-Object { $vars[$_.Name] = $_.Value }
+}
+$vars["FFMPEG_PATH"] = "/var/task/bin/ffmpeg"
+$vars["AGENT_CURATION_JOB_S3"] = "1"
+$envFile = Join-Path $env:TEMP "maliburoad-api-env.json"
+@{ Variables = $vars } | ConvertTo-Json -Compress -Depth 5 | Set-Content -Path $envFile -Encoding utf8
 aws lambda update-function-configuration `
     --function-name maliburoad-api `
     --handler app.main.handler `
     --timeout 300 `
+    --environment "file://$envFile" `
     --region $Region | Out-Null
-Write-Host "API Lambda updated in green (timeout 300s)."
+Write-Host "API Lambda updated in green (timeout 300s, FFMPEG_PATH set)."
