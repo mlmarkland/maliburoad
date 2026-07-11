@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-07-11T01:54:00Z",
+  "updated_at": "2026-07-11T19:52:34Z",
   "property": "https://www.montgomerymarkland.com",
   "sitemap": "https://www.montgomerymarkland.com/sitemap.xml",
   "scene_landers": 40,
   "total_urls": 50,
-  "status": "sitemap_submitted_principal",
-  "submitted_at": "2026-07-11T01:40:00Z",
-  "post_publish_note": "Hub redeployed after Grok title/slug rewrites; live sitemap has 40 landers. GSC will re-fetch sitemap.xml — old slug URLs may 404.",
+  "status": "ready_for_principal_gsc",
+  "url_list": "infra/green/GSC-LANDER-URLS.txt",
   "gsc_sitemaps_url": "https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fwww.montgomerymarkland.com",
-  "publish_smoke": "infra/green/LATEST-PUBLISH-SMOKE.json"
+  "publish_smoke": "infra/green/LATEST-PUBLISH-SMOKE.json",
+  "post_publish_note": "P5.2 export from local fan-catalog (seo_published, not needs_review, not spoiler). Principal: confirm live sitemap matches GSC-LANDER-URLS.txt after hub redeploy; re-submit sitemap.xml if slugs changed."
 }
