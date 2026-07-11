@@ -1,0 +1,36 @@
+{
+  "job_name": "malibu-film-66c1d065e0",
+  "bucket": "maliburoad-creatives-source-371397508650",
+  "audio_key": "fan/audio/malibu-feature-asr.m4a",
+  "output_key": "fan/transcripts/malibu-film-66c1d065e0.json",
+  "media_uri": "s3://maliburoad-creatives-source-371397508650/fan/audio/malibu-feature-asr.m4a",
+  "transcript_uri": "s3://maliburoad-creatives-source-371397508650/fan/transcripts/malibu-film-66c1d065e0.json",
+  "language_code": "en-US",
+  "max_speakers": 12,
+  "status": "COMPLETED",
+  "speaker_count": 12,
+  "segment_count": 1035,
+  "speakers": {
+    "spk_0": 406,
+    "spk_2": 229,
+    "spk_1": 120,
+    "spk_6": 71,
+    "spk_8": 56,
+    "spk_9": 38,
+    "spk_4": 37,
+    "spk_3": 32,
+    "spk_11": 13,
+    "spk_7": 12,
+    "spk_10": 11,
+    "spk_5": 10
+  },
+  "duration_sec_approx": 5718.2,
+  "transcript_chars": 39699,
+  "audio_extract": {
+    "mediaconvert_job_id": "1783805286978-dc09ja",
+    "audio_key": "fan/audio/malibu-feature-asr.m4a",
+    "bytes": 18136737
+  },
+  "completed_at": "2026-07-11T21:33:48Z",
+  "policy": "p2_transcribe_diarization_v1"
+}

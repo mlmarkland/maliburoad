@@ -1,0 +1,11 @@
+{
+  "mediaconvert_job_id": "1783805286978-dc09ja",
+  "purpose": "p2-asr-audio-extract",
+  "audio_key": "fan/audio/malibu-feature-asr.m4a",
+  "status": "COMPLETE",
+  "endpoint": "https://mediaconvert.us-east-1.amazonaws.com",
+  "created_at": "2026-07-11T21:28:07.678103Z",
+  "destination": "s3://maliburoad-creatives-source-371397508650/fan/audio/malibu-feature-asr.m4a",
+  "bytes": 18136737,
+  "completed_at": "2026-07-11T21:28:49Z"
+}
