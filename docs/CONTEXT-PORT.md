@@ -1,14 +1,17 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-06-24 (OP8.5→OP10 harness handoff · SES production live · product-first sequencing)
+**Updated:** 2026-07-11 (Phase C conversion hygiene · Track D bootstrap · full-catalog agent enrich cycle)
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
-**Branch:** `master` (`85e20ab`) · **Merged:** wave 1–5 · CR-2 · PR-M2op  
-**Latest session:** `019ef299-7977-7550-80d7-d963f2bff3f8` — see `docs/sessions/LATEST-SESSION.json`  
+**Branch:** `master` (`87c6f8c`) · **Merged:** wave 1–5 · CR-2 · PR-M2op · identity Pipeline E  
+**Latest session:** see `docs/sessions/LATEST-SESSION.json`  
 **Session summary:** `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`
 **Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)  
+**Phase C conversion hygiene (2026-07-11):** design `docs/superpowers/specs/2026-07-11-malibu-phase-c-conversion-hygiene-design.md` · plan `docs/superpowers/plans/2026-07-11-malibu-phase-c-conversion-hygiene-plan.md`  
 **Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`  
-**Character identity perception frame (Pipeline E, 2026-07-11):** `docs/superpowers/specs/2026-07-11-character-identity-perception-frame.md` · face ID decision `docs/superpowers/specs/2026-07-11-face-id-tooling-rekognition-design.md` · assets `infra/green/char-ref-preview/`
+**Character identity perception frame (Pipeline E, 2026-07-11):** `docs/superpowers/specs/2026-07-11-character-identity-perception-frame.md` · face ID decision `docs/superpowers/specs/2026-07-11-face-id-tooling-rekognition-design.md` · assets `infra/green/char-ref-preview/`  
+**Green:** API + ops deployed (`371397508650`); identity Pipeline E live; film-unknown harvest **CLI-only**  
+**Next:** Track E `scene_tag_enrich` → Phase C heroes / hub landers / GSC  
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
@@ -57,8 +60,8 @@ Hard rules:
 - Conversion scorecard: 60% Tubi / 40% Amazon.
 - HITL before public outreach. Run commands yourself. Full-bundle deploy only.
 
-Fan track + Guided Remix + Grok Advanced on master. Wave 1–2 merged and deployed green (browse sort, hero SEO ops, CR-0/1, PR-6a/9, PR-7 history, decode funnel, PR-8 extend remix, PR-M2op operator auth). Makato Operator live at operator.marklandmakato.one (harness PR-OP0–OP5; EPS node makato_operator, brief eps-20260622).
-Next Malibu ENG (Phase C): hero curation → seo_published → GSC. Harness corporate lane code-complete — next gates G3 / G4 / Principal Atlas/KYB (Principal OPS or harness staging wire).
+Fan track + Guided Remix + Grok Advanced on master. Wave 1–5 + CR-2 deployed green; identity Pipeline E live (film-unknown CLI-only). Makato Operator live at operator.marklandmakato.one. Phase C hygiene cycle approved 2026-07-11 (A+D+E).
+Next Malibu ENG: Track E scene_tag_enrich → Phase C heroes → seo_published → hub landers → GSC. Design: 2026-07-11-malibu-phase-c-conversion-hygiene-design.md · plan: 2026-07-11-malibu-phase-c-conversion-hygiene-plan.md.
 
 Say: "Continue Malibu Road — [task]"
 ```
@@ -69,12 +72,11 @@ Say: "Continue Malibu Road — [task]"
 
 ```
 /maliburoad-bootstrap
-Branch: master (85e20ab) · waves 1–5 merged · CR-2 deployed green
-Read: LATEST-SESSION.json → 2026-06-24-op8.5-handoff → PORTFOLIO-PR-CASCADE.md
-Fan track: DONE · Harness OP8.5→OP10 code-complete (prod flags OFF)
+Branch: master (87c6f8c) · waves 1–5 + CR-2 · identity Pipeline E live green
+Read: LATEST-SESSION.json → Phase C hygiene design/plan → conversion phase design
+Green: API + ops deployed · film-unknown CLI-only · Fan track DONE
 CI: master ~342 pytest · hub-mobile 14 smoke + 21 deep · desktop deep 7
-Operator: https://operator.marklandmakato.one/ · harness 6bb7d84 · pytest 197
-Next: pick path — G3 dogfood · staging wire · Atlas/KYB · Malibu Phase C hero/GSC
+Next: Track E scene_tag_enrich → Phase C heroes/GSC
 Studio: https://www.montgomerymarkland.com/studio.html
 ```
 
@@ -144,7 +146,7 @@ Makato Operator dual-rail billing requires a legal entity + payment processor KY
 | Connectivity | **Live** — Spaceship SM, SES cross-account, EventBridge |
 | Dual SES exit | **Complete** — Malibu HITL + Harness EPS weekly send |
 | **Char ref factory** | **CR-0/1 live** — schema + plan attach; next CR-2 after OP6 dogfood gate |
-| **Next Malibu ENG** | Phase C: hero curation → `seo_published` → GSC (`docs/gsc-handoff.md`) |
+| **Next Malibu ENG** | Track E `scene_tag_enrich` → Phase C heroes → `seo_published` → GSC (`docs/gsc-handoff.md`) |
 | **Next harness** | G3 dogfood (Principal) · G4 → OP9b prod flip · Principal Atlas/KYB |
 | **Deferred** | PR-11h v2 Pika · sourceless toggle · casual Quick defaults · blue teardown (HITL) · CI grok-live scheduled |
 | **EPS (corporate)** | `eps-20260622` — 5-node portfolio incl. `makato_operator`; S3 `ops/architecture/eps/` + `operator/` |

@@ -1,10 +1,10 @@
 {
   "sessionId": "019f4d61-20b1-7a81-97b5-392baec37552",
   "workspace": "C:\\dev\\maliburoad",
-  "branch": "feature/sidecar-adoption",
-  "featureBranch": "feature/sidecar-adoption",
-  "updatedAt": "2026-07-11T17:40:06Z",
-  "title": "Character identity Pipeline E densify + perception frame + Malark confirm",
+  "branch": "master",
+  "featureBranch": null,
+  "updatedAt": "2026-07-11T20:00:00Z",
+  "title": "Phase C conversion + full-catalog agent enrich (A+D+E)",
   "summaryFile": "docs/sessions/2026-06-21-conversion-wave1-overnight.md",
   "gscHandoff": "docs/gsc-handoff.md",
   "overnightWave3": {
@@ -38,7 +38,7 @@
   "characterRefFactorySpec": "docs/superpowers/specs/2026-06-21-character-reference-factory-design.md",
   "characterRefFactoryPlan": "docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md",
   "sessionExpansionDoc": "docs/MALIBU-ROAD-SESSION-EXPANSION.md",
-  "lastCommit": "85e20ab",
+  "lastCommit": "87c6f8c",
   "overnightWave1": {
     "pr": "https://github.com/mlmarkland/maliburoad/pull/4",
     "prState": "merged",
@@ -271,7 +271,10 @@
   "harnessBootstrapCommand": "/makato-harness-bootstrap",
   "corporateActorWorkspace": "C:\\dev\\markland-makato-harness",
   "malibuRole": "phase_c_film_only",
-  "nextStep": "Brainstorm/approve 96% AI agent pipeline for chop/SEO/enrich/character refs",
+  "nextStep": "Track E scene_tag_enrich → Phase C heroes/seo_published/hub/GSC",
+  "nextHitl": "After Track E live: hero seo_published freeze → deploy-hub-green → GSC",
+  "phaseCConversionHygieneSpec": "docs/superpowers/specs/2026-07-11-malibu-phase-c-conversion-hygiene-design.md",
+  "phaseCConversionHygienePlan": "docs/superpowers/plans/2026-07-11-malibu-phase-c-conversion-hygiene-plan.md",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
   "makatoOperatorStatus": "op8.5-op10-code-complete-prod-flags-off-g3-pending",
   "portfolioPrCascade": "docs/PORTFOLIO-PR-CASCADE.md",
@@ -448,7 +451,7 @@
   "makatoHarness": "C:\\dev\\markland-makato-harness",
   "grokTranscript": "C:\\Users\\19727\\.grok\\sessions\\C%3A%5Cdev%5Cmaliburoad\\019ef299-7977-7550-80d7-d963f2bff3f8\\updates.jsonl",
   "phaseC": {
-    "status": "funnel_place_catalog_shipped",
+    "status": "hygiene_cycle_approved_a_d_e",
     "catalog_s3": "s3://maliburoad-creatives-source-371397508650/fan/catalog.json",
     "seo_published": 16,
     "scorecard": [
@@ -458,13 +461,19 @@
       "lander_to_studio"
     ],
     "place_workflow": "sfn live + S3 audit ops/placement-audit/",
-    "next": "brainstorm 96% agent curation pipeline"
+    "next": "Track E scene_tag_enrich live → hero inventory → HITL seo_published freeze → hub deploy → GSC"
   },
   "identityPerceptionFrame": "docs/superpowers/specs/2026-07-11-character-identity-perception-frame.md",
   "charRefPreview": "infra/green/char-ref-preview/",
   "identityNotes": {
-    "greenDeploy": "deferred pending cleanup checklist in perception frame section 10",
+    "greenDeploy": "API + ops green; Pipeline E live",
     "pipeline": "E face-crop singles + distinction pairs >=96% film-only secondary",
+    "filmUnknown": "CLI-only",
     "robertMalark": "Principal confirmed Robert Malark / Jeremy Craven face crops Reference01-05"
+  },
+  "workstreamTracks": {
+    "D": "bootstrap hygiene (this commit)",
+    "E": "full-catalog scene_tag_enrich no per-scene HITL",
+    "A": "Phase C conversion closeout heroes → hub → GSC"
   }
 }
