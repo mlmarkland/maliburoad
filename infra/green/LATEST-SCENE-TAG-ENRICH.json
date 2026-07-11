@@ -1,0 +1,12 @@
+{
+  "scenes_total": 886,
+  "generated_at": "2026-07-11T19:15:17Z",
+  "dry_run": false,
+  "agent": "scene_tag_enrich",
+  "field_writes": 3309,
+  "gate": "coverage >= 0.95 PASS",
+  "s3": "s3://maliburoad-creatives-source-371397508650/fan/catalog.json",
+  "coverage": 0.9876,
+  "scenes_empty": 11,
+  "scenes_tagged": 875
+}

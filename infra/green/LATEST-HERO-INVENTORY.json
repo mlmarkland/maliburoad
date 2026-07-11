@@ -1,0 +1,582 @@
+{
+  "generated_at": "2026-07-11T19:15:18Z",
+  "hero_count": 40,
+  "seo_published_count": 40,
+  "with_characters": 38,
+  "target_seo_published": 40,
+  "heroes": [
+    {
+      "id": "scene-001",
+      "title": "Neon Shadows at Malibu Dawn",
+      "hero_rank": 1,
+      "seo_published": true,
+      "characters": [],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-031",
+      "title": "Psychedelic Prelude: Malibu Mist",
+      "hero_rank": 2,
+      "seo_published": true,
+      "characters": [
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-034",
+      "title": "Psychedelic Prelude: Malibu's 1960 Coast",
+      "hero_rank": 3,
+      "seo_published": true,
+      "characters": [
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-042",
+      "title": "Psychedelic Malibu Coast Reverie",
+      "hero_rank": 4,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-043",
+      "title": "Coastal Mirage Prelude",
+      "hero_rank": 5,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-047",
+      "title": "Psychedelic Prelude: Malibu's Dreamy Coast",
+      "hero_rank": 6,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-053",
+      "title": "Psychedelic Drift on Malibu's Highway",
+      "hero_rank": 7,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-054",
+      "title": "Psychedelic Reverie on Malibu Shores",
+      "hero_rank": 8,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-055",
+      "title": "Psychedelic Malibu Reverie",
+      "hero_rank": 9,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-056",
+      "title": "Velvet Haze on Pacific Shores",
+      "hero_rank": 10,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-138",
+      "title": "Malibu Highway Mirage",
+      "hero_rank": 11,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-139",
+      "title": "Psychedelic Shadows on the Coast",
+      "hero_rank": 12,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-140",
+      "title": "1960 Noir: Noir at Malibu (140)",
+      "hero_rank": 13,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-141",
+      "title": "1960 Noir: Noir at Malibu (141)",
+      "hero_rank": 14,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-143",
+      "title": "1960 Noir: Noir at Malibu (143)",
+      "hero_rank": 15,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-144",
+      "title": "1960 Noir: Noir at Malibu (144)",
+      "hero_rank": 16,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-145",
+      "title": "1960 Noir: Noir at Malibu",
+      "hero_rank": 17,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-239",
+      "title": "1960 Climax: Psychedelic at Malibu (239)",
+      "hero_rank": 18,
+      "seo_published": true,
+      "characters": [
+        "Debbie Lenore",
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-242",
+      "title": "1960 Climax: Psychedelic at Malibu (242)",
+      "hero_rank": 19,
+      "seo_published": true,
+      "characters": [
+        "Debbie Lenore",
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-243",
+      "title": "1960 Climax: Psychedelic at Malibu (243)",
+      "hero_rank": 20,
+      "seo_published": true,
+      "characters": [
+        "Debbie Lenore",
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-245",
+      "title": "1960 Climax: Psychedelic at Malibu (245)",
+      "hero_rank": 21,
+      "seo_published": true,
+      "characters": [
+        "Debbie Lenore",
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-246",
+      "title": "1960 Climax: Psychedelic at Malibu (246)",
+      "hero_rank": 22,
+      "seo_published": true,
+      "characters": [
+        "Debbie Lenore",
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-247",
+      "title": "1960 Climax: Psychedelic at Malibu (247)",
+      "hero_rank": 23,
+      "seo_published": true,
+      "characters": [
+        "Debbie Lenore",
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-249",
+      "title": "1960 Climax: Psychedelic at Malibu",
+      "hero_rank": 24,
+      "seo_published": true,
+      "characters": [
+        "Debbie Lenore",
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-341",
+      "title": "1972 Prelude: Meditative at The Albatross Hotel (341)",
+      "hero_rank": 25,
+      "seo_published": true,
+      "characters": [
+        "Hugo Von Brandt",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-342",
+      "title": "1972 Prelude: Meditative at The Albatross Hotel (342)",
+      "hero_rank": 26,
+      "seo_published": true,
+      "characters": [
+        "Hugo Von Brandt",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-346",
+      "title": "1972 Prelude: The Director \u2014 Meditative",
+      "hero_rank": 27,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-347",
+      "title": "1972 Prelude: Meditative at The Albatross Hotel (347)",
+      "hero_rank": 28,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-351",
+      "title": "1972 Prelude: Meditative at The Albatross Hotel (351)",
+      "hero_rank": 29,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-352",
+      "title": "1972 Prelude: Meditative at The Albatross Hotel (352)",
+      "hero_rank": 30,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-353",
+      "title": "1972 Prelude: Meditative at The Albatross Hotel",
+      "hero_rank": 31,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-461",
+      "title": "1972 Noir: Noir at The Albatross Hotel (461)",
+      "hero_rank": 32,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-464",
+      "title": "1972 Noir: Noir at The Albatross Hotel (464)",
+      "hero_rank": 33,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-467",
+      "title": "1972 Noir: Noir at The Albatross Hotel (467)",
+      "hero_rank": 34,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-469",
+      "title": "1972 Noir: Noir at The Albatross Hotel (469)",
+      "hero_rank": 35,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-471",
+      "title": "1972 Noir: Noir at The Albatross Hotel (471)",
+      "hero_rank": 36,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-477",
+      "title": "1972 Noir: Noir at The Albatross Hotel (477)",
+      "hero_rank": 37,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-480",
+      "title": "1972 Noir: Noir at The Albatross Hotel",
+      "hero_rank": 38,
+      "seo_published": true,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": false
+    },
+    {
+      "id": "scene-548",
+      "title": "1972 Climax: Psychedelic at The Albatross Hotel",
+      "hero_rank": 39,
+      "seo_published": true,
+      "characters": [],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    },
+    {
+      "id": "scene-550",
+      "title": "1972 Climax: The Director \u2014 Psychedelic",
+      "hero_rank": 40,
+      "seo_published": true,
+      "characters": [
+        "Hugo Von Brandt",
+        "Sally Dorsey"
+      ],
+      "enrichment_source": "agent_curation",
+      "decode_blurb": true
+    }
+  ]
+}
