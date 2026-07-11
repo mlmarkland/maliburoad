@@ -61,6 +61,9 @@ _DEFAULTS: dict[str, Any] = {
     # ASR / Transcribe diarization (P2 face-voice plane; off until audio + IAM ready)
     "run_asr_diarize": False,
     "asr_audio_key": "fan/audio/malibu-feature.wav",
+    # Voice enroll / SageMaker ECAPA (P3; off until endpoint + audio ready)
+    "run_voice_enroll": False,
+    "voice_embed_endpoint": "",
     "publish_s3": True,
     "rebuild_hub": False,
     "note": "Cast bible SSOT. Identity: face-crop ≥96%, film-only secondary, web_bootstrap OFF. Kill via AGENT_CURATION_AUTOPUBLISH=0.",

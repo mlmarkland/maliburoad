@@ -45,5 +45,9 @@
   "scene_tag_continuity_gap_sec": 18.0,
   "scene_tag_overwrite_stubs": true,
   "scene_tag_respect_ops_manual": true,
-  "scene_tag_fill_metadata": true
+  "scene_tag_fill_metadata": true,
+  "run_asr_diarize": false,
+  "asr_audio_key": "fan/audio/malibu-feature.wav",
+  "run_voice_enroll": false,
+  "voice_embed_endpoint": ""
 }
