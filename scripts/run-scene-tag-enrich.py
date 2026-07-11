@@ -20,7 +20,10 @@ from app.agent_curation.publisher import (  # noqa: E402
     publish_s3,
     write_local_catalog,
 )
-from app.agent_curation.scene_tag_enrich import apply_scene_tag_enrich  # noqa: E402
+from app.agent_curation.scene_tag_enrich import (  # noqa: E402
+    apply_scene_tag_enrich,
+    load_voice_activity_for_scenes,
+)
 
 
 def main() -> int:
@@ -33,6 +36,18 @@ def main() -> int:
         action="store_true",
         help="keep prior agent tags (default: replace to clear neighbor contamination)",
     )
+    ap.add_argument(
+        "--voice-by-scene",
+        type=str,
+        default="",
+        help="JSON path: {by_scene:{scene_id:[names]}} for voice_match (P4)",
+    )
+    ap.add_argument(
+        "--seed-faces-from-evidence",
+        action="store_true",
+        help="Use catalog character_evidence face_match instead of live Rekognition",
+    )
+    ap.add_argument("--no-voice", action="store_true", help="Disable voice_match even if file given")
     ap.add_argument("--batch-size", type=int, default=0, help="0 = all scenes")
     ap.add_argument("--batch-index", type=int, default=0, help="0-based batch")
     ap.add_argument("--scene-ids", type=str, default="", help="comma scene ids")
@@ -52,12 +67,19 @@ def main() -> int:
             print(json.dumps({"error": "empty_batch", "batch_index": args.batch_index}))
             return 1
 
+    voice_by = None
+    if args.voice_by_scene.strip() and not args.no_voice:
+        voice_by = load_voice_activity_for_scenes(args.voice_by_scene.strip()) or None
+
     report = apply_scene_tag_enrich(
         catalog,
         dry_run=not args.live,
         use_face_match=not args.no_face,
+        use_voice_match=bool(voice_by) and not args.no_voice,
         replace_agent=not args.no_replace_agent,
         scene_ids=scene_ids,
+        voice_by_scene=voice_by,
+        seed_faces_from_evidence=bool(args.seed_faces_from_evidence),
     )
     report["batch_size"] = args.batch_size
     report["batch_index"] = args.batch_index

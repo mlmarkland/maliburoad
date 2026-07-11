@@ -1,24 +1,37 @@
 {
   "agent": "scene_tag_enrich",
-  "mode": "offline_continuity_reapply_v6",
-  "policy": "primary_evidence_face_voice_continuity_v6_hops4_span30",
+  "field_writes": 885,
   "scenes_total": 886,
-  "max_span_sec": 30,
-  "max_hops": 4,
-  "gap_sec": 18,
-  "scene_054_after": [
-    "Dorothy Crowder",
-    "Raymond Forrester"
-  ],
-  "scene_054_evidence": {
-    "Dorothy Crowder": [
-      "face_match"
-    ],
-    "Raymond Forrester": [
-      "continuity_cluster"
-    ]
-  },
-  "publish_s3": "s3://maliburoad-creatives-source-371397508650/fan/catalog.json",
+  "scenes_tagged": 880,
+  "scenes_empty": 6,
+  "neighbor_only_dropped": 0,
+  "continuity_names_added": 1777,
+  "voice_names_added": 577,
   "use_continuity": true,
-  "dry_run": false
+  "use_neighbor": false,
+  "use_voice_match": true,
+  "seed_faces_from_evidence": true,
+  "dry_run": false,
+  "replace_agent": true,
+  "coverage": 0.9932,
+  "policy": "primary_evidence_face_voice_continuity_v7",
+  "batch_size": 0,
+  "batch_index": 0,
+  "scene_ids_filter": null,
+  "publish_s3": "s3://maliburoad-creatives-source-371397508650/fan/catalog.json",
+  "scene_054": {
+    "characters": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "character_evidence": {
+      "Dorothy Crowder": [
+        "face_match"
+      ],
+      "Raymond Forrester": [
+        "voice_match"
+      ]
+    }
+  },
+  "mode": "p4_voice_match_v7"
 }

@@ -170,8 +170,8 @@ def test_voice_match_tags_offscreen():
         ]
     )
     assert report["voice_names_added"] >= 1
-    # s1 has no voice and no face/bible → empty (unless continuity from s2)
-    # gap 2s ≤ 18s → continuity may add Raymond to s1 with continuity_cluster
+    assert report["policy"] == "primary_evidence_face_voice_continuity_v7"
+    # s1 may get Raymond via continuity (gap 2s ≤ 18s)
     s1_chars = catalog["assets"]["scenes"][0]["metadata"].get("characters") or []
     if s1_chars:
         assert "Raymond Forrester" in s1_chars
@@ -181,6 +181,43 @@ def test_voice_match_tags_offscreen():
             .get("Raymond Forrester")
             or []
         )
+
+
+def test_seed_faces_from_evidence_plus_voice():
+    """P4 offline path: face from evidence + voice_match without Rekognition."""
+    catalog = {
+        "assets": {
+            "scenes": [
+                {
+                    "id": "scene-054",
+                    "start_tc": "00:04:33",
+                    "duration_sec": 15,
+                    "title": "reverie",
+                    "metadata": {
+                        "character_evidence": {
+                            "Dorothy Crowder": ["face_match"],
+                        }
+                    },
+                }
+            ]
+        }
+    }
+    report = apply_scene_tag_enrich(
+        catalog,
+        dry_run=False,
+        use_face_match=True,
+        seed_faces_from_evidence=True,
+        use_bible_mention=False,
+        use_continuity=False,
+        voice_by_scene={"scene-054": ["Raymond Forrester"]},
+    )
+    chars = set(catalog["assets"]["scenes"][0]["metadata"]["characters"])
+    assert "Dorothy Crowder" in chars
+    assert "Raymond Forrester" in chars
+    ev = catalog["assets"]["scenes"][0]["metadata"]["character_evidence"]
+    assert "face_match" in ev["Dorothy Crowder"]
+    assert "voice_match" in ev["Raymond Forrester"]
+    assert report["seed_faces_from_evidence"] is True
 
 
 def test_build_continuity_clusters_gap():

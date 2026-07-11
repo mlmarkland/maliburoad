@@ -453,6 +453,40 @@ def load_voice_activity_for_scenes(path: str | None) -> dict[str, list[str]]:
         return {}
 
 
+def face_suggestions_from_evidence(scene: dict[str, Any]) -> list[dict[str, Any]]:
+    """Rebuild face_match rows from metadata.character_evidence (no AWS).
+
+    Used for offline re-tag / P4 voice merge without re-calling Rekognition.
+    """
+    md = scene.get("metadata") or {}
+    if not isinstance(md, dict):
+        return []
+    evidence = md.get("character_evidence") or {}
+    if not isinstance(evidence, dict):
+        return []
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for name, srcs in evidence.items():
+        name = (name or "").strip()
+        if not name or name in STUB_NAMES:
+            continue
+        src_list = srcs if isinstance(srcs, list) else [srcs]
+        if "face_match" not in src_list:
+            continue
+        key = name.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(
+            {
+                "name": name,
+                "source": "face_match",
+                "confidence": 0.96,
+            }
+        )
+    return out
+
+
 def apply_scene_tag_enrich(
     catalog: dict[str, Any],
     *,
@@ -470,6 +504,7 @@ def apply_scene_tag_enrich(
     replace_agent: bool = True,
     scene_ids: list[str] | None = None,
     voice_by_scene: dict[str, list[str]] | None = None,
+    seed_faces_from_evidence: bool = False,
 ) -> dict[str, Any]:
     """Tag catalog scenes with known-cast characters.
 
@@ -520,9 +555,12 @@ def apply_scene_tag_enrich(
                 _suggest_for_scene(catalog, scene, use_bible=True, use_neighbor=False)
             )
         if use_face_match:
-            suggested.extend(
-                _face_match_suggestions(scene, threshold=face_threshold)
-            )
+            if seed_faces_from_evidence:
+                suggested.extend(face_suggestions_from_evidence(scene))
+            else:
+                suggested.extend(
+                    _face_match_suggestions(scene, threshold=face_threshold)
+                )
         if use_voice_match and voice_by_scene:
             voice_rows = _voice_match_suggestions(sid, voice_by_scene)
             if voice_rows:
@@ -639,8 +677,13 @@ def apply_scene_tag_enrich(
         "use_continuity": use_continuity,
         "use_neighbor": use_neighbor,
         "use_voice_match": use_voice_match and bool(voice_by_scene),
+        "seed_faces_from_evidence": bool(seed_faces_from_evidence),
         "dry_run": dry_run,
         "replace_agent": replace_agent,
         "coverage": round(scenes_tagged / max(1, total), 4),
-        "policy": "primary_evidence_face_voice_continuity_v4",
+        "policy": (
+            "primary_evidence_face_voice_continuity_v7"
+            if (use_voice_match and voice_by_scene)
+            else "primary_evidence_face_voice_continuity_v4"
+        ),
     }
