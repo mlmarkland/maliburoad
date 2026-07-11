@@ -3,8 +3,8 @@
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
   "featureBranch": null,
-  "updatedAt": "2026-07-11T19:46:56Z",
-  "title": "Identity face-voice plane approved \u2014 plan ready P0-P5",
+  "updatedAt": "2026-07-11T20:39:22Z",
+  "title": "Face-voice plane P0-P5 executing \u2014 scene-054 Dorothy+Raymond continuity",
   "summaryFile": "docs/sessions/2026-06-21-conversion-wave1-overnight.md",
   "gscHandoff": "docs/gsc-handoff.md",
   "overnightWave3": {
@@ -272,7 +272,7 @@
   "corporateActorWorkspace": "C:\\dev\\markland-makato-harness",
   "malibuRole": "phase_c_film_only",
   "nextStep": "Track E scene_tag_enrich \u2192 Phase C heroes/seo_published/hub/GSC",
-  "nextHitl": "Execute P0-P5 face-voice plan; Principal GSC after P5 URL list",
+  "nextHitl": "GSC: infra/green/GSC-LANDER-URLS.txt (40 URLs); full re-tag v5 running; Transcribe audio extract for P2.2 live job",
   "phaseCConversionHygieneSpec": "docs/superpowers/specs/2026-07-11-malibu-phase-c-conversion-hygiene-design.md",
   "phaseCConversionHygienePlan": "docs/superpowers/plans/2026-07-11-malibu-phase-c-conversion-hygiene-plan.md",
   "makatoOperatorSpec": "docs/superpowers/specs/2026-06-21-makato-operator-product-vertical-design.md",
@@ -483,5 +483,13 @@
     "s3": "fan/catalog.json"
   },
   "identityFaceVoiceSpec": "docs/superpowers/specs/2026-07-11-identity-face-voice-plane-design.md",
-  "identityFaceVoicePlan": "docs/superpowers/plans/2026-07-11-identity-face-voice-plane-plan.md"
+  "identityFaceVoicePlan": "docs/superpowers/plans/2026-07-11-identity-face-voice-plane-plan.md",
+  "scene054": {
+    "characters": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "no_sally": true,
+    "policy": "per_character_continuity_flood"
+  }
 }
