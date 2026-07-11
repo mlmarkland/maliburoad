@@ -1,0 +1,102 @@
+{
+  "agent": "avn_voice_identity_job",
+  "status": "COMPLETED",
+  "started_at": "2026-07-11T22:59:28Z",
+  "mode": "cloud_s3",
+  "bucket": "maliburoad-creatives-source-371397508650",
+  "audio_key": "fan/audio/malibu-feature-asr.m4a",
+  "transcript_key": "fan/transcripts/malibu-film-66c1d065e0.json",
+  "dry_run": false,
+  "policy": "canonical_spk_cloud_v1",
+  "tenant_contract": "no_local_ffmpeg_required",
+  "completed_at": "2026-07-11T22:59:46Z",
+  "enroll_count": 6,
+  "match_smoke_all_hit": true,
+  "bank_s3": "s3://maliburoad-creatives-source-371397508650/fan/agent-curation/voice-bank.json",
+  "enrollments": [
+    {
+      "character_id": "dorothy-crowder",
+      "canonical_spk": "spk_2",
+      "window": {
+        "start": 1047.099,
+        "end": 1057.329,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/dorothy-crowder__spk_2.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-e8e9a89f641c",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
+    },
+    {
+      "character_id": "hugo-von-brandt",
+      "canonical_spk": "spk_5",
+      "window": {
+        "start": 3367.629,
+        "end": 3382.979,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/hugo-von-brandt__spk_5.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-fc553b928518",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
+    },
+    {
+      "character_id": "old-wise",
+      "canonical_spk": "spk_6",
+      "window": {
+        "start": 2179.09,
+        "end": 2184.03,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/old-wise__spk_6.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-b12855119867",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
+    },
+    {
+      "character_id": "paul-garcon",
+      "canonical_spk": "spk_4",
+      "window": {
+        "start": 1029.25,
+        "end": 1043.719,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/paul-garcon__spk_4.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-91a20cfb8b23",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
+    },
+    {
+      "character_id": "raymond-forrester",
+      "canonical_spk": "spk_0",
+      "window": {
+        "start": 3660.34,
+        "end": 3689.129,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/raymond-forrester__spk_0.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-6380479a6cf4",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
+    },
+    {
+      "character_id": "sally-dorsey",
+      "canonical_spk": "spk_3",
+      "window": {
+        "start": 1565.4,
+        "end": 1586.55,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/sally-dorsey__spk_3.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-54adbc156861",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
+    }
+  ]
+}

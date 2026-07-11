@@ -1,122 +1,98 @@
 {
-  "agent": "voice_enroll_canonical",
-  "mode": "mock_bank",
-  "policy": "canonical_spk_only_v1",
-  "completed_at": "2026-07-11T22:23:50Z",
-  "endpoint": null,
+  "agent": "voice_enroll_canonical_cloud",
+  "mode": "real_audio_mock_embed",
+  "policy": "canonical_spk_cloud_v1",
+  "completed_at": "2026-07-11T22:59:45Z",
   "enroll_count": 6,
   "enrollments": [
     {
       "character_id": "dorothy-crowder",
       "canonical_spk": "spk_2",
-      "all_spk": [
-        "spk_1",
-        "spk_2"
-      ],
-      "voice_embedding_id": "voice-3c00494aa59f",
-      "mode": "mock_sha256_embed"
+      "window": {
+        "start": 1047.099,
+        "end": 1057.329,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/dorothy-crowder__spk_2.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-e8e9a89f641c",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
     },
     {
       "character_id": "hugo-von-brandt",
       "canonical_spk": "spk_5",
-      "all_spk": [
-        "spk_5"
-      ],
-      "voice_embedding_id": "voice-7b6a1a50d609",
-      "mode": "mock_sha256_embed"
+      "window": {
+        "start": 3367.629,
+        "end": 3382.979,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/hugo-von-brandt__spk_5.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-fc553b928518",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
     },
     {
       "character_id": "old-wise",
       "canonical_spk": "spk_6",
-      "all_spk": [
-        "spk_6"
-      ],
-      "voice_embedding_id": "voice-ca05b3278446",
-      "mode": "mock_sha256_embed"
+      "window": {
+        "start": 2179.09,
+        "end": 2184.03,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/old-wise__spk_6.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-b12855119867",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
     },
     {
       "character_id": "paul-garcon",
       "canonical_spk": "spk_4",
-      "all_spk": [
-        "spk_4"
-      ],
-      "voice_embedding_id": "voice-5f3cc25b8d78",
-      "mode": "mock_sha256_embed"
+      "window": {
+        "start": 1029.25,
+        "end": 1043.719,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/paul-garcon__spk_4.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-91a20cfb8b23",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
     },
     {
       "character_id": "raymond-forrester",
       "canonical_spk": "spk_0",
-      "all_spk": [
-        "spk_0",
-        "spk_10",
-        "spk_7",
-        "spk_9"
-      ],
-      "voice_embedding_id": "voice-030f6a299267",
-      "mode": "mock_sha256_embed"
+      "window": {
+        "start": 3660.34,
+        "end": 3689.129,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/raymond-forrester__spk_0.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-6380479a6cf4",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
     },
     {
       "character_id": "sally-dorsey",
       "canonical_spk": "spk_3",
-      "all_spk": [
-        "spk_3",
-        "spk_8"
-      ],
-      "voice_embedding_id": "voice-0451fd6aff6e",
-      "mode": "mock_sha256_embed"
-    }
-  ],
-  "match_smoke": [
-    {
-      "character_id": "dorothy-crowder",
-      "hit": true,
-      "top": {
-        "character_id": "dorothy-crowder",
-        "score": 1.0
-      }
-    },
-    {
-      "character_id": "hugo-von-brandt",
-      "hit": true,
-      "top": {
-        "character_id": "hugo-von-brandt",
-        "score": 1.0
-      }
-    },
-    {
-      "character_id": "old-wise",
-      "hit": true,
-      "top": {
-        "character_id": "old-wise",
-        "score": 1.0
-      }
-    },
-    {
-      "character_id": "paul-garcon",
-      "hit": true,
-      "top": {
-        "character_id": "paul-garcon",
-        "score": 0.9999999999999999
-      }
-    },
-    {
-      "character_id": "raymond-forrester",
-      "hit": true,
-      "top": {
-        "character_id": "raymond-forrester",
-        "score": 1.0
-      }
-    },
-    {
-      "character_id": "sally-dorsey",
-      "hit": true,
-      "top": {
-        "character_id": "sally-dorsey",
-        "score": 1.0000000000000002
-      }
+      "window": {
+        "start": 1565.4,
+        "end": 1586.55,
+        "clip_sec": 4.0
+      },
+      "clip_s3": "s3://maliburoad-creatives-source-371397508650/fan/voices/canonical/sally-dorsey__spk_3.wav",
+      "clip_bytes": 128078,
+      "voice_embedding_id": "voice-54adbc156861",
+      "mode": "real_audio_mock_embed",
+      "match_self": true
     }
   ],
   "match_smoke_all_hit": true,
-  "note": "Mock embeds only. Real enroll: extract audio windows for canonical_spk from fan/audio/malibu-feature-asr.m4a + SageMaker ECAPA when endpoint live.",
-  "bindings_ref": "C:/dev/maliburoad/infra/green/LATEST-IDENTITY-BINDINGS.json"
+  "audio_key": "fan/audio/malibu-feature-asr.m4a",
+  "transcript_key": "fan/transcripts/malibu-film-66c1d065e0.json",
+  "tenant_contract": "no_local_ffmpeg_required",
+  "note": "Cloud job; SageMaker ECAPA later. Mock embed still deterministic."
 }

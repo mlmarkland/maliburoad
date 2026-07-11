@@ -1185,7 +1185,60 @@
     });
 
     $("asset-form")?.addEventListener("submit", saveAsset);
+
+    $("avn-voice-status-btn")?.addEventListener("click", () => {
+      refreshAvnVoiceStatus().catch((e) => showError(e.message));
+    });
+    $("avn-voice-run-btn")?.addEventListener("click", () => {
+      runAvnVoiceIdentity().catch((e) => showError(e.message));
+    });
   }
+
+  function operatorTokenAvn() {
+    return (
+      sessionStorage.getItem("maliburoad_operator_token") ||
+      cfg.operatorToken ||
+      ""
+    ).trim();
+  }
+
+  async function avnApi(path, options = {}) {
+    const token = operatorTokenAvn();
+    if (!token) {
+      throw new Error("Operator token required — save token on Scene Scout first.");
+    }
+    return api(path, {
+      ...options,
+      headers: {
+        "X-Markland-Operator-Token": token,
+        ...(options.headers || {}),
+      },
+    });
+  }
+
+  async function refreshAvnVoiceStatus() {
+    const out = $("avn-voice-out");
+    if (out) out.textContent = "Loading…";
+    const data = await avnApi("/ops/catalog/avn/voice-identity/status");
+    if (out) out.textContent = JSON.stringify(data, null, 2);
+  }
+
+  async function runAvnVoiceIdentity() {
+    const out = $("avn-voice-out");
+    if (out) out.textContent = "Starting cloud voice identity job…";
+    const data = await avnApi("/ops/catalog/avn/voice-identity/run", {
+      method: "POST",
+      body: JSON.stringify({ dry_run: false, max_clip_sec: 4 }),
+    });
+    if (out) out.textContent = JSON.stringify(data, null, 2);
+    const st = (data && data.job && data.job.status) || "";
+    if (st === "COMPLETED" || st === "COMPLETED_WITH_ERRORS") {
+      showSuccess("AVN voice identity " + st + " — enrolls: " + ((data.job && data.job.enroll_count) != null ? data.job.enroll_count : "?"));
+    } else if (st === "FAILED") {
+      showError((data.job && data.job.error) || "Voice identity job failed");
+    }
+  }
+
 
   window.MalibuOpsCatalog = { onPlayheadScene };
 
@@ -1194,6 +1247,7 @@
     try {
       await loadSummary();
       setAssetType("still");
+      refreshAvnVoiceStatus().catch(function () {});
     } catch (error) {
       showError(error.message || "Could not load catalog ops");
     }

@@ -127,6 +127,31 @@ def run_curation(
                 {"agent": "scene_tag_enrich", "error": str(exc), "field_writes": 0}
             )
 
+    # C: optional automatic cloud voice identity after tag (tenant never uses laptop)
+    if flags.get("run_avn_voice_identity_on_ingest") and (autopublish or dry_run):
+        try:
+            from app.agent_curation.voice_identity_job import run_voice_identity_job
+
+            vj = run_voice_identity_job(dry_run=bool(dry_run))
+            report["agents"].append(
+                {
+                    "agent": "avn_voice_identity_job",
+                    "field_writes": int(vj.get("enroll_count") or 0),
+                    "status": vj.get("status"),
+                    "match_smoke_all_hit": vj.get("match_smoke_all_hit"),
+                }
+            )
+            report["avn_voice_identity"] = vj
+        except Exception as exc:
+            logger.exception("avn_voice_identity_on_ingest failed")
+            report["agents"].append(
+                {
+                    "agent": "avn_voice_identity_job",
+                    "error": str(exc),
+                    "field_writes": 0,
+                }
+            )
+
     # AC-5 permanent character-ref agent (web actor images + Tier A/B)
     if flags.get("run_character_refs", True) and (autopublish or dry_run):
         try:

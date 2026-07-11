@@ -53,5 +53,6 @@
   "run_asr_diarize": false,
   "asr_audio_key": "fan/audio/malibu-feature.wav",
   "run_voice_enroll": false,
-  "voice_embed_endpoint": ""
+  "voice_embed_endpoint": "",
+  "run_avn_voice_identity_on_ingest": false
 }

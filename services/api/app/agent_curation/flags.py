@@ -70,6 +70,8 @@ _DEFAULTS: dict[str, Any] = {
     # Voice enroll / SageMaker ECAPA (P3; off until endpoint + audio ready)
     "run_voice_enroll": False,
     "voice_embed_endpoint": "",
+    # C: automatic AVN voice identity after ingest / full_curation (off by default)
+    "run_avn_voice_identity_on_ingest": False,
     "publish_s3": True,
     "rebuild_hub": False,
     "note": "Cast bible SSOT. Identity: face-crop ≥96%, film-only secondary, web_bootstrap OFF. Kill via AGENT_CURATION_AUTOPUBLISH=0.",
