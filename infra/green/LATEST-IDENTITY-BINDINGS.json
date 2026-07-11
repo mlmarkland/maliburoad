@@ -1,0 +1,36 @@
+{
+  "agent": "identity_linker",
+  "policy": "avn_p3_face_spk_co_temporal_v1",
+  "source_transcript": "C:\\Users\\19727\\AppData\\Local\\Temp\\malibu-tx.json",
+  "speech_segments": 1035,
+  "face_events": 594,
+  "speakers_total": 12,
+  "speakers_bound": 11,
+  "bind_rate": 0.9167,
+  "bindings": {
+    "spk_0": "raymond-forrester",
+    "spk_3": "sally-dorsey",
+    "spk_4": "old-wise",
+    "spk_6": "old-wise",
+    "spk_7": "raymond-forrester",
+    "spk_2": "dorothy-crowder",
+    "spk_1": "paul-garcon",
+    "spk_8": "raymond-forrester",
+    "spk_10": "raymond-forrester",
+    "spk_5": "hugo-von-brandt",
+    "spk_9": "raymond-forrester"
+  },
+  "voice_by_scene_count": 659,
+  "completed_at": "2026-07-11T21:52:59Z",
+  "suite": {
+    "product": "makato",
+    "component": "avn",
+    "tenant": "malibu_road",
+    "galaxy_emit": "deferred_stub",
+    "eps_fields": [
+      "bind_rate",
+      "speakers_bound",
+      "voice_by_scene_count"
+    ]
+  }
+}

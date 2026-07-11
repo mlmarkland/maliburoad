@@ -1,0 +1,2184 @@
+{
+  "policy": "avn_p3_voice_by_scene_v1",
+  "by_scene": {
+    "scene-002": [
+      "Raymond Forrester"
+    ],
+    "scene-003": [
+      "Raymond Forrester"
+    ],
+    "scene-004": [
+      "Raymond Forrester"
+    ],
+    "scene-005": [
+      "Raymond Forrester"
+    ],
+    "scene-006": [
+      "Raymond Forrester"
+    ],
+    "scene-008": [
+      "Raymond Forrester"
+    ],
+    "scene-009": [
+      "Raymond Forrester"
+    ],
+    "scene-010": [
+      "Raymond Forrester"
+    ],
+    "scene-011": [
+      "Raymond Forrester"
+    ],
+    "scene-013": [
+      "Raymond Forrester"
+    ],
+    "scene-014": [
+      "Raymond Forrester"
+    ],
+    "scene-015": [
+      "Raymond Forrester"
+    ],
+    "scene-016": [
+      "Raymond Forrester"
+    ],
+    "scene-017": [
+      "Raymond Forrester"
+    ],
+    "scene-018": [
+      "Raymond Forrester"
+    ],
+    "scene-019": [
+      "Raymond Forrester"
+    ],
+    "scene-020": [
+      "Raymond Forrester"
+    ],
+    "scene-021": [
+      "Raymond Forrester"
+    ],
+    "scene-022": [
+      "Raymond Forrester"
+    ],
+    "scene-023": [
+      "Raymond Forrester"
+    ],
+    "scene-024": [
+      "Raymond Forrester"
+    ],
+    "scene-025": [
+      "Raymond Forrester"
+    ],
+    "scene-026": [
+      "Raymond Forrester"
+    ],
+    "scene-027": [
+      "Raymond Forrester"
+    ],
+    "scene-028": [
+      "Raymond Forrester"
+    ],
+    "scene-029": [
+      "Raymond Forrester"
+    ],
+    "scene-030": [
+      "Raymond Forrester"
+    ],
+    "scene-033": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-034": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-035": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-036": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-037": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-038": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-039": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-040": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-042": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-043": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-045": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-046": [
+      "Dorothy Crowder"
+    ],
+    "scene-049": [
+      "Raymond Forrester"
+    ],
+    "scene-050": [
+      "Raymond Forrester"
+    ],
+    "scene-051": [
+      "Raymond Forrester"
+    ],
+    "scene-052": [
+      "Raymond Forrester"
+    ],
+    "scene-053": [
+      "Raymond Forrester"
+    ],
+    "scene-054": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-055": [
+      "Raymond Forrester"
+    ],
+    "scene-056": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-057": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-058": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-059": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-060": [
+      "Raymond Forrester"
+    ],
+    "scene-061": [
+      "Raymond Forrester"
+    ],
+    "scene-062": [
+      "Raymond Forrester"
+    ],
+    "scene-063": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-064": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-065": [
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-066": [
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-067": [
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-068": [
+      "Raymond Forrester"
+    ],
+    "scene-069": [
+      "Raymond Forrester"
+    ],
+    "scene-070": [
+      "Raymond Forrester"
+    ],
+    "scene-072": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-074": [
+      "Sally Dorsey"
+    ],
+    "scene-075": [
+      "Sally Dorsey"
+    ],
+    "scene-076": [
+      "Dorothy Crowder",
+      "Sally Dorsey"
+    ],
+    "scene-077": [
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-078": [
+      "Old Wise",
+      "Raymond Forrester"
+    ],
+    "scene-079": [
+      "Old Wise"
+    ],
+    "scene-080": [
+      "Old Wise"
+    ],
+    "scene-081": [
+      "Old Wise"
+    ],
+    "scene-082": [
+      "Old Wise"
+    ],
+    "scene-083": [
+      "Raymond Forrester"
+    ],
+    "scene-084": [
+      "Raymond Forrester"
+    ],
+    "scene-086": [
+      "Raymond Forrester"
+    ],
+    "scene-087": [
+      "Raymond Forrester"
+    ],
+    "scene-088": [
+      "Raymond Forrester"
+    ],
+    "scene-089": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-090": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-091": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-096": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-097": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-098": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-099": [
+      "Dorothy Crowder",
+      "Hugo Von Brandt",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-100": [
+      "Hugo Von Brandt"
+    ],
+    "scene-102": [
+      "Old Wise"
+    ],
+    "scene-103": [
+      "Old Wise"
+    ],
+    "scene-104": [
+      "Old Wise"
+    ],
+    "scene-105": [
+      "Old Wise"
+    ],
+    "scene-106": [
+      "Old Wise"
+    ],
+    "scene-107": [
+      "Old Wise"
+    ],
+    "scene-108": [
+      "Old Wise"
+    ],
+    "scene-109": [
+      "Old Wise"
+    ],
+    "scene-110": [
+      "Old Wise"
+    ],
+    "scene-111": [
+      "Old Wise"
+    ],
+    "scene-112": [
+      "Old Wise"
+    ],
+    "scene-113": [
+      "Old Wise"
+    ],
+    "scene-114": [
+      "Old Wise"
+    ],
+    "scene-115": [
+      "Raymond Forrester"
+    ],
+    "scene-116": [
+      "Raymond Forrester"
+    ],
+    "scene-117": [
+      "Raymond Forrester"
+    ],
+    "scene-118": [
+      "Raymond Forrester"
+    ],
+    "scene-119": [
+      "Old Wise",
+      "Raymond Forrester"
+    ],
+    "scene-120": [
+      "Old Wise",
+      "Raymond Forrester"
+    ],
+    "scene-121": [
+      "Raymond Forrester"
+    ],
+    "scene-122": [
+      "Raymond Forrester"
+    ],
+    "scene-123": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-124": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-125": [
+      "Old Wise",
+      "Raymond Forrester"
+    ],
+    "scene-126": [
+      "Old Wise",
+      "Raymond Forrester"
+    ],
+    "scene-127": [
+      "Raymond Forrester"
+    ],
+    "scene-128": [
+      "Raymond Forrester"
+    ],
+    "scene-129": [
+      "Raymond Forrester"
+    ],
+    "scene-130": [
+      "Raymond Forrester"
+    ],
+    "scene-134": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-135": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-136": [
+      "Raymond Forrester"
+    ],
+    "scene-138": [
+      "Raymond Forrester"
+    ],
+    "scene-139": [
+      "Raymond Forrester"
+    ],
+    "scene-140": [
+      "Raymond Forrester"
+    ],
+    "scene-141": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-142": [
+      "Raymond Forrester"
+    ],
+    "scene-143": [
+      "Raymond Forrester"
+    ],
+    "scene-153": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-154": [
+      "Dorothy Crowder"
+    ],
+    "scene-155": [
+      "Dorothy Crowder"
+    ],
+    "scene-156": [
+      "Dorothy Crowder",
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-157": [
+      "Sally Dorsey"
+    ],
+    "scene-158": [
+      "Paul Gar\u00e7on",
+      "Sally Dorsey"
+    ],
+    "scene-159": [
+      "Old Wise",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-160": [
+      "Old Wise"
+    ],
+    "scene-161": [
+      "Old Wise",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-162": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-163": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-164": [
+      "Old Wise"
+    ],
+    "scene-165": [
+      "Old Wise"
+    ],
+    "scene-166": [
+      "Old Wise"
+    ],
+    "scene-167": [
+      "Dorothy Crowder"
+    ],
+    "scene-168": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-169": [
+      "Sally Dorsey"
+    ],
+    "scene-170": [
+      "Sally Dorsey"
+    ],
+    "scene-171": [
+      "Raymond Forrester"
+    ],
+    "scene-172": [
+      "Raymond Forrester"
+    ],
+    "scene-173": [
+      "Raymond Forrester"
+    ],
+    "scene-174": [
+      "Old Wise",
+      "Raymond Forrester"
+    ],
+    "scene-175": [
+      "Raymond Forrester"
+    ],
+    "scene-176": [
+      "Raymond Forrester"
+    ],
+    "scene-177": [
+      "Raymond Forrester"
+    ],
+    "scene-178": [
+      "Raymond Forrester"
+    ],
+    "scene-179": [
+      "Dorothy Crowder",
+      "Old Wise",
+      "Raymond Forrester"
+    ],
+    "scene-180": [
+      "Raymond Forrester"
+    ],
+    "scene-181": [
+      "Raymond Forrester"
+    ],
+    "scene-182": [
+      "Dorothy Crowder"
+    ],
+    "scene-183": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-184": [
+      "Raymond Forrester"
+    ],
+    "scene-185": [
+      "Raymond Forrester"
+    ],
+    "scene-186": [
+      "Raymond Forrester"
+    ],
+    "scene-193": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Sally Dorsey"
+    ],
+    "scene-194": [
+      "Old Wise",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-195": [
+      "Raymond Forrester"
+    ],
+    "scene-196": [
+      "Raymond Forrester"
+    ],
+    "scene-197": [
+      "Old Wise",
+      "Paul Gar\u00e7on",
+      "Sally Dorsey"
+    ],
+    "scene-198": [
+      "Dorothy Crowder",
+      "Old Wise",
+      "Paul Gar\u00e7on",
+      "Sally Dorsey"
+    ],
+    "scene-199": [
+      "Old Wise",
+      "Sally Dorsey"
+    ],
+    "scene-200": [
+      "Sally Dorsey"
+    ],
+    "scene-201": [
+      "Sally Dorsey"
+    ],
+    "scene-202": [
+      "Paul Gar\u00e7on",
+      "Sally Dorsey"
+    ],
+    "scene-203": [
+      "Old Wise",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-204": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-205": [
+      "Raymond Forrester"
+    ],
+    "scene-206": [
+      "Raymond Forrester"
+    ],
+    "scene-207": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-208": [
+      "Raymond Forrester"
+    ],
+    "scene-209": [
+      "Raymond Forrester"
+    ],
+    "scene-210": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-211": [
+      "Dorothy Crowder"
+    ],
+    "scene-214": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-215": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-216": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-217": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-218": [
+      "Raymond Forrester"
+    ],
+    "scene-219": [
+      "Raymond Forrester"
+    ],
+    "scene-220": [
+      "Raymond Forrester"
+    ],
+    "scene-221": [
+      "Raymond Forrester"
+    ],
+    "scene-224": [
+      "Raymond Forrester"
+    ],
+    "scene-225": [
+      "Raymond Forrester"
+    ],
+    "scene-226": [
+      "Raymond Forrester"
+    ],
+    "scene-227": [
+      "Old Wise",
+      "Raymond Forrester"
+    ],
+    "scene-228": [
+      "Old Wise"
+    ],
+    "scene-229": [
+      "Old Wise"
+    ],
+    "scene-230": [
+      "Old Wise"
+    ],
+    "scene-231": [
+      "Old Wise"
+    ],
+    "scene-232": [
+      "Old Wise"
+    ],
+    "scene-233": [
+      "Old Wise",
+      "Sally Dorsey"
+    ],
+    "scene-234": [
+      "Sally Dorsey"
+    ],
+    "scene-235": [
+      "Sally Dorsey"
+    ],
+    "scene-236": [
+      "Sally Dorsey"
+    ],
+    "scene-237": [
+      "Sally Dorsey"
+    ],
+    "scene-238": [
+      "Sally Dorsey"
+    ],
+    "scene-239": [
+      "Sally Dorsey"
+    ],
+    "scene-240": [
+      "Sally Dorsey"
+    ],
+    "scene-241": [
+      "Sally Dorsey"
+    ],
+    "scene-242": [
+      "Sally Dorsey"
+    ],
+    "scene-243": [
+      "Sally Dorsey"
+    ],
+    "scene-244": [
+      "Sally Dorsey"
+    ],
+    "scene-245": [
+      "Sally Dorsey"
+    ],
+    "scene-246": [
+      "Sally Dorsey"
+    ],
+    "scene-247": [
+      "Paul Gar\u00e7on",
+      "Sally Dorsey"
+    ],
+    "scene-248": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-249": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-250": [
+      "Raymond Forrester"
+    ],
+    "scene-252": [
+      "Raymond Forrester"
+    ],
+    "scene-253": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-254": [
+      "Sally Dorsey"
+    ],
+    "scene-255": [
+      "Paul Gar\u00e7on",
+      "Sally Dorsey"
+    ],
+    "scene-256": [
+      "Old Wise",
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-257": [
+      "Dorothy Crowder"
+    ],
+    "scene-258": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Sally Dorsey"
+    ],
+    "scene-259": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-260": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-261": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-262": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-263": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-264": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-265": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-266": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-267": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-268": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-269": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-270": [
+      "Raymond Forrester"
+    ],
+    "scene-271": [
+      "Raymond Forrester"
+    ],
+    "scene-272": [
+      "Raymond Forrester"
+    ],
+    "scene-273": [
+      "Raymond Forrester"
+    ],
+    "scene-274": [
+      "Raymond Forrester"
+    ],
+    "scene-275": [
+      "Raymond Forrester"
+    ],
+    "scene-276": [
+      "Raymond Forrester"
+    ],
+    "scene-277": [
+      "Raymond Forrester"
+    ],
+    "scene-278": [
+      "Raymond Forrester"
+    ],
+    "scene-279": [
+      "Raymond Forrester"
+    ],
+    "scene-280": [
+      "Raymond Forrester"
+    ],
+    "scene-281": [
+      "Raymond Forrester"
+    ],
+    "scene-282": [
+      "Raymond Forrester"
+    ],
+    "scene-283": [
+      "Raymond Forrester"
+    ],
+    "scene-284": [
+      "Raymond Forrester"
+    ],
+    "scene-285": [
+      "Raymond Forrester"
+    ],
+    "scene-286": [
+      "Raymond Forrester"
+    ],
+    "scene-291": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-292": [
+      "Dorothy Crowder"
+    ],
+    "scene-295": [
+      "Old Wise"
+    ],
+    "scene-296": [
+      "Old Wise"
+    ],
+    "scene-297": [
+      "Old Wise"
+    ],
+    "scene-298": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-299": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-301": [
+      "Old Wise"
+    ],
+    "scene-302": [
+      "Old Wise"
+    ],
+    "scene-303": [
+      "Dorothy Crowder",
+      "Old Wise",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-304": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-305": [
+      "Old Wise"
+    ],
+    "scene-306": [
+      "Old Wise"
+    ],
+    "scene-307": [
+      "Old Wise"
+    ],
+    "scene-308": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-309": [
+      "Old Wise"
+    ],
+    "scene-310": [
+      "Old Wise"
+    ],
+    "scene-311": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-312": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-313": [
+      "Old Wise"
+    ],
+    "scene-314": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-315": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-316": [
+      "Old Wise",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-317": [
+      "Dorothy Crowder"
+    ],
+    "scene-318": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-319": [
+      "Old Wise"
+    ],
+    "scene-320": [
+      "Old Wise"
+    ],
+    "scene-321": [
+      "Old Wise"
+    ],
+    "scene-322": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-323": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-324": [
+      "Old Wise"
+    ],
+    "scene-325": [
+      "Old Wise"
+    ],
+    "scene-326": [
+      "Old Wise"
+    ],
+    "scene-327": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-328": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-329": [
+      "Old Wise"
+    ],
+    "scene-330": [
+      "Old Wise"
+    ],
+    "scene-331": [
+      "Old Wise"
+    ],
+    "scene-332": [
+      "Old Wise"
+    ],
+    "scene-333": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-334": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-335": [
+      "Old Wise"
+    ],
+    "scene-336": [
+      "Old Wise"
+    ],
+    "scene-337": [
+      "Dorothy Crowder",
+      "Old Wise"
+    ],
+    "scene-338": [
+      "Old Wise"
+    ],
+    "scene-339": [
+      "Old Wise"
+    ],
+    "scene-340": [
+      "Old Wise"
+    ],
+    "scene-341": [
+      "Old Wise"
+    ],
+    "scene-342": [
+      "Old Wise"
+    ],
+    "scene-343": [
+      "Old Wise"
+    ],
+    "scene-345": [
+      "Old Wise"
+    ],
+    "scene-346": [
+      "Old Wise"
+    ],
+    "scene-347": [
+      "Raymond Forrester"
+    ],
+    "scene-348": [
+      "Raymond Forrester"
+    ],
+    "scene-349": [
+      "Raymond Forrester"
+    ],
+    "scene-350": [
+      "Raymond Forrester"
+    ],
+    "scene-351": [
+      "Raymond Forrester"
+    ],
+    "scene-352": [
+      "Raymond Forrester"
+    ],
+    "scene-353": [
+      "Raymond Forrester"
+    ],
+    "scene-354": [
+      "Raymond Forrester"
+    ],
+    "scene-355": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-359": [
+      "Dorothy Crowder"
+    ],
+    "scene-360": [
+      "Dorothy Crowder"
+    ],
+    "scene-361": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-362": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-363": [
+      "Dorothy Crowder"
+    ],
+    "scene-364": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-365": [
+      "Raymond Forrester"
+    ],
+    "scene-366": [
+      "Raymond Forrester"
+    ],
+    "scene-369": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-370": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-371": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-372": [
+      "Raymond Forrester"
+    ],
+    "scene-373": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-374": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-375": [
+      "Dorothy Crowder"
+    ],
+    "scene-377": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-378": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-382": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-389": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-390": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-391": [
+      "Dorothy Crowder"
+    ],
+    "scene-392": [
+      "Dorothy Crowder"
+    ],
+    "scene-393": [
+      "Dorothy Crowder"
+    ],
+    "scene-394": [
+      "Dorothy Crowder"
+    ],
+    "scene-395": [
+      "Dorothy Crowder"
+    ],
+    "scene-396": [
+      "Dorothy Crowder"
+    ],
+    "scene-397": [
+      "Dorothy Crowder"
+    ],
+    "scene-398": [
+      "Dorothy Crowder"
+    ],
+    "scene-399": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-400": [
+      "Raymond Forrester"
+    ],
+    "scene-401": [
+      "Raymond Forrester"
+    ],
+    "scene-402": [
+      "Raymond Forrester"
+    ],
+    "scene-403": [
+      "Raymond Forrester"
+    ],
+    "scene-407": [
+      "Raymond Forrester"
+    ],
+    "scene-408": [
+      "Raymond Forrester"
+    ],
+    "scene-409": [
+      "Raymond Forrester"
+    ],
+    "scene-410": [
+      "Raymond Forrester"
+    ],
+    "scene-411": [
+      "Raymond Forrester"
+    ],
+    "scene-412": [
+      "Raymond Forrester"
+    ],
+    "scene-417": [
+      "Dorothy Crowder"
+    ],
+    "scene-418": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-419": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-420": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-421": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-422": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-423": [
+      "Dorothy Crowder"
+    ],
+    "scene-424": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-425": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-426": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-427": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-428": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-429": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-430": [
+      "Raymond Forrester"
+    ],
+    "scene-431": [
+      "Raymond Forrester"
+    ],
+    "scene-432": [
+      "Raymond Forrester"
+    ],
+    "scene-433": [
+      "Raymond Forrester"
+    ],
+    "scene-434": [
+      "Raymond Forrester"
+    ],
+    "scene-435": [
+      "Raymond Forrester"
+    ],
+    "scene-437": [
+      "Raymond Forrester"
+    ],
+    "scene-438": [
+      "Raymond Forrester"
+    ],
+    "scene-439": [
+      "Raymond Forrester"
+    ],
+    "scene-440": [
+      "Raymond Forrester"
+    ],
+    "scene-441": [
+      "Raymond Forrester"
+    ],
+    "scene-442": [
+      "Raymond Forrester"
+    ],
+    "scene-443": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on"
+    ],
+    "scene-444": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-452": [
+      "Raymond Forrester"
+    ],
+    "scene-453": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-454": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-455": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-456": [
+      "Dorothy Crowder"
+    ],
+    "scene-457": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-458": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-459": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-460": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-461": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-464": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-465": [
+      "Raymond Forrester"
+    ],
+    "scene-466": [
+      "Raymond Forrester"
+    ],
+    "scene-467": [
+      "Raymond Forrester"
+    ],
+    "scene-468": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-469": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-470": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-471": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-472": [
+      "Dorothy Crowder"
+    ],
+    "scene-474": [
+      "Raymond Forrester"
+    ],
+    "scene-475": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-476": [
+      "Dorothy Crowder"
+    ],
+    "scene-477": [
+      "Dorothy Crowder"
+    ],
+    "scene-478": [
+      "Raymond Forrester"
+    ],
+    "scene-479": [
+      "Raymond Forrester"
+    ],
+    "scene-480": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-484": [
+      "Raymond Forrester"
+    ],
+    "scene-485": [
+      "Raymond Forrester"
+    ],
+    "scene-486": [
+      "Raymond Forrester"
+    ],
+    "scene-487": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-488": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-489": [
+      "Raymond Forrester"
+    ],
+    "scene-503": [
+      "Raymond Forrester"
+    ],
+    "scene-504": [
+      "Raymond Forrester"
+    ],
+    "scene-505": [
+      "Raymond Forrester"
+    ],
+    "scene-506": [
+      "Raymond Forrester"
+    ],
+    "scene-507": [
+      "Raymond Forrester"
+    ],
+    "scene-508": [
+      "Raymond Forrester"
+    ],
+    "scene-509": [
+      "Raymond Forrester"
+    ],
+    "scene-510": [
+      "Raymond Forrester"
+    ],
+    "scene-511": [
+      "Raymond Forrester"
+    ],
+    "scene-512": [
+      "Raymond Forrester"
+    ],
+    "scene-513": [
+      "Raymond Forrester"
+    ],
+    "scene-514": [
+      "Raymond Forrester"
+    ],
+    "scene-515": [
+      "Raymond Forrester"
+    ],
+    "scene-517": [
+      "Raymond Forrester"
+    ],
+    "scene-518": [
+      "Raymond Forrester"
+    ],
+    "scene-519": [
+      "Raymond Forrester"
+    ],
+    "scene-520": [
+      "Raymond Forrester"
+    ],
+    "scene-521": [
+      "Raymond Forrester"
+    ],
+    "scene-522": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-523": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-524": [
+      "Raymond Forrester"
+    ],
+    "scene-525": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-526": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-527": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-528": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-529": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-530": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-531": [
+      "Dorothy Crowder"
+    ],
+    "scene-532": [
+      "Dorothy Crowder"
+    ],
+    "scene-533": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-534": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-535": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-536": [
+      "Dorothy Crowder"
+    ],
+    "scene-537": [
+      "Raymond Forrester"
+    ],
+    "scene-539": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-540": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-541": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-542": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-543": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-544": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-547": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-548": [
+      "Hugo Von Brandt"
+    ],
+    "scene-549": [
+      "Hugo Von Brandt"
+    ],
+    "scene-550": [
+      "Hugo Von Brandt"
+    ],
+    "scene-551": [
+      "Hugo Von Brandt"
+    ],
+    "scene-555": [
+      "Hugo Von Brandt"
+    ],
+    "scene-556": [
+      "Hugo Von Brandt"
+    ],
+    "scene-557": [
+      "Hugo Von Brandt"
+    ],
+    "scene-558": [
+      "Hugo Von Brandt"
+    ],
+    "scene-565": [
+      "Hugo Von Brandt"
+    ],
+    "scene-566": [
+      "Hugo Von Brandt"
+    ],
+    "scene-567": [
+      "Hugo Von Brandt"
+    ],
+    "scene-569": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-570": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-578": [
+      "Dorothy Crowder"
+    ],
+    "scene-579": [
+      "Dorothy Crowder"
+    ],
+    "scene-580": [
+      "Dorothy Crowder"
+    ],
+    "scene-581": [
+      "Dorothy Crowder"
+    ],
+    "scene-582": [
+      "Dorothy Crowder"
+    ],
+    "scene-583": [
+      "Dorothy Crowder"
+    ],
+    "scene-584": [
+      "Dorothy Crowder"
+    ],
+    "scene-585": [
+      "Dorothy Crowder"
+    ],
+    "scene-586": [
+      "Dorothy Crowder"
+    ],
+    "scene-587": [
+      "Dorothy Crowder"
+    ],
+    "scene-588": [
+      "Dorothy Crowder"
+    ],
+    "scene-589": [
+      "Dorothy Crowder"
+    ],
+    "scene-590": [
+      "Dorothy Crowder"
+    ],
+    "scene-591": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-595": [
+      "Raymond Forrester"
+    ],
+    "scene-596": [
+      "Raymond Forrester"
+    ],
+    "scene-597": [
+      "Raymond Forrester"
+    ],
+    "scene-598": [
+      "Raymond Forrester"
+    ],
+    "scene-599": [
+      "Raymond Forrester"
+    ],
+    "scene-600": [
+      "Raymond Forrester"
+    ],
+    "scene-601": [
+      "Raymond Forrester"
+    ],
+    "scene-602": [
+      "Raymond Forrester"
+    ],
+    "scene-606": [
+      "Raymond Forrester"
+    ],
+    "scene-607": [
+      "Raymond Forrester"
+    ],
+    "scene-608": [
+      "Raymond Forrester"
+    ],
+    "scene-609": [
+      "Raymond Forrester"
+    ],
+    "scene-610": [
+      "Raymond Forrester"
+    ],
+    "scene-611": [
+      "Raymond Forrester"
+    ],
+    "scene-612": [
+      "Raymond Forrester"
+    ],
+    "scene-613": [
+      "Raymond Forrester"
+    ],
+    "scene-614": [
+      "Raymond Forrester"
+    ],
+    "scene-628": [
+      "Raymond Forrester"
+    ],
+    "scene-629": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-630": [
+      "Dorothy Crowder"
+    ],
+    "scene-631": [
+      "Dorothy Crowder"
+    ],
+    "scene-632": [
+      "Dorothy Crowder"
+    ],
+    "scene-637": [
+      "Dorothy Crowder"
+    ],
+    "scene-638": [
+      "Dorothy Crowder"
+    ],
+    "scene-641": [
+      "Dorothy Crowder"
+    ],
+    "scene-642": [
+      "Dorothy Crowder"
+    ],
+    "scene-643": [
+      "Dorothy Crowder"
+    ],
+    "scene-644": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-646": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-647": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-648": [
+      "Raymond Forrester"
+    ],
+    "scene-649": [
+      "Raymond Forrester"
+    ],
+    "scene-650": [
+      "Raymond Forrester"
+    ],
+    "scene-651": [
+      "Raymond Forrester"
+    ],
+    "scene-652": [
+      "Raymond Forrester"
+    ],
+    "scene-653": [
+      "Raymond Forrester"
+    ],
+    "scene-654": [
+      "Raymond Forrester",
+      "Sally Dorsey"
+    ],
+    "scene-655": [
+      "Raymond Forrester"
+    ],
+    "scene-656": [
+      "Raymond Forrester"
+    ],
+    "scene-657": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-658": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-660": [
+      "Raymond Forrester"
+    ],
+    "scene-661": [
+      "Raymond Forrester"
+    ],
+    "scene-662": [
+      "Raymond Forrester"
+    ],
+    "scene-663": [
+      "Raymond Forrester"
+    ],
+    "scene-664": [
+      "Raymond Forrester"
+    ],
+    "scene-665": [
+      "Raymond Forrester"
+    ],
+    "scene-666": [
+      "Raymond Forrester"
+    ],
+    "scene-667": [
+      "Raymond Forrester"
+    ],
+    "scene-668": [
+      "Raymond Forrester"
+    ],
+    "scene-669": [
+      "Raymond Forrester"
+    ],
+    "scene-670": [
+      "Raymond Forrester"
+    ],
+    "scene-671": [
+      "Raymond Forrester"
+    ],
+    "scene-672": [
+      "Raymond Forrester"
+    ],
+    "scene-676": [
+      "Raymond Forrester"
+    ],
+    "scene-677": [
+      "Raymond Forrester"
+    ],
+    "scene-678": [
+      "Raymond Forrester"
+    ],
+    "scene-679": [
+      "Raymond Forrester"
+    ],
+    "scene-680": [
+      "Raymond Forrester"
+    ],
+    "scene-681": [
+      "Raymond Forrester"
+    ],
+    "scene-682": [
+      "Raymond Forrester"
+    ],
+    "scene-683": [
+      "Raymond Forrester"
+    ],
+    "scene-685": [
+      "Raymond Forrester"
+    ],
+    "scene-686": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-687": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-688": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-689": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-690": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-691": [
+      "Raymond Forrester"
+    ],
+    "scene-692": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-693": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-694": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-695": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-696": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-697": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-698": [
+      "Raymond Forrester"
+    ],
+    "scene-699": [
+      "Raymond Forrester"
+    ],
+    "scene-700": [
+      "Raymond Forrester"
+    ],
+    "scene-701": [
+      "Raymond Forrester"
+    ],
+    "scene-702": [
+      "Dorothy Crowder"
+    ],
+    "scene-704": [
+      "Dorothy Crowder"
+    ],
+    "scene-705": [
+      "Dorothy Crowder"
+    ],
+    "scene-709": [
+      "Dorothy Crowder"
+    ],
+    "scene-710": [
+      "Dorothy Crowder"
+    ],
+    "scene-711": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-712": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-713": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-714": [
+      "Raymond Forrester"
+    ],
+    "scene-715": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-716": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-717": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-718": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-719": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-720": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-721": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-722": [
+      "Raymond Forrester"
+    ],
+    "scene-723": [
+      "Raymond Forrester"
+    ],
+    "scene-724": [
+      "Raymond Forrester"
+    ],
+    "scene-725": [
+      "Raymond Forrester"
+    ],
+    "scene-726": [
+      "Raymond Forrester"
+    ],
+    "scene-727": [
+      "Raymond Forrester"
+    ],
+    "scene-728": [
+      "Raymond Forrester"
+    ],
+    "scene-729": [
+      "Raymond Forrester"
+    ],
+    "scene-730": [
+      "Raymond Forrester"
+    ],
+    "scene-731": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-732": [
+      "Raymond Forrester"
+    ],
+    "scene-733": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-734": [
+      "Dorothy Crowder"
+    ],
+    "scene-735": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-736": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-737": [
+      "Raymond Forrester"
+    ],
+    "scene-738": [
+      "Raymond Forrester"
+    ],
+    "scene-739": [
+      "Raymond Forrester"
+    ],
+    "scene-740": [
+      "Raymond Forrester"
+    ],
+    "scene-741": [
+      "Dorothy Crowder"
+    ],
+    "scene-742": [
+      "Dorothy Crowder"
+    ],
+    "scene-743": [
+      "Dorothy Crowder"
+    ],
+    "scene-744": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-745": [
+      "Raymond Forrester"
+    ],
+    "scene-746": [
+      "Raymond Forrester"
+    ],
+    "scene-747": [
+      "Raymond Forrester"
+    ],
+    "scene-748": [
+      "Raymond Forrester"
+    ],
+    "scene-749": [
+      "Raymond Forrester"
+    ],
+    "scene-750": [
+      "Raymond Forrester"
+    ],
+    "scene-751": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-752": [
+      "Raymond Forrester"
+    ],
+    "scene-753": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-754": [
+      "Raymond Forrester"
+    ],
+    "scene-755": [
+      "Raymond Forrester"
+    ],
+    "scene-756": [
+      "Raymond Forrester"
+    ],
+    "scene-757": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-758": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-759": [
+      "Raymond Forrester"
+    ],
+    "scene-760": [
+      "Dorothy Crowder"
+    ],
+    "scene-761": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-762": [
+      "Dorothy Crowder"
+    ],
+    "scene-763": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-764": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-765": [
+      "Raymond Forrester"
+    ],
+    "scene-766": [
+      "Raymond Forrester"
+    ],
+    "scene-767": [
+      "Dorothy Crowder"
+    ],
+    "scene-768": [
+      "Dorothy Crowder",
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-769": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-770": [
+      "Raymond Forrester"
+    ],
+    "scene-771": [
+      "Raymond Forrester"
+    ],
+    "scene-772": [
+      "Raymond Forrester"
+    ],
+    "scene-773": [
+      "Raymond Forrester"
+    ],
+    "scene-774": [
+      "Dorothy Crowder"
+    ],
+    "scene-775": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-776": [
+      "Raymond Forrester"
+    ],
+    "scene-777": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-778": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-779": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-780": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-781": [
+      "Raymond Forrester"
+    ],
+    "scene-782": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene-783": [
+      "Raymond Forrester"
+    ],
+    "scene-785": [
+      "Paul Gar\u00e7on"
+    ],
+    "scene-786": [
+      "Raymond Forrester"
+    ],
+    "scene-789": [
+      "Paul Gar\u00e7on",
+      "Raymond Forrester"
+    ],
+    "scene-790": [
+      "Raymond Forrester"
+    ],
+    "scene-800": [
+      "Raymond Forrester"
+    ],
+    "scene-801": [
+      "Raymond Forrester"
+    ],
+    "scene-802": [
+      "Raymond Forrester"
+    ],
+    "scene-803": [
+      "Raymond Forrester"
+    ],
+    "scene-804": [
+      "Raymond Forrester"
+    ],
+    "scene-811": [
+      "Raymond Forrester"
+    ],
+    "scene-812": [
+      "Raymond Forrester"
+    ],
+    "scene-813": [
+      "Raymond Forrester"
+    ],
+    "scene-814": [
+      "Raymond Forrester"
+    ],
+    "scene-815": [
+      "Raymond Forrester"
+    ],
+    "scene-816": [
+      "Raymond Forrester"
+    ],
+    "scene-817": [
+      "Raymond Forrester"
+    ],
+    "scene-818": [
+      "Raymond Forrester"
+    ],
+    "scene-819": [
+      "Raymond Forrester"
+    ],
+    "scene-820": [
+      "Raymond Forrester"
+    ],
+    "scene-821": [
+      "Raymond Forrester"
+    ],
+    "scene-822": [
+      "Raymond Forrester"
+    ],
+    "scene-825": [
+      "Raymond Forrester"
+    ],
+    "scene-828": [
+      "Raymond Forrester"
+    ],
+    "scene-833": [
+      "Raymond Forrester"
+    ],
+    "scene-848": [
+      "Raymond Forrester"
+    ],
+    "scene-849": [
+      "Raymond Forrester"
+    ],
+    "scene-850": [
+      "Raymond Forrester"
+    ],
+    "scene-851": [
+      "Raymond Forrester"
+    ],
+    "scene-860": [
+      "Dorothy Crowder"
+    ],
+    "scene-863": [
+      "Old Wise"
+    ]
+  },
+  "scene_count_with_voice": 659,
+  "bindings_ref": "infra/green/LATEST-IDENTITY-BINDINGS.json",
+  "completed_at": "2026-07-11T21:52:59Z"
+}

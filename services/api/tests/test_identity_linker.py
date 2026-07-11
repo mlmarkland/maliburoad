@@ -1,7 +1,11 @@
 """Unit tests for IdentityLinker face↔spk co-temporal binds."""
 from __future__ import annotations
 
-from app.agent_curation.identity_linker import link_speakers_to_characters
+from app.agent_curation.identity_linker import (
+    face_events_from_catalog_scenes,
+    link_speakers_to_characters,
+    voice_by_scene_from_bindings,
+)
 from app.ops.character_utils import slugify_character_name
 
 
@@ -68,3 +72,42 @@ def test_link_first_bind_wins_on_later_conflict():
     ]
     bindings = link_speakers_to_characters(speech, faces, slugify_character_name)
     assert bindings["spk_0"] == "raymond-forrester"
+
+
+def test_face_events_from_face_match_only():
+    scenes = [
+        {
+            "id": "scene-054",
+            "start_tc": "00:04:33",
+            "duration_sec": 15,
+            "metadata": {
+                "character_evidence": {
+                    "Dorothy Crowder": ["face_match"],
+                    "Raymond Forrester": ["continuity_cluster"],
+                }
+            },
+        }
+    ]
+    events = face_events_from_catalog_scenes(scenes)
+    assert len(events) == 1
+    assert events[0]["characters"] == ["Dorothy Crowder"]
+    assert abs(events[0]["t"] - (4 * 60 + 33 + 7.5)) < 0.1
+
+
+def test_voice_by_scene_overlap():
+    scenes = [
+        {"id": "s1", "start_tc": "00:00:10", "duration_sec": 10},
+        {"id": "s2", "start_tc": "00:00:30", "duration_sec": 10},
+    ]
+    speech = [
+        {"speaker": "spk_0", "start": 12.0, "end": 14.0},
+        {"speaker": "spk_1", "start": 35.0, "end": 36.0},
+    ]
+    bindings = {"spk_0": "raymond-forrester", "spk_1": "sally-dorsey"}
+    slug_to_name = {
+        "raymond-forrester": "Raymond Forrester",
+        "sally-dorsey": "Sally Dorsey",
+    }
+    by = voice_by_scene_from_bindings(scenes, speech, bindings, slug_to_name)
+    assert by["s1"] == ["Raymond Forrester"]
+    assert by["s2"] == ["Sally Dorsey"]

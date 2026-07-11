@@ -1,0 +1,149 @@
+{
+  "policy": "avn_p3_face_events_from_catalog_v1",
+  "event_count": 594,
+  "events_sample": [
+    {
+      "t": 18.024,
+      "scene_id": "scene-004",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 22.981,
+      "scene_id": "scene-005",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 30.2315,
+      "scene_id": "scene-007",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 34.9395,
+      "scene_id": "scene-008",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 38.7935,
+      "scene_id": "scene-009",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 42.1065,
+      "scene_id": "scene-010",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 59.315,
+      "scene_id": "scene-014",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 64.566,
+      "scene_id": "scene-015",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 73.6725,
+      "scene_id": "scene-016",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 83.545,
+      "scene_id": "scene-017",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 94.9035,
+      "scene_id": "scene-018",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 105.1065,
+      "scene_id": "scene-019",
+      "characters": [
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ]
+    },
+    {
+      "t": 108.585,
+      "scene_id": "scene-020",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 111.9605,
+      "scene_id": "scene-021",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 116.148,
+      "scene_id": "scene-022",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 119.606,
+      "scene_id": "scene-023",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 123.7525,
+      "scene_id": "scene-024",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 128.8145,
+      "scene_id": "scene-025",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 133.7535,
+      "scene_id": "scene-026",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    },
+    {
+      "t": 143.422,
+      "scene_id": "scene-027",
+      "characters": [
+        "Raymond Forrester"
+      ]
+    }
+  ],
+  "note": "full timeline not stored (use catalog face_match re-derive)",
+  "completed_at": "2026-07-11T21:52:59Z"
+}
