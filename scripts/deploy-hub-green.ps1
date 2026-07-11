@@ -24,7 +24,7 @@ try {
     node scripts/fetch-hero-thumbs.mjs
     npm run build:hub
     npm run verify:seo
-    $HubDist = Join-Path $RepoRoot "hub" "dist"
+    $HubDist = Join-Path $RepoRoot "hub\dist"
     Write-Host "Syncing hub to s3://$HubBucket..."
     aws s3 sync $HubDist "s3://$HubBucket" --delete --region $Region
     Write-Host "Invalidating CloudFront $HubCfId..."
