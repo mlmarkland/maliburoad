@@ -273,3 +273,40 @@ def test_continuity_per_character_not_mega_union():
     # early→mid ok for Sally; mid→053 gap ~190s > 18 → Sally cannot reach 054
     assert "Sally Dorsey" not in out.get("scene-054", [])
     assert "Raymond Forrester" in out["scene-054"]
+
+
+def test_sally_046_not_reach_054_with_hop_and_span_limits():
+    """Real prelude chain: Sally face on 046 (03:53) must not infect 054 (04:33).
+
+    Gap chain is continuous (~5s steps) so max_span=60 alone still leaks;
+    max_span=30 + max_hops=4 (product defaults) keeps Dorothy+Raymond only.
+    """
+    scenes = [
+        {"id": f"scene-{i:03d}", "start_tc": tc}
+        for i, tc in [
+            (46, "00:03:53"),
+            (47, "00:03:58"),
+            (48, "00:04:05"),
+            (49, "00:04:09"),
+            (50, "00:04:14"),
+            (51, "00:04:17"),
+            (52, "00:04:21"),
+            (53, "00:04:25"),
+            (54, "00:04:33"),
+            (55, "00:04:48"),
+        ]
+    ]
+    faces = {
+        "scene-046": ["Sally Dorsey"],
+        "scene-049": ["Raymond Forrester", "Dorothy Crowder"],
+        "scene-050": ["Raymond Forrester"],
+        "scene-051": ["Dorothy Crowder"],
+        "scene-053": ["Dorothy Crowder", "Raymond Forrester"],
+        "scene-054": ["Dorothy Crowder"],
+        "scene-055": ["Dorothy Crowder", "Raymond Forrester"],
+    }
+    out = apply_continuity_union(faces, scenes, gap_sec=18.0)
+    assert set(out["scene-054"]) == {"Dorothy Crowder", "Raymond Forrester"}
+    assert "Sally Dorsey" not in out["scene-054"]
+    # Sally still reaches nearby thumbs (≤4 hops / ≤30s)
+    assert "Sally Dorsey" in out["scene-050"]

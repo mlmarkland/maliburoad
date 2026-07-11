@@ -84,7 +84,8 @@ def apply_continuity_union(
     face_by_scene: dict[str, list[str]],
     scenes: list[dict[str, Any]],
     gap_sec: float = 18.0,
-    max_span_sec: float = 60.0,
+    max_span_sec: float = 30.0,
+    max_hops: int = 4,
 ) -> dict[str, list[str]]:
     """Per-character flood-fill along consecutive scenes (not full cast mega-union).
 
@@ -93,11 +94,12 @@ def apply_continuity_union(
 
     Correct model for "one scene broken into thumbs":
     - Character C detected on scene S spreads only to neighbors chained by
-      consecutive gaps ≤ gap_sec, stopping at max_span_sec from origin S.
-    - Raymond on 053/055 reaches 054; Sally never face-matched nearby stays out.
+      consecutive gaps ≤ gap_sec, stopping at max_span_sec OR max_hops from S.
+    - Raymond on 053/055 reaches 054 (1 hop / ~8s); distant Sally does not.
     """
     gap = float(gap_sec)
     max_span = float(max_span_sec)
+    hops_lim = max(1, int(max_hops))
     ordered = sorted(
         [s for s in scenes if isinstance(s, dict) and s.get("id")],
         key=lambda s: parse_tc_seconds(s.get("start_tc") or "00:00:00"),
@@ -109,27 +111,23 @@ def apply_continuity_union(
     times = [parse_tc_seconds(s.get("start_tc") or "00:00:00") for s in ordered]
     idx_of = {sid: i for i, sid in enumerate(ids)}
 
-    # seed: scene -> set of names
     out_sets: dict[str, set[str]] = {sid: set(face_by_scene.get(sid) or []) for sid in ids}
     for sid, names in face_by_scene.items():
         out_sets.setdefault(sid, set()).update(names)
 
-    # For each origin detection, flood left/right
     for sid, names in list(face_by_scene.items()):
         if sid not in idx_of:
             continue
         origin = idx_of[sid]
         t0 = times[origin]
         for name in names:
-            # right
-            for j in range(origin + 1, len(ids)):
+            for j in range(origin + 1, min(len(ids), origin + hops_lim + 1)):
                 if times[j] - times[j - 1] > gap:
                     break
                 if times[j] - t0 > max_span:
                     break
                 out_sets.setdefault(ids[j], set()).add(name)
-            # left
-            for j in range(origin - 1, -1, -1):
+            for j in range(origin - 1, max(-1, origin - hops_lim - 1), -1):
                 if times[j + 1] - times[j] > gap:
                     break
                 if t0 - times[j] > max_span:
