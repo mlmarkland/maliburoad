@@ -46,6 +46,16 @@ _DEFAULTS: dict[str, Any] = {
     "identity_chunk_samples": 8,  # Lambda film chunk size
     # null = all cast-bible characters that have ≥1 local seed
     "identity_expand_slugs": None,
+    # Scene tag enrich (cast names from bible/face/neighbor; Track E)
+    "run_scene_tag_enrich": True,
+    "scene_tag_max_chars": 6,
+    "scene_tag_face_threshold": 96.0,
+    "scene_tag_use_face_match": True,
+    "scene_tag_use_bible_mention": True,
+    "scene_tag_use_neighbor": True,
+    "scene_tag_overwrite_stubs": True,
+    "scene_tag_respect_ops_manual": True,
+    "scene_tag_fill_metadata": True,
     "publish_s3": True,
     "rebuild_hub": False,
     "note": "Cast bible SSOT. Identity: face-crop ≥96%, film-only secondary, web_bootstrap OFF. Kill via AGENT_CURATION_AUTOPUBLISH=0.",
