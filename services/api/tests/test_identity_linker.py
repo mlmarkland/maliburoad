@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from app.agent_curation.identity_linker import (
+    collapse_bindings_by_character,
     face_events_from_catalog_scenes,
     link_speakers_to_characters,
     voice_by_scene_from_bindings,
@@ -111,3 +112,37 @@ def test_voice_by_scene_overlap():
     by = voice_by_scene_from_bindings(scenes, speech, bindings, slug_to_name)
     assert by["s1"] == ["Raymond Forrester"]
     assert by["s2"] == ["Sally Dorsey"]
+
+
+def test_majority_strategy_overvotes_first_bind():
+    speech = [
+        {"speaker": "spk_0", "start": 0.0, "end": 1.0},
+        {"speaker": "spk_0", "start": 2.0, "end": 3.0},
+        {"speaker": "spk_0", "start": 4.0, "end": 5.0},
+    ]
+    faces = [
+        {"t": 0.5, "characters": ["Sally Dorsey"]},  # 1 vote
+        {"t": 2.5, "characters": ["Raymond Forrester"]},
+        {"t": 4.5, "characters": ["Raymond Forrester"]},  # 2 votes
+    ]
+    first = link_speakers_to_characters(speech, faces, strategy="first_bind")
+    maj = link_speakers_to_characters(speech, faces, strategy="majority")
+    assert first["spk_0"] == "sally-dorsey"
+    assert maj["spk_0"] == "raymond-forrester"
+
+
+def test_collapse_bindings_by_character():
+    bindings = {
+        "spk_0": "raymond-forrester",
+        "spk_7": "raymond-forrester",
+        "spk_2": "dorothy-crowder",
+    }
+    speech = [
+        {"speaker": "spk_0", "start": 0.0, "end": 10.0},
+        {"speaker": "spk_7", "start": 20.0, "end": 22.0},
+        {"speaker": "spk_2", "start": 30.0, "end": 31.0},
+    ]
+    col = collapse_bindings_by_character(bindings, speech)
+    assert set(col["by_character"]["raymond-forrester"]) == {"spk_0", "spk_7"}
+    assert col["canonical_spk"]["raymond-forrester"] == "spk_0"  # longer speech
+    assert col["unique_characters"] == 2
