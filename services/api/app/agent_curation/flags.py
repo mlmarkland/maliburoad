@@ -58,6 +58,9 @@ _DEFAULTS: dict[str, Any] = {
     "scene_tag_overwrite_stubs": True,
     "scene_tag_respect_ops_manual": True,
     "scene_tag_fill_metadata": True,
+    # ASR / Transcribe diarization (P2 face-voice plane; off until audio + IAM ready)
+    "run_asr_diarize": False,
+    "asr_audio_key": "fan/audio/malibu-feature.wav",
     "publish_s3": True,
     "rebuild_hub": False,
     "note": "Cast bible SSOT. Identity: face-crop ≥96%, film-only secondary, web_bootstrap OFF. Kill via AGENT_CURATION_AUTOPUBLISH=0.",
