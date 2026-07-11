@@ -1,27 +1,30 @@
 ---
 name: maliburoad
-description: Bootstrap and continue work on Malibu Road Swarm Platform — agentic film marketing for montgomerymarkland.com. Use when resuming Malibu Road sessions, hub/command center, fan studio, mezzanine pipeline, AWS swarm, Tubi/Amazon conversion scorecard, or any task in C:\dev\maliburoad. Triggers Malibu Road, maliburoad, montgomerymarkland.com, swarm marketing, Tubi Amazon conversion, PR-11, fan catalog, mezzanine. Use when the user runs /maliburoad-bootstrap. NEVER load rinx-pac skill or touch C:\dev\rinx.
+description: Bootstrap and continue work on Malibu Road — first Makato tenant dogfood (film vertical). Hub/studio, mezzanine, AVN perception stress-test, catalog identity. Use when resuming maliburoad sessions or /maliburoad-bootstrap. Product is Makato (harness); Malibu is tenant. NEVER load rinx-pac skill or touch C:\dev\rinx for film work.
 ---
 
-# Malibu Road Swarm Platform
+# Malibu Road — Makato tenant dogfood (film)
+
+**Product:** Makato (AI C-Suite). **This repo:** tenant spoke `malibu_road` / stress-test for **AVN** (Audio·Visual·Narrative) perception.  
+**Not** the product root — invent contracts in harness + elevate from dogfood.
 
 ## Session bootstrap (run first)
 
-1. Read `C:\dev\maliburoad\AGENTS.md`
-2. Read `C:\dev\maliburoad\docs\CONTEXT-PORT.md`
-3. Read `C:\dev\maliburoad\docs\sessions\LATEST-SESSION.json`
-4. Read `C:\dev\maliburoad\docs\superpowers\specs\2026-06-15-ux-proposal-mid-roadmap-reevaluation-1.md`
-5. Read `C:\dev\maliburoad\docs\superpowers\specs\2026-06-21-malibu-road-conversion-phase-design.md` (conversion phase PR plan)
-6. If resuming interrupted work: `docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md` + `summaryFile` in LATEST-SESSION.json
+1. Read `C:\dev\maliburoad\docs\CONTEXT-PORT.md` (product hierarchy + cascade pointer)
+2. Read `C:\dev\maliburoad\AGENTS.md`
+3. Read AVN design: `docs/superpowers/specs/2026-07-11-makato-agentic-perception-plane-design.md`
+4. Read cascade plan (apex): `C:\dev\markland-makato-harness\docs\superpowers\plans\2026-07-11-makato-cascading-implementation-plan.md`
+5. Read `docs/sessions/LATEST-SESSION.json`
+6. Optional film marketing: conversion phase specs (Phase C — **GSC/marketing low priority**)
 
-Report briefly: branch, last commit, `nextStep`, live URLs. Default roadmap = dual-track fan-weighted (persona D).
+Report briefly: branch, last commit, AVN pointers (transcript/bindings/scene-tag), live URLs. Default next = suite fusion (Galaxy/EPS), not GSC.
 
 ## Isolation
 
-- **Harness / corporate deploy** → open `C:\dev\markland-makato-harness` + `/makato-harness-bootstrap` (never deploy harness/terraform from maliburoad). Maliburoad is Phase C film only for corporate programs.
-- **Do not** open, edit, or deploy `C:\dev\rinx`
-- AWS prefix: `maliburoad-*` · prod green `371397508650` · blue `100002491542` · `us-east-1`
-- Full throttle: `/full-throttle` · deploy green: `pwsh scripts/deploy-aws-green.ps1`
+- **Harness / Operator / EPS / Galaxy** → `C:\dev\markland-makato-harness` + `/makato-harness-bootstrap`
+- **Do not** open, edit, or deploy `C:\dev\rinx` from Malibu film sessions
+- AWS: green `371397508650` · blue `100002491542` · `us-east-1` · prefix `maliburoad-*`
+- Full throttle: `/full-throttle` · green: `pwsh scripts/deploy-aws-green.ps1`
 
 ## Live surfaces
 
