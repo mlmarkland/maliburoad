@@ -40,7 +40,9 @@
   "scene_tag_face_threshold": 96.0,
   "scene_tag_use_face_match": true,
   "scene_tag_use_bible_mention": true,
-  "scene_tag_use_neighbor": true,
+  "scene_tag_use_neighbor": false,
+  "scene_tag_use_continuity": true,
+  "scene_tag_continuity_gap_sec": 18.0,
   "scene_tag_overwrite_stubs": true,
   "scene_tag_respect_ops_manual": true,
   "scene_tag_fill_metadata": true

@@ -94,7 +94,11 @@ def run_curation(
                 max_chars=int(flags.get("scene_tag_max_chars") or 6),
                 use_face_match=bool(flags.get("scene_tag_use_face_match", True)),
                 use_bible_mention=bool(flags.get("scene_tag_use_bible_mention", True)),
-                use_neighbor=bool(flags.get("scene_tag_use_neighbor", True)),
+                use_neighbor=bool(flags.get("scene_tag_use_neighbor", False)),
+                use_continuity=bool(flags.get("scene_tag_use_continuity", True)),
+                continuity_gap_sec=float(
+                    flags.get("scene_tag_continuity_gap_sec") or 18.0
+                ),
                 face_threshold=float(flags.get("scene_tag_face_threshold") or 96.0),
                 respect_ops_manual=bool(flags.get("scene_tag_respect_ops_manual", True)),
                 fill_metadata=bool(flags.get("scene_tag_fill_metadata", True)),

@@ -3,11 +3,13 @@ from __future__ import annotations
 
 from app.agent_curation.scene_tag_enrich import (
     STUB_NAMES,
+    apply_continuity_union,
+    apply_scene_tag_enrich,
+    build_continuity_clusters,
     collect_evidence,
     merge_character_names,
     names_from_evidence,
     strip_stubs,
-    apply_scene_tag_enrich,
 )
 
 
@@ -129,4 +131,59 @@ def test_apply_clears_neighbor_contamination_on_replace():
     scene = catalog["assets"]["scenes"][0]
     # Title has no cast names → characters cleared (not neighbor re-fill)
     assert scene["metadata"]["characters"] == []
-    assert report["policy"] == "primary_evidence_only_v2"
+    assert report["policy"] == "primary_evidence_plus_continuity_v3"
+
+
+def test_build_continuity_clusters_gap():
+    # Consecutive start_tc gaps ≤ 18s form one cluster; far scene alone.
+    # b→c = 16s (≤18); c→d = 5m+ (split).
+    scenes = [
+        {"id": "a", "start_tc": "00:04:09"},
+        {"id": "b", "start_tc": "00:04:14"},
+        {"id": "c", "start_tc": "00:04:30"},
+        {"id": "d", "start_tc": "00:10:00"},  # far
+    ]
+    clusters = build_continuity_clusters(scenes, gap_sec=18.0)
+    # a,b,c same cluster; d alone
+    ids = [set(c) for c in clusters]
+    assert {"a", "b", "c"} in ids or any({"a", "b", "c"}.issubset(s) for s in ids)
+    assert any(s == {"d"} or ("d" in s and len(s) == 1) for s in ids)
+
+
+def test_scene_054_continuity_adds_raymond_not_sally():
+    """Face on 054 = Dorothy only; 053/055 have Raymond → cluster union."""
+    catalog = {
+        "assets": {
+            "scenes": [
+                {
+                    "id": "scene-053",
+                    "start_tc": "00:04:25",
+                    "metadata": {},
+                    "_face_hits": ["Dorothy Crowder", "Raymond Forrester"],
+                },
+                {
+                    "id": "scene-054",
+                    "start_tc": "00:04:33",
+                    "metadata": {},
+                    "_face_hits": ["Dorothy Crowder"],
+                },
+                {
+                    "id": "scene-055",
+                    "start_tc": "00:04:48",
+                    "metadata": {},
+                    "_face_hits": ["Raymond Forrester", "Dorothy Crowder"],
+                },
+            ]
+        }
+    }
+    out = apply_continuity_union(
+        {
+            "scene-053": ["Dorothy Crowder", "Raymond Forrester"],
+            "scene-054": ["Dorothy Crowder"],
+            "scene-055": ["Raymond Forrester", "Dorothy Crowder"],
+        },
+        catalog["assets"]["scenes"],
+        gap_sec=18.0,
+    )
+    assert set(out["scene-054"]) == {"Dorothy Crowder", "Raymond Forrester"}
+    assert "Sally Dorsey" not in out["scene-054"]

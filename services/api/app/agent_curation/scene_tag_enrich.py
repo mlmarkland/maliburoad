@@ -19,10 +19,82 @@ logger = logging.getLogger(__name__)
 STUB_NAMES = frozenset({"Alex", "Morgan", "The Director", "Extra"})
 AGENT_SOURCE = "agent_curation"
 
-# Write-authoritative sources only (on-screen or explicit text mention)
-PRIMARY_SOURCES = frozenset({"face_match", "bible_mention"})
+# Write-authoritative sources (on-screen, text, or tight continuity subparts)
+PRIMARY_SOURCES = frozenset({"face_match", "bible_mention", "continuity_cluster"})
 # Neighbor is ranking/context only — never sole write authority
 NEIGHBOR_SOURCE = "neighbor"
+CONTINUITY_SOURCE = "continuity_cluster"
+
+
+def parse_tc_seconds(tc: str) -> float:
+    """Parse HH:MM:SS or HH:MM:SS.ms to seconds. Local — no external imports."""
+    parts = (tc or "00:00:00").strip().split(":")
+    if len(parts) < 2:
+        try:
+            return float(parts[0] or 0)
+        except ValueError:
+            return 0.0
+    try:
+        h, m = int(parts[0]), int(parts[1])
+        s = float(parts[2]) if len(parts) > 2 else 0.0
+        return h * 3600 + m * 60 + s
+    except (ValueError, TypeError):
+        return 0.0
+
+
+def build_continuity_clusters(
+    scenes: list[dict[str, Any]],
+    gap_sec: float = 18.0,
+) -> list[list[str]]:
+    """Cluster consecutive scenes by start_tc gap (multi-subpart same moment).
+
+    Scenes whose start times differ by ≤ gap_sec form one cluster. Far scenes
+    (act-wide neighbors) stay separate — no contagion across large gaps.
+    """
+    gap = float(gap_sec)
+    ordered = sorted(
+        [s for s in scenes if isinstance(s, dict) and s.get("id")],
+        key=lambda s: parse_tc_seconds(s.get("start_tc") or "00:00:00"),
+    )
+    if not ordered:
+        return []
+    clusters: list[list[str]] = []
+    cur: list[str] = [ordered[0]["id"]]
+    prev_t = parse_tc_seconds(ordered[0].get("start_tc") or "00:00:00")
+    for s in ordered[1:]:
+        t = parse_tc_seconds(s.get("start_tc") or "00:00:00")
+        if t - prev_t <= gap:
+            cur.append(s["id"])
+        else:
+            clusters.append(cur)
+            cur = [s["id"]]
+        prev_t = t
+    clusters.append(cur)
+    return clusters
+
+
+def apply_continuity_union(
+    face_by_scene: dict[str, list[str]],
+    scenes: list[dict[str, Any]],
+    gap_sec: float = 18.0,
+) -> dict[str, list[str]]:
+    """Union primary cast names within each continuity cluster.
+
+    face_by_scene maps scene_id -> display names with face/bible evidence.
+    Returns scene_id -> sorted union of names for that scene's cluster.
+    """
+    clusters = build_continuity_clusters(scenes, gap_sec=gap_sec)
+    out: dict[str, list[str]] = {
+        sid: list(names) for sid, names in face_by_scene.items()
+    }
+    for cluster in clusters:
+        union: set[str] = set()
+        for sid in cluster:
+            union.update(face_by_scene.get(sid) or [])
+        names = sorted(union, key=lambda n: n.lower())
+        for sid in cluster:
+            out[sid] = names
+    return out
 
 
 def strip_stubs(names: list[str]) -> list[str]:
@@ -271,7 +343,9 @@ def apply_scene_tag_enrich(
     max_chars: int = 6,
     use_face_match: bool = True,
     use_bible_mention: bool = True,
-    use_neighbor: bool = True,
+    use_neighbor: bool = False,
+    use_continuity: bool = True,
+    continuity_gap_sec: float = 18.0,
     face_threshold: float = 96.0,
     respect_ops_manual: bool = True,
     fill_metadata: bool = True,
@@ -280,9 +354,9 @@ def apply_scene_tag_enrich(
 ) -> dict[str, Any]:
     """Tag catalog scenes with known-cast characters.
 
-    Primary evidence only (face_match, bible_mention). Neighbor signals are
-    collected for provenance diagnostics but do not add people who were not
-    detected on the target scene.
+    Primary evidence: face_match, bible_mention, and continuity_cluster (face∪
+    primary cast over tight start_tc gaps). Neighbor signals are diagnostics only
+    and never sole write authority (default use_neighbor=False).
 
     replace_agent=True clears prior agent_curation character lists so neighbor
     contamination from earlier runs does not persist.
@@ -293,18 +367,27 @@ def apply_scene_tag_enrich(
     scenes_tagged = 0
     scenes_empty = 0
     neighbor_dropped = 0
+    continuity_added = 0
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # Single pass: face + bible + optional neighbor collect; write primary only.
-    # (Two-pass neighbor write removed — caused A1.1 contagion / scene-054 Sally FP.)
-    for scene in scenes:
-        if not isinstance(scene, dict):
-            continue
-        if want is not None and scene.get("id") not in want:
-            continue
-        meta = scene.setdefault("metadata", {})
-        ops_manual = respect_ops_manual and _is_ops_manual(meta)
+    # Scope: only scenes we will tag (and their catalog peers for continuity TCs)
+    target_scenes = [
+        s
+        for s in scenes
+        if isinstance(s, dict)
+        and s.get("id")
+        and (want is None or s.get("id") in want)
+    ]
+    # Continuity needs start_tc peers even outside scene_ids filter when possible;
+    # use full catalog scene list for clustering so multi-subpart groups stay intact.
+    cluster_scenes = [s for s in scenes if isinstance(s, dict) and s.get("id")]
 
+    # Pass 1: collect face/bible primary names per scene
+    per_scene_suggested: dict[str, list[dict[str, Any]]] = {}
+    primary_by_scene: dict[str, list[str]] = {}
+
+    for scene in target_scenes:
+        sid = scene["id"]
         suggested: list[dict[str, Any]] = []
         if use_bible_mention:
             suggested.extend(
@@ -323,6 +406,49 @@ def apply_scene_tag_enrich(
             for row in neigh:
                 if row["name"].lower() not in before:
                     suggested.append(row)
+
+        per_scene_suggested[sid] = suggested
+        ev = collect_evidence(suggested)
+        primary_by_scene[sid] = [
+            slot["name"]
+            for slot in ev.values()
+            if slot["primary"]
+            and (slot["sources"] & {"face_match", "bible_mention"})
+        ]
+
+    # Pass 1b: continuity union — share primary face/bible within tight clusters
+    if use_continuity and primary_by_scene:
+        # Include non-target peers that have empty primary so cluster math uses their TCs;
+        # only primary names from collected scenes participate in the union set.
+        union_input = dict(primary_by_scene)
+        for s in cluster_scenes:
+            sid = s["id"]
+            if sid not in union_input:
+                union_input[sid] = []
+        unioned = apply_continuity_union(
+            union_input, cluster_scenes, gap_sec=float(continuity_gap_sec)
+        )
+        for sid in per_scene_suggested:
+            primary_set = {n.lower() for n in primary_by_scene.get(sid) or []}
+            for name in unioned.get(sid) or []:
+                if not name or name.lower() in primary_set:
+                    continue
+                per_scene_suggested[sid].append(
+                    {
+                        "name": name,
+                        "source": CONTINUITY_SOURCE,
+                        "confidence": 0.88,
+                    }
+                )
+                primary_set.add(name.lower())
+                continuity_added += 1
+
+    # Pass 2: write primary (+ continuity) evidence only
+    for scene in target_scenes:
+        sid = scene["id"]
+        meta = scene.setdefault("metadata", {})
+        ops_manual = respect_ops_manual and _is_ops_manual(meta)
+        suggested = per_scene_suggested.get(sid) or []
 
         existing = list(meta.get("characters") or [])
         if isinstance(existing, str):
@@ -352,7 +478,7 @@ def apply_scene_tag_enrich(
         if not ops_manual:
             if meta.get("enrichment_source") not in {"ops_manual", "ops_viewport"}:
                 meta["enrichment_source"] = AGENT_SOURCE
-            meta["enrichment_pass"] = max(int(meta.get("enrichment_pass") or 0), 2)
+            meta["enrichment_pass"] = max(int(meta.get("enrichment_pass") or 0), 3)
             changed = True
 
         if fill_metadata:
@@ -365,7 +491,7 @@ def apply_scene_tag_enrich(
         if changed:
             field_writes += 1
 
-    total = len([s for s in scenes if want is None or s.get("id") in want])
+    total = len(target_scenes)
     return {
         "agent": "scene_tag_enrich",
         "field_writes": field_writes,
@@ -373,8 +499,11 @@ def apply_scene_tag_enrich(
         "scenes_tagged": scenes_tagged,
         "scenes_empty": scenes_empty,
         "neighbor_only_dropped": neighbor_dropped,
+        "continuity_names_added": continuity_added,
+        "use_continuity": use_continuity,
+        "use_neighbor": use_neighbor,
         "dry_run": dry_run,
         "replace_agent": replace_agent,
         "coverage": round(scenes_tagged / max(1, total), 4),
-        "policy": "primary_evidence_only_v2",
+        "policy": "primary_evidence_plus_continuity_v3",
     }
