@@ -12,7 +12,7 @@
   },
   "eventsTable": "maliburoad-events",
   "roadmap": {
-    "next": "pr-ops-ux-1-2-character-chips || hero-curation-gsc || phase-c-prep",
+    "next": "avn_suite_fusion_avn_status+canonical_enroll || not_gsc",
     "deferredEnd": [
       "pr5-ai-caption-translation-lane",
       "pr-11h-v2-pika"
@@ -82,5 +82,11 @@
     "hubDomain": "d24hltaurfr8wv.cloudfront.net",
     "ops": "E3GOASYZDX962A",
     "opsDomain": "d4e3am8fdvacl.cloudfront.net"
-  }
+  },
+  "product": {
+    "makato_component": "avn_tenant_dogfood",
+    "tenant_id": "malibu_road",
+    "inventory": "markland-makato-harness/docs/handoff/LATEST-PORTFOLIO-INVENTORY.json"
+  },
+  "updated_at": "2026-07-11T22:21:06Z"
 }

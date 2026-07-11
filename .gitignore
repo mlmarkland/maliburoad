@@ -49,3 +49,10 @@ services/lambda/*/bin/
 infra/green/char-ref-preview/_film_unknown_staging/
 infra/green/char-ref-preview/_archive_pre_fullfilm/
 infra/green/char-ref-preview/_parallel_logs/
+
+# Local build / re-tag noise (SSOT is LATEST-SCENE-TAG-ENRICH.json only)
+hub/.build-cache/
+infra/green/LATEST-SCENE-TAG-ENRICH*.log
+infra/green/LATEST-SCENE-TAG-ENRICH-V*.log
+infra/green/agent-curation-dry-invoke.json
+services/data/
