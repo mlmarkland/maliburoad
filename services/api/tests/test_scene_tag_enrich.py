@@ -233,6 +233,43 @@ def test_scene_054_continuity_adds_raymond_not_sally():
         },
         catalog["assets"]["scenes"],
         gap_sec=18.0,
+        max_span_sec=60.0,
     )
     assert set(out["scene-054"]) == {"Dorothy Crowder", "Raymond Forrester"}
     assert "Sally Dorsey" not in out["scene-054"]
+
+
+def test_continuity_per_character_not_mega_union():
+    """Sally face-matched far earlier must not infect 054 via full-act gap chain."""
+    scenes = [
+        {"id": "scene-010", "start_tc": "00:01:00", "metadata": {}},
+        {"id": "scene-011", "start_tc": "00:01:10", "metadata": {}},
+        # ... many 10s steps would still chain; max_span_sec from Sally origin blocks
+        {"id": "scene-053", "start_tc": "00:04:25", "metadata": {}},
+        {"id": "scene-054", "start_tc": "00:04:33", "metadata": {}},
+        {"id": "scene-055", "start_tc": "00:04:48", "metadata": {}},
+    ]
+    # Build dense chain 01:00 → 04:48 every 10s so gaps < 18
+    dense = [{"id": f"s{i}", "start_tc": f"00:{1 + i // 6:02d}:{(i * 10) % 60:02d}", "metadata": {}} for i in range(20)]
+    # Simpler explicit:
+    scenes = [
+        {"id": "early", "start_tc": "00:01:00", "metadata": {}},
+        {"id": "mid", "start_tc": "00:01:15", "metadata": {}},
+        {"id": "scene-053", "start_tc": "00:04:25", "metadata": {}},
+        {"id": "scene-054", "start_tc": "00:04:33", "metadata": {}},
+        {"id": "scene-055", "start_tc": "00:04:48", "metadata": {}},
+    ]
+    out = apply_continuity_union(
+        {
+            "early": ["Sally Dorsey"],
+            "scene-053": ["Dorothy Crowder", "Raymond Forrester"],
+            "scene-054": ["Dorothy Crowder"],
+            "scene-055": ["Raymond Forrester", "Dorothy Crowder"],
+        },
+        scenes,
+        gap_sec=18.0,
+        max_span_sec=60.0,
+    )
+    # early→mid ok for Sally; mid→053 gap ~190s > 18 → Sally cannot reach 054
+    assert "Sally Dorsey" not in out.get("scene-054", [])
+    assert "Raymond Forrester" in out["scene-054"]

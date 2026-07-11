@@ -84,24 +84,62 @@ def apply_continuity_union(
     face_by_scene: dict[str, list[str]],
     scenes: list[dict[str, Any]],
     gap_sec: float = 18.0,
+    max_span_sec: float = 60.0,
 ) -> dict[str, list[str]]:
-    """Union primary cast names within each continuity cluster.
+    """Per-character flood-fill along consecutive scenes (not full cast mega-union).
 
-    face_by_scene maps scene_id -> display names with face/bible evidence.
-    Returns scene_id -> sorted union of names for that scene's cluster.
+    Problem with full-cluster union: if every consecutive gap ≤ gap_sec across a
+    whole act, one Sally face-match anywhere infects all subparts (scene-054).
+
+    Correct model for "one scene broken into thumbs":
+    - Character C detected on scene S spreads only to neighbors chained by
+      consecutive gaps ≤ gap_sec, stopping at max_span_sec from origin S.
+    - Raymond on 053/055 reaches 054; Sally never face-matched nearby stays out.
     """
-    clusters = build_continuity_clusters(scenes, gap_sec=gap_sec)
-    out: dict[str, list[str]] = {
-        sid: list(names) for sid, names in face_by_scene.items()
+    gap = float(gap_sec)
+    max_span = float(max_span_sec)
+    ordered = sorted(
+        [s for s in scenes if isinstance(s, dict) and s.get("id")],
+        key=lambda s: parse_tc_seconds(s.get("start_tc") or "00:00:00"),
+    )
+    if not ordered:
+        return {sid: list(names) for sid, names in face_by_scene.items()}
+
+    ids = [s["id"] for s in ordered]
+    times = [parse_tc_seconds(s.get("start_tc") or "00:00:00") for s in ordered]
+    idx_of = {sid: i for i, sid in enumerate(ids)}
+
+    # seed: scene -> set of names
+    out_sets: dict[str, set[str]] = {sid: set(face_by_scene.get(sid) or []) for sid in ids}
+    for sid, names in face_by_scene.items():
+        out_sets.setdefault(sid, set()).update(names)
+
+    # For each origin detection, flood left/right
+    for sid, names in list(face_by_scene.items()):
+        if sid not in idx_of:
+            continue
+        origin = idx_of[sid]
+        t0 = times[origin]
+        for name in names:
+            # right
+            for j in range(origin + 1, len(ids)):
+                if times[j] - times[j - 1] > gap:
+                    break
+                if times[j] - t0 > max_span:
+                    break
+                out_sets.setdefault(ids[j], set()).add(name)
+            # left
+            for j in range(origin - 1, -1, -1):
+                if times[j + 1] - times[j] > gap:
+                    break
+                if t0 - times[j] > max_span:
+                    break
+                out_sets.setdefault(ids[j], set()).add(name)
+
+    return {
+        sid: sorted(names, key=lambda n: n.lower())
+        for sid, names in out_sets.items()
     }
-    for cluster in clusters:
-        union: set[str] = set()
-        for sid in cluster:
-            union.update(face_by_scene.get(sid) or [])
-        names = sorted(union, key=lambda n: n.lower())
-        for sid in cluster:
-            out[sid] = names
-    return out
 
 
 def strip_stubs(names: list[str]) -> list[str]:
