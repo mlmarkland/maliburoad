@@ -84,6 +84,30 @@ def run_curation(
         report["agents"].append(r)
         report["field_writes_total"] += int(r.get("field_writes") or 0)
 
+    if flags.get("run_scene_tag_enrich", True) and (autopublish or dry_run):
+        try:
+            from app.agent_curation.scene_tag_enrich import apply_scene_tag_enrich
+
+            r = apply_scene_tag_enrich(
+                catalog,
+                dry_run=dry_run,
+                max_chars=int(flags.get("scene_tag_max_chars") or 6),
+                use_face_match=bool(flags.get("scene_tag_use_face_match", True)),
+                use_bible_mention=bool(flags.get("scene_tag_use_bible_mention", True)),
+                use_neighbor=bool(flags.get("scene_tag_use_neighbor", True)),
+                face_threshold=float(flags.get("scene_tag_face_threshold") or 96.0),
+                respect_ops_manual=bool(flags.get("scene_tag_respect_ops_manual", True)),
+                fill_metadata=bool(flags.get("scene_tag_fill_metadata", True)),
+            )
+            report["agents"].append(r)
+            report["field_writes_total"] += int(r.get("field_writes") or 0)
+            report["scene_tag_enrich"] = r
+        except Exception as exc:
+            logger.exception("scene_tag_enrich failed")
+            report["agents"].append(
+                {"agent": "scene_tag_enrich", "error": str(exc), "field_writes": 0}
+            )
+
     # AC-5 permanent character-ref agent (web actor images + Tier A/B)
     if flags.get("run_character_refs", True) and (autopublish or dry_run):
         try:
