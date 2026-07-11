@@ -1,4 +1,4 @@
-# Quick API Lambda code update (no hub/ops/fan-extract) — green account
+# Quick API Lambda code update (no hub/ops/fan-extract) - green account
 param(
     [string]$GreenAccount = "371397508650",
     [string]$Profile = $(if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { "markland-deploy" })
@@ -31,7 +31,6 @@ $CastBibleSrc = Join-Path $RepoRoot "data\cast-bible.json"
 if (Test-Path $CastBibleSrc) {
     Copy-Item $CastBibleSrc (Join-Path $BuildDir "data\cast-bible.json") -Force
 }
-# Prefer services/api/data cast bible if present
 $CastBibleApi = Join-Path $RepoRoot "services\api\data\cast-bible.json"
 if (Test-Path $CastBibleApi) {
     New-Item -ItemType Directory -Path (Join-Path $BuildDir "data") -Force | Out-Null
@@ -48,7 +47,7 @@ if (Test-Path $FfmpegSrc) {
     Copy-Item $FfmpegSrc (Join-Path $BinDir "ffmpeg") -Force
     Write-Host "Packaged Lambda ffmpeg from deploy/ffmpeg-linux"
 } else {
-    Write-Host "WARN: deploy/ffmpeg-linux/ffmpeg missing — film chunks need FFMPEG_PATH"
+    Write-Host "WARN: deploy/ffmpeg-linux/ffmpeg missing - film chunks need FFMPEG_PATH"
 }
 if (Test-Path $FfprobeSrc) {
     Copy-Item $FfprobeSrc (Join-Path $BinDir "ffprobe") -Force
@@ -67,17 +66,20 @@ $env:AWS_SESSION_TOKEN = $creds.SessionToken
 $env:AWS_DEFAULT_REGION = $Region
 Remove-Item Env:AWS_PROFILE -ErrorAction SilentlyContinue
 
-Write-Host "Updating maliburoad-api in green $GreenAccount..."
-aws lambda update-function-code --function-name maliburoad-api --zip-file "fileb://$ZipPath" --region $Region | Out-Null
+# Zip includes ffmpeg (~80MB) - must use S3 (direct upload limit 50MB)
+$DeployBucket = "maliburoad-creatives-source-$GreenAccount"
+$DeployKey = "_deploy/maliburoad-api.zip"
+Write-Host "Uploading package to s3://$DeployBucket/$DeployKey ..."
+aws s3 cp $ZipPath "s3://$DeployBucket/$DeployKey" --region $Region
+Write-Host "Updating maliburoad-api in green $GreenAccount from S3..."
+aws lambda update-function-code `
+    --function-name maliburoad-api `
+    --s3-bucket $DeployBucket `
+    --s3-key $DeployKey `
+    --region $Region | Out-Null
 aws lambda wait function-updated --function-name maliburoad-api
-# Keep timeout 300s; set FFMPEG_PATH for chunked film expand; kill-switch ready via env
-$EnvJson = @{
-    Variables = @{
-        FFMPEG_PATH = "/var/task/bin/ffmpeg"
-        AGENT_CURATION_JOB_S3 = "1"
-    }
-} | ConvertTo-Json -Compress -Depth 5
-# Merge with existing env vars (preserve secrets)
+
+# Merge env vars (preserve secrets) + set FFMPEG_PATH for chunked film expand
 $existing = aws lambda get-function-configuration --function-name maliburoad-api --region $Region --output json | ConvertFrom-Json
 $vars = @{}
 if ($existing.Environment -and $existing.Environment.Variables) {
@@ -86,7 +88,7 @@ if ($existing.Environment -and $existing.Environment.Variables) {
 $vars["FFMPEG_PATH"] = "/var/task/bin/ffmpeg"
 $vars["AGENT_CURATION_JOB_S3"] = "1"
 $envFile = Join-Path $env:TEMP "maliburoad-api-env.json"
-@{ Variables = $vars } | ConvertTo-Json -Compress -Depth 5 | Set-Content -Path $envFile -Encoding utf8
+@{ Variables = $vars } | ConvertTo-Json -Compress -Depth 5 | Set-Content -Path $envFile -Encoding ascii
 aws lambda update-function-configuration `
     --function-name maliburoad-api `
     --handler app.main.handler `

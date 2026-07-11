@@ -23,7 +23,7 @@ $env:MALIBUROAD_OPS_URL = "https://ops.montgomerymarkland.com"
 Push-Location $RepoRoot
 try {
     npm run build:ops
-    $OpsDist = Join-Path $RepoRoot "ops" "dist"
+    $OpsDist = Join-Path $RepoRoot "ops\dist"
     Write-Host "Syncing ops to s3://$OpsBucket..."
     aws s3 sync $OpsDist "s3://$OpsBucket" --delete --region $Region
     Write-Host "Invalidating CloudFront $OpsCfId..."
