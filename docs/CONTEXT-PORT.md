@@ -14,7 +14,7 @@
 **Phase C conversion hygiene (2026-07-11):** design `docs/superpowers/specs/2026-07-11-malibu-phase-c-conversion-hygiene-design.md` · plan `docs/superpowers/plans/2026-07-11-malibu-phase-c-conversion-hygiene-plan.md`  
 **Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`  
 **Green:** API + ops + hub (`371397508650`); continuity v6 scene-054 Dorothy+Raymond; Transcribe P2 complete (`LATEST-TRANSCRIPT.json`)  
-**Next:** P3 IdentityLinker live (bindings + voice_by_scene) → P4 voice_match → harness Galaxy/EPS cross-link  
+**Next:** P4 voice_match re-tag using `LATEST-VOICE-BY-SCENE.json` → API smoke → Principal GSC HITL  
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
