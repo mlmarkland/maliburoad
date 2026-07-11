@@ -100,7 +100,12 @@ def _parse_secret_string(raw: str | None) -> str | None:
 
 def _secret_ids(adapter_id: str) -> tuple[str, ...]:
     if adapter_id == "grok_imagine":
-        return ("maliburoad-imagine", f"maliburoad/gen/{adapter_id}_api_key")
+        # agent_curation alias first (Grok 4.5 curation plane), then imagine, then generic
+        return (
+            "maliburoad/gen/agent_curation",
+            "maliburoad-imagine",
+            f"maliburoad/gen/{adapter_id}_api_key",
+        )
     return (f"maliburoad/gen/{adapter_id}_api_key",)
 
 

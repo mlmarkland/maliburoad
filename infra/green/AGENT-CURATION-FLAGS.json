@@ -1,0 +1,18 @@
+{
+  "autopublish": true,
+  "confidence_threshold": 0.55,
+  "seo_threshold": 0.5,
+  "max_heroes": 40,
+  "run_caption_seo": true,
+  "run_chop_rank": true,
+  "run_characters": true,
+  "run_scorecard_loop": true,
+  "use_grok": true,
+  "use_rekognition": true,
+  "use_rekognition_collection": true,
+  "virtual_refs": true,
+  "max_virtual_refs": 3,
+  "publish_s3": true,
+  "rebuild_hub": false,
+  "note": "Set autopublish false or AGENT_CURATION_AUTOPUBLISH=0 to freeze. Grok 4.5 + Rekognition on by default."
+}

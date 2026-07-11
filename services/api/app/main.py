@@ -1271,6 +1271,12 @@ def handler(event, context):
             from app.place.workflow import handle_place_workflow_action
 
             return handle_place_workflow_action(event)
+        if action == "agent_curation_run":
+            from app.agent_curation.run import run_curation
+
+            dry = bool(event.get("dry_run"))
+            report = run_curation(dry_run=dry, force_no_publish=bool(event.get("force_no_publish")))
+            return {"ok": True, "report": report}
     if _mangum_handler is None:
         raise RuntimeError("Mangum handler is not available")
     return _mangum_handler(event, context)

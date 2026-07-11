@@ -496,7 +496,13 @@ def _missing_live_characters(fields: dict, refs: list[dict]) -> list[str]:
     if not names:
         return []
     catalog = load_fan_catalog()
-    characters = (catalog.get("assets") or {}).get("characters") or []
+    raw = (catalog.get("assets") or {}).get("characters") or []
+    if isinstance(raw, dict):
+        characters = [v for v in raw.values() if isinstance(v, dict)]
+    elif isinstance(raw, list):
+        characters = raw
+    else:
+        characters = []
     ref_ids = {r.get("character_id") for r in refs}
     missing = []
     for name in names:

@@ -75,6 +75,36 @@ def place_single_channel(bundle_id: str, channel_id: str) -> str:
     return results[channel_id]
 
 
+def _write_placement_audit(bundle: PlacementBundleOut) -> None:
+    """PR-1b-f audit trail — dual-write placement finalize to creatives bucket when configured."""
+    bucket = (settings.creative_source_bucket or "").strip()
+    if not bucket:
+        return
+    try:
+        import boto3
+
+        key = f"ops/placement-audit/{bundle.bundle_id}.json"
+        body = {
+            "bundle_id": bundle.bundle_id,
+            "status": bundle.status.value if hasattr(bundle.status, "value") else str(bundle.status),
+            "placed_at": bundle.placed_at,
+            "placement_results": bundle.placement_results,
+            "social_channels": bundle.social_channels,
+            "private_channels": bundle.private_channels,
+            "workflow_execution_arn": getattr(bundle, "placement_workflow_execution_arn", None),
+            "workflow_started_at": getattr(bundle, "placement_workflow_started_at", None),
+            "audited_at": _now(),
+        }
+        boto3.client("s3", region_name=settings.aws_region).put_object(
+            Bucket=bucket,
+            Key=key,
+            Body=json.dumps(body, indent=2).encode("utf-8"),
+            ContentType="application/json",
+        )
+    except Exception:
+        logger.exception("placement audit write failed for %s", bundle.bundle_id)
+
+
 def finalize_bundle_placement(bundle_id: str) -> PlacementBundleOut:
     from app.events import log_event
     from app.place.hitl import _save_bundle
@@ -90,6 +120,7 @@ def finalize_bundle_placement(bundle_id: str) -> PlacementBundleOut:
         bundle.placed_at = bundle.placed_at or _now()
 
     _save_bundle(bundle)
+    _write_placement_audit(bundle)
 
     email_result = (bundle.placement_results or {}).get("email", "")
     if email_result.startswith("ses:sent:"):

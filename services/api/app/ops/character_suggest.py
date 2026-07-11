@@ -110,7 +110,14 @@ def _collect_candidates(catalog: dict[str, Any]) -> list[dict[str, Any]]:
     except FileNotFoundError:
         pass
 
-    for row in catalog.get("assets", {}).get("characters", []) or []:
+    raw_chars = catalog.get("assets", {}).get("characters") or []
+    if isinstance(raw_chars, dict):
+        char_rows = [v for v in raw_chars.values() if isinstance(v, dict)]
+    elif isinstance(raw_chars, list):
+        char_rows = [v for v in raw_chars if isinstance(v, dict)]
+    else:
+        char_rows = []
+    for row in char_rows:
         add(
             row.get("display_name") or row.get("id") or "",
             source="catalog_character",

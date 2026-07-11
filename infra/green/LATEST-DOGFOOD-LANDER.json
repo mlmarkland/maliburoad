@@ -1,0 +1,8 @@
+{
+  "event_post_paths_tried": true,
+  "studio_http": 200,
+  "lander": "https://www.montgomerymarkland.com/scene/neon-shadows-at-malibu-dawn.html",
+  "updated_at": "2026-07-11T02:03:58.8551437Z",
+  "note": "HTTP lander+studio dogfood; event ingest depends on public POST route",
+  "scene_id": "scene-001"
+}

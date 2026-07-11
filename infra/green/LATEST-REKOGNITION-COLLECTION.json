@@ -1,0 +1,14 @@
+{
+  "collection_id": "maliburoad-hero-faces",
+  "collection_arn": "arn:aws:rekognition:us-east-1:371397508650:collection/maliburoad-hero-faces",
+  "face_model": "7.0",
+  "verdict": "Rekognition Collection is the chosen face-match tool; Grok for names only",
+  "updated_at": "2026-07-11T01:33:15.7803828Z",
+  "face_count": 4,
+  "smoke": {
+    "faces": 5,
+    "multi_scene_clusters": 1,
+    "clusters": 2,
+    "indexed": 4
+  }
+}

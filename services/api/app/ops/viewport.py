@@ -117,8 +117,10 @@ def viewport_playback() -> dict[str, Any]:
     source_key = _mezzanine_source_key()
     film = ops_film_structure()
     taxonomy = load_character_taxonomy()
+    from app.ops.characters import _characters
+
     characters = []
-    for character in (catalog.get("assets") or {}).get("characters") or []:
+    for character in _characters(catalog):
         characters.append(
             {
                 "id": character.get("id"),

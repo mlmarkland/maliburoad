@@ -1,0 +1,97 @@
+{
+  "started_at": "2026-07-11T01:42:33Z",
+  "dry_run": false,
+  "autopublish": true,
+  "flags": {
+    "autopublish": true,
+    "confidence_threshold": 0.55,
+    "seo_threshold": 0.5,
+    "max_heroes": 40,
+    "run_caption_seo": true,
+    "run_chop_rank": true,
+    "run_characters": true,
+    "run_scorecard_loop": true,
+    "use_grok": true,
+    "use_rekognition": true,
+    "use_rekognition_collection": true,
+    "virtual_refs": true,
+    "max_virtual_refs": 3,
+    "publish_s3": true,
+    "rebuild_hub": false,
+    "note": "Set autopublish false or AGENT_CURATION_AUTOPUBLISH=0 to freeze. Grok 4.5 + Rekognition on by default."
+  },
+  "agents": [
+    {
+      "agent": "scorecard_loop",
+      "field_writes": 40,
+      "stats": {
+        "flagged_for_recaption": 40,
+        "events": 0
+      }
+    },
+    {
+      "stats": {
+        "heroes_before": 40,
+        "ranks_set": 0,
+        "heroes_added": 0,
+        "heroes_after": 40
+      },
+      "field_writes": 0,
+      "agent": "chop_rank"
+    },
+    {
+      "stats": {
+        "heroes_seen": 40,
+        "titles_rewritten": 12,
+        "blurbs_set": 12,
+        "slugs_set": 12,
+        "seo_published": 0,
+        "needs_review_cleared": 0,
+        "grok_calls": 12,
+        "grok_hits": 12
+      },
+      "field_writes": 36,
+      "agent": "caption_seo"
+    },
+    {
+      "stats": {
+        "characters_upserted": 11,
+        "links": 12,
+        "rekognition_faces": 26,
+        "rekognition_indexed": 22,
+        "multi_scene_clusters": 4,
+        "grok_named": 24,
+        "virtual_refs": 3,
+        "cluster_links": 56
+      },
+      "field_writes": 124,
+      "agent": "characters",
+      "character_count": 12,
+      "face_mine": {
+        "faces_total": 26,
+        "indexed_total": 22,
+        "multi_scene_clusters": 4,
+        "collection_id": "maliburoad-hero-faces"
+      }
+    }
+  ],
+  "field_writes_total": 200,
+  "human_writes": 0,
+  "agent_write_ratio": 1.0,
+  "publish": {
+    "local": [
+      "C:\\dev\\maliburoad\\services\\data\\fan-catalog.json",
+      "C:\\dev\\maliburoad\\services\\api\\data\\fan-catalog.json",
+      "C:\\dev\\maliburoad\\hub\\data\\fan-catalog.json"
+    ],
+    "s3": "s3://maliburoad-creatives-source-371397508650/fan/catalog.json",
+    "skipped_reason": null
+  },
+  "catalog_snapshot": {
+    "heroes": 40,
+    "reviewed": 40,
+    "seo_published": 40,
+    "characters": 12
+  },
+  "finished_at": "2026-07-11T01:49:28Z"
+}

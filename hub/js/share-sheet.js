@@ -502,10 +502,29 @@
 
   function renderShareButtons(
     container,
-    { shareUrl, previewUrl, templateName, templateId, jobId, outputType, skipFunnel }
+    {
+      shareUrl,
+      previewUrl,
+      templateName,
+      templateId,
+      jobId,
+      outputType,
+      skipFunnel,
+      workflow,
+      sceneId,
+      guidedPresetId,
+      outputMode,
+    }
   ) {
     const text = shareText(templateName);
-    const extra = { template_id: templateId, fan_job_id: jobId };
+    const extra = {
+      template_id: templateId,
+      fan_job_id: jobId,
+      workflow: workflow || undefined,
+      scene_id: sceneId || undefined,
+      guided_preset_id: guidedPresetId || undefined,
+      output_mode: outputMode || undefined,
+    };
     container.replaceChildren();
 
     const buttons = [];

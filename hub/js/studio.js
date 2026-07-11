@@ -3637,6 +3637,10 @@
         templateId: job.template_id,
         jobId: job.fan_job_id,
         outputType: job.output_type,
+        workflow: job.workflow || "quick",
+        sceneId: job.scene_id,
+        guidedPresetId: job.guided_preset_id,
+        outputMode: job.output_mode,
       });
     }
     if (typeof window.maliburoadTrack === "function") {

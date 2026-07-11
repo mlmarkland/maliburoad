@@ -42,19 +42,37 @@ def test_ops_scorecard_custom_weights():
 def test_fan_funnel_and_workflow_blocks():
     events = [
         {"event_type": "fan_studio_visit"},
-        {"event_type": "fan_job_complete", "workflow": "quick"},
-        {"event_type": "fan_job_complete", "workflow": "guided"},
-        {"event_type": "fan_studio_watch_click", "workflow": "quick"},
-        {"event_type": "fan_scene_lander_visit"},
+        {"event_type": "fan_job_complete", "workflow": "quick", "scene_id": "scene-001"},
+        {
+            "event_type": "fan_job_complete",
+            "workflow": "guided",
+            "scene_id": "scene-002",
+            "guided_preset_id": "noir_hook",
+        },
+        {"event_type": "fan_studio_watch_click", "workflow": "quick", "scene_id": "scene-001"},
+        {"event_type": "fan_share_click", "workflow": "quick", "scene_id": "scene-001"},
+        {"event_type": "fan_scene_lander_visit", "scene_id": "scene-001"},
+        {
+            "event_type": "fan_studio_visit",
+            "utm_medium": "scene_lander",
+            "scene_id": "scene-001",
+        },
     ]
     result = compute_scorecard(events)
-    assert result["fan_funnel"]["studio_visit"] == 1
+    assert result["fan_funnel"]["studio_visit"] == 2
     assert result["fan_funnel"]["job_complete"] == 2
     assert result["fan_funnel"]["watch_click"] == 1
     assert result["fan_funnel"]["complete_to_watch_rate"] == 0.5
+    assert result["fan_funnel"]["complete_to_share_rate"] == 0.5
     assert result["fan_by_workflow"]["quick"]["complete"] == 1
     assert result["fan_by_workflow"]["guided"]["complete"] == 1
+    assert result["fan_by_workflow"]["quick"]["share"] == 1
     assert result["hero_seo"]["lander_visits"] == 1
+    assert result["hero_seo"]["lander_to_studio"] == 1
+    assert result["by_scene"]["scene-001"]["complete"] == 1
+    assert result["by_scene"]["scene-001"]["watch"] == 1
+    assert result["by_preset"]["noir_hook"]["complete"] == 1
+    assert result["top_scenes"][0]["scene_id"] in {"scene-001", "scene-002"}
 
 
 def test_fan_event_forwards_workflow_field():

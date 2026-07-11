@@ -1,0 +1,92 @@
+{
+  "lander_samples": [
+    {
+      "url": "https://www.montgomerymarkland.com/scene/neon-shadows-at-malibu-dawn.html",
+      "status": 200,
+      "bytes": 5236,
+      "title": "Neon Shadows at Malibu Dawn — Malibu Road Scene",
+      "og_image": true,
+      "studio_cta": true,
+      "canonical": true,
+      "ok": true
+    },
+    {
+      "url": "https://www.montgomerymarkland.com/scene/psychedelic-prelude-malibu-mist.html",
+      "status": 200,
+      "bytes": 5330,
+      "title": "Psychedelic Prelude: Malibu Mist — Malibu Road Scene",
+      "og_image": true,
+      "studio_cta": true,
+      "canonical": true,
+      "ok": true
+    },
+    {
+      "url": "https://www.montgomerymarkland.com/scene/psychedelic-prelude-malibu-s-1960-coast.html",
+      "status": 200,
+      "bytes": 5473,
+      "title": "Psychedelic Prelude: Malibu's 1960 Coast — Malibu Road Scene",
+      "og_image": true,
+      "studio_cta": true,
+      "canonical": true,
+      "ok": true
+    },
+    {
+      "url": "https://www.montgomerymarkland.com/scene/1972-noir-noir-at-the-albatross-hotel.html",
+      "status": 200,
+      "bytes": 5341,
+      "title": "1972 Noir: Noir at The Albatross Hotel — Malibu Road Scene",
+      "og_image": true,
+      "studio_cta": true,
+      "canonical": true,
+      "ok": true
+    },
+    {
+      "url": "https://www.montgomerymarkland.com/scene/1960-noir-noir-at-malibu-141.html",
+      "status": 200,
+      "bytes": 5122,
+      "title": "1960 Noir: Noir at Malibu (141) — Malibu Road Scene",
+      "og_image": true,
+      "studio_cta": true,
+      "canonical": true,
+      "ok": true
+    },
+    {
+      "url": "https://www.montgomerymarkland.com/scene/1960-climax-psychedelic-at-malibu-247.html",
+      "status": 200,
+      "bytes": 5311,
+      "title": "1960 Climax: Psychedelic at Malibu (247) — Malibu Road Scene",
+      "og_image": true,
+      "studio_cta": true,
+      "canonical": true,
+      "ok": true
+    }
+  ],
+  "lander_ok": 6,
+  "lander_total": 6,
+  "gsc": {
+    "note": "Re-fetch sitemap.xml after slug rewrites from Grok titles",
+    "sitemap_submitted_by_principal": true
+  },
+  "updated_at": "2026-07-11T01:53:15.1833925Z",
+  "hub": {
+    "deployed": true,
+    "sitemap_scene_landers": 40
+  },
+  "curation": {
+    "heroes": 40,
+    "characters": 12,
+    "multi_scene_clusters": 4,
+    "rekognition_faces": 26,
+    "s3": "s3://maliburoad-creatives-source-371397508650/fan/catalog.json",
+    "grok_hits": 12,
+    "seo_published": 40
+  },
+  "scene_urls_sample": [
+    "https://www.montgomerymarkland.com/scene/neon-shadows-at-malibu-dawn.html",
+    "https://www.montgomerymarkland.com/scene/psychedelic-prelude-malibu-mist.html",
+    "https://www.montgomerymarkland.com/scene/psychedelic-prelude-malibu-s-1960-coast.html",
+    "https://www.montgomerymarkland.com/scene/1972-noir-noir-at-the-albatross-hotel.html",
+    "https://www.montgomerymarkland.com/scene/1960-noir-noir-at-malibu-141.html",
+    "https://www.montgomerymarkland.com/scene/1960-climax-psychedelic-at-malibu-247.html"
+  ]
+}

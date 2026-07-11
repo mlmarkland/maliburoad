@@ -57,11 +57,24 @@ def _slot_index(taxonomy: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def _characters(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return characters as a list (ops SSOT). Coerces agent-curation dict map → list in place."""
     assets = catalog.setdefault("assets", {})
-    characters = assets.setdefault("characters", [])
-    if not isinstance(characters, list):
-        characters = []
+    raw = assets.get("characters")
+    if isinstance(raw, dict):
+        characters: list[dict[str, Any]] = []
+        for key, value in raw.items():
+            if not isinstance(value, dict):
+                continue
+            row = dict(value)
+            if not row.get("id"):
+                row["id"] = str(key)
+            characters.append(row)
         assets["characters"] = characters
+        return characters
+    if isinstance(raw, list):
+        return raw
+    characters = []
+    assets["characters"] = characters
     return characters
 
 

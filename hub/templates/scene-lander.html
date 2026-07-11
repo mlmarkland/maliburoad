@@ -51,11 +51,29 @@
   <script src="/js/router.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      window.maliburoadTrack && window.maliburoadTrack("fan_scene_lander_visit", {
+      var payload = {
+        event_type: "fan_scene_lander_visit",
         scene_id: "{{scene_id}}",
-        seo_slug: "{{slug}}",
-        utm_medium: "scene_lander"
-      });
+        utm_source: "scene_lander",
+        utm_medium: "scene_lander",
+        utm_campaign: "{{slug}}"
+      };
+      if (window.maliburoadTrack) {
+        window.maliburoadTrack("fan_scene_lander_visit", {
+          scene_id: "{{scene_id}}",
+          seo_slug: "{{slug}}",
+          utm_medium: "scene_lander"
+        });
+      }
+      var api = (window.MALIBUROAD_CONFIG && window.MALIBUROAD_CONFIG.apiBase) || "";
+      if (api) {
+        fetch(api.replace(/\/$/, "") + "/fan/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        }).catch(function () {});
+      }
     });
   </script>
 </body>

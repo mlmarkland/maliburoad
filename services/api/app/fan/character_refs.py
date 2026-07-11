@@ -118,7 +118,13 @@ def _scene_character_names(fields: dict[str, Any]) -> list[str]:
 
 def resolve_character_refs_for_job(fields: dict[str, Any]) -> list[dict[str, Any]]:
     catalog = load_fan_catalog()
-    characters = (catalog.get("assets") or {}).get("characters") or []
+    raw = (catalog.get("assets") or {}).get("characters") or []
+    if isinstance(raw, dict):
+        characters = [v for v in raw.values() if isinstance(v, dict)]
+    elif isinstance(raw, list):
+        characters = raw
+    else:
+        characters = []
     if not characters:
         return []
 

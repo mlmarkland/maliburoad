@@ -186,8 +186,8 @@ def patch_hero_scene(asset_id: str, patch: dict[str, Any]) -> dict[str, Any]:
     if patch.get("title"):
         asset["title"] = patch["title"].strip()
         ops = asset.setdefault("ops", {})
-        if not ops.get("seo_published"):
-            ops["seo_slug"] = _slugify(asset["title"], asset_id)
+        # Explicit title edit always re-derives slug (director intent; hub rebuild required for live landers)
+        ops["seo_slug"] = _slugify(asset["title"], asset_id)
 
     if patch.get("ops"):
         asset.setdefault("ops", {})

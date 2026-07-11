@@ -1,0 +1,11 @@
+{
+  "function": "maliburoad-api",
+  "note": "Requires API deploy with agent_curation_run handler. Kill switch via AGENT-CURATION-FLAGS.json",
+  "rule": "maliburoad-agent-curation-nightly",
+  "function_arn": "arn:aws:lambda:us-east-1:371397508650:function:maliburoad-api",
+  "updated_at": "2026-07-11T01:12:10.0445949Z",
+  "schedule": "cron(0 10 * * ? *)",
+  "input": {
+    "maliburoad_action": "agent_curation_run"
+  }
+}
