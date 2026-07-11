@@ -56,3 +56,4 @@ infra/green/LATEST-SCENE-TAG-ENRICH*.log
 infra/green/LATEST-SCENE-TAG-ENRICH-V*.log
 infra/green/agent-curation-dry-invoke.json
 services/data/
+infra/green/voice-clips/
