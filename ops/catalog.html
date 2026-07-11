@@ -334,6 +334,41 @@
 
     <section class="catalog-panel" id="characters-panel" hidden>
       <div class="ops-grid catalog-grid">
+        <article class="card" id="agent-curation-panel">
+          <h2>Agentic runs</h2>
+          <p class="placeholder">Push-button identity expand + full curation plane. Jobs run in background — poll status below. Refs stay local under char-ref-preview until promote.</p>
+          <div class="action-row agent-run-row">
+            <button type="button" class="btn btn-primary" id="agent-run-identity-all" title="python scripts/run-identity-expand.py">Identity expand (all seeds)</button>
+            <button type="button" class="btn btn-secondary" id="agent-run-identity-secondary" title="Film-only parallel timeline harvest → Film-Unknown-* generic names (you rename)">Film unknown harvest (parallel)</button>
+            <button type="button" class="btn btn-secondary" id="agent-run-identity-subset" title="Slugs from text field">Identity: custom subset</button>
+          </div>
+          <label class="field-label">
+            Subset slugs (comma)
+            <input type="text" id="agent-identity-slugs" placeholder="old-wise,paul-garcon,william-billy" value="old-wise,paul-garcon">
+          </label>
+          <label class="field-label">
+            Soft max refs / character
+            <input type="number" id="agent-identity-soft-max" min="4" max="40" value="12" style="width:5rem">
+          </label>
+          <label class="field-label checkbox-inline">
+            <input type="checkbox" id="agent-identity-scan-film" checked>
+            Scan full film (slow, local/ffmpeg)
+          </label>
+          <label class="field-label checkbox-inline">
+            <input type="checkbox" id="agent-identity-web-bootstrap">
+            Web-bootstrap missing seeds (OFF by default — secondary cast is film-only POE)
+          </label>
+          <p class="placeholder">Secondary cast button uses <strong>film-only process of elimination</strong> (no web images). Paul/Old Wise seeds grow from mezzanine; unseeded secondaries cluster from faces that do not match known cast.</p>
+          <div class="action-row agent-run-row">
+            <button type="button" class="btn btn-primary" id="agent-run-full-curation" title="run_curation() end-to-end">Full curation plane</button>
+            <button type="button" class="btn btn-ghost" id="agent-run-dry-curation">Dry-run curation</button>
+            <button type="button" class="btn btn-secondary" id="agent-run-character-refs">Character-ref agent (Tier A/B)</button>
+            <button type="button" class="btn btn-ghost" id="agent-refresh-status">Refresh job / index</button>
+          </div>
+          <p class="placeholder" id="agent-job-status">No job yet.</p>
+          <pre class="agent-job-log" id="agent-job-log" hidden></pre>
+          <p class="placeholder" id="agent-char-ref-index">Char-ref counts: —</p>
+        </article>
         <article class="card">
           <h2>Character list</h2>
           <p class="placeholder">Batch cast references for Fan Studio Grok consistency — Tier A anchors required before publish.</p>

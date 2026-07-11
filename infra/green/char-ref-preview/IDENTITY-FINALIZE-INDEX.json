@@ -1,0 +1,75 @@
+{
+  "started_at": "2026-07-11T04:12:50Z",
+  "target": 10,
+  "raymond-forrester": {
+    "count": 9,
+    "files": [
+      "Raymond-Forrester-Reference1.jpg",
+      "Raymond-Forrester-Reference2.jpg",
+      "Raymond-Forrester-Reference3.jpg",
+      "Raymond-Forrester-Reference4.jpg",
+      "Raymond-Forrester-Reference5.jpg",
+      "Raymond-Forrester-Reference6.jpg",
+      "Raymond-Forrester-Reference7.jpg",
+      "Raymond-Forrester-Reference8.jpg",
+      "Raymond-Forrester-Reference9.jpg"
+    ],
+    "expanded": 4
+  },
+  "sally-dorsey": {
+    "count": 10,
+    "files": [
+      "Sally-Dorsey-Reference1.jpg",
+      "Sally-Dorsey-Reference2.jpg",
+      "Sally-Dorsey-Reference3.jpg",
+      "Sally-Dorsey-Reference4.jpg",
+      "Sally-Dorsey-Reference5.jpg",
+      "Sally-Dorsey-Reference6.jpg",
+      "Sally-Dorsey-Reference7.jpg",
+      "Sally-Dorsey-Reference8.jpg",
+      "Sally-Dorsey-Reference9.jpg",
+      "Sally-Dorsey-Reference10.jpg"
+    ],
+    "expanded": 3
+  },
+  "dorothy-crowder": {
+    "count": 9,
+    "files": [
+      "Dorothy-Crowder-Reference1.jpg",
+      "Dorothy-Crowder-Reference2.jpg",
+      "Dorothy-Crowder-Reference3.jpg",
+      "Dorothy-Crowder-Reference4.jpg",
+      "Dorothy-Crowder-Reference5.jpg",
+      "Dorothy-Crowder-Reference6.jpg",
+      "Dorothy-Crowder-Reference7.jpg",
+      "Dorothy-Crowder-Reference8.jpg",
+      "Dorothy-Crowder-Reference9.jpg"
+    ],
+    "expanded": 5
+  },
+  "hugo-von-brandt": {
+    "count": 10,
+    "files": [
+      "Hugo-Von-Brandt-Reference1.jpg",
+      "Hugo-Von-Brandt-Reference2.jpg",
+      "Hugo-Von-Brandt-Reference3.jpg",
+      "Hugo-Von-Brandt-Reference4.jpg",
+      "Hugo-Von-Brandt-Reference5.jpg",
+      "Hugo-Von-Brandt-Reference6.jpg",
+      "Hugo-Von-Brandt-Reference7.jpg",
+      "Hugo-Von-Brandt-Reference8.jpg",
+      "Hugo-Von-Brandt-Reference9.jpg",
+      "Hugo-Von-Brandt-Reference10.jpg"
+    ],
+    "expanded": 0
+  },
+  "junk_removed": 0,
+  "finished_at": "2026-07-11T04:19:30Z",
+  "totals": {
+    "raymond-forrester": 9,
+    "sally-dorsey": 10,
+    "dorothy-crowder": 9,
+    "hugo-von-brandt": 10
+  },
+  "sum": 38
+}

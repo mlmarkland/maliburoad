@@ -1,0 +1,242 @@
+{
+  "finished_at": "2026-07-11T09:56:08Z",
+  "label": "act2-act3",
+  "window": {
+    "start_frac": 0.333,
+    "end_frac": 1.0,
+    "t_lo": 1978.0200000000002,
+    "t_hi": 5940.0
+  },
+  "faces": 21,
+  "clusters_total": 17,
+  "clusters_written": [
+    {
+      "label": "Film-Unknown-Female-Young-BW-C01",
+      "cluster_id": "c002",
+      "appearances": 2,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-BW-C01\\Film-Unknown-Female-Young-BW-C01-Reference01.jpg",
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-BW-C01\\Film-Unknown-Female-Young-BW-C01-Reference02.jpg"
+      ],
+      "timecodes": [
+        2700.4,
+        3991.8
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Male-Young-BW-C02",
+      "cluster_id": "c007",
+      "appearances": 2,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Male-Young-BW-C02\\Film-Unknown-Male-Young-BW-C02-Reference01.jpg",
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Male-Young-BW-C02\\Film-Unknown-Male-Young-BW-C02-Reference02.jpg"
+      ],
+      "timecodes": [
+        3291.4,
+        5195.8
+      ],
+      "gender": "Male",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Young-BW-C03",
+      "cluster_id": "c001",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-BW-C03\\Film-Unknown-Female-Young-BW-C03-Reference01.jpg"
+      ],
+      "timecodes": [
+        2284.5
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Male-Mid-Color-C04",
+      "cluster_id": "c003",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Male-Mid-Color-C04\\Film-Unknown-Male-Mid-Color-C04-Reference01.jpg"
+      ],
+      "timecodes": [
+        2766.0
+      ],
+      "gender": "Male",
+      "bw_dominant": false
+    },
+    {
+      "label": "Film-Unknown-Male-Mid-BW-C05",
+      "cluster_id": "c004",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Male-Mid-BW-C05\\Film-Unknown-Male-Mid-BW-C05-Reference01.jpg"
+      ],
+      "timecodes": [
+        2919.3
+      ],
+      "gender": "Male",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Young-BW-C06",
+      "cluster_id": "c005",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-BW-C06\\Film-Unknown-Female-Young-BW-C06-Reference01.jpg"
+      ],
+      "timecodes": [
+        3072.5
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Male-Young-BW-C07",
+      "cluster_id": "c006",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Male-Young-BW-C07\\Film-Unknown-Male-Young-BW-C07-Reference01.jpg"
+      ],
+      "timecodes": [
+        3247.6
+      ],
+      "gender": "Male",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Young-BW-C08",
+      "cluster_id": "c008",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-BW-C08\\Film-Unknown-Female-Young-BW-C08-Reference01.jpg"
+      ],
+      "timecodes": [
+        3422.7
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Mid-Color-C09",
+      "cluster_id": "c009",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Mid-Color-C09\\Film-Unknown-Female-Mid-Color-C09-Reference01.jpg"
+      ],
+      "timecodes": [
+        3466.5
+      ],
+      "gender": "Female",
+      "bw_dominant": false
+    },
+    {
+      "label": "Film-Unknown-Female-Young-Color-C10",
+      "cluster_id": "c010",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-Color-C10\\Film-Unknown-Female-Young-Color-C10-Reference01.jpg"
+      ],
+      "timecodes": [
+        3816.7
+      ],
+      "gender": "Female",
+      "bw_dominant": false
+    },
+    {
+      "label": "Film-Unknown-Male-Mid-BW-C11",
+      "cluster_id": "c011",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Male-Mid-BW-C11\\Film-Unknown-Male-Mid-BW-C11-Reference01.jpg"
+      ],
+      "timecodes": [
+        3926.2
+      ],
+      "gender": "Male",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Mid-BW-C12",
+      "cluster_id": "c012",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Mid-BW-C12\\Film-Unknown-Female-Mid-BW-C12-Reference01.jpg"
+      ],
+      "timecodes": [
+        3948.1
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Mid-Color-C13",
+      "cluster_id": "c013",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Mid-Color-C13\\Film-Unknown-Female-Mid-Color-C13-Reference01.jpg"
+      ],
+      "timecodes": [
+        4407.7
+      ],
+      "gender": "Female",
+      "bw_dominant": false
+    },
+    {
+      "label": "Film-Unknown-Female-Young-BW-C14",
+      "cluster_id": "c014",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-BW-C14\\Film-Unknown-Female-Young-BW-C14-Reference01.jpg"
+      ],
+      "timecodes": [
+        4714.2
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Mid-BW-C15",
+      "cluster_id": "c015",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Mid-BW-C15\\Film-Unknown-Female-Mid-BW-C15-Reference01.jpg"
+      ],
+      "timecodes": [
+        4779.9
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Young-BW-C16",
+      "cluster_id": "c016",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-BW-C16\\Film-Unknown-Female-Young-BW-C16-Reference01.jpg"
+      ],
+      "timecodes": [
+        5524.1
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    },
+    {
+      "label": "Film-Unknown-Female-Young-BW-C17",
+      "cluster_id": "c017",
+      "appearances": 1,
+      "refs": [
+        "_film_unknown_staging\\act2-act3\\Film-Unknown-Female-Young-BW-C17\\Film-Unknown-Female-Young-BW-C17-Reference01.jpg"
+      ],
+      "timecodes": [
+        5633.5
+      ],
+      "gender": "Female",
+      "bw_dominant": true
+    }
+  ],
+  "staging_dir": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\_film_unknown_staging\\act2-act3",
+  "web": false,
+  "note": "Generic names under _film_unknown_staging \u2014 rename into main char-ref-preview."
+}

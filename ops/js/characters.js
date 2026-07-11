@@ -194,12 +194,121 @@
     }
   }
 
+  // --- Agentic push-button runs ---
+  let activeJobId = null;
+  let jobPollTimer = null;
+
+  function setJobUi(msg, detail) {
+    const st = $("agent-job-status");
+    const log = $("agent-job-log");
+    if (st) st.textContent = msg;
+    if (log) {
+      if (detail) {
+        log.hidden = false;
+        log.textContent = typeof detail === "string" ? detail : JSON.stringify(detail, null, 2);
+      }
+    }
+  }
+
+  async function refreshCharRefIndex() {
+    try {
+      const data = await api("/ops/catalog/agent-curation/char-ref-index");
+      const el = $("agent-char-ref-index");
+      if (!el) return;
+      const counts = data.counts || {};
+      const parts = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 16)
+        .map(([k, v]) => `${k}:${v}`);
+      el.textContent = `Char-ref singles=${data.total_singles || 0} · distinction=${data.distinction || 0} · ${parts.join(" · ") || "—"}`;
+    } catch (err) {
+      /* optional when API not deployed yet */
+    }
+  }
+
+  async function pollJob(jobId) {
+    try {
+      const job = await api(`/ops/catalog/agent-curation/status/${jobId}`);
+      setJobUi(
+        `Job ${job.job_id} · ${job.status} · ${job.message || job.mode || ""}`,
+        job.result_summary || job.error || job
+      );
+      if (job.status === "completed" || job.status === "failed") {
+        if (jobPollTimer) {
+          clearInterval(jobPollTimer);
+          jobPollTimer = null;
+        }
+        activeJobId = null;
+        if (job.status === "completed") {
+          showSuccess(`Agent job done: ${job.mode}`);
+          await refreshCharRefIndex();
+        } else {
+          showError(job.error || "Agent job failed");
+        }
+        return;
+      }
+    } catch (err) {
+      showError(err.message || String(err));
+    }
+  }
+
+  function startPolling(jobId) {
+    activeJobId = jobId;
+    if (jobPollTimer) clearInterval(jobPollTimer);
+    void pollJob(jobId);
+    jobPollTimer = setInterval(() => void pollJob(jobId), 4000);
+  }
+
+  async function startAgentJob(mode, extra = {}) {
+    const softMax = parseInt($("agent-identity-soft-max")?.value || "12", 10) || 12;
+    const scanFilm = !!$("agent-identity-scan-film")?.checked;
+    const webBootstrap = !!$("agent-identity-web-bootstrap")?.checked;
+    const slugRaw = ($("agent-identity-slugs")?.value || "").trim();
+    const slugs = slugRaw
+      ? slugRaw.split(",").map((s) => s.trim()).filter(Boolean)
+      : undefined;
+    const body = {
+      mode,
+      soft_max: softMax,
+      threshold: 96.0,
+      film_samples: 200,
+      scan_film: scanFilm,
+      scan_thumbs: true,
+      web_bootstrap: webBootstrap,
+      dry_run: mode === "dry_run_curation",
+      ...extra,
+    };
+    if (mode === "identity_subset") {
+      body.slugs = slugs;
+      if (!body.slugs?.length) {
+        showError("Enter subset slugs (comma-separated)");
+        return;
+      }
+    }
+    if (mode === "identity_secondary" && slugs?.length) {
+      body.slugs = slugs;
+    }
+    setJobUi(`Starting ${mode}…`, body);
+    try {
+      const res = await api("/ops/catalog/agent-curation/run", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      setJobUi(`Queued ${res.job_id} (${res.mode}) — polling…`, res);
+      startPolling(res.job_id);
+    } catch (err) {
+      showError(err.message || String(err));
+    }
+  }
+
   window.MalibuOpsCharacters = {
     refresh: refreshList,
     bootstrap,
     importBible,
     publishCharacter,
     selectCharacter,
+    startAgentJob,
+    refreshCharRefIndex,
   };
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -220,5 +329,19 @@
     $("character-bootstrap")?.addEventListener("click", () => void bootstrap());
     $("refresh-characters")?.addEventListener("click", () => void refreshList().catch((e) => showError(e.message)));
     $("character-publish")?.addEventListener("click", () => void publishCharacter());
+
+    $("agent-run-identity-all")?.addEventListener("click", () => void startAgentJob("identity_expand"));
+    $("agent-run-identity-secondary")?.addEventListener("click", () => void startAgentJob("identity_secondary", {
+      soft_max: parseInt($("agent-identity-soft-max")?.value || "10", 10) || 10,
+    }));
+    $("agent-run-identity-subset")?.addEventListener("click", () => void startAgentJob("identity_subset"));
+    $("agent-run-full-curation")?.addEventListener("click", () => void startAgentJob("full_curation"));
+    $("agent-run-dry-curation")?.addEventListener("click", () => void startAgentJob("dry_run_curation"));
+    $("agent-run-character-refs")?.addEventListener("click", () => void startAgentJob("character_refs"));
+    $("agent-refresh-status")?.addEventListener("click", () => {
+      if (activeJobId) void pollJob(activeJobId);
+      void refreshCharRefIndex();
+    });
+    void refreshCharRefIndex();
   });
 })();

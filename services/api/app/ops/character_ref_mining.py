@@ -98,6 +98,30 @@ def mine_character_frames(
         for timecode in sample_timecodes_for_scene(scene, samples=samples_per_scene):
             jpeg_bytes, used_ffmpeg = extract_frame_jpeg(timecode, ffmpeg_bin=ffmpeg_bin)
             bbox = detect_face_bbox_fallback(1920, 1080)
+            try:
+                from app.agent_curation.rekognition_faces import detect_faces_bytes
+
+                faces = detect_faces_bytes(jpeg_bytes)
+                if faces:
+                    top = max(faces, key=lambda f: float(f.get("confidence") or 0))
+                    rb = top.get("bbox") or {}
+                    # Rekognition returns Left/Top style via our parse as left/top
+                    left = float(rb.get("left") if "left" in rb else rb.get("x") or 0)
+                    top_y = float(rb.get("top") if "top" in rb else rb.get("y") or 0)
+                    width = float(rb.get("width") if "width" in rb else rb.get("w") or 0.22)
+                    height = float(rb.get("height") if "height" in rb else rb.get("h") or 0.3)
+                    bbox = {
+                        "x": left,
+                        "y": top_y,
+                        "w": width,
+                        "h": height,
+                        "frame_w": 1920.0,
+                        "frame_h": 1080.0,
+                        "method": "rekognition",
+                        "confidence": top.get("confidence"),
+                    }
+            except Exception:
+                pass
             mined_frames.append(
                 {
                     "scene_id": scene_id,

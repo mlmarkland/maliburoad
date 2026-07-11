@@ -1,0 +1,84 @@
+{
+  "character": "Robert Malark",
+  "actor": "Jeremy Craven",
+  "cues": [
+    "true_bw_hsv",
+    "male",
+    "table_bookshelf_drawing",
+    "glass_water",
+    "with_raymond_houston"
+  ],
+  "bw_frames": 84,
+  "written": [
+    {
+      "path": "Robert-Malark-Reference01.jpg",
+      "t": 4674.0,
+      "score": 5.6605962448120115,
+      "ray": false,
+      "hou": false,
+      "hits": [
+        "Furniture:0.99",
+        "Table:0.99",
+        "Desk:0.95"
+      ]
+    },
+    {
+      "path": "Robert-Malark-Reference02.jpg",
+      "t": 4671.0,
+      "score": 5.574372314453125,
+      "ray": false,
+      "hou": false,
+      "hits": [
+        "Furniture:0.99",
+        "Table:0.99",
+        "Desk:0.92"
+      ]
+    },
+    {
+      "path": "Robert-Malark-Reference03.jpg",
+      "t": 4656.0,
+      "score": 5.5382727432250975,
+      "ray": false,
+      "hou": false,
+      "hits": [
+        "Furniture:0.99",
+        "Table:0.99",
+        "Desk:0.91"
+      ]
+    },
+    {
+      "path": "Robert-Malark-Reference04.jpg",
+      "t": 4659.0,
+      "score": 5.468164176940919,
+      "ray": false,
+      "hou": false,
+      "hits": [
+        "Furniture:0.99",
+        "Table:0.99",
+        "Desk:0.89"
+      ]
+    },
+    {
+      "path": "Robert-Malark-Reference05.jpg",
+      "t": 4662.0,
+      "score": 5.300654678344727,
+      "ray": false,
+      "hou": false,
+      "hits": [
+        "Furniture:0.97",
+        "Table:0.97",
+        "Desk:0.84"
+      ]
+    },
+    {
+      "path": "Robert-Malark-Reference06.jpg",
+      "t": 3260.0,
+      "score": 1.9273802185058593,
+      "ray": false,
+      "hou": false,
+      "hits": [
+        "Water:0.48"
+      ]
+    }
+  ]
+}

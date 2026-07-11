@@ -45,3 +45,7 @@ services/lambda/*/python_dateutil-*/
 services/lambda/*/six.py
 services/lambda/*/six-*/
 services/lambda/*/bin/
+# Character identity local staging (not product SSOT)
+infra/green/char-ref-preview/_film_unknown_staging/
+infra/green/char-ref-preview/_archive_pre_fullfilm/
+infra/green/char-ref-preview/_parallel_logs/

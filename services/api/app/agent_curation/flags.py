@@ -24,9 +24,29 @@ _DEFAULTS: dict[str, Any] = {
     "use_rekognition_collection": True,
     "virtual_refs": False,
     "max_virtual_refs": 0,
+    "run_character_refs": True,
+    "character_ref_web_images": True,
+    "character_ref_tier_b": True,
+    "character_ref_samples": 3,
+    "character_ref_targets": [
+        "Raymond Forrester",
+        "Sally Dorsey",
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+    ],
+    # AC identity expand (face-crop singles + distinction pairs; local char-ref-preview)
+    "run_identity_expand": True,
+    "identity_expand_threshold": 96.0,
+    "identity_expand_soft_max": 24,
+    "identity_expand_film_samples": 280,
+    "identity_expand_scan_film": True,
+    "identity_expand_scan_thumbs": True,
+    "identity_expand_reset_collection": False,
+    # null = all cast-bible characters that have ≥1 local seed
+    "identity_expand_slugs": None,
     "publish_s3": True,
     "rebuild_hub": False,
-    "note": "Set autopublish false or AGENT_CURATION_AUTOPUBLISH=0 to freeze. Grok 4.5 + Rekognition on by default.",
+    "note": "Cast bible SSOT. Identity: face-crop singles + distinction pairs from full film (≥96%). Character refs Tier A/B separate. Kill via AGENT_CURATION_AUTOPUBLISH=0.",
 }
 
 _S3_FLAGS_BUCKET = os.environ.get(

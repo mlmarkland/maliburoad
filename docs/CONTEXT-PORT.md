@@ -7,7 +7,8 @@
 **Latest session:** `019ef299-7977-7550-80d7-d963f2bff3f8` — see `docs/sessions/LATEST-SESSION.json`  
 **Session summary:** `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`
 **Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)  
-**Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`
+**Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`  
+**Character identity perception frame (Pipeline E, 2026-07-11):** `docs/superpowers/specs/2026-07-11-character-identity-perception-frame.md` · face ID decision `docs/superpowers/specs/2026-07-11-face-id-tooling-rekognition-design.md` · assets `infra/green/char-ref-preview/`
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  

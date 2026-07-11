@@ -40,6 +40,14 @@ def flags_path() -> Path | None:
     return root / "infra" / "green" / "AGENT-CURATION-FLAGS.json"
 
 
+def char_ref_preview_dir() -> Path:
+    """Local Principal/agent character-ref preview (not auto-published)."""
+    root = repo_root()
+    if root is not None:
+        return root / "infra" / "green" / "char-ref-preview"
+    return Path("/tmp/char-ref-preview")
+
+
 def status_path() -> Path:
     root = repo_root()
     if root is not None:

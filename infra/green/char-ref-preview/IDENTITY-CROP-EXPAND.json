@@ -1,0 +1,24 @@
+{
+  "saved": {
+    "dorothy-crowder": [
+      {
+        "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\dorothy-crowder__match10.jpg",
+        "source_key": "fan/thumbs/313f4e9a-6e2d-44d6-a1e3-7b547d2223d2.webp",
+        "similarity": 99.99996948242188,
+        "seed": "dorothy-crowder__seed05"
+      }
+    ]
+  },
+  "needed": {
+    "raymond-forrester": 0,
+    "sally-dorsey": 0,
+    "dorothy-crowder": 0,
+    "hugo-von-brandt": 0
+  },
+  "seed_counts": {
+    "raymond-forrester": 14,
+    "sally-dorsey": 12,
+    "dorothy-crowder": 9,
+    "hugo-von-brandt": 10
+  }
+}

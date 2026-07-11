@@ -1,0 +1,136 @@
+{
+  "finished_at": "2026-07-11T06:24:57Z",
+  "mode": "parallel_film_unknown_generic_names",
+  "web": false,
+  "faces_harvested": 63,
+  "clusters_total": 39,
+  "clusters_written": [
+    {
+      "label": "Film-Unknown-Female-Mid-C01",
+      "cluster_id": "c003",
+      "appearances": 4,
+      "refs": [
+        "Film-Unknown-Female-Mid-C01-Reference01.jpg",
+        "Film-Unknown-Female-Mid-C01-Reference02.jpg",
+        "Film-Unknown-Female-Mid-C01-Reference03.jpg",
+        "Film-Unknown-Female-Mid-C01-Reference04.jpg"
+      ],
+      "timecodes": [
+        941.2,
+        5479.86,
+        5521.69,
+        5542.61
+      ],
+      "gender": "Female"
+    },
+    {
+      "label": "Film-Unknown-Male-Mid-C02",
+      "cluster_id": "c004",
+      "appearances": 4,
+      "refs": [
+        "Film-Unknown-Male-Mid-C02-Reference01.jpg",
+        "Film-Unknown-Male-Mid-C02-Reference02.jpg",
+        "Film-Unknown-Male-Mid-C02-Reference03.jpg",
+        "Film-Unknown-Male-Mid-C02-Reference04.jpg"
+      ],
+      "timecodes": [
+        962.11,
+        1213.1,
+        1296.76,
+        3576.55
+      ],
+      "gender": "Male"
+    },
+    {
+      "label": "Film-Unknown-Male-Mid-Beard-C03",
+      "cluster_id": "c012",
+      "appearances": 4,
+      "refs": [
+        "Film-Unknown-Male-Mid-Beard-C03-Reference01.jpg",
+        "Film-Unknown-Male-Mid-Beard-C03-Reference02.jpg",
+        "Film-Unknown-Male-Mid-Beard-C03-Reference03.jpg",
+        "Film-Unknown-Male-Mid-Beard-C03-Reference04.jpg"
+      ],
+      "timecodes": [
+        1735.99,
+        3764.79,
+        4266.76,
+        5835.42
+      ],
+      "gender": "Male"
+    },
+    {
+      "label": "Film-Unknown-Female-Young-C04",
+      "cluster_id": "c008",
+      "appearances": 3,
+      "refs": [
+        "Film-Unknown-Female-Young-C04-Reference01.jpg",
+        "Film-Unknown-Female-Young-C04-Reference02.jpg",
+        "Film-Unknown-Female-Young-C04-Reference03.jpg"
+      ],
+      "timecodes": [
+        1505.92,
+        1589.58,
+        1756.9
+      ],
+      "gender": "Female"
+    },
+    {
+      "label": "Film-Unknown-Female-Young-C05",
+      "cluster_id": "c009",
+      "appearances": 2,
+      "refs": [
+        "Film-Unknown-Female-Young-C05-Reference01.jpg",
+        "Film-Unknown-Female-Young-C05-Reference02.jpg"
+      ],
+      "timecodes": [
+        1547.75,
+        1673.24
+      ],
+      "gender": "Female"
+    },
+    {
+      "label": "Film-Unknown-Male-Mid-Beard-C06",
+      "cluster_id": "c019",
+      "appearances": 2,
+      "refs": [
+        "Film-Unknown-Male-Mid-Beard-C06-Reference01.jpg",
+        "Film-Unknown-Male-Mid-Beard-C06-Reference02.jpg"
+      ],
+      "timecodes": [
+        2342.54,
+        5270.7
+      ],
+      "gender": "Male"
+    },
+    {
+      "label": "Film-Unknown-Male-Mid-C07",
+      "cluster_id": "c029",
+      "appearances": 2,
+      "refs": [
+        "Film-Unknown-Male-Mid-C07-Reference01.jpg",
+        "Film-Unknown-Male-Mid-C07-Reference02.jpg"
+      ],
+      "timecodes": [
+        4685.07,
+        4705.99
+      ],
+      "gender": "Male"
+    },
+    {
+      "label": "Film-Unknown-Female-Mid-C08",
+      "cluster_id": "c030",
+      "appearances": 2,
+      "refs": [
+        "Film-Unknown-Female-Mid-C08-Reference01.jpg",
+        "Film-Unknown-Female-Mid-C08-Reference02.jpg"
+      ],
+      "timecodes": [
+        4747.82,
+        5521.69
+      ],
+      "gender": "Female"
+    }
+  ],
+  "note": "Generic Film-Unknown-* names for Principal rename. Film source only."
+}

@@ -95,6 +95,24 @@ def load_image_jpeg_bytes(*, bucket: str, key: str, region: str | None = None) -
     return None
 
 
+def detect_faces_bytes(
+    jpeg_bytes: bytes,
+    *,
+    region: str | None = None,
+    max_faces: int = 8,
+) -> list[dict[str, Any]]:
+    """DetectFaces on raw JPEG/PNG bytes."""
+    from botocore.exceptions import ClientError
+
+    client = _client(region)
+    try:
+        resp = client.detect_faces(Image={"Bytes": jpeg_bytes}, Attributes=["ALL"])
+        return _parse_faces(resp, max_faces)
+    except ClientError as exc:
+        logger.warning("DetectFaces bytes failed: %s", exc)
+        return []
+
+
 def detect_faces_on_s3_object(
     *,
     bucket: str,

@@ -1,0 +1,1042 @@
+{
+  "started_at": "2026-07-11T04:39:29Z",
+  "threshold": 96.0,
+  "samples": 280,
+  "soft_max_per_char": 24,
+  "min_seconds_between": 25.0,
+  "rules": [
+    "no_poster_marketing",
+    "single_char_face_crop_only",
+    "distinction_pairs_women_and_men",
+    "no_fixed_count_of_10",
+    "full_film_coverage"
+  ],
+  "enroll": [
+    {
+      "slug": "raymond-forrester",
+      "i": 1,
+      "faces": 1,
+      "bytes": 185432
+    },
+    {
+      "slug": "raymond-forrester",
+      "i": 2,
+      "faces": 1,
+      "bytes": 182860
+    },
+    {
+      "slug": "raymond-forrester",
+      "i": 3,
+      "faces": 1,
+      "bytes": 151930
+    },
+    {
+      "slug": "raymond-forrester",
+      "i": 4,
+      "faces": 1,
+      "bytes": 151754
+    },
+    {
+      "slug": "raymond-forrester",
+      "i": 5,
+      "faces": 1,
+      "bytes": 130359
+    },
+    {
+      "slug": "raymond-forrester",
+      "i": 6,
+      "faces": 1,
+      "bytes": 27410
+    },
+    {
+      "slug": "sally-dorsey",
+      "i": 1,
+      "faces": 1,
+      "bytes": 170598
+    },
+    {
+      "slug": "sally-dorsey",
+      "i": 2,
+      "faces": 1,
+      "bytes": 170633
+    },
+    {
+      "slug": "sally-dorsey",
+      "i": 3,
+      "faces": 1,
+      "bytes": 170598
+    },
+    {
+      "slug": "dorothy-crowder",
+      "i": 1,
+      "faces": 1,
+      "bytes": 137549
+    },
+    {
+      "slug": "dorothy-crowder",
+      "i": 2,
+      "faces": 1,
+      "bytes": 137416
+    },
+    {
+      "slug": "dorothy-crowder",
+      "i": 3,
+      "faces": 1,
+      "bytes": 97447
+    },
+    {
+      "slug": "dorothy-crowder",
+      "i": 4,
+      "faces": 1,
+      "bytes": 113556
+    },
+    {
+      "slug": "hugo-von-brandt",
+      "i": 1,
+      "faces": 1,
+      "bytes": 139836
+    }
+  ],
+  "duration_sec": 5940.0,
+  "film_frames_with_hits": 161,
+  "singles": {
+    "raymond-forrester": [
+      {
+        "path": "Raymond-Forrester-Reference01.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 158523
+      },
+      {
+        "path": "Raymond-Forrester-Reference02.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 38282
+      },
+      {
+        "path": "Raymond-Forrester-Reference03.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 139151
+      },
+      {
+        "path": "Raymond-Forrester-Reference04.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 139039
+      },
+      {
+        "path": "Raymond-Forrester-Reference05.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 109281
+      },
+      {
+        "path": "Raymond-Forrester-Reference06.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 28638
+      },
+      {
+        "path": "Raymond-Forrester-Reference07.jpg",
+        "timecode_sec": 63.42,
+        "similarity": 99.4818115234375,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 49965
+      },
+      {
+        "path": "Raymond-Forrester-Reference08.jpg",
+        "timecode_sec": 105.69,
+        "similarity": 99.91535186767578,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 10280
+      },
+      {
+        "path": "Raymond-Forrester-Reference09.jpg",
+        "timecode_sec": 147.97,
+        "similarity": 99.93962860107422,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 106760
+      },
+      {
+        "path": "Raymond-Forrester-Reference10.jpg",
+        "timecode_sec": 232.53,
+        "similarity": 99.97704315185547,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 7602
+      },
+      {
+        "path": "Raymond-Forrester-Reference11.jpg",
+        "timecode_sec": 295.94,
+        "similarity": 99.77298736572266,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 16466
+      },
+      {
+        "path": "Raymond-Forrester-Reference12.jpg",
+        "timecode_sec": 359.36,
+        "similarity": 99.99395751953125,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 21143
+      },
+      {
+        "path": "Raymond-Forrester-Reference13.jpg",
+        "timecode_sec": 507.33,
+        "similarity": 99.99791717529297,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 61294
+      },
+      {
+        "path": "Raymond-Forrester-Reference14.jpg",
+        "timecode_sec": 549.61,
+        "similarity": 99.99864959716797,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 84339
+      },
+      {
+        "path": "Raymond-Forrester-Reference15.jpg",
+        "timecode_sec": 697.58,
+        "similarity": 99.99110412597656,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 105309
+      },
+      {
+        "path": "Raymond-Forrester-Reference16.jpg",
+        "timecode_sec": 782.14,
+        "similarity": 99.99534606933594,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 69825
+      },
+      {
+        "path": "Raymond-Forrester-Reference17.jpg",
+        "timecode_sec": 845.55,
+        "similarity": 99.9975814819336,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 114715
+      },
+      {
+        "path": "Raymond-Forrester-Reference18.jpg",
+        "timecode_sec": 887.83,
+        "similarity": 99.99563598632812,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 21903
+      },
+      {
+        "path": "Raymond-Forrester-Reference19.jpg",
+        "timecode_sec": 1099.22,
+        "similarity": 99.96085357666016,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 9588
+      },
+      {
+        "path": "Raymond-Forrester-Reference20.jpg",
+        "timecode_sec": 1141.49,
+        "similarity": 99.98346710205078,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 27705
+      },
+      {
+        "path": "Raymond-Forrester-Reference21.jpg",
+        "timecode_sec": 1310.6,
+        "similarity": 99.98027038574219,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 72358
+      },
+      {
+        "path": "Raymond-Forrester-Reference22.jpg",
+        "timecode_sec": 1352.88,
+        "similarity": 99.99496459960938,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 11907
+      },
+      {
+        "path": "Raymond-Forrester-Reference23.jpg",
+        "timecode_sec": 1416.3,
+        "similarity": 99.99727630615234,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 94573
+      },
+      {
+        "path": "Raymond-Forrester-Reference24.jpg",
+        "timecode_sec": 1458.58,
+        "similarity": 99.99456787109375,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 61249
+      }
+    ],
+    "sally-dorsey": [
+      {
+        "path": "Sally-Dorsey-Reference01.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 99058
+      },
+      {
+        "path": "Sally-Dorsey-Reference02.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 99056
+      },
+      {
+        "path": "Sally-Dorsey-Reference03.jpg",
+        "timecode_sec": 105.69,
+        "similarity": 99.18018341064453,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 4033
+      },
+      {
+        "path": "Sally-Dorsey-Reference04.jpg",
+        "timecode_sec": 486.19,
+        "similarity": 99.94803619384766,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 23850
+      },
+      {
+        "path": "Sally-Dorsey-Reference05.jpg",
+        "timecode_sec": 908.97,
+        "similarity": 99.73072052001953,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 30545
+      },
+      {
+        "path": "Sally-Dorsey-Reference06.jpg",
+        "timecode_sec": 1078.08,
+        "similarity": 99.98567199707031,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 38183
+      },
+      {
+        "path": "Sally-Dorsey-Reference07.jpg",
+        "timecode_sec": 1120.36,
+        "similarity": 99.8321304321289,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 11322
+      },
+      {
+        "path": "Sally-Dorsey-Reference08.jpg",
+        "timecode_sec": 1162.63,
+        "similarity": 99.98516845703125,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 78708
+      },
+      {
+        "path": "Sally-Dorsey-Reference09.jpg",
+        "timecode_sec": 1331.74,
+        "similarity": 99.81712341308594,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 47658
+      },
+      {
+        "path": "Sally-Dorsey-Reference10.jpg",
+        "timecode_sec": 1374.02,
+        "similarity": 99.96503448486328,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 67515
+      },
+      {
+        "path": "Sally-Dorsey-Reference11.jpg",
+        "timecode_sec": 1648.83,
+        "similarity": 99.85481262207031,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 20405
+      },
+      {
+        "path": "Sally-Dorsey-Reference12.jpg",
+        "timecode_sec": 2008.19,
+        "similarity": 99.96150970458984,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 57195
+      },
+      {
+        "path": "Sally-Dorsey-Reference13.jpg",
+        "timecode_sec": 2177.3,
+        "similarity": 99.9889144897461,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 60729
+      },
+      {
+        "path": "Sally-Dorsey-Reference14.jpg",
+        "timecode_sec": 2304.13,
+        "similarity": 99.85039520263672,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 19193
+      },
+      {
+        "path": "Sally-Dorsey-Reference15.jpg",
+        "timecode_sec": 2346.41,
+        "similarity": 99.960693359375,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 18595
+      },
+      {
+        "path": "Sally-Dorsey-Reference16.jpg",
+        "timecode_sec": 2452.1,
+        "similarity": 99.2073745727539,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 39234
+      },
+      {
+        "path": "Sally-Dorsey-Reference17.jpg",
+        "timecode_sec": 2494.38,
+        "similarity": 99.754638671875,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 29747
+      },
+      {
+        "path": "Sally-Dorsey-Reference18.jpg",
+        "timecode_sec": 2853.74,
+        "similarity": 99.99068450927734,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 110300
+      },
+      {
+        "path": "Sally-Dorsey-Reference19.jpg",
+        "timecode_sec": 2896.01,
+        "similarity": 96.41142272949219,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 44728
+      },
+      {
+        "path": "Sally-Dorsey-Reference20.jpg",
+        "timecode_sec": 3086.26,
+        "similarity": 99.97755432128906,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 67806
+      },
+      {
+        "path": "Sally-Dorsey-Reference21.jpg",
+        "timecode_sec": 3128.54,
+        "similarity": 99.97315216064453,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 60904
+      },
+      {
+        "path": "Sally-Dorsey-Reference22.jpg",
+        "timecode_sec": 3276.51,
+        "similarity": 98.30118560791016,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 7349
+      },
+      {
+        "path": "Sally-Dorsey-Reference23.jpg",
+        "timecode_sec": 3466.76,
+        "similarity": 99.65970611572266,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 17128
+      },
+      {
+        "path": "Sally-Dorsey-Reference24.jpg",
+        "timecode_sec": 3530.18,
+        "similarity": 99.95829010009766,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 87746
+      }
+    ],
+    "dorothy-crowder": [
+      {
+        "path": "Dorothy-Crowder-Reference01.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 81795
+      },
+      {
+        "path": "Dorothy-Crowder-Reference02.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 81769
+      },
+      {
+        "path": "Dorothy-Crowder-Reference03.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 16575
+      },
+      {
+        "path": "Dorothy-Crowder-Reference04.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 15259
+      },
+      {
+        "path": "Dorothy-Crowder-Reference05.jpg",
+        "timecode_sec": 232.53,
+        "similarity": 99.9935302734375,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 11733
+      },
+      {
+        "path": "Dorothy-Crowder-Reference06.jpg",
+        "timecode_sec": 274.8,
+        "similarity": 99.90213775634766,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 54205
+      },
+      {
+        "path": "Dorothy-Crowder-Reference07.jpg",
+        "timecode_sec": 317.08,
+        "similarity": 99.98004150390625,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 19157
+      },
+      {
+        "path": "Dorothy-Crowder-Reference08.jpg",
+        "timecode_sec": 359.36,
+        "similarity": 99.99583435058594,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 24133
+      },
+      {
+        "path": "Dorothy-Crowder-Reference09.jpg",
+        "timecode_sec": 401.64,
+        "similarity": 99.9983139038086,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 85597
+      },
+      {
+        "path": "Dorothy-Crowder-Reference10.jpg",
+        "timecode_sec": 803.27,
+        "similarity": 99.97891998291016,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 8723
+      },
+      {
+        "path": "Dorothy-Crowder-Reference11.jpg",
+        "timecode_sec": 972.38,
+        "similarity": 99.99801635742188,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 31481
+      },
+      {
+        "path": "Dorothy-Crowder-Reference12.jpg",
+        "timecode_sec": 1056.94,
+        "similarity": 99.99372863769531,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 88292
+      },
+      {
+        "path": "Dorothy-Crowder-Reference13.jpg",
+        "timecode_sec": 1204.91,
+        "similarity": 99.98206329345703,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 24709
+      },
+      {
+        "path": "Dorothy-Crowder-Reference14.jpg",
+        "timecode_sec": 1247.19,
+        "similarity": 99.99525451660156,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 83415
+      },
+      {
+        "path": "Dorothy-Crowder-Reference15.jpg",
+        "timecode_sec": 1289.47,
+        "similarity": 99.98172760009766,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 18846
+      },
+      {
+        "path": "Dorothy-Crowder-Reference16.jpg",
+        "timecode_sec": 1500.85,
+        "similarity": 99.9864730834961,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 33351
+      },
+      {
+        "path": "Dorothy-Crowder-Reference17.jpg",
+        "timecode_sec": 1606.55,
+        "similarity": 99.99047088623047,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 27654
+      },
+      {
+        "path": "Dorothy-Crowder-Reference18.jpg",
+        "timecode_sec": 1669.96,
+        "similarity": 99.98292541503906,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 98344
+      },
+      {
+        "path": "Dorothy-Crowder-Reference19.jpg",
+        "timecode_sec": 2261.85,
+        "similarity": 99.04943084716797,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 4008
+      },
+      {
+        "path": "Dorothy-Crowder-Reference20.jpg",
+        "timecode_sec": 2578.93,
+        "similarity": 99.99276733398438,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 73109
+      },
+      {
+        "path": "Dorothy-Crowder-Reference21.jpg",
+        "timecode_sec": 2642.35,
+        "similarity": 99.99862670898438,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 24448
+      },
+      {
+        "path": "Dorothy-Crowder-Reference22.jpg",
+        "timecode_sec": 2748.04,
+        "similarity": 99.94379425048828,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 62002
+      },
+      {
+        "path": "Dorothy-Crowder-Reference23.jpg",
+        "timecode_sec": 2790.32,
+        "similarity": 99.97631072998047,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 75169
+      },
+      {
+        "path": "Dorothy-Crowder-Reference24.jpg",
+        "timecode_sec": 3043.99,
+        "similarity": 98.46421813964844,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Female",
+        "bytes": 73362
+      }
+    ],
+    "hugo-von-brandt": [
+      {
+        "path": "Hugo-Von-Brandt-Reference01.jpg",
+        "source": "principal_seed",
+        "similarity": 100.0,
+        "kind": "single_face_crop",
+        "bytes": 63220
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference02.jpg",
+        "timecode_sec": 1268.33,
+        "similarity": 99.47283172607422,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 17150
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference03.jpg",
+        "timecode_sec": 1500.85,
+        "similarity": 98.2400131225586,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 23870
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference04.jpg",
+        "timecode_sec": 1543.13,
+        "similarity": 96.81592559814453,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 49790
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference05.jpg",
+        "timecode_sec": 1691.1,
+        "similarity": 98.7540054321289,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 74861
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference06.jpg",
+        "timecode_sec": 1733.38,
+        "similarity": 97.34233093261719,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 33947
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference07.jpg",
+        "timecode_sec": 2261.85,
+        "similarity": 99.52047729492188,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 3293
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference08.jpg",
+        "timecode_sec": 2726.9,
+        "similarity": 99.24252319335938,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 52554
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference09.jpg",
+        "timecode_sec": 3107.4,
+        "similarity": 99.39299774169922,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 25680
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference10.jpg",
+        "timecode_sec": 3657.01,
+        "similarity": 98.6416244506836,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 19613
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference11.jpg",
+        "timecode_sec": 5453.81,
+        "similarity": 99.92448425292969,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 7859
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference12.jpg",
+        "timecode_sec": 5517.22,
+        "similarity": 99.98907470703125,
+        "kind": "single_face_crop",
+        "source": "film",
+        "gender": "Male",
+        "bytes": 10992
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference13.jpg",
+        "source_key": "fan/thumbs/scene-063.webp",
+        "similarity": 99.65890502929688,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 59784
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference14.jpg",
+        "source_key": "fan/thumbs/scene-066.webp",
+        "similarity": 99.89984893798828,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 14503
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference15.jpg",
+        "source_key": "fan/thumbs/scene-067.webp",
+        "similarity": 98.85647583007812,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 18211
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference16.jpg",
+        "source_key": "fan/thumbs/scene-070.webp",
+        "similarity": 99.94784545898438,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 45913
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference17.jpg",
+        "source_key": "fan/thumbs/scene-079.webp",
+        "similarity": 99.5860595703125,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 26192
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference18.jpg",
+        "source_key": "fan/thumbs/scene-081.webp",
+        "similarity": 99.98436737060547,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 18561
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference19.jpg",
+        "source_key": "fan/thumbs/scene-169.webp",
+        "similarity": 99.97742462158203,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 5981
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference20.jpg",
+        "source_key": "fan/thumbs/scene-224.webp",
+        "similarity": 99.88719177246094,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 48710
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference21.jpg",
+        "source_key": "fan/thumbs/scene-225.webp",
+        "similarity": 99.966796875,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 23995
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference22.jpg",
+        "source_key": "fan/thumbs/scene-226.webp",
+        "similarity": 99.96212005615234,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 25855
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference23.jpg",
+        "source_key": "fan/thumbs/scene-231.webp",
+        "similarity": 99.3019027709961,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 19264
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference24.jpg",
+        "source_key": "fan/thumbs/scene-233.webp",
+        "similarity": 99.98279571533203,
+        "kind": "single_face_crop",
+        "source": "thumb",
+        "bytes": 72205
+      }
+    ]
+  },
+  "counts": {
+    "raymond-forrester": 24,
+    "sally-dorsey": 24,
+    "dorothy-crowder": 24,
+    "hugo-von-brandt": 24
+  },
+  "distinction": [
+    {
+      "path": "Sally-Dorsey-Dorothy-Crowder-Distinction-Reference01.jpg",
+      "pair": [
+        "sally-dorsey",
+        "dorothy-crowder"
+      ],
+      "source": "principal",
+      "kind": "distinction"
+    },
+    {
+      "path": "Sally-Dorsey-Dorothy-Crowder-Distinction-Reference02.jpg",
+      "pair": [
+        "dorothy-crowder",
+        "sally-dorsey"
+      ],
+      "timecode_sec": 3445.62,
+      "similarities": {
+        "sally-dorsey": 99.87664031982422,
+        "dorothy-crowder": 99.99944305419922
+      },
+      "kind": "distinction",
+      "source": "film"
+    },
+    {
+      "path": "Sally-Dorsey-Dorothy-Crowder-Distinction-Reference03.jpg",
+      "pair": [
+        "dorothy-crowder",
+        "sally-dorsey"
+      ],
+      "timecode_sec": 5453.81,
+      "similarities": {
+        "dorothy-crowder": 99.90995788574219,
+        "sally-dorsey": 99.95063018798828
+      },
+      "kind": "distinction",
+      "source": "film"
+    },
+    {
+      "path": "Sally-Dorsey-Dorothy-Crowder-Distinction-Reference04.jpg",
+      "pair": [
+        "dorothy-crowder",
+        "sally-dorsey"
+      ],
+      "timecode_sec": 5517.22,
+      "similarities": {
+        "sally-dorsey": 99.95329284667969,
+        "dorothy-crowder": 97.5164794921875
+      },
+      "kind": "distinction",
+      "source": "film"
+    },
+    {
+      "path": "Sally-Dorsey-Dorothy-Crowder-Distinction-Reference05.jpg",
+      "pair": [
+        "dorothy-crowder",
+        "sally-dorsey"
+      ],
+      "timecode_sec": 5538.36,
+      "similarities": {
+        "dorothy-crowder": 99.84986114501953,
+        "sally-dorsey": 99.94499969482422
+      },
+      "kind": "distinction",
+      "source": "film"
+    },
+    {
+      "path": "Raymond-Forrester-Hugo-Von-Brandt-Distinction-Reference01.jpg",
+      "pair": [
+        "hugo-von-brandt",
+        "raymond-forrester"
+      ],
+      "source_key": "fan/thumbs/scene-066.webp",
+      "kind": "distinction",
+      "source": "thumb",
+      "similarities": {
+        "raymond-forrester": 99.98736572265625,
+        "hugo-von-brandt": 99.89984893798828
+      }
+    },
+    {
+      "path": "Raymond-Forrester-Hugo-Von-Brandt-Distinction-Reference02.jpg",
+      "pair": [
+        "hugo-von-brandt",
+        "raymond-forrester"
+      ],
+      "source_key": "fan/thumbs/scene-067.webp",
+      "kind": "distinction",
+      "source": "thumb",
+      "similarities": {
+        "raymond-forrester": 99.99826049804688,
+        "hugo-von-brandt": 98.85647583007812
+      }
+    }
+  ],
+  "distinction_count": 7,
+  "finished_at": "2026-07-11T05:19:38Z",
+  "total_singles": 96
+}

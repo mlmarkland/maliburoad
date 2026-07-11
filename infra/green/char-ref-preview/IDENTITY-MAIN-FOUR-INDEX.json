@@ -1,0 +1,318 @@
+{
+  "finished_at": "2026-07-11T04:25:02Z",
+  "pipeline": "E: principal seeds \u2192 face-crop IndexFaces \u2192 SearchFacesByImage on mezz/thumbs \u2192 canonical 10 each",
+  "target_per": 10,
+  "pngs_remaining": 0,
+  "characters": {
+    "Raymond-Forrester": {
+      "count": 10,
+      "files": [
+        {
+          "name": "Raymond-Forrester-Reference1.jpg",
+          "bytes": 191156,
+          "width": 1400,
+          "height": 1050,
+          "md5": "b666c942a92f0fe11c151e81706637e4"
+        },
+        {
+          "name": "Raymond-Forrester-Reference2.jpg",
+          "bytes": 151930,
+          "width": 1400,
+          "height": 590,
+          "md5": "da7cb3811f2c58cec7690f23aecb2ee3"
+        },
+        {
+          "name": "Raymond-Forrester-Reference3.jpg",
+          "bytes": 142868,
+          "width": 1400,
+          "height": 933,
+          "md5": "0ddbe66a10d12e3e43eeb027654d7551"
+        },
+        {
+          "name": "Raymond-Forrester-Reference4.jpg",
+          "bytes": 142530,
+          "width": 1400,
+          "height": 933,
+          "md5": "ac96a36965527386a0726429001e68b7"
+        },
+        {
+          "name": "Raymond-Forrester-Reference5.jpg",
+          "bytes": 130431,
+          "width": 1400,
+          "height": 787,
+          "md5": "2f262b86ad35a4d34333af8246848ed7"
+        },
+        {
+          "name": "Raymond-Forrester-Reference6.jpg",
+          "bytes": 130374,
+          "width": 1400,
+          "height": 787,
+          "md5": "cf0786d99e6f2e5ca86f39f83147b5a9"
+        },
+        {
+          "name": "Raymond-Forrester-Reference7.jpg",
+          "bytes": 126565,
+          "width": 1400,
+          "height": 787,
+          "md5": "a4d21b7bcdb6201acd56ee1073debb31"
+        },
+        {
+          "name": "Raymond-Forrester-Reference8.jpg",
+          "bytes": 126526,
+          "width": 1400,
+          "height": 787,
+          "md5": "7be91f9cf7dfec40dba1812cd730e9fc"
+        },
+        {
+          "name": "Raymond-Forrester-Reference9.jpg",
+          "bytes": 126146,
+          "width": 1400,
+          "height": 787,
+          "md5": "5322004a69f868b84f2ffab6c63d7d98"
+        },
+        {
+          "name": "Raymond-Forrester-Reference10.jpg",
+          "bytes": 126128,
+          "width": 1400,
+          "height": 787,
+          "md5": "c6eff0556d8d8beebc9ee8f9054da7cf"
+        }
+      ]
+    },
+    "Sally-Dorsey": {
+      "count": 10,
+      "files": [
+        {
+          "name": "Sally-Dorsey-Reference1.jpg",
+          "bytes": 170626,
+          "width": 1400,
+          "height": 933,
+          "md5": "3175517064c4ded89610706cf109714b"
+        },
+        {
+          "name": "Sally-Dorsey-Reference2.jpg",
+          "bytes": 170625,
+          "width": 1400,
+          "height": 933,
+          "md5": "b8b171f8761045b3186b78a356aff763"
+        },
+        {
+          "name": "Sally-Dorsey-Reference3.jpg",
+          "bytes": 134559,
+          "width": 1400,
+          "height": 590,
+          "md5": "975987f373aeb028ac308065e47e9d70"
+        },
+        {
+          "name": "Sally-Dorsey-Reference4.jpg",
+          "bytes": 98628,
+          "width": 1400,
+          "height": 787,
+          "md5": "defbfd6068df5165cefb4248dacc06a3"
+        },
+        {
+          "name": "Sally-Dorsey-Reference5.jpg",
+          "bytes": 98607,
+          "width": 1400,
+          "height": 787,
+          "md5": "6b7cc9b74817db6700337bf9aef6074e"
+        },
+        {
+          "name": "Sally-Dorsey-Reference6.jpg",
+          "bytes": 97139,
+          "width": 1400,
+          "height": 553,
+          "md5": "2710fea3c35d3c2418a634c1d9482e79"
+        },
+        {
+          "name": "Sally-Dorsey-Reference7.jpg",
+          "bytes": 97126,
+          "width": 1400,
+          "height": 553,
+          "md5": "5b03adc000d6f34e154a223ec28af4e3"
+        },
+        {
+          "name": "Sally-Dorsey-Reference8.jpg",
+          "bytes": 83252,
+          "width": 1400,
+          "height": 787,
+          "md5": "02afe2ed0c6d2550e52f9cc68d8a332c"
+        },
+        {
+          "name": "Sally-Dorsey-Reference9.jpg",
+          "bytes": 83221,
+          "width": 1400,
+          "height": 787,
+          "md5": "b76ba9e3ef18a8375d6acebe0fdf0269"
+        },
+        {
+          "name": "Sally-Dorsey-Reference10.jpg",
+          "bytes": 76635,
+          "width": 1400,
+          "height": 787,
+          "md5": "9e7b4eab64637157d334cb7916b7dbbf"
+        }
+      ]
+    },
+    "Dorothy-Crowder": {
+      "count": 10,
+      "files": [
+        {
+          "name": "Dorothy-Crowder-Reference1.jpg",
+          "bytes": 137817,
+          "width": 1400,
+          "height": 595,
+          "md5": "c1546e855b19254d17c2396986908ac2"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference2.jpg",
+          "bytes": 137445,
+          "width": 1400,
+          "height": 595,
+          "md5": "5eb4a8bc8c7272043fdd5a21538a61ee"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference3.jpg",
+          "bytes": 97464,
+          "width": 1400,
+          "height": 787,
+          "md5": "c05e66cde8e92415114f66f2c976db7a"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference4.jpg",
+          "bytes": 113562,
+          "width": 1400,
+          "height": 787,
+          "md5": "6d08f2aa668ba627d05e2ae8ef04a432"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference5.jpg",
+          "bytes": 111467,
+          "width": 1400,
+          "height": 787,
+          "md5": "025fb02873a0c9561d00254f6c45e1a7"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference6.jpg",
+          "bytes": 111453,
+          "width": 1400,
+          "height": 787,
+          "md5": "ac4cb582937cef7cecef28795d430f4a"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference7.jpg",
+          "bytes": 109533,
+          "width": 1400,
+          "height": 787,
+          "md5": "c6267c3938e1970c4bf0680a896ed846"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference8.jpg",
+          "bytes": 109464,
+          "width": 1400,
+          "height": 787,
+          "md5": "3f36c297878b27cd84e019387a135aab"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference9.jpg",
+          "bytes": 107963,
+          "width": 1400,
+          "height": 787,
+          "md5": "2c1798614d7a243608d929da22d27d98"
+        },
+        {
+          "name": "Dorothy-Crowder-Reference10.jpg",
+          "bytes": 107922,
+          "width": 1400,
+          "height": 787,
+          "md5": "c82a801d70e7c9fe73a0aa3a5c81d25b"
+        }
+      ]
+    },
+    "Hugo-Von-Brandt": {
+      "count": 10,
+      "files": [
+        {
+          "name": "Hugo-Von-Brandt-Reference1.jpg",
+          "bytes": 139835,
+          "width": 1400,
+          "height": 933,
+          "md5": "69ac4cfb33437fe9782d0ff42afad1ec"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference2.jpg",
+          "bytes": 115179,
+          "width": 1400,
+          "height": 787,
+          "md5": "67a40f09f456730470cb8d239a5d4866"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference3.jpg",
+          "bytes": 115173,
+          "width": 1400,
+          "height": 787,
+          "md5": "d0c70ba6f5538df6733569971ba056f1"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference4.jpg",
+          "bytes": 107105,
+          "width": 1400,
+          "height": 787,
+          "md5": "86f9177a955b77aad27100dc2f5c8df9"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference5.jpg",
+          "bytes": 107074,
+          "width": 1400,
+          "height": 787,
+          "md5": "805f9b4298c192410c6662404210f294"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference6.jpg",
+          "bytes": 103302,
+          "width": 1400,
+          "height": 787,
+          "md5": "d0de9417f44dc9e8f8f7448b8ba82193"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference7.jpg",
+          "bytes": 103292,
+          "width": 1400,
+          "height": 787,
+          "md5": "4a7460f5250d561599b9629718b3274b"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference8.jpg",
+          "bytes": 102683,
+          "width": 1400,
+          "height": 787,
+          "md5": "e3afa8f96ee9d3af16675ce2a26dc909"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference9.jpg",
+          "bytes": 102683,
+          "width": 1400,
+          "height": 787,
+          "md5": "2074c23fbb0fc9b77063e04f4724bd60"
+        },
+        {
+          "name": "Hugo-Von-Brandt-Reference10.jpg",
+          "bytes": 94934,
+          "width": 1400,
+          "height": 787,
+          "md5": "5fe72469ed64a5728044187fccfa86bc"
+        }
+      ]
+    }
+  },
+  "total": 40,
+  "unique_md5": 40,
+  "notes": [
+    "Hugo expanded from 1 Principal seed via face-crop Rekognition match on scene thumbs + film",
+    "Marketing/key-art (filmhub poster) filtered after false positive",
+    "Raymond Ref1 EXIF/orientation fixed (was upside-down)",
+    "Sally/Dorothy exact dual-frame cross-dup removed",
+    "PNG Principal drops converted to JPG and PNGs deleted",
+    "Old Wise + Paul Garcon seeds retained but outside first-four target"
+  ]
+}

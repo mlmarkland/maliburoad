@@ -12,7 +12,25 @@
   "use_rekognition_collection": true,
   "virtual_refs": false,
   "max_virtual_refs": 0,
+  "run_character_refs": true,
+  "character_ref_web_images": true,
+  "character_ref_tier_b": true,
+  "character_ref_samples": 3,
+  "character_ref_targets": [
+    "Raymond Forrester",
+    "Sally Dorsey",
+    "Dorothy Crowder",
+    "Hugo Von Brandt"
+  ],
   "publish_s3": true,
   "rebuild_hub": false,
-  "note": "Set autopublish false or AGENT_CURATION_AUTOPUBLISH=0 to freeze. Grok 4.5 + Rekognition on by default."
+  "note": "Cast bible SSOT. Character refs: Bing actor images (Google captcha-walled) \u2192 Tier A + Tier B. Permanent AC-5.",
+  "run_identity_expand": true,
+  "identity_expand_threshold": 96.0,
+  "identity_expand_soft_max": 24,
+  "identity_expand_film_samples": 280,
+  "identity_expand_scan_film": true,
+  "identity_expand_scan_thumbs": true,
+  "identity_expand_reset_collection": false,
+  "identity_expand_slugs": null
 }

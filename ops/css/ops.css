@@ -74,6 +74,24 @@ a {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
+.agent-run-row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.agent-job-log {
+  max-height: 220px;
+  overflow: auto;
+  font-size: 0.75rem;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(196, 77, 255, 0.2);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
 .card {
   background: var(--bg-card);
   border: 1px solid rgba(196, 77, 255, 0.2);

@@ -1,0 +1,98 @@
+{
+  "started_at": "2026-07-11T04:03:20Z",
+  "seed": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\Hugo-Von-Brandt-Reference1.jpg",
+  "enroll": {
+    "seed": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\Hugo-Von-Brandt-Reference1.jpg",
+    "gender": "Male",
+    "gender_conf": 99.98855590820312,
+    "face_records": 1,
+    "full_records": 1,
+    "bbox": {
+      "Width": 0.1625918596982956,
+      "Height": 0.3394114077091217,
+      "Left": 0.38111528754234314,
+      "Top": 0.1951437145471573
+    }
+  },
+  "threshold": 92.0,
+  "collection": "maliburoad-char-identity-hugo-v2",
+  "thumbs": [
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match02.jpg",
+      "source": "fan/thumbs/71a872a2-f482-499d-a963-140f47c324f9.webp",
+      "similarity": 99.87344360351562,
+      "gender": "Male"
+    },
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match03.jpg",
+      "source": "fan/thumbs/malibu-road-portrait-filmhub-3x4.webp",
+      "similarity": 99.9681625366211,
+      "gender": "Male"
+    },
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match04.jpg",
+      "source": "fan/thumbs/malibu-road-quad-filmhub-16x9.webp",
+      "similarity": 99.99990844726562,
+      "gender": "Male"
+    },
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match05.jpg",
+      "source": "fan/thumbs/scene-063.webp",
+      "similarity": 99.9588394165039,
+      "gender": "Male"
+    },
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match06.jpg",
+      "source": "fan/thumbs/scene-066.webp",
+      "similarity": 99.9832534790039,
+      "gender": "Male"
+    },
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match07.jpg",
+      "source": "fan/thumbs/scene-067.webp",
+      "similarity": 99.47941589355469,
+      "gender": "Male"
+    },
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match08.jpg",
+      "source": "fan/thumbs/scene-068.webp",
+      "similarity": 99.80340576171875,
+      "gender": "Male"
+    },
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match09.jpg",
+      "source": "fan/thumbs/scene-070.webp",
+      "similarity": 99.98443603515625,
+      "gender": "Male"
+    },
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__match10.jpg",
+      "source": "fan/thumbs/scene-075.webp",
+      "similarity": 99.09001922607422,
+      "gender": "Male"
+    }
+  ],
+  "film": [],
+  "retry": [
+    {
+      "path": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview\\hugo-von-brandt__retry24.jpg",
+      "sim": 99.95426940917969,
+      "t": 1499.7029702970297,
+      "gender": "Male"
+    }
+  ],
+  "canonical": [
+    "Hugo-Von-Brandt-Reference1.jpg",
+    "Hugo-Von-Brandt-Reference2.jpg",
+    "Hugo-Von-Brandt-Reference3.jpg",
+    "Hugo-Von-Brandt-Reference4.jpg",
+    "Hugo-Von-Brandt-Reference5.jpg",
+    "Hugo-Von-Brandt-Reference6.jpg",
+    "Hugo-Von-Brandt-Reference7.jpg",
+    "Hugo-Von-Brandt-Reference8.jpg",
+    "Hugo-Von-Brandt-Reference9.jpg",
+    "Hugo-Von-Brandt-Reference10.jpg"
+  ],
+  "count": 10,
+  "finished_at": "2026-07-11T04:11:06Z"
+}

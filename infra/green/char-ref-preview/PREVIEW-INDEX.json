@@ -1,0 +1,44 @@
+{
+  "updated_at": "2026-07-11T02:45:00Z",
+  "method": "IMDb name-page portrait screenshot first; web only if IMDb has no solo photo",
+  "status": "HITL_REVIEW_REQUIRED_BEFORE_TIER_A",
+  "principals": [
+    {
+      "character": "Raymond Forrester",
+      "actor": "Montgomery Markland",
+      "imdb_nm": "nm4446286",
+      "ok": true,
+      "source": "imdb_name_page_screenshot",
+      "path": "infra/green/char-ref-preview/raymond-forrester__primary.jpg",
+      "notes": "SOLID — official IMDb portrait (screenshot from name page). Ready as Tier A front seed."
+    },
+    {
+      "character": "Sally Dorsey",
+      "actor": "Jessica Jade Andres",
+      "imdb_nm": "nm2599071",
+      "ok": true,
+      "source": "imdb_name_page_screenshot",
+      "path": "infra/green/char-ref-preview/sally-dorsey__primary.jpg",
+      "notes": "SOLID — official IMDb portrait (screenshot from name page). Ready as Tier A front seed."
+    },
+    {
+      "character": "Dorothy Crowder",
+      "actor": "Lillian Solange Beaudoin",
+      "imdb_nm": "nm4364980",
+      "ok": false,
+      "source": null,
+      "path": null,
+      "notes": "NO solid ref yet. IMDb has no solo cast photo (placeholder only). Web search returned junk (fantasy art). Needs Principal-provided still, or film mezzanine frame after identify, or Everett/press kit URL."
+    },
+    {
+      "character": "Hugo Von Brandt",
+      "actor": "Michael Andricopoulos",
+      "imdb_nm": "nm3710695",
+      "ok": false,
+      "source": null,
+      "path": null,
+      "notes": "NO solid ref yet. IMDb has no solo portrait. Web search polluted with Michael Jackson / wrong people. Needs Principal-provided still or film frame."
+    }
+  ],
+  "recommendation": "Approve Raymond + Sally only to proceed; supply or point to images for Dorothy/Hugo (or allow film-mezzanine mining after you confirm identity from a known group still)."
+}

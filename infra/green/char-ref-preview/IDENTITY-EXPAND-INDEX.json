@@ -1,0 +1,1194 @@
+{
+  "started_at": "2026-07-11T09:30:38Z",
+  "preview_dir": "C:\\dev\\maliburoad\\infra\\green\\char-ref-preview",
+  "soft_max": 12,
+  "threshold": 94.0,
+  "film_samples": 180,
+  "film_window": {
+    "start_frac": 0.0,
+    "end_frac": 1.0,
+    "require_grayscale": true
+  },
+  "scan_film": true,
+  "scan_thumbs": false,
+  "architecture": {
+    "single": "single_face_crop",
+    "distinction": "distinction",
+    "distinction_pairs": [
+      [
+        "dorothy-crowder",
+        "sally-dorsey"
+      ],
+      [
+        "hugo-von-brandt",
+        "raymond-forrester"
+      ]
+    ],
+    "rules": [
+      "no_poster_marketing",
+      "single_char_face_crop_only",
+      "distinction_pairs_first_class",
+      "full_film_not_same_scene_spam",
+      "soft_max_not_fixed_10",
+      "cast_bible_ssot"
+    ]
+  },
+  "cast_total": 23,
+  "targets": [
+    "bar-customer-on-acid",
+    "claudia-donna-vetruccio",
+    "convicted-murderer",
+    "debbie-lenore",
+    "deborah-eisner",
+    "dorothy-crowder",
+    "harold-gern",
+    "houston-sloan",
+    "hugo-von-brandt",
+    "labianca",
+    "old-wise",
+    "paul-garcon",
+    "raymond-forrester",
+    "sally-dorsey",
+    "william-billy"
+  ],
+  "cast_without_seeds": [
+    {
+      "slug": "john-smythe",
+      "display_name": "John Smythe",
+      "actor_name": "Felipe Borges"
+    },
+    {
+      "slug": "goggles-man",
+      "display_name": "Goggles Man",
+      "actor_name": "Chad Ceccola"
+    },
+    {
+      "slug": "robert-malark",
+      "display_name": "Robert Malark",
+      "actor_name": "Jeremy Craven"
+    },
+    {
+      "slug": "jailed-woman-awaiting-trial",
+      "display_name": "Jailed Woman awaiting trial",
+      "actor_name": "Tamara Kostygina"
+    },
+    {
+      "slug": "dr-timothy-leary",
+      "display_name": "Dr. Timothy Leary",
+      "actor_name": "Chris La Shelle"
+    },
+    {
+      "slug": "caroline-dupre",
+      "display_name": "Caroline Dupre",
+      "actor_name": "Benita Robledo"
+    },
+    {
+      "slug": "complainant-at-sheriff-s-station",
+      "display_name": "Complainant at Sheriff's Station",
+      "actor_name": "Anastasia Shevchenko"
+    },
+    {
+      "slug": "william-murray",
+      "display_name": "William Murray",
+      "actor_name": "Quinn P. Smith"
+    }
+  ],
+  "enroll": {
+    "collection_id": "maliburoad-char-identity",
+    "log_count": 119,
+    "enrolled_slugs": [
+      "claudia-donna-vetruccio",
+      "convicted-murderer",
+      "debbie-lenore",
+      "deborah-eisner",
+      "dorothy-crowder",
+      "harold-gern",
+      "houston-sloan",
+      "hugo-von-brandt",
+      "labianca",
+      "old-wise",
+      "paul-garcon",
+      "raymond-forrester",
+      "sally-dorsey",
+      "william-billy"
+    ],
+    "errors": []
+  },
+  "film_expand": {
+    "duration_sec": 5940.0,
+    "frames_accepted": 15,
+    "ffmpeg": "C:\\dev\\maliburoad\\scripts\\tools\\ffmpeg\\bin\\ffmpeg.exe",
+    "window": {
+      "start_frac": 0.0,
+      "end_frac": 1.0,
+      "t_lo": 0.0,
+      "t_hi": 5940.0
+    },
+    "samples": 180,
+    "require_grayscale": true
+  },
+  "thumb_expand": {
+    "skipped": true
+  },
+  "counts": {
+    "bar-customer-on-acid": 0,
+    "claudia-donna-vetruccio": 2,
+    "convicted-murderer": 3,
+    "debbie-lenore": 4,
+    "deborah-eisner": 7,
+    "dorothy-crowder": 12,
+    "harold-gern": 4,
+    "houston-sloan": 12,
+    "hugo-von-brandt": 12,
+    "labianca": 7,
+    "old-wise": 11,
+    "paul-garcon": 12,
+    "raymond-forrester": 12,
+    "sally-dorsey": 12,
+    "william-billy": 8
+  },
+  "total_singles": 118,
+  "distinction": [
+    {
+      "path": "Sally-Dorsey-Dorothy-Crowder-Distinction-Reference01.jpg",
+      "pair": [
+        "dorothy-crowder",
+        "sally-dorsey"
+      ],
+      "kind": "distinction",
+      "source": "principal"
+    },
+    {
+      "path": "Raymond-Forrester-Hugo-Von-Brandt-Distinction-Reference01.jpg",
+      "pair": [
+        "hugo-von-brandt",
+        "raymond-forrester"
+      ],
+      "kind": "distinction",
+      "source": "film_bw",
+      "source_key": null,
+      "timecode_sec": null,
+      "similarities": {
+        "raymond-forrester": 99.99723052978516,
+        "hugo-von-brandt": 99.98809814453125
+      }
+    },
+    {
+      "path": "Raymond-Forrester-Hugo-Von-Brandt-Distinction-Reference02.jpg",
+      "pair": [
+        "hugo-von-brandt",
+        "raymond-forrester"
+      ],
+      "kind": "distinction",
+      "source": "film_bw",
+      "source_key": null,
+      "timecode_sec": null,
+      "similarities": {
+        "hugo-von-brandt": 99.86140441894531,
+        "raymond-forrester": 99.60089111328125
+      }
+    },
+    {
+      "path": "Sally-Dorsey-Dorothy-Crowder-Distinction-Reference02.jpg",
+      "pair": [
+        "dorothy-crowder",
+        "sally-dorsey"
+      ],
+      "kind": "distinction",
+      "source": "film_bw",
+      "source_key": null,
+      "timecode_sec": null,
+      "similarities": {
+        "dorothy-crowder": 98.72323608398438,
+        "sally-dorsey": 98.8953857421875
+      }
+    }
+  ],
+  "distinction_count": 4,
+  "singles": {
+    "bar-customer-on-acid": [],
+    "claudia-donna-vetruccio": [
+      {
+        "path": "Claudia-Donna-Vetruccio-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 45285
+      },
+      {
+        "path": "Claudia-Donna-Vetruccio-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 42719
+      }
+    ],
+    "convicted-murderer": [
+      {
+        "path": "Convicted-Murderer-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 71912
+      },
+      {
+        "path": "Convicted-Murderer-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 13413
+      },
+      {
+        "path": "Convicted-Murderer-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.99927520751953,
+        "gender": "Female",
+        "bytes": 4509
+      }
+    ],
+    "debbie-lenore": [
+      {
+        "path": "Debbie-Lenore-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 40991
+      },
+      {
+        "path": "Debbie-Lenore-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 22051
+      },
+      {
+        "path": "Debbie-Lenore-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 12168
+      },
+      {
+        "path": "Debbie-Lenore-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.98591613769531,
+        "gender": "Female",
+        "bytes": 10770
+      }
+    ],
+    "deborah-eisner": [
+      {
+        "path": "Deborah-Eisner-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 36142
+      },
+      {
+        "path": "Deborah-Eisner-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 36145
+      },
+      {
+        "path": "Deborah-Eisner-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 26425
+      },
+      {
+        "path": "Deborah-Eisner-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 22932
+      },
+      {
+        "path": "Deborah-Eisner-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 22926
+      },
+      {
+        "path": "Deborah-Eisner-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.89573669433594,
+        "gender": "Female",
+        "bytes": 33579
+      },
+      {
+        "path": "Deborah-Eisner-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 98.84989166259766,
+        "gender": "Female",
+        "bytes": 8613
+      }
+    ],
+    "dorothy-crowder": [
+      {
+        "path": "Dorothy-Crowder-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 107781
+      },
+      {
+        "path": "Dorothy-Crowder-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 101622
+      },
+      {
+        "path": "Dorothy-Crowder-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 101629
+      },
+      {
+        "path": "Dorothy-Crowder-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 92706
+      },
+      {
+        "path": "Dorothy-Crowder-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 92694
+      },
+      {
+        "path": "Dorothy-Crowder-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 92651
+      },
+      {
+        "path": "Dorothy-Crowder-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 86790
+      },
+      {
+        "path": "Dorothy-Crowder-Reference08.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 86840
+      },
+      {
+        "path": "Dorothy-Crowder-Reference09.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 79377
+      },
+      {
+        "path": "Dorothy-Crowder-Reference10.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 77855
+      },
+      {
+        "path": "Dorothy-Crowder-Reference11.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 76120
+      },
+      {
+        "path": "Dorothy-Crowder-Reference12.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 76119
+      }
+    ],
+    "harold-gern": [
+      {
+        "path": "Harold-Gern-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 71060
+      },
+      {
+        "path": "Harold-Gern-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 65067
+      },
+      {
+        "path": "Harold-Gern-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 61466
+      },
+      {
+        "path": "Harold-Gern-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.93449401855469,
+        "gender": "Male",
+        "bytes": 50562
+      }
+    ],
+    "houston-sloan": [
+      {
+        "path": "Houston-Sloan-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 54803
+      },
+      {
+        "path": "Houston-Sloan-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 53885
+      },
+      {
+        "path": "Houston-Sloan-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 53894
+      },
+      {
+        "path": "Houston-Sloan-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 53893
+      },
+      {
+        "path": "Houston-Sloan-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 30810
+      },
+      {
+        "path": "Houston-Sloan-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 30796
+      },
+      {
+        "path": "Houston-Sloan-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 23786
+      },
+      {
+        "path": "Houston-Sloan-Reference08.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 23794
+      },
+      {
+        "path": "Houston-Sloan-Reference09.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.99993896484375,
+        "gender": "Male",
+        "bytes": 24249
+      },
+      {
+        "path": "Houston-Sloan-Reference10.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.87863159179688,
+        "gender": "Male",
+        "bytes": 37709
+      },
+      {
+        "path": "Houston-Sloan-Reference11.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.95381927490234,
+        "gender": "Male",
+        "bytes": 20116
+      },
+      {
+        "path": "Houston-Sloan-Reference12.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.88874053955078,
+        "gender": "Male",
+        "bytes": 17736
+      }
+    ],
+    "hugo-von-brandt": [
+      {
+        "path": "Hugo-Von-Brandt-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 78901
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 78875
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 75246
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 75275
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 75256
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 63104
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 63055
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference08.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 63122
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference09.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 63089
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference10.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 51580
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference11.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 51598
+      },
+      {
+        "path": "Hugo-Von-Brandt-Reference12.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 48439
+      }
+    ],
+    "labianca": [
+      {
+        "path": "Labianca-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 81133
+      },
+      {
+        "path": "Labianca-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 62742
+      },
+      {
+        "path": "Labianca-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 62759
+      },
+      {
+        "path": "Labianca-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 62775
+      },
+      {
+        "path": "Labianca-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 14392
+      },
+      {
+        "path": "Labianca-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 14390
+      },
+      {
+        "path": "Labianca-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.99988555908203,
+        "gender": "Female",
+        "bytes": 6155
+      }
+    ],
+    "old-wise": [
+      {
+        "path": "Old-Wise-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 102766
+      },
+      {
+        "path": "Old-Wise-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 102729
+      },
+      {
+        "path": "Old-Wise-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 102766
+      },
+      {
+        "path": "Old-Wise-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 74628
+      },
+      {
+        "path": "Old-Wise-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 71306
+      },
+      {
+        "path": "Old-Wise-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 71311
+      },
+      {
+        "path": "Old-Wise-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 65025
+      },
+      {
+        "path": "Old-Wise-Reference08.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 65062
+      },
+      {
+        "path": "Old-Wise-Reference09.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 65057
+      },
+      {
+        "path": "Old-Wise-Reference10.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 30277
+      },
+      {
+        "path": "Old-Wise-Reference11.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.99974060058594,
+        "gender": "Male",
+        "bytes": 67043
+      }
+    ],
+    "paul-garcon": [
+      {
+        "path": "Paul-Garcon-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 81805
+      },
+      {
+        "path": "Paul-Garcon-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 81805
+      },
+      {
+        "path": "Paul-Garcon-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 81772
+      },
+      {
+        "path": "Paul-Garcon-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 81784
+      },
+      {
+        "path": "Paul-Garcon-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 81792
+      },
+      {
+        "path": "Paul-Garcon-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 62543
+      },
+      {
+        "path": "Paul-Garcon-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 55378
+      },
+      {
+        "path": "Paul-Garcon-Reference08.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 50772
+      },
+      {
+        "path": "Paul-Garcon-Reference09.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 50587
+      },
+      {
+        "path": "Paul-Garcon-Reference10.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 33519
+      },
+      {
+        "path": "Paul-Garcon-Reference11.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 19016
+      },
+      {
+        "path": "Paul-Garcon-Reference12.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 15343
+      }
+    ],
+    "raymond-forrester": [
+      {
+        "path": "Raymond-Forrester-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 182868
+      },
+      {
+        "path": "Raymond-Forrester-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 185211
+      },
+      {
+        "path": "Raymond-Forrester-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 193436
+      },
+      {
+        "path": "Raymond-Forrester-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 122949
+      },
+      {
+        "path": "Raymond-Forrester-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 109989
+      },
+      {
+        "path": "Raymond-Forrester-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 110009
+      },
+      {
+        "path": "Raymond-Forrester-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 109979
+      },
+      {
+        "path": "Raymond-Forrester-Reference08.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 104587
+      },
+      {
+        "path": "Raymond-Forrester-Reference09.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 104639
+      },
+      {
+        "path": "Raymond-Forrester-Reference10.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 99098
+      },
+      {
+        "path": "Raymond-Forrester-Reference11.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 88202
+      },
+      {
+        "path": "Raymond-Forrester-Reference12.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 75115
+      }
+    ],
+    "sally-dorsey": [
+      {
+        "path": "Sally-Dorsey-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 125165
+      },
+      {
+        "path": "Sally-Dorsey-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 125072
+      },
+      {
+        "path": "Sally-Dorsey-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 125185
+      },
+      {
+        "path": "Sally-Dorsey-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 92891
+      },
+      {
+        "path": "Sally-Dorsey-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 92859
+      },
+      {
+        "path": "Sally-Dorsey-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 92920
+      },
+      {
+        "path": "Sally-Dorsey-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 78891
+      },
+      {
+        "path": "Sally-Dorsey-Reference08.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 74369
+      },
+      {
+        "path": "Sally-Dorsey-Reference09.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 72167
+      },
+      {
+        "path": "Sally-Dorsey-Reference10.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 72164
+      },
+      {
+        "path": "Sally-Dorsey-Reference11.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 65171
+      },
+      {
+        "path": "Sally-Dorsey-Reference12.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 64406
+      }
+    ],
+    "william-billy": [
+      {
+        "path": "William-Billy-Reference01.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 109145
+      },
+      {
+        "path": "William-Billy-Reference02.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 58420
+      },
+      {
+        "path": "William-Billy-Reference03.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 54069
+      },
+      {
+        "path": "William-Billy-Reference04.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 44639
+      },
+      {
+        "path": "William-Billy-Reference05.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 42835
+      },
+      {
+        "path": "William-Billy-Reference06.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 42821
+      },
+      {
+        "path": "William-Billy-Reference07.jpg",
+        "kind": "single_face_crop",
+        "source": "seed",
+        "similarity": 100.0,
+        "bytes": 20282
+      },
+      {
+        "path": "William-Billy-Reference08.jpg",
+        "kind": "single_face_crop",
+        "source": "film_bw",
+        "source_key": null,
+        "timecode_sec": null,
+        "similarity": 99.68218231201172,
+        "gender": "Male",
+        "bytes": 47993
+      }
+    ]
+  },
+  "cast_meta": {
+    "bar-customer-on-acid": {
+      "display_name": "Bar customer on acid",
+      "actor_name": "Charles A. Torres",
+      "principal": false,
+      "ref_count": 0
+    },
+    "claudia-donna-vetruccio": {
+      "display_name": "Claudia Donna Vetruccio",
+      "actor_name": "Miranda Didberidze",
+      "principal": false,
+      "ref_count": 2
+    },
+    "convicted-murderer": {
+      "display_name": "Convicted Murderer",
+      "actor_name": "Svetlana Glushenkova",
+      "principal": false,
+      "ref_count": 3
+    },
+    "debbie-lenore": {
+      "display_name": "Debbie Lenore",
+      "actor_name": "Debi Prince",
+      "principal": false,
+      "ref_count": 4
+    },
+    "deborah-eisner": {
+      "display_name": "Deborah Eisner",
+      "actor_name": "Rachel Noll James",
+      "principal": false,
+      "ref_count": 7
+    },
+    "dorothy-crowder": {
+      "display_name": "Dorothy Crowder",
+      "actor_name": "Lillian Solange Beaudoin",
+      "principal": true,
+      "ref_count": 12
+    },
+    "harold-gern": {
+      "display_name": "Harold Gern",
+      "actor_name": "Hunter Smit",
+      "principal": false,
+      "ref_count": 4
+    },
+    "houston-sloan": {
+      "display_name": "Houston Sloan",
+      "actor_name": "Eddie Staver",
+      "principal": false,
+      "ref_count": 12
+    },
+    "hugo-von-brandt": {
+      "display_name": "Hugo Von Brandt",
+      "actor_name": "Michael Andricopoulos",
+      "principal": false,
+      "ref_count": 12
+    },
+    "labianca": {
+      "display_name": "LaBianca",
+      "actor_name": "Emilia Bogdanova",
+      "principal": false,
+      "ref_count": 7
+    },
+    "old-wise": {
+      "display_name": "Old Wise",
+      "actor_name": "Steven Shaw",
+      "principal": false,
+      "ref_count": 11
+    },
+    "paul-garcon": {
+      "display_name": "Paul Gar\u00e7on",
+      "actor_name": "Robert W. Evans",
+      "principal": true,
+      "ref_count": 12
+    },
+    "raymond-forrester": {
+      "display_name": "Raymond Forrester",
+      "actor_name": "Montgomery Markland",
+      "principal": true,
+      "ref_count": 12
+    },
+    "sally-dorsey": {
+      "display_name": "Sally Dorsey",
+      "actor_name": "Jessica Jade Andres",
+      "principal": true,
+      "ref_count": 12
+    },
+    "william-billy": {
+      "display_name": "William Billy",
+      "actor_name": "Ryan Caldwell",
+      "principal": false,
+      "ref_count": 8
+    }
+  },
+  "finished_at": "2026-07-11T09:46:53Z"
+}

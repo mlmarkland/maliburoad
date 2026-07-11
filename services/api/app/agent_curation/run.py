@@ -78,11 +78,84 @@ def run_curation(
             use_rekognition=bool(flags.get("use_rekognition", True)),
             use_collection=bool(flags.get("use_rekognition_collection", True)),
             use_grok=bool(flags.get("use_grok", True)),
-            virtual_refs=bool(flags.get("virtual_refs", True)),
-            max_virtual=int(flags.get("max_virtual_refs") or 3),
+            virtual_refs=bool(flags.get("virtual_refs", False)),
+            max_virtual=int(flags.get("max_virtual_refs") or 0),
         )
         report["agents"].append(r)
         report["field_writes_total"] += int(r.get("field_writes") or 0)
+
+    # AC-5 permanent character-ref agent (web actor images + Tier A/B)
+    if flags.get("run_character_refs", True) and (autopublish or dry_run):
+        try:
+            from app.agent_curation.character_ref_agent import PROOF_CHARACTERS, run_character_ref_agent
+
+            names = flags.get("character_ref_targets") or list(PROOF_CHARACTERS)
+            if isinstance(names, str):
+                names = [n.strip() for n in names.split(",") if n.strip()]
+            r = run_character_ref_agent(
+                character_names=list(names),
+                dry_run=dry_run,
+                samples_per_scene=int(flags.get("character_ref_samples") or 3),
+                execute_tier_b=bool(flags.get("character_ref_tier_b", True)) and not dry_run,
+                prefer_web_actor_images=bool(flags.get("character_ref_web_images", True)),
+            )
+            report["agents"].append(
+                {
+                    "agent": "character_ref_agent",
+                    "field_writes": len(r.get("summary", {}).get("tier_a_complete") or []),
+                    "stats": r.get("summary"),
+                    "targets": r.get("targets"),
+                }
+            )
+            report["character_ref"] = r.get("summary")
+        except Exception as exc:
+            logger.exception("character_ref_agent failed")
+            report["agents"].append(
+                {"agent": "character_ref_agent", "error": str(exc), "field_writes": 0}
+            )
+
+    # AC identity expand — face-crop singles + distinction pairs (local preview only)
+    if flags.get("run_identity_expand", True) and (autopublish or dry_run):
+        try:
+            from app.agent_curation.identity_expand import run_identity_expand
+            from app.agent_curation.paths import char_ref_preview_dir
+
+            id_slugs = flags.get("identity_expand_slugs")
+            if isinstance(id_slugs, str):
+                id_slugs = [s.strip() for s in id_slugs.split(",") if s.strip()]
+            r = run_identity_expand(
+                preview_dir=char_ref_preview_dir(),
+                soft_max=int(flags.get("identity_expand_soft_max") or 24),
+                threshold=float(flags.get("identity_expand_threshold") or 96.0),
+                film_samples=int(flags.get("identity_expand_film_samples") or 280),
+                scan_film=bool(flags.get("identity_expand_scan_film", True)) and not dry_run,
+                scan_thumbs=bool(flags.get("identity_expand_scan_thumbs", True)),
+                reset_collection=bool(flags.get("identity_expand_reset_collection", False)),
+                slugs=id_slugs,
+            )
+            report["agents"].append(
+                {
+                    "agent": "identity_expand",
+                    "field_writes": int(r.get("total_singles") or 0),
+                    "counts": r.get("counts"),
+                    "distinction_count": r.get("distinction_count"),
+                    "cast_without_seeds": len(r.get("cast_without_seeds") or []),
+                    "enrolled_slugs": (r.get("enroll") or {}).get("enrolled_slugs"),
+                }
+            )
+            report["identity_expand"] = {
+                "counts": r.get("counts"),
+                "total_singles": r.get("total_singles"),
+                "distinction_count": r.get("distinction_count"),
+                "cast_without_seeds": r.get("cast_without_seeds"),
+                "index_path": r.get("index_path"),
+                "architecture": r.get("architecture"),
+            }
+        except Exception as exc:
+            logger.exception("identity_expand failed")
+            report["agents"].append(
+                {"agent": "identity_expand", "error": str(exc), "field_writes": 0}
+            )
 
     report["publish"] = {"local": [], "s3": None, "skipped_reason": None}
 
