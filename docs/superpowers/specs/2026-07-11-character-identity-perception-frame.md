@@ -125,6 +125,7 @@ When POE and dense expand still miss someone (e.g. **Robert Malark / Jeremy Crav
 | **Film-only secondary** | Web images for obscure cast were wrong people; film is the only camera that saw them. |
 | **Act windows (1/3–2/3, 2/3–1)** | Parallel densify without re-scanning whole runtime every job. |
 | **True B&W (HSV sat)** | Isolates 1960s-style sequences from color “mood” frames. |
+| **Scene tags = primary evidence only** | `face_match` + `bible_mention` write cast chips; **neighbor never sole authority** (scene-054 Sally FP). |
 | **Soft-max competition** | Parallel jobs stop when soft max reached; avoid thrashing. |
 | **used_clusters uniqueness (POE)** | One unknown cluster cannot be assigned to two names. |
 | **min-cluster=1 denser re-run** | First pass with high min-cluster wrote zero unknowns for sparse secondaries. |
@@ -153,6 +154,17 @@ When POE and dense expand still miss someone (e.g. **Robert Malark / Jeremy Crav
 | **NoCredentials in child process** | PowerShell `Start-Process` dropped env | Embed temporary creds in child script or inherit env carefully |
 | **Soft-max race** | Parallel jobs over-write | Soft-max checks + separate act staging dirs |
 | **LLM cast hallucinations** | Wrong names in catalog | Cast bible + IMDb-canonical purge commit |
+| **Neighbor cast contagion (scene-054)** | Scene tagged Sally Dorsey (not on screen); sources `face_match,neighbor` | Face-only for scene-054 = Dorothy only. Neighbor copied ±2 A1.1 scenes and merge **retained** forever. Fix: **primary evidence only** (`face_match`/`bible_mention`); neighbor never sole write; `replace_agent` clears prior agent tags; store `character_evidence` per name |
+
+### Case study — scene-054 false Sally (2026-07-11)
+
+| | |
+|--|--|
+| **Scene** | `scene-054` · “Psychedelic Reverie on Malibu Shores” · `A1.1` · t=00:04:33 |
+| **Wrong tags** | Dorothy Crowder, **Raymond Forrester**, **Sally Dorsey** |
+| **Truth (Rekognition @96%+)** | **Dorothy Crowder only** (sim ≈99.99%) |
+| **Root cause** | Neighbor radius-2 within act_segment A1.1 (111 scenes) copied cast from adjacent agent-tagged frames; second pass + merge retained neighbor names as if on-screen |
+| **Fix** | `scene_tag_enrich` v2: write only primary sources; phased re-tag with `--replace` default |
 
 ---
 

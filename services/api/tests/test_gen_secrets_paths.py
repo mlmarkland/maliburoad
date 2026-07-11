@@ -1,7 +1,12 @@
 """Generative adapter secret naming — green SM contract."""
 
 GREEN_GEN_SECRETS = {
-    "grok_imagine": ("maliburoad-imagine", "maliburoad/gen/grok_imagine_api_key"),
+    # agent_curation alias first (Grok 4.5 plane), then legacy imagine names
+    "grok_imagine": (
+        "maliburoad/gen/agent_curation",
+        "maliburoad-imagine",
+        "maliburoad/gen/grok_imagine_api_key",
+    ),
     "luma": ("maliburoad/gen/luma_api_key",),
     "kling": ("maliburoad/gen/kling_api_key", "maliburoad-kling"),
 }

@@ -2,6 +2,11 @@
 
 Policy: agent_curation may write metadata.characters for all scenes.
 Preserves ops_manual chips; strips stubs; bible-only names.
+
+Case study 2026-07-11 scene-054:
+  Face match only Dorothy Crowder; Sally/Raymond arrived via neighbor contagion
+  across act_segment A1.1. Neighbor must NOT write names that lack face/bible
+  evidence on the target scene.
 """
 from __future__ import annotations
 
@@ -14,9 +19,86 @@ logger = logging.getLogger(__name__)
 STUB_NAMES = frozenset({"Alex", "Morgan", "The Director", "Extra"})
 AGENT_SOURCE = "agent_curation"
 
+# Write-authoritative sources only (on-screen or explicit text mention)
+PRIMARY_SOURCES = frozenset({"face_match", "bible_mention"})
+# Neighbor is ranking/context only — never sole write authority
+NEIGHBOR_SOURCE = "neighbor"
+
 
 def strip_stubs(names: list[str]) -> list[str]:
     return [n for n in names if (n or "").strip() and n.strip() not in STUB_NAMES]
+
+
+def _is_ops_manual(meta: dict[str, Any]) -> bool:
+    return (meta.get("enrichment_source") or "") in {"ops_manual", "ops_viewport"}
+
+
+def collect_evidence(
+    suggested: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """name_lower -> {name, sources: set, max_conf, primary: bool}."""
+    by: dict[str, dict[str, Any]] = {}
+    for row in suggested:
+        name = (row.get("name") or "").strip()
+        if not name or name in STUB_NAMES:
+            continue
+        src = str(row.get("source") or "unknown")
+        conf = float(row.get("confidence") or 0)
+        key = name.lower()
+        slot = by.setdefault(
+            key,
+            {"name": name, "sources": set(), "max_conf": 0.0, "primary": False},
+        )
+        slot["sources"].add(src)
+        slot["max_conf"] = max(slot["max_conf"], conf)
+        if src in PRIMARY_SOURCES:
+            # bible last_name is 0.75 — still primary; face is ~0.96+
+            slot["primary"] = True
+    return by
+
+
+def names_from_evidence(
+    evidence: dict[str, dict[str, Any]],
+    *,
+    max_chars: int = 6,
+    allow_neighbor_only_when_empty: bool = False,
+    max_neighbor_only: int = 0,
+) -> tuple[list[str], list[str], dict[str, list[str]]]:
+    """Keep only primary-evidence names (face_match / bible_mention).
+
+    Neighbor-only names are dropped unless allow_neighbor_only_when_empty and
+    there are zero primary hits (sparse fill, capped).
+
+    Returns (names, source_tags, per_name_sources).
+    """
+    primary: list[tuple[float, str, set[str]]] = []
+    neighbor_only: list[tuple[float, str, set[str]]] = []
+    for slot in evidence.values():
+        name = slot["name"]
+        srcs: set[str] = set(slot["sources"])
+        conf = float(slot["max_conf"] or 0)
+        if slot["primary"] or (srcs & PRIMARY_SOURCES):
+            primary.append((conf, name, srcs))
+        elif NEIGHBOR_SOURCE in srcs:
+            neighbor_only.append((conf, name, srcs))
+
+    primary.sort(key=lambda t: (-t[0], t[1].lower()))
+    chosen = primary[: max(0, int(max_chars))]
+
+    if not chosen and allow_neighbor_only_when_empty and max_neighbor_only > 0:
+        neighbor_only.sort(key=lambda t: (-t[0], t[1].lower()))
+        chosen = neighbor_only[:max_neighbor_only]
+
+    names = [n for _, n, _ in chosen]
+    per_name = {n: sorted(srcs) for _, n, srcs in chosen}
+    tags: list[str] = []
+    for _, n, srcs in chosen:
+        for s in sorted(srcs):
+            if s not in tags and s != "retained":
+                tags.append(s)
+    if not names:
+        tags = ["none"]
+    return names, tags, per_name
 
 
 def merge_character_names(
@@ -25,55 +107,52 @@ def merge_character_names(
     suggested: list[dict[str, Any]],
     ops_manual: bool,
     max_chars: int = 6,
-) -> tuple[list[str], list[str]]:
-    """Return (display_names, source tags).
+    replace_agent: bool = True,
+) -> tuple[list[str], list[str], dict[str, list[str]]]:
+    """Build final character list from evidence.
 
-    ops_manual: union Principal chips + agent suggestions; never delete Principal.
-    non-manual: strip stubs, apply suggestions (retain non-stub existing).
+    - Non-ops_manual + replace_agent: ignore prior agent tags; primary evidence only.
+    - ops_manual: union Principal chips with primary evidence; never drop Principal.
+    - Neighbor-only names never land as sole authority.
     """
-    sources: list[str] = []
-    # Always strip stubs; ops_manual and non-manual both start from non-stub base
+    evidence = collect_evidence(suggested)
+    primary_names, tags, per_name = names_from_evidence(
+        evidence,
+        max_chars=max_chars,
+        allow_neighbor_only_when_empty=False,
+        max_neighbor_only=0,
+    )
+
+    if ops_manual:
+        base = strip_stubs(list(existing))
+        by_lower = {n.lower(): n for n in base}
+        for n in primary_names:
+            by_lower.setdefault(n.lower(), n)
+            per_name.setdefault(n, ["retained_ops_manual"])
+        for n in base:
+            per_name.setdefault(n, ["ops_manual"])
+        names = sorted(by_lower.values(), key=lambda s: s.lower())[: max(1, int(max_chars))]
+        # tags
+        tags = []
+        for n in names:
+            for s in per_name.get(n, ["ops_manual"]):
+                if s not in tags:
+                    tags.append(s)
+        return names, tags or ["ops_manual"], per_name
+
+    # Agent path: primary evidence only (do not re-absorb prior neighbor contamination)
+    if replace_agent:
+        return primary_names, tags, per_name
+
+    # Legacy retain path (discouraged): still filter retained through primary+existing
     base = strip_stubs(list(existing))
-
-    by_lower: dict[str, str] = {n.lower(): n for n in base}
-    for row in suggested:
-        name = (row.get("name") or "").strip()
-        if not name or name in STUB_NAMES:
+    by_lower = {n.lower(): n for n in primary_names}
+    for n in base:
+        # only keep prior if it reappears as primary this run
+        if n.lower() in by_lower:
             continue
-        src = str(row.get("source") or "unknown")
-        if name.lower() not in by_lower:
-            by_lower[name.lower()] = name
-            if src not in sources:
-                sources.append(src)
-        elif src not in sources:
-            sources.append(src)
-
-    # Prefer multi-source / principal later — stable alpha for determinism
     names = sorted(by_lower.values(), key=lambda s: s.lower())[: max(1, int(max_chars))]
-    if not sources and names:
-        sources = ["retained"]
-    if not names:
-        sources = sources or ["none"]
-    return names, sources
-
-
-def _is_ops_manual(meta: dict[str, Any]) -> bool:
-    return (meta.get("enrichment_source") or "") in {"ops_manual", "ops_viewport"}
-
-
-def _merge_source_tags(prior: list[str] | None, current: list[str]) -> list[str]:
-    """Union provenance tags across seed/neighbor passes; drop pure-retained placeholders."""
-    prior_clean = [s for s in (prior or []) if s not in {"retained", "none", ""}]
-    current_clean = [s for s in (current or []) if s not in {"retained", "none", ""}]
-    if not current_clean and prior_clean:
-        return prior_clean
-    if not prior_clean and not current_clean:
-        return list(current or ["none"])
-    out: list[str] = []
-    for s in prior_clean + current_clean:
-        if s not in out:
-            out.append(s)
-    return out or list(current or ["none"])
+    return names, tags, per_name
 
 
 def _suggest_for_scene(
@@ -99,6 +178,8 @@ def _suggest_for_scene(
     exclude = {r["name"].lower() for r in out}
     exclude.update(n.lower() for n in _scene_characters(meta) if n not in _STUB_SET)
     if use_neighbor:
+        # Still collect neighbor signals for diagnostics / future ranking,
+        # but names_from_evidence will not write neighbor-only.
         out.extend(_neighbor_suggestions(catalog, scene, exclude=exclude))
     return [r for r in out if r.get("name") not in STUB_NAMES]
 
@@ -113,7 +194,6 @@ def _slug_to_display() -> dict[str, str]:
         if not name or name in STUB_NAMES:
             continue
         out[slugify_character_name(name)] = name
-        # also id field if present
         cid = (row.get("id") or "").strip()
         if cid:
             out[cid] = name
@@ -195,90 +275,106 @@ def apply_scene_tag_enrich(
     face_threshold: float = 96.0,
     respect_ops_manual: bool = True,
     fill_metadata: bool = True,
+    replace_agent: bool = True,
+    scene_ids: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Tag all catalog scenes with known-cast characters (two-pass seed then neighbor)."""
+    """Tag catalog scenes with known-cast characters.
+
+    Primary evidence only (face_match, bible_mention). Neighbor signals are
+    collected for provenance diagnostics but do not add people who were not
+    detected on the target scene.
+
+    replace_agent=True clears prior agent_curation character lists so neighbor
+    contamination from earlier runs does not persist.
+    """
     scenes = (catalog.get("assets") or {}).get("scenes") or []
+    want = set(scene_ids) if scene_ids else None
     field_writes = 0
     scenes_tagged = 0
     scenes_empty = 0
+    neighbor_dropped = 0
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # Two-pass: seed bible+face first so neighbor pass can propagate
-    for pass_name in ("seed", "neighbor"):
-        for scene in scenes:
-            if not isinstance(scene, dict):
-                continue
-            meta = scene.setdefault("metadata", {})
-            ops_manual = respect_ops_manual and _is_ops_manual(meta)
-            suggested: list[dict[str, Any]] = []
-            if pass_name == "seed":
-                if use_bible_mention:
-                    suggested.extend(
-                        _suggest_for_scene(
-                            catalog, scene, use_bible=True, use_neighbor=False
-                        )
-                    )
-                if use_face_match:
-                    suggested.extend(
-                        _face_match_suggestions(scene, threshold=face_threshold)
-                    )
-            else:
-                if use_neighbor:
-                    suggested.extend(
-                        _suggest_for_scene(
-                            catalog, scene, use_bible=False, use_neighbor=True
-                        )
-                    )
+    # Single pass: face + bible + optional neighbor collect; write primary only.
+    # (Two-pass neighbor write removed — caused A1.1 contagion / scene-054 Sally FP.)
+    for scene in scenes:
+        if not isinstance(scene, dict):
+            continue
+        if want is not None and scene.get("id") not in want:
+            continue
+        meta = scene.setdefault("metadata", {})
+        ops_manual = respect_ops_manual and _is_ops_manual(meta)
 
-            existing = list(meta.get("characters") or [])
-            if isinstance(existing, str):
-                existing = [p.strip() for p in existing.split(",") if p.strip()]
-
-            new_names, sources = merge_character_names(
-                existing=existing,
-                suggested=suggested,
-                ops_manual=ops_manual,
-                max_chars=max_chars,
+        suggested: list[dict[str, Any]] = []
+        if use_bible_mention:
+            suggested.extend(
+                _suggest_for_scene(catalog, scene, use_bible=True, use_neighbor=False)
             )
-            # Preserve earlier-pass sources (seed bible/face) when neighbor only retains
-            sources = _merge_source_tags(meta.get("character_sources"), sources)
+        if use_face_match:
+            suggested.extend(
+                _face_match_suggestions(scene, threshold=face_threshold)
+            )
+        if use_neighbor:
+            # Collect only — filtered out unless also primary
+            before = {r["name"].lower() for r in suggested}
+            neigh = _suggest_for_scene(
+                catalog, scene, use_bible=False, use_neighbor=True
+            )
+            for row in neigh:
+                if row["name"].lower() not in before:
+                    suggested.append(row)
 
-            # Always mutate in-memory so neighbor pass can propagate (dry_run
-            # still skips external publish — handled by run_curation / CLI).
-            changed = False
-            if new_names != existing:
-                meta["characters"] = new_names
-                changed = True
-            if sources != (meta.get("character_sources") or []) or changed or suggested:
-                meta["character_sources"] = sources
-                meta["agent_tagged_at"] = now
-                if not ops_manual:
-                    if meta.get("enrichment_source") not in {"ops_manual", "ops_viewport"}:
-                        meta["enrichment_source"] = AGENT_SOURCE
-                    meta["enrichment_pass"] = max(int(meta.get("enrichment_pass") or 0), 1)
-                changed = True
+        existing = list(meta.get("characters") or [])
+        if isinstance(existing, str):
+            existing = [p.strip() for p in existing.split(",") if p.strip()]
 
-            if fill_metadata and not dry_run:
-                field_writes += _fill_metadata_empty(meta, scene)
-            elif fill_metadata and dry_run:
-                # count potential key fills without forcing empty lists as "writes" twice
-                if meta.get("mood_tags") is None or meta.get("locations") is None:
-                    field_writes += _fill_metadata_empty(meta, scene)
+        # Count neighbor-only that would have been written under old rules
+        ev = collect_evidence(suggested)
+        for slot in ev.values():
+            if not slot["primary"] and NEIGHBOR_SOURCE in slot["sources"]:
+                neighbor_dropped += 1
 
-            if pass_name == "neighbor":
-                if new_names:
-                    scenes_tagged += 1
-                else:
-                    scenes_empty += 1
-            if changed:
-                field_writes += 1
+        new_names, sources, per_name = merge_character_names(
+            existing=existing,
+            suggested=suggested,
+            ops_manual=ops_manual,
+            max_chars=max_chars,
+            replace_agent=replace_agent and not ops_manual,
+        )
 
+        changed = False
+        if new_names != existing:
+            meta["characters"] = new_names
+            changed = True
+        meta["character_sources"] = sources
+        meta["character_evidence"] = per_name
+        meta["agent_tagged_at"] = now
+        if not ops_manual:
+            if meta.get("enrichment_source") not in {"ops_manual", "ops_viewport"}:
+                meta["enrichment_source"] = AGENT_SOURCE
+            meta["enrichment_pass"] = max(int(meta.get("enrichment_pass") or 0), 2)
+            changed = True
+
+        if fill_metadata:
+            field_writes += _fill_metadata_empty(meta, scene)
+
+        if new_names:
+            scenes_tagged += 1
+        else:
+            scenes_empty += 1
+        if changed:
+            field_writes += 1
+
+    total = len([s for s in scenes if want is None or s.get("id") in want])
     return {
         "agent": "scene_tag_enrich",
         "field_writes": field_writes,
-        "scenes_total": len(scenes),
+        "scenes_total": total,
         "scenes_tagged": scenes_tagged,
         "scenes_empty": scenes_empty,
+        "neighbor_only_dropped": neighbor_dropped,
         "dry_run": dry_run,
-        "coverage": round(scenes_tagged / max(1, len(scenes)), 4),
+        "replace_agent": replace_agent,
+        "coverage": round(scenes_tagged / max(1, total), 4),
+        "policy": "primary_evidence_only_v2",
     }

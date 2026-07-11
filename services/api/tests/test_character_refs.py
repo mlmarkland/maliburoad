@@ -31,7 +31,13 @@ def _persist_catalog(catalog):
 def test_plan_attaches_live_character_refs(mock_publish):
     mock_publish.side_effect = _persist_catalog
     boot = bootstrap_characters_from_enrichment()
-    char_id = next(c["id"] for c in boot["characters"] if c["id"] == "alex")
+    # Cast bible SSOT — stubs like alex purged; use principal
+    char_id = next(
+        c["id"]
+        for c in boot["characters"]
+        if c["id"] in {"raymond-forrester", "sally-dorsey", "dorothy-crowder", "hugo-von-brandt"}
+        or c.get("display_name") == "Raymond Forrester"
+    )
     taxonomy = load_character_taxonomy()
     for slot_id in taxonomy["prove_required_slots"]:
         client.patch(

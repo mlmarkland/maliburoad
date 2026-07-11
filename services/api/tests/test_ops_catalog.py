@@ -111,7 +111,9 @@ def test_ops_patch_scene_metadata(mock_publish):
 def test_grok_imagine_uses_maliburoad_imagine_secret():
     from app.gen.adapters import _parse_secret_string, _secret_ids
 
-    assert _secret_ids("grok_imagine")[0] == "maliburoad-imagine"
+    ids = _secret_ids("grok_imagine")
+    assert ids[0] == "maliburoad/gen/agent_curation"
+    assert "maliburoad-imagine" in ids
     assert _parse_secret_string('{"api_key":"xai-abc"}') == "xai-abc"
     assert _parse_secret_string('{"maliburoad-imagine":"xai-abc"}') == "xai-abc"
     assert _parse_secret_string("plain-key") == "plain-key"

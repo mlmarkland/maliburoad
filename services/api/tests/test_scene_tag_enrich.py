@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from app.agent_curation.scene_tag_enrich import (
     STUB_NAMES,
+    collect_evidence,
     merge_character_names,
+    names_from_evidence,
     strip_stubs,
     apply_scene_tag_enrich,
 )
@@ -14,10 +16,10 @@ def test_strip_stubs():
     assert "Alex" in STUB_NAMES
 
 
-def test_merge_ops_manual_keeps_principal_and_adds_agent():
-    out, sources = merge_character_names(
+def test_merge_ops_manual_keeps_principal_and_adds_primary():
+    out, sources, per = merge_character_names(
         existing=["Sally Dorsey"],
-        suggested=[{"name": "Raymond Forrester", "source": "bible_mention"}],
+        suggested=[{"name": "Raymond Forrester", "source": "bible_mention", "confidence": 0.9}],
         ops_manual=True,
         max_chars=6,
     )
@@ -25,16 +27,49 @@ def test_merge_ops_manual_keeps_principal_and_adds_agent():
     assert "Raymond Forrester" in out
 
 
-def test_merge_non_manual_replaces_stubs():
-    out, sources = merge_character_names(
+def test_merge_non_manual_replaces_stubs_with_primary():
+    out, sources, per = merge_character_names(
         existing=["Alex", "Morgan"],
-        suggested=[{"name": "Hugo Von Brandt", "source": "bible_mention"}],
+        suggested=[{"name": "Hugo Von Brandt", "source": "bible_mention", "confidence": 0.9}],
         ops_manual=False,
         max_chars=6,
+        replace_agent=True,
     )
     assert "Alex" not in out
     assert "Morgan" not in out
     assert out == ["Hugo Von Brandt"]
+
+
+def test_neighbor_only_does_not_write_names():
+    """Case study scene-054: neighbor must not add Sally without face/bible."""
+    out, sources, per = merge_character_names(
+        existing=["Dorothy Crowder", "Raymond Forrester", "Sally Dorsey"],
+        suggested=[
+            {"name": "Dorothy Crowder", "source": "face_match", "confidence": 0.99},
+            {"name": "Sally Dorsey", "source": "neighbor", "confidence": 0.55},
+            {"name": "Raymond Forrester", "source": "neighbor", "confidence": 0.55},
+        ],
+        ops_manual=False,
+        max_chars=6,
+        replace_agent=True,
+    )
+    assert out == ["Dorothy Crowder"]
+    assert "Sally Dorsey" not in out
+    assert "Raymond Forrester" not in out
+    assert "face_match" in sources
+    assert per["Dorothy Crowder"] == ["face_match"]
+
+
+def test_names_from_evidence_primary_only():
+    ev = collect_evidence(
+        [
+            {"name": "Dorothy Crowder", "source": "face_match", "confidence": 0.99},
+            {"name": "Sally Dorsey", "source": "neighbor", "confidence": 0.55},
+        ]
+    )
+    names, tags, per = names_from_evidence(ev, max_chars=6)
+    assert names == ["Dorothy Crowder"]
+    assert "neighbor" not in tags or "face_match" in tags
 
 
 def test_apply_scene_tag_enrich_tags_bible_mention_and_provenance():
@@ -63,3 +98,35 @@ def test_apply_scene_tag_enrich_tags_bible_mention_and_provenance():
     assert "bible_mention" in (scene["metadata"].get("character_sources") or [])
     assert report["field_writes"] >= 1
     assert report["scenes_tagged"] >= 1
+
+
+def test_apply_clears_neighbor_contamination_on_replace():
+    """Re-run wipes prior agent neighbor tags; only primary remains."""
+    catalog = {
+        "assets": {
+            "scenes": [
+                {
+                    "id": "scene-054",
+                    "title": "Psychedelic Reverie on Malibu Shores",
+                    "metadata": {
+                        "characters": [
+                            "Dorothy Crowder",
+                            "Raymond Forrester",
+                            "Sally Dorsey",
+                        ],
+                        "character_sources": ["face_match", "neighbor"],
+                        "enrichment_source": "agent_curation",
+                    },
+                    "browse": {"act_segment": "A1.1"},
+                    # No thumb → no face; no bible mention in title → empty primary
+                }
+            ]
+        }
+    }
+    report = apply_scene_tag_enrich(
+        catalog, dry_run=False, use_face_match=False, replace_agent=True
+    )
+    scene = catalog["assets"]["scenes"][0]
+    # Title has no cast names → characters cleared (not neighbor re-fill)
+    assert scene["metadata"]["characters"] == []
+    assert report["policy"] == "primary_evidence_only_v2"
