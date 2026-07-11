@@ -1,17 +1,18 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-07-11 (Phase C conversion hygiene · Track D bootstrap · full-catalog agent enrich cycle)
+**Updated:** 2026-07-11 (Identity face-voice plane approved · plan P0–P5 ready)  
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
-**Branch:** `master` (`87c6f8c`) · **Merged:** wave 1–5 · CR-2 · PR-M2op · identity Pipeline E  
+**Branch:** `master` · **Merged:** wave 1–5 · CR-2 · identity Pipeline E · hub deploy · face-voice design  
 **Latest session:** see `docs/sessions/LATEST-SESSION.json`  
 **Session summary:** `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`
 **Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)  
 **Phase C conversion hygiene (2026-07-11):** design `docs/superpowers/specs/2026-07-11-malibu-phase-c-conversion-hygiene-design.md` · plan `docs/superpowers/plans/2026-07-11-malibu-phase-c-conversion-hygiene-plan.md`  
+**Identity face-voice plane (2026-07-11):** design `docs/superpowers/specs/2026-07-11-identity-face-voice-plane-design.md` · **plan** `docs/superpowers/plans/2026-07-11-identity-face-voice-plane-plan.md`  
 **Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`  
 **Character identity perception frame (Pipeline E, 2026-07-11):** `docs/superpowers/specs/2026-07-11-character-identity-perception-frame.md` · face ID decision `docs/superpowers/specs/2026-07-11-face-id-tooling-rekognition-design.md` · assets `infra/green/char-ref-preview/`  
-**Green:** API + ops deployed (`371397508650`); identity Pipeline E live; film-unknown harvest **CLI-only**  
-**Next:** Track E `scene_tag_enrich` → Phase C heroes / hub landers / GSC  
+**Green:** API + ops + hub deployed (`371397508650`); scene tags primary-evidence v2; film-unknown **CLI-only**  
+**Next:** Execute face-voice plan **P0→P5** (CI → continuity re-tag → Transcribe → SageMaker voice → linker → API/GSC)  
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
