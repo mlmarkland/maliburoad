@@ -1,18 +1,20 @@
 # Malibu Road — Context port for new sessions
 
-**Updated:** 2026-07-11 (Identity face-voice plane approved · plan P0–P5 ready)  
+**Updated:** 2026-07-11 (Makato AVN Perception plane approved · P0–P2 live · P3 next)  
 **Repo:** `C:\dev\maliburoad`  
 **GitHub:** `https://github.com/mlmarkland/maliburoad`  
-**Branch:** `master` · **Merged:** wave 1–5 · CR-2 · identity Pipeline E · hub deploy · face-voice design  
+**Branch:** `master` · **Merged:** wave 1–5 · CR-2 · identity Pipeline E · hub deploy · face-voice · AVN plane  
+**Product:** **Makato** — Malibu is **tenant dogfood**, not the product  
+**AVN Perception plane (2026-07-11):** design `docs/superpowers/specs/2026-07-11-makato-agentic-perception-plane-design.md` — Audio·Visual·Narrative; suite links to **Knowledge Galaxy + EPS + Operator**; enterprise verticals (film, construction, retail, LE/military); H1 batch → H3 live later; Grok preferred for crown-jewel design  
+**Identity face-voice (channel under AVN):** `docs/superpowers/specs/2026-07-11-identity-face-voice-plane-design.md` · plan `docs/superpowers/plans/2026-07-11-identity-face-voice-plane-plan.md`  
+**Character identity perception frame (Pipeline E):** `docs/superpowers/specs/2026-07-11-character-identity-perception-frame.md` · face ID `docs/superpowers/specs/2026-07-11-face-id-tooling-rekognition-design.md` · assets `infra/green/char-ref-preview/`  
 **Latest session:** see `docs/sessions/LATEST-SESSION.json`  
 **Session summary:** `docs/sessions/2026-06-24-op8.5-corporate-formation-handoff.md`
 **Conversion phase design:** `docs/superpowers/specs/2026-06-21-malibu-road-conversion-phase-design.md` (rev 4)  
 **Phase C conversion hygiene (2026-07-11):** design `docs/superpowers/specs/2026-07-11-malibu-phase-c-conversion-hygiene-design.md` · plan `docs/superpowers/plans/2026-07-11-malibu-phase-c-conversion-hygiene-plan.md`  
-**Identity face-voice plane (2026-07-11):** design `docs/superpowers/specs/2026-07-11-identity-face-voice-plane-design.md` · **plan** `docs/superpowers/plans/2026-07-11-identity-face-voice-plane-plan.md`  
 **Character reference factory:** `docs/superpowers/specs/2026-06-21-character-reference-factory-design.md` · plan `docs/superpowers/plans/2026-06-21-character-reference-factory-pr.md`  
-**Character identity perception frame (Pipeline E, 2026-07-11):** `docs/superpowers/specs/2026-07-11-character-identity-perception-frame.md` · face ID decision `docs/superpowers/specs/2026-07-11-face-id-tooling-rekognition-design.md` · assets `infra/green/char-ref-preview/`  
-**Green:** API + ops + hub deployed (`371397508650`); scene tags primary-evidence v2; film-unknown **CLI-only**  
-**Next:** Execute face-voice plan **P0→P5** (CI → continuity re-tag → Transcribe → SageMaker voice → linker → API/GSC)  
+**Green:** API + ops + hub (`371397508650`); continuity v6 scene-054 Dorothy+Raymond; Transcribe P2 complete (`LATEST-TRANSCRIPT.json`)  
+**Next:** P3 IdentityLinker live (bindings + voice_by_scene) → P4 voice_match → harness Galaxy/EPS cross-link  
 **AWS inventory:** `infra/AWS-INVENTORY.json` · **Green truth:** `infra/green/LATEST-PHASE2.json`  
 **Full throttle:** `.grok/skills/full-throttle/SKILL.md` · `/full-throttle`  
 **EPS (corporate):** `markland-makato-harness` — Executive Proprioception feeds off `LATEST-SESSION.json` + green pointers  
