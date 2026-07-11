@@ -404,8 +404,37 @@ def _voice_match_suggestions(
     return out
 
 
+def _parse_voice_activity_payload(data: dict[str, Any]) -> dict[str, list[str]]:
+    """Normalize voice activity JSON → scene_id -> display names."""
+    raw = data.get("by_scene") if isinstance(data.get("by_scene"), dict) else data
+    out: dict[str, list[str]] = {}
+    for sid, names in (raw or {}).items():
+        if not isinstance(sid, str) or not sid:
+            continue
+        # skip non-scene keys in bare maps (policy, completed_at, …)
+        if sid in {"policy", "completed_at", "bindings_ref", "scene_count_with_voice", "by_scene"}:
+            continue
+        if not isinstance(names, list):
+            continue
+        cleaned = [
+            str(n).strip()
+            for n in names
+            if str(n).strip() and str(n).strip() not in STUB_NAMES
+        ]
+        if cleaned:
+            seen: set[str] = set()
+            uniq: list[str] = []
+            for n in cleaned:
+                k = n.lower()
+                if k not in seen:
+                    seen.add(k)
+                    uniq.append(n)
+            out[sid] = uniq
+    return out
+
+
 def load_voice_activity_for_scenes(path: str | None) -> dict[str, list[str]]:
-    """Load scene_id -> display names from a voice activity JSON file.
+    """Load scene_id -> display names from a voice activity JSON file or s3:// URI.
 
     Accepts either:
       {"by_scene": {"s1": ["Raymond Forrester", ...]}}
@@ -416,38 +445,39 @@ def load_voice_activity_for_scenes(path: str | None) -> dict[str, list[str]]:
     if not path:
         return {}
     try:
+        import json
         from pathlib import Path
 
-        p = Path(path)
-        if not p.is_file():
-            return {}
-        import json
+        raw_path = path.strip()
+        data: dict[str, Any] | None = None
+        if raw_path.startswith("s3://"):
+            # s3://bucket/key
+            without = raw_path[5:]
+            bucket, _, key = without.partition("/")
+            if bucket and key:
+                import boto3
 
-        data = json.loads(p.read_text(encoding="utf-8"))
+                body = (
+                    boto3.client("s3")
+                    .get_object(Bucket=bucket, Key=key)["Body"]
+                    .read()
+                )
+                data = json.loads(body.decode("utf-8"))
+        else:
+            p = Path(raw_path)
+            if not p.is_file():
+                # Lambda package-relative fallback
+                from app.agent_curation.paths import package_root
+
+                alt = package_root() / raw_path
+                if alt.is_file():
+                    p = alt
+                else:
+                    return {}
+            data = json.loads(p.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             return {}
-        raw = data.get("by_scene") if isinstance(data.get("by_scene"), dict) else data
-        out: dict[str, list[str]] = {}
-        for sid, names in (raw or {}).items():
-            if not isinstance(sid, str) or not sid:
-                continue
-            if isinstance(names, list):
-                cleaned = [
-                    str(n).strip()
-                    for n in names
-                    if str(n).strip() and str(n).strip() not in STUB_NAMES
-                ]
-                if cleaned:
-                    # de-dupe preserve order
-                    seen: set[str] = set()
-                    uniq: list[str] = []
-                    for n in cleaned:
-                        k = n.lower()
-                        if k not in seen:
-                            seen.add(k)
-                            uniq.append(n)
-                    out[sid] = uniq
-        return out
+        return _parse_voice_activity_payload(data)
     except Exception as exc:
         logger.debug("load_voice_activity_for_scenes skip path=%s: %s", path, exc)
         return {}

@@ -1,0 +1,13 @@
+{
+  "flags": "s3://maliburoad-creatives-source-371397508650/fan/agent-curation/flags.json",
+  "function": "maliburoad-api",
+  "code_size": 87755625,
+  "account": "371397508650",
+  "scene_tag_use_voice_match": true,
+  "scene_tag_seed_faces_from_evidence": true,
+  "scene_tag_use_neighbor": false,
+  "deployed_at": "2026-07-11T22:01:25.3898534Z",
+  "voice_activity": "s3://maliburoad-creatives-source-371397508650/fan/agent-curation/voice-by-scene.json",
+  "policy": "p5_api_lambda_voice_path_live",
+  "timeout": 300
+}

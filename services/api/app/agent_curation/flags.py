@@ -52,6 +52,11 @@ _DEFAULTS: dict[str, Any] = {
     "scene_tag_face_threshold": 96.0,
     "scene_tag_use_face_match": True,
     "scene_tag_use_voice_match": True,  # off-screen speech = in scene (needs voice_by_scene data)
+    "scene_tag_voice_activity_path": (
+        "s3://maliburoad-creatives-source-371397508650/fan/agent-curation/voice-by-scene.json"
+    ),
+    "scene_tag_seed_faces_from_evidence": True,  # Lambda-safe; skip per-scene Rekognition
+    "scene_tag_replace_agent": True,
     "scene_tag_use_bible_mention": True,
     "scene_tag_use_neighbor": False,
     "scene_tag_use_continuity": True,

@@ -112,7 +112,11 @@ def run_curation(
                 face_threshold=float(flags.get("scene_tag_face_threshold") or 96.0),
                 respect_ops_manual=bool(flags.get("scene_tag_respect_ops_manual", True)),
                 fill_metadata=bool(flags.get("scene_tag_fill_metadata", True)),
+                replace_agent=bool(flags.get("scene_tag_replace_agent", True)),
                 voice_by_scene=voice_by_scene,
+                seed_faces_from_evidence=bool(
+                    flags.get("scene_tag_seed_faces_from_evidence", False)
+                ),
             )
             report["agents"].append(r)
             report["field_writes_total"] += int(r.get("field_writes") or 0)
