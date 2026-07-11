@@ -103,15 +103,72 @@ def _suggest_for_scene(
     return [r for r in out if r.get("name") not in STUB_NAMES]
 
 
+def _slug_to_display() -> dict[str, str]:
+    from app.ops.character_suggest import _load_bible_cast
+    from app.ops.character_utils import slugify_character_name
+
+    out: dict[str, str] = {}
+    for row in _load_bible_cast():
+        name = (row.get("display_name") or "").strip()
+        if not name or name in STUB_NAMES:
+            continue
+        out[slugify_character_name(name)] = name
+        # also id field if present
+        cid = (row.get("id") or "").strip()
+        if cid:
+            out[cid] = name
+    return out
+
+
 def _face_match_suggestions(
     scene: dict[str, Any],
     *,
     threshold: float,
+    bucket: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Best-effort face match; empty when no thumb / AWS / collection evidence."""
-    # Optional in v1 — silent empty so bible/neighbor still run.
-    _ = (scene, threshold)
-    return []
+    """Match scene thumb faces against maliburoad-char-identity collection."""
+    thumb = (scene.get("thumb_key") or scene.get("thumbnail_key") or "").strip()
+    if not thumb:
+        return []
+    try:
+        import os
+
+        from app.agent_curation.identity_expand import COLLECTION_ID, match_faces_in_frame
+        from app.agent_curation.rekognition_faces import load_image_jpeg_bytes
+
+        bkt = bucket or os.environ.get(
+            "CREATIVE_SOURCE_BUCKET", "maliburoad-creatives-source-371397508650"
+        )
+        jpeg = load_image_jpeg_bytes(bucket=bkt, key=thumb)
+        if not jpeg:
+            return []
+        slug_map = _slug_to_display()
+        hits = match_faces_in_frame(
+            jpeg,
+            collection_id=COLLECTION_ID,
+            threshold=float(threshold),
+            known_slugs=set(slug_map.keys()) or None,
+        )
+        out: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for h in hits:
+            slug = (h.get("slug") or "").strip()
+            name = slug_map.get(slug)
+            if not name or name.lower() in seen:
+                continue
+            seen.add(name.lower())
+            out.append(
+                {
+                    "name": name,
+                    "character_id": slug,
+                    "source": "face_match",
+                    "confidence": float(h.get("similarity") or 0) / 100.0,
+                }
+            )
+        return out
+    except Exception as exc:
+        logger.debug("face_match skip scene=%s: %s", scene.get("id"), exc)
+        return []
 
 
 def _fill_metadata_empty(meta: dict[str, Any], scene: dict[str, Any]) -> int:
@@ -186,23 +243,12 @@ def apply_scene_tag_enrich(
             # Preserve earlier-pass sources (seed bible/face) when neighbor only retains
             sources = _merge_source_tags(meta.get("character_sources"), sources)
 
-            if dry_run:
-                if new_names != strip_stubs(existing) or (
-                    sources and sources not in (["retained"], ["none"])
-                ):
-                    field_writes += 1
-                if pass_name == "neighbor":
-                    if new_names:
-                        scenes_tagged += 1
-                    else:
-                        scenes_empty += 1
-                continue
-
+            # Always mutate in-memory so neighbor pass can propagate (dry_run
+            # still skips external publish — handled by run_curation / CLI).
             changed = False
             if new_names != existing:
                 meta["characters"] = new_names
                 changed = True
-            # Always record provenance after a write pass
             if sources != (meta.get("character_sources") or []) or changed or suggested:
                 meta["character_sources"] = sources
                 meta["agent_tagged_at"] = now
@@ -212,8 +258,12 @@ def apply_scene_tag_enrich(
                     meta["enrichment_pass"] = max(int(meta.get("enrichment_pass") or 0), 1)
                 changed = True
 
-            if fill_metadata:
+            if fill_metadata and not dry_run:
                 field_writes += _fill_metadata_empty(meta, scene)
+            elif fill_metadata and dry_run:
+                # count potential key fills without forcing empty lists as "writes" twice
+                if meta.get("mood_tags") is None or meta.get("locations") is None:
+                    field_writes += _fill_metadata_empty(meta, scene)
 
             if pass_name == "neighbor":
                 if new_names:
@@ -230,4 +280,5 @@ def apply_scene_tag_enrich(
         "scenes_tagged": scenes_tagged,
         "scenes_empty": scenes_empty,
         "dry_run": dry_run,
+        "coverage": round(scenes_tagged / max(1, len(scenes)), 4),
     }
