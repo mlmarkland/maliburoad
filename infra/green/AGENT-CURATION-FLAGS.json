@@ -10,8 +10,8 @@
   "use_grok": true,
   "use_rekognition": true,
   "use_rekognition_collection": true,
-  "virtual_refs": true,
-  "max_virtual_refs": 3,
+  "virtual_refs": false,
+  "max_virtual_refs": 0,
   "publish_s3": true,
   "rebuild_hub": false,
   "note": "Set autopublish false or AGENT_CURATION_AUTOPUBLISH=0 to freeze. Grok 4.5 + Rekognition on by default."

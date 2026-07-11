@@ -1,10 +1,13 @@
 {
-  "version": 1,
-  "source": "imdb_tt14053442",
-  "source_url": "https://www.imdb.com/title/tt14053442/fullcredits/",
-  "verified_by": "director",
-  "verified_at": "2026-06-21",
-  "notes": "Canonical cast roster — overrides scene-stub bootstrap (The Director placeholder).",
+  "version": 2,
+  "source": "imdb_tt2914760",
+  "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+  "imdb_title_id": "tt2914760",
+  "title": "Malibu Road",
+  "year": 2021,
+  "verified_by": "director+imdb_chrome_2026-07-11",
+  "verified_at": "2026-07-11",
+  "notes": "Canonical cast from IMDb fullcredits (tt2914760). Wrong id tt14053442 was a different title. Character list is named on-screen credits only (no Extra). Actors list is the corresponding billed performers.",
   "cast": [
     {
       "display_name": "Raymond Forrester",
@@ -28,7 +31,7 @@
     },
     {
       "display_name": "Hugo Von Brandt",
-      "actor_name": "Michael Gordon Andricopoulos",
+      "actor_name": "Michael Andricopoulos",
       "principal": false
     },
     {
@@ -37,23 +40,18 @@
       "principal": false
     },
     {
+      "display_name": "John Smythe",
+      "actor_name": "Felipe Borges",
+      "principal": false
+    },
+    {
       "display_name": "William Billy",
       "actor_name": "Ryan Caldwell",
       "principal": false
     },
     {
-      "display_name": "Claudia Donna Vetruccio",
-      "actor_name": "Miranda Didberidze",
-      "principal": false
-    },
-    {
-      "display_name": "Sheriff Stephen Linahan",
-      "actor_name": "Daniel Gendelman",
-      "principal": false
-    },
-    {
-      "display_name": "Deborah Eisner",
-      "actor_name": "Rachel Noll James",
+      "display_name": "Goggles Man",
+      "actor_name": "Chad Ceccola",
       "principal": false
     },
     {
@@ -62,8 +60,68 @@
       "principal": false
     },
     {
+      "display_name": "Claudia Donna Vetruccio",
+      "actor_name": "Miranda Didberidze",
+      "principal": false
+    },
+    {
+      "display_name": "Convicted Murderer",
+      "actor_name": "Svetlana Glushenkova",
+      "principal": false
+    },
+    {
+      "display_name": "Deborah Eisner",
+      "actor_name": "Rachel Noll James",
+      "principal": false
+    },
+    {
+      "display_name": "Jailed Woman awaiting trial",
+      "actor_name": "Tamara Kostygina",
+      "principal": false
+    },
+    {
+      "display_name": "Dr. Timothy Leary",
+      "actor_name": "Chris La Shelle",
+      "principal": false
+    },
+    {
+      "display_name": "Debbie Lenore",
+      "actor_name": "Debi Prince",
+      "principal": false
+    },
+    {
+      "display_name": "Caroline Dupre",
+      "actor_name": "Benita Robledo",
+      "principal": false
+    },
+    {
       "display_name": "Old Wise",
       "actor_name": "Steven Shaw",
+      "principal": false
+    },
+    {
+      "display_name": "Complainant at Sheriff's Station",
+      "actor_name": "Anastasia Shevchenko",
+      "principal": false
+    },
+    {
+      "display_name": "Harold Gern",
+      "actor_name": "Hunter Smit",
+      "principal": false
+    },
+    {
+      "display_name": "William Murray",
+      "actor_name": "Quinn P. Smith",
+      "principal": false
+    },
+    {
+      "display_name": "Houston Sloan",
+      "actor_name": "Eddie Staver",
+      "principal": false
+    },
+    {
+      "display_name": "Bar customer on acid",
+      "actor_name": "Charles A. Torres",
       "principal": false
     }
   ]

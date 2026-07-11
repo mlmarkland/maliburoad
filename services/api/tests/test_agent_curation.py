@@ -15,12 +15,18 @@ def _catalog():
                     "metadata": {
                         "mood_tags": ["meditative"],
                         "locations": ["Malibu"],
-                        "characters": ["The Director"],
+                        "characters": ["Raymond Forrester", "Luna Vale"],  # Luna = hallucinated
                     },
                     "browse": {"act": 1, "segment": 1},
                 }
             ],
-            "characters": {},
+            "characters": [
+                {
+                    "id": "char-luna-vale",
+                    "display_name": "Luna Vale",
+                    "agent": "agent_curation_ac3",
+                }
+            ],
         },
         "browse_enrichment": {"hero_target": 32},
     }
@@ -43,7 +49,7 @@ def test_caption_seo_rewrites_and_publishes():
     assert scene["metadata"]["marketing_blurb"]
 
 
-def test_characters_cards():
+def test_characters_cards_cast_bible_only():
     cat = _catalog()
     apply_caption_seo(cat, autopublish=True, use_grok=False)
     r = apply_character_cards(
@@ -51,19 +57,25 @@ def test_characters_cards():
         autopublish=True,
         use_rekognition=False,
         use_collection=False,
-        use_grok=False,
+        use_grok=True,
         virtual_refs=False,
     )
-    assert r["character_count"] >= 1
     chars = cat["assets"]["characters"]
     assert isinstance(chars, list)
-    assert any("director" in str(c.get("id", "")).lower() for c in chars)
-
-
-def test_cluster_external_id_format():
-    from app.agent_curation.rekognition_faces import _external_id
-
-    assert _external_id("scene-031", 0) == "scene-031__f0"
+    names = {c.get("display_name") for c in chars}
+    assert "Luna Vale" not in names
+    assert "Raymond Forrester" in names
+    assert "Sally Dorsey" in names
+    assert all((c.get("enrichment") or {}).get("source") == "cast_bible" for c in chars)
+    actors = cat["assets"]["actors"]
+    assert isinstance(actors, list) and len(actors) >= 1
+    assert any(a.get("display_name") == "Montgomery Markland" for a in actors)
+    # scene meta scrubbed
+    meta_chars = cat["assets"]["scenes"][0]["metadata"]["characters"]
+    assert "Luna Vale" not in meta_chars
+    assert "Raymond Forrester" in meta_chars
+    assert r["character_count"] >= 10
+    assert r["stats"]["grok_named"] == 0
 
 
 def test_scorecard_loop_flags_zero_traffic():
@@ -80,3 +92,9 @@ def test_chop_rank_sets_rank():
     cat = _catalog()
     r = apply_chop_rank(cat, autopublish=True)
     assert r["stats"]["heroes_before"] == 1
+
+
+def test_cluster_external_id_format():
+    from app.agent_curation.rekognition_faces import _external_id
+
+    assert _external_id("scene-031", 0) == "scene-031__f0"

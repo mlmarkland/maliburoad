@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updatedAt": "2026-07-11T02:03:45Z",
+  "updatedAt": "2026-07-11T02:17:24Z",
   "assets": {
     "stills": [
       {
@@ -566,7 +566,7 @@
     "scenes": [
       {
         "id": "scene-001",
-        "title": "Malibu Coastline Dawn",
+        "title": "Neon Shadows at Malibu Dawn",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:00:00",
@@ -596,23 +596,28 @@
           "locations": [
             "Malibu"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "Human blurb",
-          "enrichment_source": "ops_manual",
-          "marketing_blurb": "A sun-bleached noir opener"
+          "enrichment_source": "agent_curation_ac1_grok",
+          "marketing_blurb": "As first light fractures across the Malibu coast, noir silhouettes bleed into psychedelic visions where nothing is quite what it seems.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": true,
           "sort_order": 1,
           "needs_review": false,
-          "seo_slug": "malibu-coastline-dawn",
+          "seo_slug": "neon-shadows-at-malibu-dawn",
+          "hero_scene": true,
+          "hero_rank": 1,
           "seo_published": true,
           "agent_face_count": 0,
-          "agent_face_thumb": "fan/thumbs/scene-001.webp",
-          "hero_scene": true,
-          "hero_rank": 1
+          "agent_face_thumb": "fan/thumbs/scene-001.webp"
         },
         "browse": {
           "act": 1,
@@ -754,11 +759,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -1275,11 +1285,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -1848,11 +1863,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -1987,17 +2007,24 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1_grok",
-          "marketing_blurb": "Along the 1960s Pacific Coast Highway, a dreamy haze settles over Malibu's shores, weaving meditative shadows into the coastline's quiet enigma."
+          "marketing_blurb": "Along the 1960s Pacific Coast Highway, a dreamy haze settles over Malibu's shores, weaving meditative shadows into the coastline's quiet enigma.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 2,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 2,
           "seo_slug": "psychedelic-prelude-malibu-mist",
           "seo_published": true,
           "agent_face_count": 0,
@@ -2130,17 +2157,24 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1_grok",
-          "marketing_blurb": "Along the Pacific Coast Highway, a dreamy 1960s haze envelops the director in meditative shadows, where the coastline whispers noir secrets yet to surface."
+          "marketing_blurb": "Along the Pacific Coast Highway, a dreamy 1960s haze envelops the director in meditative shadows, where the coastline whispers noir secrets yet to surface.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 3,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 3,
           "seo_slug": "psychedelic-prelude-malibu-s-1960-coast",
           "seo_published": true,
           "agent_face_count": 0,
@@ -2486,6 +2520,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 4,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 4,
           "seo_slug": "psychedelic-malibu-coast-reverie",
           "seo_published": true,
           "agent_face_count": 0,
@@ -2536,17 +2572,24 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1_grok",
-          "marketing_blurb": "Along the Pacific Coast Highway, dreamy mists swirl over Malibu's 1960s shores, where shadows hint at hidden truths in a psychedelic haze."
+          "marketing_blurb": "Along the Pacific Coast Highway, dreamy mists swirl over Malibu's 1960s shores, where shadows hint at hidden truths in a psychedelic haze.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 5,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 5,
           "seo_slug": "coastal-mirage-prelude",
           "seo_published": true,
           "agent_face_count": 1,
@@ -2749,6 +2792,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 6,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 6,
           "seo_slug": "psychedelic-prelude-malibu-s-dreamy-coast",
           "seo_published": true,
           "agent_face_count": 0,
@@ -3007,14 +3052,21 @@
           "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1_grok",
           "marketing_blurb": "Along the Pacific Coast Highway, 1960s Malibu unfolds in a dreamy haze where shadows whisper and waves pulse with hypnotic light.",
-          "characters": [
-            "Luna Vale"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 7,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 7,
           "seo_slug": "psychedelic-drift-on-malibu-s-highway",
           "seo_published": true,
           "agent_face_count": 3,
@@ -3120,14 +3172,21 @@
           "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1_grok",
           "marketing_blurb": "Along the Pacific Coast Highway, 1960s Malibu unfolds in a dreamy, meditative haze where neon shadows and endless waves lure the mind into neo-noir trance.",
-          "characters": [
-            "Luna Vale"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 8,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 8,
           "seo_slug": "psychedelic-reverie-on-malibu-shores",
           "seo_published": true,
           "agent_face_count": 1,
@@ -3191,14 +3250,21 @@
           "detect_threshold": 15,
           "marketing_blurb": "Along the 1960 Pacific Coast Highway, Malibu's dreamy shoreline unfolds in meditative haze, where shadows whisper and the tide blurs reality.",
           "enrichment_source": "agent_curation_ac1_grok",
-          "characters": [
-            "Serene Nomad"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 9,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 9,
           "seo_slug": "psychedelic-malibu-reverie",
           "seo_published": true,
           "agent_face_count": 2,
@@ -3278,14 +3344,21 @@
           "detect_threshold": 15,
           "marketing_blurb": "Along the sun-bleached Pacific Coast Highway, a dreamy meditative veil descends over the Malibu coastline, where shadows pulse with psychedelic secrets.",
           "enrichment_source": "agent_curation_ac1_grok",
-          "characters": [
-            "Mia Lennox"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 10,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 10,
           "seo_slug": "velvet-haze-on-pacific-shores",
           "seo_published": true,
           "agent_face_count": 1,
@@ -3364,7 +3437,7 @@
       },
       {
         "id": "scene-058",
-        "title": "1960 \u00b7 Prelude \u2014 00:05:09",
+        "title": "Scene 058",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:05:09",
@@ -3387,28 +3460,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 2,
-          "needs_review": false,
-          "seo_slug": "1960-prelude-00-05-09"
+          "sort_order": 58,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -3421,7 +3478,7 @@
       },
       {
         "id": "scene-059",
-        "title": "1960 \u00b7 Prelude \u2014 00:05:20",
+        "title": "Scene 059",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:05:20",
@@ -3444,28 +3501,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 3,
-          "needs_review": false,
-          "seo_slug": "1960-prelude-00-05-20"
+          "sort_order": 59,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -3478,7 +3519,7 @@
       },
       {
         "id": "scene-060",
-        "title": "1960 \u00b7 Prelude \u2014 00:05:27",
+        "title": "Scene 060",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:05:27",
@@ -3501,30 +3542,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 2,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 2,
-          "seo_slug": "1960-prelude-00-05-27"
+          "sort_order": 60,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -3537,7 +3560,7 @@
       },
       {
         "id": "scene-061",
-        "title": "1960 \u00b7 Prelude \u2014 00:05:32",
+        "title": "Scene 061",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:05:32",
@@ -3560,30 +3583,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 3,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 3,
-          "seo_slug": "1960-prelude-00-05-32"
+          "sort_order": 61,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -3637,7 +3642,7 @@
       },
       {
         "id": "scene-063",
-        "title": "1960 \u00b7 Prelude \u2014 00:05:57",
+        "title": "Scene 063",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:05:57",
@@ -3660,29 +3665,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 63,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 28
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -3695,7 +3683,7 @@
       },
       {
         "id": "scene-064",
-        "title": "1960 \u00b7 Prelude \u2014 00:06:07",
+        "title": "Scene 064",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:06:07",
@@ -3718,29 +3706,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 64,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 29
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -3753,7 +3724,7 @@
       },
       {
         "id": "scene-065",
-        "title": "1960 \u00b7 Prelude \u2014 00:06:17",
+        "title": "Scene 065",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:06:17",
@@ -3776,29 +3747,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 65,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 30
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -3811,7 +3765,7 @@
       },
       {
         "id": "scene-066",
-        "title": "1960 \u00b7 Prelude \u2014 00:06:24",
+        "title": "Scene 066",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:06:24",
@@ -3834,29 +3788,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 66,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 31
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -3869,7 +3806,7 @@
       },
       {
         "id": "scene-067",
-        "title": "1960 \u00b7 Prelude \u2014 00:06:33",
+        "title": "Scene 067",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:06:33",
@@ -3892,29 +3829,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1960's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 67,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 32
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -5765,11 +5685,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -5904,11 +5829,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -6056,11 +5986,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -6506,11 +6441,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -6794,11 +6734,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -6946,11 +6891,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -7047,14 +6997,21 @@
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1_grok",
           "marketing_blurb": "Shadows coil along the 1960s Pacific Coast Highway as neon haze and noir tension blur reality in psychedelic Malibu nights.",
-          "characters": [
-            "Kai Lennox"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 11,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 11,
           "seo_slug": "malibu-highway-mirage",
           "seo_published": true,
           "agent_face_count": 1,
@@ -7126,17 +7083,24 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1_grok",
-          "marketing_blurb": "Along Malibu's winding Pacific Coast Highway, a director drifts through tense, mysterious encounters where 1960s noir bleeds into hallucinatory visions."
+          "marketing_blurb": "Along Malibu's winding Pacific Coast Highway, a director drifts through tense, mysterious encounters where 1960s noir bleeds into hallucinatory visions.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 12,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 12,
           "seo_slug": "psychedelic-shadows-on-the-coast",
           "seo_published": true,
           "agent_face_count": 1,
@@ -7211,14 +7175,21 @@
           "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
           "marketing_blurb": "1960 Noir: Noir at Malibu \u2014 noir, tense on Malibu. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
-          "characters": [
-            "Miles Corbin"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 13,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 13,
           "seo_slug": "1960-noir-noir-at-malibu-140",
           "seo_published": true,
           "agent_face_count": 4,
@@ -7328,14 +7299,21 @@
           "detect_threshold": 15,
           "marketing_blurb": "1960 Noir: Noir at Malibu \u2014 noir, tense on Malibu. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
           "enrichment_source": "agent_curation_ac1",
-          "characters": [
-            "Ray Summers"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 14,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 14,
           "seo_slug": "1960-noir-noir-at-malibu-141",
           "seo_published": true,
           "agent_face_count": 1,
@@ -7440,14 +7418,21 @@
           "detect_threshold": 15,
           "marketing_blurb": "1960 Noir: Noir at Malibu \u2014 noir, tense on Malibu. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
           "enrichment_source": "agent_curation_ac1",
-          "characters": [
-            "Miles Donovan"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 15,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 15,
           "seo_slug": "1960-noir-noir-at-malibu-143",
           "seo_published": true,
           "agent_face_count": 1,
@@ -7511,14 +7496,21 @@
           "detect_threshold": 15,
           "marketing_blurb": "1960 Noir: Noir at Malibu \u2014 noir, tense on Malibu. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
           "enrichment_source": "agent_curation_ac1",
-          "characters": [
-            "Mia Shore"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 16,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 16,
           "seo_slug": "1960-noir-noir-at-malibu-144",
           "seo_published": true,
           "agent_face_count": 1,
@@ -7582,14 +7574,21 @@
           "detect_threshold": 15,
           "marketing_blurb": "1960 Noir: Noir at Malibu \u2014 noir, tense on Malibu. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
           "enrichment_source": "agent_curation_ac1",
-          "characters": [
-            "Nora Vale"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 17,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 17,
           "seo_slug": "1960-noir-noir-at-malibu",
           "seo_published": true,
           "agent_face_count": 1,
@@ -7668,7 +7667,7 @@
       },
       {
         "id": "scene-147",
-        "title": "1960 \u00b7 Noir \u2014 00:15:27",
+        "title": "Scene 147",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:15:27",
@@ -7691,28 +7690,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 4,
-          "needs_review": false,
-          "seo_slug": "1960-noir-00-15-27"
+          "sort_order": 147,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -7930,7 +7913,7 @@
       },
       {
         "id": "scene-153",
-        "title": "1960 \u00b7 Noir \u2014 00:15:57",
+        "title": "Scene 153",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:15:57",
@@ -7953,28 +7936,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 5,
-          "needs_review": false,
-          "seo_slug": "1960-noir-00-15-57"
+          "sort_order": 153,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -8069,7 +8036,7 @@
       },
       {
         "id": "scene-156",
-        "title": "1960 \u00b7 Noir \u2014 00:16:11",
+        "title": "Scene 156",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:16:11",
@@ -8092,28 +8059,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 6,
-          "needs_review": false,
-          "seo_slug": "1960-noir-00-16-11"
+          "sort_order": 156,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -8208,7 +8159,7 @@
       },
       {
         "id": "scene-159",
-        "title": "1960 \u00b7 Noir \u2014 00:16:25",
+        "title": "Scene 159",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:16:25",
@@ -8231,30 +8182,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 4,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 4,
-          "seo_slug": "1960-noir-00-16-25"
+          "sort_order": 159,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -8308,7 +8241,7 @@
       },
       {
         "id": "scene-161",
-        "title": "1960 \u00b7 Noir \u2014 00:16:37",
+        "title": "Scene 161",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:16:37",
@@ -8331,30 +8264,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 5,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 5,
-          "seo_slug": "1960-noir-00-16-37"
+          "sort_order": 161,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -8367,7 +8282,7 @@
       },
       {
         "id": "scene-162",
-        "title": "1960 \u00b7 Noir \u2014 00:16:49",
+        "title": "Scene 162",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:16:49",
@@ -8390,30 +8305,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1960's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 6,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 6,
-          "seo_slug": "1960-noir-00-16-49"
+          "sort_order": 162,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -10318,11 +10215,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -10457,11 +10359,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -10732,11 +10639,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -10884,11 +10796,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -11036,11 +10953,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -11175,11 +11097,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -11586,11 +11513,16 @@
             "Pacific Coast Highway",
             "1960s coastline"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -11795,14 +11727,21 @@
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
           "marketing_blurb": "1960 Climax: Psychedelic at Malibu \u2014 psychedelic, violent on Malibu. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
-          "characters": [
-            "Kai Lennox"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 18,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 18,
           "seo_slug": "1960-climax-psychedelic-at-malibu-239",
           "seo_published": true,
           "agent_face_count": 2,
@@ -11974,14 +11913,21 @@
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
           "marketing_blurb": "1960 Climax: Psychedelic at Malibu \u2014 psychedelic, violent on Malibu. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
-          "characters": [
-            "Julian Cross"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 19,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 19,
           "seo_slug": "1960-climax-psychedelic-at-malibu-242",
           "seo_published": true,
           "agent_face_count": 1,
@@ -12056,14 +12002,21 @@
           "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
           "marketing_blurb": "1960 Climax: Psychedelic at Malibu \u2014 psychedelic, violent on Malibu. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
-          "characters": [
-            "Mellow Drifter"
-          ]
+          "characters": [],
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 20,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 20,
           "seo_slug": "1960-climax-psychedelic-at-malibu-243",
           "seo_published": true,
           "agent_face_count": 5,
@@ -12237,6 +12190,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 21,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 21,
           "seo_slug": "1960-climax-psychedelic-at-malibu-245",
           "seo_published": true
         },
@@ -12282,6 +12237,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 22,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 22,
           "seo_slug": "1960-climax-psychedelic-at-malibu-246",
           "seo_published": true
         },
@@ -12327,6 +12284,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 23,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 23,
           "seo_slug": "1960-climax-psychedelic-at-malibu-247",
           "seo_published": true
         },
@@ -12413,6 +12372,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 24,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 24,
           "seo_slug": "1960-climax-psychedelic-at-malibu",
           "seo_published": true
         },
@@ -12468,7 +12429,7 @@
       },
       {
         "id": "scene-251",
-        "title": "1960 \u00b7 Climax \u2014 00:27:23",
+        "title": "Scene 251",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:27:23",
@@ -12491,28 +12452,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 7,
-          "needs_review": false,
-          "seo_slug": "1960-climax-00-27-23"
+          "sort_order": 251,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -12525,7 +12470,7 @@
       },
       {
         "id": "scene-252",
-        "title": "1960 \u00b7 Climax \u2014 00:27:31",
+        "title": "Scene 252",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:27:31",
@@ -12548,28 +12493,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 8,
-          "needs_review": false,
-          "seo_slug": "1960-climax-00-27-31"
+          "sort_order": 252,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -12664,7 +12593,7 @@
       },
       {
         "id": "scene-255",
-        "title": "1960 \u00b7 Climax \u2014 00:27:54",
+        "title": "Scene 255",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:27:54",
@@ -12687,28 +12616,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 9,
-          "needs_review": false,
-          "seo_slug": "1960-climax-00-27-54"
+          "sort_order": 255,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -12721,7 +12634,7 @@
       },
       {
         "id": "scene-256",
-        "title": "1960 \u00b7 Climax \u2014 00:28:14",
+        "title": "Scene 256",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:28:14",
@@ -12744,30 +12657,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 7,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 7,
-          "seo_slug": "1960-climax-00-28-14"
+          "sort_order": 256,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -12821,7 +12716,7 @@
       },
       {
         "id": "scene-258",
-        "title": "1960 \u00b7 Climax \u2014 00:28:26",
+        "title": "Scene 258",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:28:26",
@@ -12844,30 +12739,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 8,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 8,
-          "seo_slug": "1960-climax-00-28-26"
+          "sort_order": 258,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -12880,7 +12757,7 @@
       },
       {
         "id": "scene-259",
-        "title": "1960 \u00b7 Climax \u2014 00:28:32",
+        "title": "Scene 259",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:28:32",
@@ -12903,30 +12780,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "Malibu",
-            "Pacific Coast Highway",
-            "1960s coastline"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1960's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 9,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 9,
-          "seo_slug": "1960-climax-00-28-32"
+          "sort_order": 259,
+          "needs_review": true
         },
         "browse": {
           "act": 1,
@@ -14658,11 +14517,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -14920,11 +14784,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -15059,11 +14928,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -15496,11 +15370,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -15907,11 +15786,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -16195,11 +16079,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -16519,6 +16408,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 25,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 25,
           "seo_slug": "1972-prelude-meditative-at-the-albatross-hotel-3",
           "seo_published": true
         },
@@ -16575,6 +16466,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 26,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 26,
           "seo_slug": "1972-prelude-meditative-at-the-albatross-342",
           "seo_published": true
         },
@@ -16746,17 +16639,24 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
-          "marketing_blurb": "1972 Prelude: The Director \u2014 Meditative \u2014 meditative, establishing on The Albatross Hotel. A Malibu Road beat free on Tubi; remix it in Fan Studio."
+          "marketing_blurb": "1972 Prelude: The Director \u2014 Meditative \u2014 meditative, establishing on The Albatross Hotel. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 27,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 27,
           "seo_slug": "1972-prelude-the-director-meditative",
           "seo_published": true
         },
@@ -16802,6 +16702,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 28,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 28,
           "seo_slug": "1972-prelude-meditative-at-the-albatross-347",
           "seo_published": true
         },
@@ -16970,6 +16872,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 29,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 29,
           "seo_slug": "1972-prelude-meditative-at-the-albatross-351",
           "seo_published": true
         },
@@ -17015,6 +16919,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 30,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 30,
           "seo_slug": "1972-prelude-meditative-at-the-albatross-352",
           "seo_published": true
         },
@@ -17060,6 +16966,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 31,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 31,
           "seo_slug": "1972-prelude-meditative-at-the-albatross-hotel",
           "seo_published": true
         },
@@ -17074,7 +16982,7 @@
       },
       {
         "id": "scene-354",
-        "title": "1972 \u00b7 Prelude \u2014 00:37:29",
+        "title": "Scene 354",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:37:29",
@@ -17097,28 +17005,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 10,
-          "needs_review": false,
-          "seo_slug": "1972-prelude-00-37-29"
+          "sort_order": 354,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -17295,7 +17187,7 @@
       },
       {
         "id": "scene-359",
-        "title": "1972 \u00b7 Prelude \u2014 00:37:53",
+        "title": "Scene 359",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:37:53",
@@ -17318,28 +17210,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 11,
-          "needs_review": false,
-          "seo_slug": "1972-prelude-00-37-53"
+          "sort_order": 359,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -17393,7 +17269,7 @@
       },
       {
         "id": "scene-361",
-        "title": "1972 \u00b7 Prelude \u2014 00:38:02",
+        "title": "Scene 361",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:38:02",
@@ -17416,28 +17292,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 12,
-          "needs_review": false,
-          "seo_slug": "1972-prelude-00-38-02"
+          "sort_order": 361,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -17450,7 +17310,7 @@
       },
       {
         "id": "scene-362",
-        "title": "1972 \u00b7 Prelude \u2014 00:38:10",
+        "title": "Scene 362",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:38:10",
@@ -17473,30 +17333,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 10,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 10,
-          "seo_slug": "1972-prelude-00-38-10"
+          "sort_order": 362,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -17509,7 +17351,7 @@
       },
       {
         "id": "scene-363",
-        "title": "1972 \u00b7 Prelude \u2014 00:38:20",
+        "title": "Scene 363",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:38:20",
@@ -17532,30 +17374,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 11,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 11,
-          "seo_slug": "1972-prelude-00-38-20"
+          "sort_order": 363,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -17650,7 +17474,7 @@
       },
       {
         "id": "scene-366",
-        "title": "1972 \u00b7 Prelude \u2014 00:38:33",
+        "title": "Scene 366",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:38:33",
@@ -17673,30 +17497,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in 1972's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 12,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 12,
-          "seo_slug": "1972-prelude-00-38-33"
+          "sort_order": 366,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -20352,11 +20158,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -20640,11 +20451,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -20805,11 +20621,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -21475,11 +21296,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -21614,11 +21440,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -21815,6 +21646,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 32,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 32,
           "seo_slug": "1972-noir-noir-at-the-albatross-hotel-461",
           "seo_published": true
         },
@@ -21953,6 +21786,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 33,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 33,
           "seo_slug": "1972-noir-noir-at-the-albatross-hotel-464",
           "seo_published": true
         },
@@ -22091,6 +21926,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 34,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 34,
           "seo_slug": "1972-noir-noir-at-the-albatross-hotel-467",
           "seo_published": true
         },
@@ -22177,6 +22014,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 35,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 35,
           "seo_slug": "1972-noir-noir-at-the-albatross-hotel-469",
           "seo_published": true
         },
@@ -22263,6 +22102,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 36,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 36,
           "seo_slug": "1972-noir-noir-at-the-albatross-hotel-471",
           "seo_published": true
         },
@@ -22513,6 +22354,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 37,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 37,
           "seo_slug": "1972-noir-noir-at-the-albatross-hotel-477",
           "seo_published": true
         },
@@ -22640,6 +22483,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 38,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 38,
           "seo_slug": "1972-noir-noir-at-the-albatross-hotel",
           "seo_published": true
         },
@@ -22818,7 +22663,7 @@
       },
       {
         "id": "scene-485",
-        "title": "1972 \u00b7 Noir \u2014 00:49:21",
+        "title": "Scene 485",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:49:21",
@@ -22841,28 +22686,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 13,
-          "needs_review": false,
-          "seo_slug": "1972-noir-00-49-21"
+          "sort_order": 485,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -23162,7 +22991,7 @@
       },
       {
         "id": "scene-493",
-        "title": "1972 \u00b7 Noir \u2014 00:49:57",
+        "title": "Scene 493",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:49:57",
@@ -23185,28 +23014,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 14,
-          "needs_review": false,
-          "seo_slug": "1972-noir-00-49-57"
+          "sort_order": 493,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -23629,7 +23442,7 @@
       },
       {
         "id": "scene-504",
-        "title": "1972 \u00b7 Noir \u2014 00:50:39",
+        "title": "Scene 504",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:50:39",
@@ -23652,28 +23465,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 15,
-          "needs_review": false,
-          "seo_slug": "1972-noir-00-50-39"
+          "sort_order": 504,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -23686,7 +23483,7 @@
       },
       {
         "id": "scene-505",
-        "title": "1972 \u00b7 Noir \u2014 00:50:49",
+        "title": "Scene 505",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:50:49",
@@ -23709,30 +23506,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 13,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 13,
-          "seo_slug": "1972-noir-00-50-49"
+          "sort_order": 505,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -23786,7 +23565,7 @@
       },
       {
         "id": "scene-507",
-        "title": "1972 \u00b7 Noir \u2014 00:51:12",
+        "title": "Scene 507",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:51:12",
@@ -23809,30 +23588,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 14,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 14,
-          "seo_slug": "1972-noir-00-51-12"
+          "sort_order": 507,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -23886,7 +23647,7 @@
       },
       {
         "id": "scene-509",
-        "title": "1972 \u00b7 Noir \u2014 00:51:28",
+        "title": "Scene 509",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:51:28",
@@ -23909,30 +23670,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in 1972's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 15,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 15,
-          "seo_slug": "1972-noir-00-51-28"
+          "sort_order": 509,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -25509,11 +25252,16 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1972's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "enrichment_source": "hero_stub",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -25574,6 +25322,8 @@
           "pinned_as_preset_scene": false,
           "sort_order": 39,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 39,
           "seo_slug": "1972-climax-psychedelic-at-the-albatross-hotel",
           "seo_published": true
         },
@@ -25663,17 +25413,24 @@
             "Lost Hills",
             "1972 noir streets"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A psychedelic moment in 1972's climax \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
-          "marketing_blurb": "1972 Climax: The Director \u2014 Psychedelic \u2014 psychedelic, violent on The Albatross Hotel. A Malibu Road beat free on Tubi; remix it in Fan Studio."
+          "marketing_blurb": "1972 Climax: The Director \u2014 Psychedelic \u2014 psychedelic, violent on The Albatross Hotel. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 40,
           "needs_review": false,
+          "hero_scene": true,
+          "hero_rank": 40,
           "seo_slug": "1972-climax-the-director-psychedelic",
           "seo_published": true
         },
@@ -26247,7 +26004,7 @@
       },
       {
         "id": "scene-564",
-        "title": "1972 \u00b7 Climax \u2014 00:56:45",
+        "title": "Scene 564",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:56:45",
@@ -26270,30 +26027,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1972's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
-          "sort_order": 16,
-          "needs_review": false,
-          "hero_scene": true,
-          "hero_rank": 16,
-          "seo_slug": "1972-climax-00-56-45"
+          "sort_order": 564,
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -26306,7 +26045,7 @@
       },
       {
         "id": "scene-565",
-        "title": "1972 \u00b7 Climax \u2014 00:56:50",
+        "title": "Scene 565",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:56:50",
@@ -26329,29 +26068,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1972's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 565,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 17
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -26487,7 +26209,7 @@
       },
       {
         "id": "scene-569",
-        "title": "1972 \u00b7 Climax \u2014 00:57:08",
+        "title": "Scene 569",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "00:57:08",
@@ -26510,29 +26232,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "The Albatross Hotel",
-            "Lost Hills",
-            "1972 noir streets"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in 1972's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 569,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 18
+          "needs_review": true
         },
         "browse": {
           "act": 2,
@@ -29695,12 +29400,17 @@
             "Present-day Malibu",
             "Desert highway"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in Present Day's prelude \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
-          "marketing_blurb": "Present Day Prelude: The Director \u2014 Meditative \u2014 meditative, establishing on The Lasko House. A Malibu Road beat free on Tubi; remix it in Fan Studio."
+          "marketing_blurb": "Present Day Prelude: The Director \u2014 Meditative \u2014 meditative, establishing on The Lasko House. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -29853,12 +29563,17 @@
             "Present-day Malibu",
             "Desert highway"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A meditative moment in Present Day's prelude \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
-          "marketing_blurb": "Present Day Prelude: The Director \u2014 Meditative \u2014 meditative, establishing on The Lasko House. A Malibu Road beat free on Tubi; remix it in Fan Studio."
+          "marketing_blurb": "Present Day Prelude: The Director \u2014 Meditative \u2014 meditative, establishing on The Lasko House. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -30048,7 +29763,7 @@
       },
       {
         "id": "scene-654",
-        "title": "Present Day \u00b7 Prelude \u2014 01:08:31",
+        "title": "Scene 654",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:08:31",
@@ -30071,29 +29786,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in Present Day's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 654,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 19
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -30352,7 +30050,7 @@
       },
       {
         "id": "scene-661",
-        "title": "Present Day \u00b7 Prelude \u2014 01:08:59",
+        "title": "Scene 661",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:08:59",
@@ -30375,29 +30073,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in Present Day's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 661,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 20
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -30410,7 +30091,7 @@
       },
       {
         "id": "scene-662",
-        "title": "Present Day \u00b7 Prelude \u2014 01:09:05",
+        "title": "Scene 662",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:09:05",
@@ -30433,29 +30114,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A meditative moment in Present Day's prelude \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 662,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 21
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -32880,12 +32544,17 @@
             "Present-day Malibu",
             "Desert highway"
           ],
-          "characters": [
-            "The Director"
-          ],
+          "characters": [],
           "decode_blurb": "A noir moment in Present Day's noir \u2014 fan browse placeholder until director hero cut.",
           "enrichment_source": "agent_curation_ac1",
-          "marketing_blurb": "Present Day Noir: The Director \u2014 Noir \u2014 noir, tense on The Lasko House. A Malibu Road beat free on Tubi; remix it in Fan Studio."
+          "marketing_blurb": "Present Day Noir: The Director \u2014 Noir \u2014 noir, tense on The Lasko House. A Malibu Road beat free on Tubi; remix it in Fan Studio.",
+          "characters_enrichment": {
+            "source": "cast_bible",
+            "imdb_title_id": "tt2914760",
+            "tags": [
+              "cast_bible_filtered"
+            ]
+          }
         },
         "ops": {
           "pinned_as_preset_scene": false,
@@ -33066,7 +32735,7 @@
       },
       {
         "id": "scene-725",
-        "title": "Present Day \u00b7 Noir \u2014 01:17:50",
+        "title": "Scene 725",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:17:50",
@@ -33089,29 +32758,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in Present Day's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 725,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 22
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -33165,7 +32817,7 @@
       },
       {
         "id": "scene-727",
-        "title": "Present Day \u00b7 Noir \u2014 01:18:00",
+        "title": "Scene 727",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:18:00",
@@ -33188,29 +32840,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in Present Day's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 727,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 23
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -33223,7 +32858,7 @@
       },
       {
         "id": "scene-728",
-        "title": "Present Day \u00b7 Noir \u2014 01:18:12",
+        "title": "Scene 728",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:18:12",
@@ -33246,29 +32881,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A noir moment in Present Day's noir \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 728,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 24
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -37475,7 +37093,7 @@
       },
       {
         "id": "scene-830",
-        "title": "Present Day \u00b7 Climax \u2014 01:29:50",
+        "title": "Scene 830",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:29:50",
@@ -37498,29 +37116,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in Present Day's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 830,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 25
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -37574,7 +37175,7 @@
       },
       {
         "id": "scene-832",
-        "title": "Present Day \u00b7 Climax \u2014 01:30:00",
+        "title": "Scene 832",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:30:00",
@@ -37597,29 +37198,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in Present Day's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 832,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 26
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -37632,7 +37216,7 @@
       },
       {
         "id": "scene-833",
-        "title": "Present Day \u00b7 Climax \u2014 01:30:07",
+        "title": "Scene 833",
         "source_type": "scene",
         "slice_mode": "mezzanine",
         "start_tc": "01:30:07",
@@ -37655,29 +37239,12 @@
           ],
           "enrichment_pass": 2,
           "detect_mode": "aggressive",
-          "detect_threshold": 15,
-          "mood_tags": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "locations": [
-            "The Lasko House",
-            "Present-day Malibu",
-            "Desert highway"
-          ],
-          "characters": [
-            "The Director"
-          ],
-          "decode_blurb": "A psychedelic moment in Present Day's climax \u2014 fan browse placeholder until director hero cut.",
-          "enrichment_source": "hero_stub"
+          "detect_threshold": 15
         },
         "ops": {
           "pinned_as_preset_scene": false,
           "sort_order": 833,
-          "needs_review": true,
-          "hero_scene": true,
-          "hero_rank": 27
+          "needs_review": true
         },
         "browse": {
           "act": 3,
@@ -39907,648 +39474,1049 @@
     },
     "characters": [
       {
-        "id": "char-the-director",
-        "display_name": "The Director",
-        "profile": {
-          "era": [],
-          "traits": [
-            "noir",
-            "meditative",
-            "establishing",
-            "dreamy",
-            "tense",
-            "mysterious",
-            "psychedelic",
-            "violent"
-          ],
-          "bio_teaser": "The Director \u2014 a presence in Malibu Road."
-        },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-001.webp",
-            "fan/thumbs/scene-031.webp",
-            "fan/thumbs/scene-034.webp",
-            "fan/thumbs/scene-043.webp",
-            "fan/thumbs/scene-139.webp"
-          ],
-          "virtual": [
-            "fan/characters/char-the-director/virtual/profile-001.jpg"
+        "id": "raymond-forrester",
+        "display_name": "Raymond Forrester",
+        "actor_name": "Montgomery Markland",
+        "principal": true,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Montgomery Markland",
+          "principal": true,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character",
+            "principal"
           ]
         },
-        "linked_scenes": [
-          "scene-001",
-          "scene-031",
-          "scene-034",
-          "scene-043",
-          "scene-139",
-          "scene-346",
-          "scene-550",
-          "scene-646",
-          "scene-649",
-          "scene-721",
-          "scene-053",
-          "scene-054",
-          "scene-055",
-          "scene-056",
-          "scene-243",
-          "scene-138",
-          "scene-140",
-          "scene-141",
-          "scene-143"
-        ],
-        "confidence": 0.7000000000000001,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-001",
-        "rekognition": {
-          "last_face_count": 1,
-          "sample": {
-            "confidence": 99.99735260009766,
-            "bbox": {
-              "left": 0.4594213366508484,
-              "top": 0.28764212131500244,
-              "width": 0.10329417884349823,
-              "height": 0.24663300812244415
-            },
-            "age_range": {
-              "Low": 31,
-              "High": 39
-            },
-            "gender": "Male",
-            "emotion": "ANGRY"
-          },
-          "face_ids": [
-            "466b5ed5-fbd8-4fb1-94fb-496552e542e4"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-001"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-luna-vale",
-        "display_name": "Luna Vale",
-        "profile": {
-          "era": [],
-          "traits": [
-            "meditative",
-            "establishing",
-            "dreamy"
-          ],
-          "bio_teaser": "She drifts calmly through the psychedelic hues of the Malibu highway."
-        },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-053.webp",
-            "fan/thumbs/scene-054.webp"
-          ],
-          "virtual": [
-            "fan/characters/char-luna-vale/virtual/profile-001.jpg"
+        "id": "sally-dorsey",
+        "display_name": "Sally Dorsey",
+        "actor_name": "Jessica Jade Andres",
+        "principal": true,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Jessica Jade Andres",
+          "principal": true,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character",
+            "principal"
           ]
         },
-        "linked_scenes": [
-          "scene-053",
-          "scene-043",
-          "scene-054",
-          "scene-055",
-          "scene-056",
-          "scene-243"
-        ],
-        "confidence": 0.7000000000000001,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-002",
-        "rekognition": {
-          "last_face_count": 1,
-          "sample": {
-            "confidence": 99.99872589111328,
-            "bbox": {
-              "left": 0.5257211923599243,
-              "top": 0.23015941679477692,
-              "width": 0.18722298741340637,
-              "height": 0.4673674702644348
-            },
-            "age_range": {
-              "Low": 24,
-              "High": 30
-            },
-            "gender": "Female",
-            "emotion": "CALM"
-          },
-          "face_ids": [
-            "e4da589c-c2bf-4982-8167-363dd68e0ac9"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-002"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-serene-nomad",
-        "display_name": "Serene Nomad",
-        "profile": {
-          "era": [],
-          "traits": [],
-          "bio_teaser": "A tranquil man drifts through Malibu's swirling psychedelic visions."
-        },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-055.webp"
-          ],
-          "virtual": [
-            "fan/characters/char-serene-nomad/virtual/profile-001.jpg"
+        "id": "dorothy-crowder",
+        "display_name": "Dorothy Crowder",
+        "actor_name": "Lillian Solange Beaudoin",
+        "principal": true,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Lillian Solange Beaudoin",
+          "principal": true,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character",
+            "principal"
           ]
         },
-        "linked_scenes": [
-          "scene-055",
-          "scene-043",
-          "scene-053",
-          "scene-054",
-          "scene-056",
-          "scene-243"
-        ],
-        "confidence": 0.75,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-002",
-        "rekognition": {
-          "last_face_count": 2,
-          "sample": {
-            "confidence": 99.99567413330078,
-            "bbox": {
-              "left": 0.5433386564254761,
-              "top": 0.15362048149108887,
-              "width": 0.10459480434656143,
-              "height": 0.2939227223396301
-            },
-            "age_range": {
-              "Low": 32,
-              "High": 40
-            },
-            "gender": "Male",
-            "emotion": "CALM"
-          },
-          "face_ids": [
-            "cad0900f-aeab-4817-b426-9bfe22f31f15",
-            "35e2226c-ac57-444a-aca2-b49ddfb03d23"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-002"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-mia-lennox",
-        "display_name": "Mia Lennox",
-        "profile": {
-          "era": [],
-          "traits": [],
-          "bio_teaser": "A joyful newcomer whose laughter echoes across the velvet shores."
+        "id": "paul-gar-on",
+        "display_name": "Paul Gar\u00e7on",
+        "actor_name": "Robert W. Evans",
+        "principal": true,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Robert W. Evans",
+          "principal": true,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character",
+            "principal"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-056.webp"
-          ],
-          "virtual": []
-        },
-        "linked_scenes": [
-          "scene-056",
-          "scene-043",
-          "scene-053",
-          "scene-054",
-          "scene-055",
-          "scene-243"
-        ],
-        "confidence": 0.7000000000000001,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-002",
-        "rekognition": {
-          "last_face_count": 1,
-          "sample": {
-            "confidence": 99.9996337890625,
-            "bbox": {
-              "left": 0.1601596623659134,
-              "top": 0.2503044009208679,
-              "width": 0.21877194941043854,
-              "height": 0.5150892734527588
-            },
-            "age_range": {
-              "Low": 24,
-              "High": 30
-            },
-            "gender": "Female",
-            "emotion": "HAPPY"
-          },
-          "face_ids": [
-            "148fdefb-18b6-449f-a345-317743616b1d"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-002"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-kai-lennox",
-        "display_name": "Kai Lennox",
-        "profile": {
-          "era": [],
-          "traits": [
-            "noir",
-            "tense",
-            "mysterious",
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "bio_teaser": "A calm traveler cruising the sunlit highway in search of answers."
+        "id": "hugo-von-brandt",
+        "display_name": "Hugo Von Brandt",
+        "actor_name": "Michael Andricopoulos",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Michael Andricopoulos",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-138.webp",
-            "fan/thumbs/scene-239.webp"
-          ],
-          "virtual": []
-        },
-        "linked_scenes": [
-          "scene-138",
-          "scene-053",
-          "scene-055",
-          "scene-139",
-          "scene-140",
-          "scene-141",
-          "scene-143",
-          "scene-239",
-          "scene-242",
-          "scene-243"
-        ],
-        "confidence": 0.75,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-003",
-        "rekognition": {
-          "last_face_count": 2,
-          "sample": {
-            "confidence": 99.99959564208984,
-            "bbox": {
-              "left": 0.4608730971813202,
-              "top": 0.1482560932636261,
-              "width": 0.2695293426513672,
-              "height": 0.6860657930374146
-            },
-            "age_range": {
-              "Low": 31,
-              "High": 39
-            },
-            "gender": "Male",
-            "emotion": "CALM"
-          },
-          "face_ids": [
-            "130cd22d-35bb-49df-aa1a-77256997fe9b"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-003"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-miles-corbin",
-        "display_name": "Miles Corbin",
-        "profile": {
-          "era": [],
-          "traits": [
-            "noir",
-            "tense",
-            "mysterious"
-          ],
-          "bio_teaser": "A calm drifter with a quiet presence along the Malibu coast."
+        "id": "labianca",
+        "display_name": "LaBianca",
+        "actor_name": "Emilia Bogdanova",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Emilia Bogdanova",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-140.webp"
-          ],
-          "virtual": []
-        },
-        "linked_scenes": [
-          "scene-140",
-          "scene-053",
-          "scene-055",
-          "scene-138",
-          "scene-139",
-          "scene-141",
-          "scene-143"
-        ],
-        "confidence": 0.85,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-001",
-        "rekognition": {
-          "last_face_count": 4,
-          "sample": {
-            "confidence": 99.97496032714844,
-            "bbox": {
-              "left": 0.40164005756378174,
-              "top": 0.41440683603286743,
-              "width": 0.026768874377012253,
-              "height": 0.0614284947514534
-            },
-            "age_range": {
-              "Low": 28,
-              "High": 36
-            },
-            "gender": "Male",
-            "emotion": "CALM"
-          },
-          "face_ids": [
-            "7d8a3b23-3fe0-4ed5-9f5c-933f58c6fab7",
-            "de34b5bb-caac-49b4-bea7-16f13f1664b9"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-001"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-ray-summers",
-        "display_name": "Ray Summers",
-        "profile": {
-          "era": [],
-          "traits": [],
-          "bio_teaser": "A cheerful local with a knack for finding trouble in paradise."
+        "id": "john-smythe",
+        "display_name": "John Smythe",
+        "actor_name": "Felipe Borges",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Felipe Borges",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-141.webp"
-          ],
-          "virtual": []
-        },
-        "linked_scenes": [
-          "scene-141",
-          "scene-053",
-          "scene-055",
-          "scene-138",
-          "scene-139",
-          "scene-140",
-          "scene-143"
-        ],
-        "confidence": 0.7000000000000001,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-001",
-        "rekognition": {
-          "last_face_count": 1,
-          "sample": {
-            "confidence": 99.98918914794922,
-            "bbox": {
-              "left": 0.5291789770126343,
-              "top": 0.17586968839168549,
-              "width": 0.0498693473637104,
-              "height": 0.11547879874706268
-            },
-            "age_range": {
-              "Low": 28,
-              "High": 36
-            },
-            "gender": "Male",
-            "emotion": "HAPPY"
-          },
-          "face_ids": [
-            "0a22bd62-8315-4469-839c-8a2c4d975313"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-001"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-miles-donovan",
-        "display_name": "Miles Donovan",
-        "profile": {
-          "era": [],
-          "traits": [],
-          "bio_teaser": "A perplexed stranger drawn into Malibu's mysterious nightlife."
+        "id": "william-billy",
+        "display_name": "William Billy",
+        "actor_name": "Ryan Caldwell",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Ryan Caldwell",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-143.webp"
-          ],
-          "virtual": []
-        },
-        "linked_scenes": [
-          "scene-143",
-          "scene-053",
-          "scene-055",
-          "scene-138",
-          "scene-139",
-          "scene-140",
-          "scene-141"
-        ],
-        "confidence": 0.7000000000000001,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-001",
-        "rekognition": {
-          "last_face_count": 1,
-          "sample": {
-            "confidence": 99.99580383300781,
-            "bbox": {
-              "left": 0.4703010618686676,
-              "top": 0.14810994267463684,
-              "width": 0.10817362368106842,
-              "height": 0.2639029026031494
-            },
-            "age_range": {
-              "Low": 36,
-              "High": 44
-            },
-            "gender": "Male",
-            "emotion": "CONFUSED"
-          },
-          "face_ids": [
-            "8c15e565-5596-4e9a-9a50-e9f4bf8d02b3"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-001"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-mia-shore",
-        "display_name": "Mia Shore",
-        "profile": {
-          "era": [],
-          "traits": [],
-          "bio_teaser": "A radiant young woman whose laughter echoes along the sunlit shores of Malibu."
+        "id": "goggles-man",
+        "display_name": "Goggles Man",
+        "actor_name": "Chad Ceccola",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Chad Ceccola",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-144.webp"
-          ],
-          "virtual": []
-        },
-        "linked_scenes": [
-          "scene-144",
-          "scene-145"
-        ],
-        "confidence": 0.7000000000000001,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-004",
-        "rekognition": {
-          "last_face_count": 1,
-          "sample": {
-            "confidence": 99.99952697753906,
-            "bbox": {
-              "left": 0.2912636995315552,
-              "top": 0.11001592874526978,
-              "width": 0.1428661346435547,
-              "height": 0.29878273606300354
-            },
-            "age_range": {
-              "Low": 20,
-              "High": 26
-            },
-            "gender": "Female",
-            "emotion": "HAPPY"
-          },
-          "face_ids": [
-            "a9527f81-849c-4f79-a2e6-22ab67d36e22"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-004"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-nora-vale",
-        "display_name": "Nora Vale",
-        "profile": {
-          "era": [],
-          "traits": [],
-          "bio_teaser": "Lila Crane observes the shadows of Malibu with quiet calm."
+        "id": "robert-malark",
+        "display_name": "Robert Malark",
+        "actor_name": "Jeremy Craven",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Jeremy Craven",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-145.webp"
-          ],
-          "virtual": []
-        },
-        "linked_scenes": [
-          "scene-145",
-          "scene-144"
-        ],
-        "confidence": 0.7000000000000001,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-004",
-        "rekognition": {
-          "last_face_count": 1,
-          "sample": {
-            "confidence": 99.99977111816406,
-            "bbox": {
-              "left": 0.4822757840156555,
-              "top": 0.11678268760442734,
-              "width": 0.15354448556900024,
-              "height": 0.3151107728481293
-            },
-            "age_range": {
-              "Low": 24,
-              "High": 30
-            },
-            "gender": "Female",
-            "emotion": "CALM"
-          },
-          "face_ids": [
-            "a09ded61-e249-4b7d-a859-00c2d7660013"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-004"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-julian-cross",
-        "display_name": "Julian Cross",
-        "profile": {
-          "era": [],
-          "traits": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "bio_teaser": "A calm presence navigating the psychedelic haze of 1960 Malibu."
+        "id": "claudia-donna-vetruccio",
+        "display_name": "Claudia Donna Vetruccio",
+        "actor_name": "Miranda Didberidze",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Miranda Didberidze",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-242.webp"
-          ],
-          "virtual": []
-        },
-        "linked_scenes": [
-          "scene-242",
-          "scene-239",
-          "scene-243"
-        ],
-        "confidence": 0.7000000000000001,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-003",
-        "rekognition": {
-          "last_face_count": 1,
-          "sample": {
-            "confidence": 99.99958038330078,
-            "bbox": {
-              "left": 0.2537029981613159,
-              "top": 0.1670588105916977,
-              "width": 0.29574820399284363,
-              "height": 0.6315475702285767
-            },
-            "age_range": {
-              "Low": 27,
-              "High": 35
-            },
-            "gender": "Male",
-            "emotion": "CALM"
-          },
-          "face_ids": [
-            "7a17e790-1363-4156-8a86-90ba64b0c65c"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-003"
-        }
+        "agent": "agent_curation_ac3_cast_bible"
       },
       {
-        "id": "char-mellow-drifter",
-        "display_name": "Mellow Drifter",
-        "profile": {
-          "era": [],
-          "traits": [
-            "psychedelic",
-            "violent",
-            "climax"
-          ],
-          "bio_teaser": "A serene presence drifting through Malibu's psychedelic haze."
+        "id": "convicted-murderer",
+        "display_name": "Convicted Murderer",
+        "actor_name": "Svetlana Glushenkova",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Svetlana Glushenkova",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "refs": {
-          "source": [
-            "fan/thumbs/scene-243.webp"
-          ],
-          "virtual": []
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "deborah-eisner",
+        "display_name": "Deborah Eisner",
+        "actor_name": "Rachel Noll James",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Rachel Noll James",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
         },
-        "linked_scenes": [
-          "scene-243",
-          "scene-239",
-          "scene-242"
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "jailed-woman-awaiting-trial",
+        "display_name": "Jailed Woman awaiting trial",
+        "actor_name": "Tamara Kostygina",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Tamara Kostygina",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "dr-timothy-leary",
+        "display_name": "Dr. Timothy Leary",
+        "actor_name": "Chris La Shelle",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Chris La Shelle",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "debbie-lenore",
+        "display_name": "Debbie Lenore",
+        "actor_name": "Debi Prince",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Debi Prince",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "caroline-dupre",
+        "display_name": "Caroline Dupre",
+        "actor_name": "Benita Robledo",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Benita Robledo",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "old-wise",
+        "display_name": "Old Wise",
+        "actor_name": "Steven Shaw",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Steven Shaw",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "complainant-at-sheriff-s-station",
+        "display_name": "Complainant at Sheriff's Station",
+        "actor_name": "Anastasia Shevchenko",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Anastasia Shevchenko",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "harold-gern",
+        "display_name": "Harold Gern",
+        "actor_name": "Hunter Smit",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Hunter Smit",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "william-murray",
+        "display_name": "William Murray",
+        "actor_name": "Quinn P. Smith",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Quinn P. Smith",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "houston-sloan",
+        "display_name": "Houston Sloan",
+        "actor_name": "Eddie Staver",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Eddie Staver",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "bar-customer-on-acid",
+        "display_name": "Bar customer on acid",
+        "actor_name": "Charles A. Torres",
+        "principal": false,
+        "status": "draft",
+        "pipeline_mode": "batch",
+        "source_scenes": [],
+        "linked_scenes": [],
+        "views": [],
+        "cast_bible_source": "imdb_tt2914760",
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "actor_name": "Charles A. Torres",
+          "principal": false,
+          "tags": [
+            "cast_bible",
+            "imdb_named_character"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      }
+    ],
+    "actors": [
+      {
+        "id": "montgomery-markland",
+        "display_name": "Montgomery Markland",
+        "character_ids": [
+          "raymond-forrester"
         ],
-        "confidence": 0.9,
-        "agent": "agent_curation_ac3",
-        "face_cluster_id": "cluster-003",
-        "rekognition": {
-          "last_face_count": 5,
-          "sample": {
-            "confidence": 99.01263427734375,
-            "bbox": {
-              "left": 0.6301701664924622,
-              "top": 0.23632682859897614,
-              "width": 0.08525765687227249,
-              "height": 0.31798243522644043
-            },
-            "age_range": {
-              "Low": 25,
-              "High": 33
-            },
-            "gender": "Male",
-            "emotion": "CALM"
-          },
-          "face_ids": [
-            "897e6e8c-1e1b-40ad-92a0-bd36b0e5aa27",
-            "fad5d668-d8c8-47cb-bcea-b748dadc845b",
-            "2f825ab0-119d-4a5d-9a28-d3d93fd82d2a",
-            "e77511d7-bbb1-4c26-be19-bf9bb56c0bbb",
-            "2ddae5b0-9d0e-4546-8013-ae81f6b5bc5a"
-          ],
-          "collection_id": "maliburoad-hero-faces",
-          "cluster_id": "cluster-003"
-        }
+        "character_names": [
+          "Raymond Forrester"
+        ],
+        "principal": true,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor",
+            "principal"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "jessica-jade-andres",
+        "display_name": "Jessica Jade Andres",
+        "character_ids": [
+          "sally-dorsey"
+        ],
+        "character_names": [
+          "Sally Dorsey"
+        ],
+        "principal": true,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor",
+            "principal"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "lillian-solange-beaudoin",
+        "display_name": "Lillian Solange Beaudoin",
+        "character_ids": [
+          "dorothy-crowder"
+        ],
+        "character_names": [
+          "Dorothy Crowder"
+        ],
+        "principal": true,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor",
+            "principal"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "robert-w-evans",
+        "display_name": "Robert W. Evans",
+        "character_ids": [
+          "paul-gar-on"
+        ],
+        "character_names": [
+          "Paul Gar\u00e7on"
+        ],
+        "principal": true,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor",
+            "principal"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "michael-andricopoulos",
+        "display_name": "Michael Andricopoulos",
+        "character_ids": [
+          "hugo-von-brandt"
+        ],
+        "character_names": [
+          "Hugo Von Brandt"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "emilia-bogdanova",
+        "display_name": "Emilia Bogdanova",
+        "character_ids": [
+          "labianca"
+        ],
+        "character_names": [
+          "LaBianca"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "felipe-borges",
+        "display_name": "Felipe Borges",
+        "character_ids": [
+          "john-smythe"
+        ],
+        "character_names": [
+          "John Smythe"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "ryan-caldwell",
+        "display_name": "Ryan Caldwell",
+        "character_ids": [
+          "william-billy"
+        ],
+        "character_names": [
+          "William Billy"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "chad-ceccola",
+        "display_name": "Chad Ceccola",
+        "character_ids": [
+          "goggles-man"
+        ],
+        "character_names": [
+          "Goggles Man"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "jeremy-craven",
+        "display_name": "Jeremy Craven",
+        "character_ids": [
+          "robert-malark"
+        ],
+        "character_names": [
+          "Robert Malark"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "miranda-didberidze",
+        "display_name": "Miranda Didberidze",
+        "character_ids": [
+          "claudia-donna-vetruccio"
+        ],
+        "character_names": [
+          "Claudia Donna Vetruccio"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "svetlana-glushenkova",
+        "display_name": "Svetlana Glushenkova",
+        "character_ids": [
+          "convicted-murderer"
+        ],
+        "character_names": [
+          "Convicted Murderer"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "rachel-noll-james",
+        "display_name": "Rachel Noll James",
+        "character_ids": [
+          "deborah-eisner"
+        ],
+        "character_names": [
+          "Deborah Eisner"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "tamara-kostygina",
+        "display_name": "Tamara Kostygina",
+        "character_ids": [
+          "jailed-woman-awaiting-trial"
+        ],
+        "character_names": [
+          "Jailed Woman awaiting trial"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "chris-la-shelle",
+        "display_name": "Chris La Shelle",
+        "character_ids": [
+          "dr-timothy-leary"
+        ],
+        "character_names": [
+          "Dr. Timothy Leary"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "debi-prince",
+        "display_name": "Debi Prince",
+        "character_ids": [
+          "debbie-lenore"
+        ],
+        "character_names": [
+          "Debbie Lenore"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "benita-robledo",
+        "display_name": "Benita Robledo",
+        "character_ids": [
+          "caroline-dupre"
+        ],
+        "character_names": [
+          "Caroline Dupre"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "steven-shaw",
+        "display_name": "Steven Shaw",
+        "character_ids": [
+          "old-wise"
+        ],
+        "character_names": [
+          "Old Wise"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "anastasia-shevchenko",
+        "display_name": "Anastasia Shevchenko",
+        "character_ids": [
+          "complainant-at-sheriff-s-station"
+        ],
+        "character_names": [
+          "Complainant at Sheriff's Station"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "hunter-smit",
+        "display_name": "Hunter Smit",
+        "character_ids": [
+          "harold-gern"
+        ],
+        "character_names": [
+          "Harold Gern"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "quinn-p-smith",
+        "display_name": "Quinn P. Smith",
+        "character_ids": [
+          "william-murray"
+        ],
+        "character_names": [
+          "William Murray"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "eddie-staver",
+        "display_name": "Eddie Staver",
+        "character_ids": [
+          "houston-sloan"
+        ],
+        "character_names": [
+          "Houston Sloan"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
+      },
+      {
+        "id": "charles-a-torres",
+        "display_name": "Charles A. Torres",
+        "character_ids": [
+          "bar-customer-on-acid"
+        ],
+        "character_names": [
+          "Bar customer on acid"
+        ],
+        "principal": false,
+        "enrichment": {
+          "source": "cast_bible",
+          "imdb_title_id": "tt2914760",
+          "source_url": "https://www.imdb.com/title/tt2914760/fullcredits/",
+          "tags": [
+            "cast_bible",
+            "imdb_billed_actor"
+          ]
+        },
+        "agent": "agent_curation_ac3_cast_bible"
       }
     ]
   },
@@ -40599,19 +40567,22 @@
   "browse_enrichment": {
     "pass": 1,
     "mode": "live",
-    "hero_target": 32,
-    "hero_bootstrapped_at": "2026-07-11T02:03:40Z",
-    "hero_reviewed": 16,
-    "note": "Auto hero stub \u2014 refine titles/tags in Ops \u203a Hero scenes",
+    "hero_target": 40,
+    "hero_bootstrapped_at": "2026-06-24T04:26:45Z",
+    "hero_reviewed": 40,
+    "note": "Agent curation AC-1 caption/SEO autopublish",
     "phase_c_prepared_at": "2026-07-10T23:58:55.775Z",
     "agent_curation_ac2_at": "2026-07-11T01:42:33Z",
     "agent_curation_ac1_at": "2026-07-11T01:44:08Z",
-    "agent_curation_ac3_at": "2026-07-11T01:49:26Z",
-    "character_card_count": 12,
+    "agent_curation_ac3_at": "2026-07-11T02:17:24Z",
+    "character_card_count": 23,
     "agent_curation_ac4_flagged": 40,
-    "rekognition_faces_total": 26,
-    "rekognition_indexed_total": 22,
-    "rekognition_multi_scene_clusters": 4,
-    "rekognition_collection_id": "maliburoad-hero-faces"
+    "rekognition_faces_total": 0,
+    "rekognition_indexed_total": 0,
+    "rekognition_multi_scene_clusters": 0,
+    "rekognition_collection_id": "maliburoad-hero-faces",
+    "actor_card_count": 23,
+    "cast_bible_source": "imdb_tt2914760",
+    "imdb_title_id": "tt2914760"
   }
 }

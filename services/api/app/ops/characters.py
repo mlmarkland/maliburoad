@@ -175,7 +175,7 @@ def save_pipeline_manifest(character: dict[str, Any], existing: dict[str, Any] |
 
 
 def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
-    """Seed assets.characters[] from director-verified cast bible (IMDb + corrections)."""
+    """Seed assets.characters[] + assets.actors[] from director-verified cast bible (IMDb)."""
     catalog = load_mutable_catalog()
     taxonomy = load_character_taxonomy()
     bible = load_cast_bible()
@@ -185,7 +185,10 @@ def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
 
     existing_by_id = {c.get("id"): c for c in _characters(catalog) if c.get("id")}
     imported: list[dict[str, Any]] = []
+    actors_imported: list[dict[str, Any]] = []
     bible_ids: set[str] = set()
+    imdb_id = bible.get("imdb_title_id") or "tt2914760"
+    source_url = bible.get("source_url")
 
     for entry in entries:
         display_name = (entry.get("display_name") or "").strip()
@@ -207,13 +210,39 @@ def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
                 "views": list(prior.get("views") or []),
                 "principal": bool(entry.get("principal")),
                 "cast_bible_source": bible.get("source"),
+                "enrichment": {
+                    "source": "cast_bible",
+                    "imdb_title_id": imdb_id,
+                    "source_url": source_url,
+                    "actor_name": actor_name or None,
+                    "tags": ["cast_bible", "imdb_named_character"]
+                    + (["principal"] if entry.get("principal") else []),
+                },
             }
         )
+        if actor_name:
+            actors_imported.append(
+                {
+                    "id": slugify_character_name(actor_name),
+                    "display_name": actor_name,
+                    "character_ids": [char_id],
+                    "character_names": [display_name],
+                    "principal": bool(entry.get("principal")),
+                    "enrichment": {
+                        "source": "cast_bible",
+                        "imdb_title_id": imdb_id,
+                        "source_url": source_url,
+                        "tags": ["cast_bible", "imdb_billed_actor"]
+                        + (["principal"] if entry.get("principal") else []),
+                    },
+                }
+            )
 
     if replace:
         prior = _characters(catalog)
         removed = sum(1 for c in prior if c.get("id") not in bible_ids)
         catalog["assets"]["characters"] = imported
+        catalog["assets"]["actors"] = actors_imported
     else:
         present = {c.get("id") for c in _characters(catalog)}
         created = 0
@@ -225,11 +254,21 @@ def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
                         character["actor_name"] = row["actor_name"]
                         character["principal"] = row.get("principal")
                         character["cast_bible_source"] = row.get("cast_bible_source")
+                        character["enrichment"] = row.get("enrichment")
                         _characters(catalog)[index] = character
                         break
             else:
                 _characters(catalog).append(row)
                 created += 1
+        # merge actors by id
+        existing_actors = {
+            a.get("id"): a
+            for a in (catalog.get("assets") or {}).get("actors") or []
+            if isinstance(a, dict) and a.get("id")
+        }
+        for a in actors_imported:
+            existing_actors[a["id"]] = {**(existing_actors.get(a["id"]) or {}), **a}
+        catalog.setdefault("assets", {})["actors"] = list(existing_actors.values())
         publish_catalog(catalog)
         characters = _characters(catalog)
         return {
@@ -237,6 +276,7 @@ def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
             "created": created,
             "removed": 0,
             "total": len(characters),
+            "actors": len(catalog["assets"].get("actors") or []),
             "characters": [_character_summary(c, taxonomy) for c in characters],
             "source": bible.get("source"),
         }
@@ -248,6 +288,7 @@ def import_cast_bible(*, replace: bool = True) -> dict[str, Any]:
         "created": len(imported),
         "removed": max(0, removed),
         "total": len(characters),
+        "actors": len(actors_imported),
         "characters": [_character_summary(c, taxonomy) for c in characters],
         "source": bible.get("source"),
     }
