@@ -1,9 +1,9 @@
 {
-  "image": "371397508650.dkr.ecr.us-east-1.amazonaws.com/maliburoad-voice-embed:latest",
-  "build": "codebuild",
-  "instance": "ml.m5.xlarge",
   "endpoint": "maliburoad-voice-embed",
+  "cost_note": "Stop billing: pwsh scripts/deploy-voice-embed-endpoint.ps1 -DeleteEndpoint -SkipBuild",
+  "completed_at": "2026-07-12T02:23:09.3650503Z",
+  "instance": "ml.m5.xlarge",
   "voice_embed_endpoint_env": "maliburoad-voice-embed",
-  "completed_at": "2026-07-12T01:49:22.2633870Z",
-  "cost_note": "Stop billing: pwsh scripts/deploy-voice-embed-endpoint.ps1 -DeleteEndpoint -SkipBuild"
+  "build": "codebuild",
+  "image": "371397508650.dkr.ecr.us-east-1.amazonaws.com/maliburoad-voice-embed:latest"
 }

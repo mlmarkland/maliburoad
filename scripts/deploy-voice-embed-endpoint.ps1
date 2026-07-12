@@ -250,9 +250,11 @@ if ($LASTEXITCODE -eq 0) {
     aws sagemaker wait endpoint-deleted --endpoint-name $EndpointName --region $Region
 }
 
+# Pass SAGEMAKER_PROGRAM so PyTorch DLC uses our inference.py (not default .pt loader)
+$containerEnv = "SAGEMAKER_PROGRAM=inference.py,SAGEMAKER_SUBMIT_DIRECTORY=/opt/ml/code,SAGEMAKER_CONTAINER_LOG_LEVEL=20"
 aws sagemaker create-model `
     --model-name "${ModelName}-${ts}" `
-    --primary-container "Image=$EcrUri,Mode=SingleModel" `
+    --primary-container "Image=$EcrUri,Mode=SingleModel,Environment={$containerEnv}" `
     --execution-role-arn $RoleArn `
     --region $Region | Out-Null
 

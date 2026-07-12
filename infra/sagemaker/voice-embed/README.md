@@ -2,6 +2,8 @@
 
 **No local Docker.** Image builds run in **AWS CodeBuild** (privileged Linux container). Laptop only needs AWS CLI + markland-deploy.
 
+**Research:** see `RESEARCH-NOTES.md` (SpeechBrain vs Torch AMP, AWS DLC tags, BYOC alternative). Do not thrash redeploys without reading it.
+
 Async (or sync) SageMaker endpoint serving **SpeechBrain ECAPA-TDNN** speaker
 embeddings for Malibu Road / Makato voice enroll + cosine match.
 
