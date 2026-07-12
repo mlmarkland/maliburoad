@@ -4,6 +4,7 @@
       "file": "card-01-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference01.jpg"
     },
@@ -11,150 +12,402 @@
       "file": "card-02-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference03.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference02.jpg"
     },
     {
       "file": "card-03-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference05.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference03.jpg"
     },
     {
       "file": "card-04-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference07.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference04.jpg"
     },
     {
       "file": "card-05-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference09.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference05.jpg"
     },
     {
       "file": "card-06-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference11.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference06.jpg"
     },
     {
       "file": "card-07-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference13.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference07.jpg"
     },
     {
       "file": "card-08-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference15.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference08.jpg"
     },
     {
       "file": "card-09-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference17.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference09.jpg"
     },
     {
       "file": "card-10-film.jpg",
       "kind": "film_real",
       "label": "Film",
+      "human_label": "Film capture",
       "badge": "film",
-      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference19.jpg"
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference10.jpg"
     },
     {
-      "file": "card-11-synth.jpg",
-      "kind": "synth_novel_view",
-      "label": "Synth",
-      "badge": "synth",
-      "slug": "front-level",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A01-front-level.jpg"
+      "file": "card-11-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "human_label": "Film capture",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference11.jpg"
     },
     {
-      "file": "card-12-synth.jpg",
-      "kind": "synth_novel_view",
-      "label": "Synth",
-      "badge": "synth",
-      "slug": "yaw-30-left",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A02-yaw-30-left.jpg"
+      "file": "card-12-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "human_label": "Film capture",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference12.jpg"
     },
     {
       "file": "card-13-synth.jpg",
       "kind": "synth_novel_view",
       "label": "Synth",
+      "human_label": "Front \u00b7 eye-level",
       "badge": "synth",
-      "slug": "yaw-60-left",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A03-yaw-60-left.jpg"
+      "slug": "front-eye-level",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A01-front-eye-level.jpg"
     },
     {
       "file": "card-14-synth.jpg",
       "kind": "synth_novel_view",
       "label": "Synth",
+      "human_label": "Front \u00b7 shoulder-level",
       "badge": "synth",
-      "slug": "yaw-90-left-profile",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A04-yaw-90-left-profile.jpg"
+      "slug": "front-shoulder-level",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A02-front-shoulder-level.jpg"
     },
     {
       "file": "card-15-synth.jpg",
       "kind": "synth_novel_view",
       "label": "Synth",
+      "human_label": "\u215b left \u00b7 eye-level",
       "badge": "synth",
-      "slug": "yaw-30-right",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A05-yaw-30-right.jpg"
+      "slug": "eighth-left-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A03-eighth-left-eye.jpg"
     },
     {
       "file": "card-16-synth.jpg",
       "kind": "synth_novel_view",
       "label": "Synth",
+      "human_label": "\u00bc left \u00b7 eye-level",
       "badge": "synth",
-      "slug": "yaw-60-right",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A06-yaw-60-right.jpg"
+      "slug": "quarter-left-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A04-quarter-left-eye.jpg"
     },
     {
       "file": "card-17-synth.jpg",
       "kind": "synth_novel_view",
       "label": "Synth",
+      "human_label": "\u00be left \u00b7 eye-level",
       "badge": "synth",
-      "slug": "yaw-90-right-profile",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A07-yaw-90-right-profile.jpg"
+      "slug": "three-quarter-left-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A05-three-quarter-left-eye.jpg"
     },
     {
       "file": "card-18-synth.jpg",
       "kind": "synth_novel_view",
       "label": "Synth",
+      "human_label": "Profile left \u00b7 eye-level",
       "badge": "synth",
-      "slug": "low-angle-15",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A08-low-angle-15.jpg"
+      "slug": "profile-left-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A06-profile-left-eye.jpg"
     },
     {
       "file": "card-19-synth.jpg",
       "kind": "synth_novel_view",
       "label": "Synth",
+      "human_label": "Rear \u00be left \u00b7 eye-level",
       "badge": "synth",
-      "slug": "high-angle-15",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A09-high-angle-15.jpg"
+      "slug": "rear-three-quarter-left-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A07-rear-three-quarter-left-eye.jpg"
     },
     {
       "file": "card-20-synth.jpg",
       "kind": "synth_novel_view",
       "label": "Synth",
+      "human_label": "Back \u00b7 eye-level",
       "badge": "synth",
-      "slug": "back-three-quarter",
-      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A10-back-three-quarter.jpg"
+      "slug": "back-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A08-back-eye.jpg"
+    },
+    {
+      "file": "card-21-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Rear \u00be right \u00b7 eye-level",
+      "badge": "synth",
+      "slug": "rear-three-quarter-right-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A09-rear-three-quarter-right-eye.jpg"
+    },
+    {
+      "file": "card-22-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Profile right \u00b7 eye-level",
+      "badge": "synth",
+      "slug": "profile-right-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A10-profile-right-eye.jpg"
+    },
+    {
+      "file": "card-23-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u00be right \u00b7 eye-level",
+      "badge": "synth",
+      "slug": "three-quarter-right-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A11-three-quarter-right-eye.jpg"
+    },
+    {
+      "file": "card-24-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u00bc right \u00b7 eye-level",
+      "badge": "synth",
+      "slug": "quarter-right-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A12-quarter-right-eye.jpg"
+    },
+    {
+      "file": "card-25-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u215b right \u00b7 eye-level",
+      "badge": "synth",
+      "slug": "eighth-right-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A13-eighth-right-eye.jpg"
+    },
+    {
+      "file": "card-26-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 high angle",
+      "badge": "synth",
+      "slug": "front-high",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A14-front-high.jpg"
+    },
+    {
+      "file": "card-27-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u00be left \u00b7 high angle",
+      "badge": "synth",
+      "slug": "three-quarter-left-high",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A15-three-quarter-left-high.jpg"
+    },
+    {
+      "file": "card-28-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Profile left \u00b7 high angle",
+      "badge": "synth",
+      "slug": "profile-left-high",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A16-profile-left-high.jpg"
+    },
+    {
+      "file": "card-29-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u00be right \u00b7 high angle",
+      "badge": "synth",
+      "slug": "three-quarter-right-high",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A17-three-quarter-right-high.jpg"
+    },
+    {
+      "file": "card-30-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Profile right \u00b7 high angle",
+      "badge": "synth",
+      "slug": "profile-right-high",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A18-profile-right-high.jpg"
+    },
+    {
+      "file": "card-31-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 low angle",
+      "badge": "synth",
+      "slug": "front-low",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A19-front-low.jpg"
+    },
+    {
+      "file": "card-32-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u00be left \u00b7 low angle",
+      "badge": "synth",
+      "slug": "three-quarter-left-low",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A20-three-quarter-left-low.jpg"
+    },
+    {
+      "file": "card-33-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Profile left \u00b7 low angle",
+      "badge": "synth",
+      "slug": "profile-left-low",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A21-profile-left-low.jpg"
+    },
+    {
+      "file": "card-34-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u00be right \u00b7 low angle",
+      "badge": "synth",
+      "slug": "three-quarter-right-low",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A22-three-quarter-right-low.jpg"
+    },
+    {
+      "file": "card-35-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Profile right \u00b7 low angle",
+      "badge": "synth",
+      "slug": "profile-right-low",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A23-profile-right-low.jpg"
+    },
+    {
+      "file": "card-36-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 worm\u2019s-eye",
+      "badge": "synth",
+      "slug": "front-worms-eye",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A24-front-worms-eye.jpg"
+    },
+    {
+      "file": "card-37-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 overhead",
+      "badge": "synth",
+      "slug": "front-overhead",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A25-front-overhead.jpg"
+    },
+    {
+      "file": "card-38-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 Dutch left",
+      "badge": "synth",
+      "slug": "front-dutch-left",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A26-front-dutch-left.jpg"
+    },
+    {
+      "file": "card-39-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 Dutch right",
+      "badge": "synth",
+      "slug": "front-dutch-right",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A27-front-dutch-right.jpg"
+    },
+    {
+      "file": "card-40-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "OTS \u00b7 rear-left",
+      "badge": "synth",
+      "slug": "ots-rear-left",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A28-ots-rear-left.jpg"
+    },
+    {
+      "file": "card-41-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "OTS \u00b7 rear-right",
+      "badge": "synth",
+      "slug": "ots-rear-right",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A29-ots-rear-right.jpg"
+    },
+    {
+      "file": "card-42-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 ECU eyes",
+      "badge": "synth",
+      "slug": "front-ecu-eyes",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A30-front-ecu-eyes.jpg"
+    },
+    {
+      "file": "card-43-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u00be left \u00b7 close-up",
+      "badge": "synth",
+      "slug": "three-quarter-left-cu",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A31-three-quarter-left-cu.jpg"
+    },
+    {
+      "file": "card-44-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 MCU",
+      "badge": "synth",
+      "slug": "front-mcu",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A32-front-mcu.jpg"
+    },
+    {
+      "file": "card-45-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "\u00be right \u00b7 low \u00b7 CU",
+      "badge": "synth",
+      "slug": "three-quarter-right-low-cu",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A33-three-quarter-right-low-cu.jpg"
+    },
+    {
+      "file": "card-46-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "human_label": "Front \u00b7 high \u00b7 CU",
+      "badge": "synth",
+      "slug": "front-high-cu",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A34-front-high-cu.jpg"
     }
   ],
-  "film_count": 10,
-  "synth_count": 10,
+  "film_count": 12,
+  "synth_count": 34,
   "virtualized": true,
   "method_synth": "grok_imagine_image_edit_novel_view",
-  "notes": "10 real film multi-angle crops + 10 Grok Imagine novel-view synths. Labels are honest.",
-  "updated_at": "2026-07-12T05:19:16Z"
+  "asset_version": "20260712053932",
+  "notes": "12 film multi-angle crops + 34 Grok Imagine novel-view synths with human shot labels.",
+  "updated_at": "2026-07-12T05:39:32Z"
 }

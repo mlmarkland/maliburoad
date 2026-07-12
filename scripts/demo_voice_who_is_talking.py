@@ -228,24 +228,34 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     n_film = len(film_cards)
     n_synth = len(synth_cards)
 
+    # Cache-bust so CF/browser cannot show stale missing tiles
+    asset_ver = datetime.now(timezone.utc).strftime("%Y%m%d%H%M")
+    if d360_dir.is_dir() and (d360_dir / "manifest.json").is_file():
+        try:
+            asset_ver = str(
+                json.loads((d360_dir / "manifest.json").read_text(encoding="utf-8")).get(
+                    "asset_version"
+                )
+                or asset_ver
+            )
+        except (OSError, json.JSONDecodeError):
+            pass
+
     def _card_figure(c: dict[str, Any]) -> str:
         rel = f"dorothy-360/{c['file']}"
-        src = esc(base + rel if base else rel)
+        raw_src = (base + rel if base else rel) + f"?v={asset_ver}"
+        src = esc(raw_src)
         synth = _is_synth(c)
         kind_l = "Synth" if synth else "Film"
-        slug = str(c.get("slug") or "").replace("-", " ").strip()
-        # humanize A02-yaw-30-left style stems if slug missing
-        if not slug and "synth" in str(c.get("file", "")):
-            stem = Path(str(c["file"])).stem
-            parts = stem.split("-", 3)
-            slug = parts[-1].replace("-", " ") if len(parts) >= 4 else ""
-        sub = esc(slug.title() if slug else kind_l)
+        human = str(c.get("human_label") or c.get("slug") or kind_l).replace("-", " ")
+        sub = esc(human)
         ring = "ring-synth" if synth else "ring-film"
         badge = "badge-synth" if synth else "badge-film"
         return (
             f'<figure class="ref-tile {ring}">'
-            f'<div class="ref-frame"><img src="{src}" alt="{esc(seen)} {esc(kind_l)} reference" '
-            f'width="240" height="300" decoding="async"/></div>'
+            f'<div class="ref-frame">'
+            f'<img src="{src}" alt="{esc(seen)} — {sub}" '
+            f'width="288" height="360" decoding="async" loading="eager"/></div>'
             f'<figcaption><span class="{badge}">{esc(kind_l)}</span>'
             f'<span class="ref-sub">{sub}</span></figcaption></figure>'
         )
@@ -270,7 +280,9 @@ def build_demo_html(meta: dict[str, Any]) -> str:
         <p class="eyebrow">Character identity bank</p>
         <h2 id="dorothy-bank-title">{seen}</h2>
         <p class="ref-lede">How agents recognize her: multi-angle <em>film</em> crops plus
-        <em>true novel-view synths</em> (Grok Imagine) — never warped stills labeled as virtual.</p>
+        <em>true novel-view synths</em> (Grok Imagine). Synth labels use standard terms:
+        <strong>facial view</strong> (front / ¾ / profile) and <strong>camera height</strong>
+        (eye-level / low angle = looking up / high angle = looking down) — not warps of stills.</p>
       </div>
       <div class="ref-stats" aria-label="Bank counts">
         <div class="stat"><span class="stat-n">{n_film}</span><span class="stat-l">Film</span></div>
@@ -424,34 +436,50 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     .count-pill {{ font-size: 0.72rem; font-weight: 700; background: #ecfdf5; color: #065f46; border-radius: 999px; padding: 0.12rem 0.5rem; }}
     .count-pill.synth {{ background: #f5f3ff; color: #5b21b6; }}
     .ref-rail {{
-      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.5rem, 8.5rem);
-      gap: 0.75rem; overflow-x: auto; padding: 0.15rem 0.1rem 0.65rem;
+      display: flex; flex-direction: row; flex-wrap: nowrap; align-items: stretch;
+      gap: 0.85rem; overflow-x: auto; overflow-y: hidden;
+      padding: 0.25rem 0.15rem 0.85rem;
       scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
+      scrollbar-width: thin; min-height: 14.5rem;
     }}
     .ref-rail:focus-visible {{ outline: 2px solid #111; outline-offset: 3px; border-radius: 8px; }}
-    .ref-tile {{ margin: 0; scroll-snap-align: start; }}
-    .ref-frame {{
-      border-radius: 14px; overflow: hidden; background: #111;
-      aspect-ratio: 4 / 5; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    .ref-tile {{
+      margin: 0; flex: 0 0 9.25rem; width: 9.25rem; max-width: 9.25rem;
+      scroll-snap-align: start;
     }}
-    .ring-film .ref-frame {{ box-shadow: 0 6px 18px rgba(5, 150, 105, 0.18); outline: 2px solid #6ee7b7; outline-offset: -2px; }}
-    .ring-synth .ref-frame {{ box-shadow: 0 6px 18px rgba(124, 58, 237, 0.2); outline: 2px solid #c4b5fd; outline-offset: -2px; }}
-    .ref-frame img {{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }}
-    .ref-tile:hover .ref-frame img {{ transform: scale(1.04); }}
-    .ref-tile figcaption {{ display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.4rem; padding: 0 0.1rem; }}
+    .ref-frame {{
+      width: 9.25rem; height: 11.5rem; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(145deg, #1f2937, #0b0f14);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      position: relative;
+    }}
+    .ring-film .ref-frame {{ box-shadow: 0 8px 20px rgba(5, 150, 105, 0.2); border: 2px solid #6ee7b7; }}
+    .ring-synth .ref-frame {{ box-shadow: 0 8px 20px rgba(124, 58, 237, 0.22); border: 2px solid #c4b5fd; }}
+    .ref-frame img {{
+      width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
+      display: block; background: #111;
+    }}
+    .ref-tile figcaption {{
+      display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.45rem; padding: 0 0.05rem;
+      min-height: 2.4rem;
+    }}
     .badge-film, .badge-real, .badge-synth, .badge-virt {{
       display: inline-flex; align-self: flex-start; font-size: 0.65rem; font-weight: 750;
       letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 0.15rem 0.45rem; color: #fff;
     }}
     .badge-film, .badge-real {{ background: #059669; }}
     .badge-synth, .badge-virt {{ background: #7c3aed; }}
-    .ref-sub {{ font-size: 0.78rem; color: #6b7280; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .ref-sub {{
+      font-size: 0.8rem; font-weight: 600; color: #1f2937; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }}
     .empty-row {{ margin: 0; color: #6b7280; font-size: 0.9rem; padding: 0.75rem 0; }}
     .ref-bank[data-filter="film"] .ref-panel[data-panel="synth"] {{ display: none; }}
     .ref-bank[data-filter="synth"] .ref-panel[data-panel="film"] {{ display: none; }}
     @media (min-width: 640px) {{
-      .ref-rail {{ grid-auto-columns: minmax(8.25rem, 9rem); gap: 0.85rem; }}
+      .ref-tile, .ref-frame {{ width: 10rem; max-width: 10rem; }}
+      .ref-tile {{ flex-basis: 10rem; }}
+      .ref-frame {{ height: 12.5rem; }}
     }}
     .integ-grid {{ display: grid; gap: 0.4rem; margin-top: 0.75rem; }}
     .integ {{ display: grid; grid-template-columns: 1.2fr 1.4fr auto; gap: 0.35rem; align-items: center;
@@ -707,8 +735,8 @@ def fetch_s3_object(bucket: str, key: str, dest: Path, region: str = "us-east-1"
 def prepare_dorothy_360_strip(
     malibu_root: Path,
     *,
-    n_film: int = 10,
-    n_synth: int = 10,
+    n_film: int = 12,
+    n_synth: int = 40,
 ) -> list[dict[str, Any]]:
     """Demo cards: film multi-angle refs + true Grok novel-view synths.
 
@@ -724,7 +752,14 @@ def prepare_dorothy_360_strip(
         if old.is_file():
             old.unlink()
 
-    reals = sorted(preview.glob("Dorothy-Crowder-Reference*.jpg"))
+    # Prefer readable film crops (tiny refs are near-unusable in the UI)
+    reals = [
+        p
+        for p in sorted(preview.glob("Dorothy-Crowder-Reference*.jpg"))
+        if p.stat().st_size >= 40_000
+    ]
+    if not reals:
+        reals = sorted(preview.glob("Dorothy-Crowder-Reference*.jpg"))
     if len(reals) > n_film:
         step = max(1, len(reals) // n_film)
         picked = [reals[min(i * step, len(reals) - 1)] for i in range(n_film)]
@@ -747,6 +782,17 @@ def prepare_dorothy_360_strip(
     synths = sorted(synth_dir.glob("Dorothy-Crowder-Synth-*.jpg")) if synth_dir.is_dir() else []
     synths = [p for p in synths if p.stat().st_size > 5000][:n_synth]
 
+    # Prefer human labels from synth report when present
+    label_by_path: dict[str, str] = {}
+    synth_report = malibu_root / "infra" / "green" / "LATEST-DOROTHY-360-SYNTH.json"
+    if synth_report.is_file():
+        try:
+            for row in json.loads(synth_report.read_text(encoding="utf-8")).get("cards") or []:
+                if isinstance(row, dict) and row.get("path") and row.get("label"):
+                    label_by_path[str(row["path"]).replace("\\", "/")] = str(row["label"])
+        except (OSError, json.JSONDecodeError):
+            pass
+
     cards: list[dict[str, Any]] = []
     i = 1
     for src in reals:
@@ -757,6 +803,7 @@ def prepare_dorothy_360_strip(
                 "file": name,
                 "kind": "film_real",
                 "label": "Film",
+                "human_label": "Film capture",
                 "badge": "film",
                 "source": str(src.relative_to(malibu_root)).replace("\\", "/"),
             }
@@ -765,16 +812,24 @@ def prepare_dorothy_360_strip(
     for src in synths:
         name = f"card-{i:02d}-synth.jpg"
         shutil.copy2(src, out / name)
-        # parse slug from Dorothy-Crowder-Synth-A01-yaw-30-left.jpg
-        slug = src.stem.split("-", 4)[-1] if "Synth-" in src.stem else src.stem
+        rel = str(src.relative_to(malibu_root)).replace("\\", "/")
+        # stem Dorothy-Crowder-Synth-A06-low-angle → low-angle
+        slug = src.stem
+        if "-Synth-" in slug:
+            slug = slug.split("-Synth-", 1)[-1]
+            # drop A01- prefix
+            parts = slug.split("-", 1)
+            slug = parts[1] if len(parts) == 2 and parts[0].startswith("A") else slug
+        human = label_by_path.get(rel) or slug.replace("-", " ").title()
         cards.append(
             {
                 "file": name,
                 "kind": "synth_novel_view",
                 "label": "Synth",
+                "human_label": human,
                 "badge": "synth",
                 "slug": slug,
-                "source": str(src.relative_to(malibu_root)).replace("\\", "/"),
+                "source": rel,
             }
         )
         i += 1
@@ -787,9 +842,10 @@ def prepare_dorothy_360_strip(
                 "synth_count": len(synths),
                 "virtualized": len(synths) > 0,
                 "method_synth": "grok_imagine_image_edit_novel_view" if synths else None,
+                "asset_version": datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"),
                 "notes": (
-                    f"{len(reals)} real film multi-angle crops + {len(synths)} "
-                    f"Grok Imagine novel-view synths. Labels are honest."
+                    f"{len(reals)} film multi-angle crops + {len(synths)} "
+                    f"Grok Imagine novel-view synths with human shot labels."
                 ),
                 "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             },
