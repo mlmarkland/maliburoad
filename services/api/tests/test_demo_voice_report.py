@@ -35,6 +35,10 @@ def test_html_contains_plain_english_sections():
             "ok": True,
         }
     )
+    assert "How AI agents can watch a movie" in html
+    assert "Who Agents See" in html
+    assert "Who Agents Hear" in html
+    assert "How Does Makato AVN AI Work?" in html
     assert "Raymond Forrester" in html
     assert "Dorothy Crowder" in html
     assert "<video" in html

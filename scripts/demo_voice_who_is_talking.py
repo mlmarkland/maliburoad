@@ -204,10 +204,13 @@ def build_demo_html(meta: dict[str, Any]) -> str:
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Who is in this scene? — Malibu Road / Makato AVN</title>
+  <title>How AI agents can watch a movie — Makato AVN</title>
   <style>
     body {{ font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1a1a1a; }}
-    h1 {{ font-size: 1.55rem; }}
+    h1 {{ font-size: 1.65rem; line-height: 1.25; margin-bottom: 0.5rem; }}
+    .subhead {{ font-size: 1.05rem; color: #333; margin: 0 0 1.25rem; font-weight: 500; }}
+    .subhead span {{ white-space: nowrap; }}
+    .subhead .sep {{ color: #999; margin: 0 0.35rem; font-weight: 400; }}
     h2 {{ font-size: 1.15rem; margin-top: 0; }}
     .card {{ border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; background: #fafafa; }}
     .ok {{ color: #0a7; font-weight: 600; }}
@@ -222,9 +225,13 @@ def build_demo_html(meta: dict[str, Any]) -> str:
   </style>
 </head>
 <body>
-  <h1>Who is in this scene?</h1>
-  <p>How <strong>Makato AVN</strong> (Audio · Visual · Narrative) understands a moment from
-  <em>Malibu Road</em> — without a human tagging every frame.</p>
+  <h1>How AI agents can watch a movie</h1>
+  <p class="subhead">
+    <span>Who Agents See</span><span class="sep">|</span>
+    <span>Who Agents Hear</span><span class="sep">|</span>
+    <span>How Does Makato AVN AI Work?</span>
+  </p>
+  <p>A moment from <em>Malibu Road</em> — without a human tagging every frame.</p>
 
   <div class="card">
     <h2>1. Watch the scene (picture + sound)</h2>
@@ -237,7 +244,7 @@ def build_demo_html(meta: dict[str, Any]) -> str:
   {audio_block}
 
   <div class="callout">
-    <p style="margin:0 0 0.75rem"><strong>What Makato AVN decided</strong></p>
+    <p style="margin:0 0 0.75rem"><strong>How Does Makato AVN AI Work?</strong></p>
     <p style="margin:0">
       Makato AVN AI identified <strong>{heard}</strong>’s presence in this scene
       <strong>using only audio</strong>, and <strong>{seen}</strong>’s presence in the scene
@@ -246,19 +253,19 @@ def build_demo_html(meta: dict[str, Any]) -> str:
   </div>
 
   <div class="card">
-    <h2>3. Two different senses, one presence map</h2>
+    <h2>Who Agents See · Who Agents Hear</h2>
     <div class="split">
       <div class="pill">
-        <h3>🎧 {heard}</h3>
-        <p style="margin:0;font-size:0.95rem">Present via <strong>voice match</strong> only.
-        The isolated sound clip above is enough for Makato to place him in the scene —
-        even when the camera is on someone else.</p>
-      </div>
-      <div class="pill">
-        <h3>👁 {seen}</h3>
+        <h3>Who Agents See — {seen}</h3>
         <p style="margin:0;font-size:0.95rem">Present via <strong>face match</strong> against a
         bank of <strong>360&deg; character reference cards</strong> (real capture + virtualized views)
         so the system recognizes her from many angles and looks.</p>
+      </div>
+      <div class="pill">
+        <h3>Who Agents Hear — {heard}</h3>
+        <p style="margin:0;font-size:0.95rem">Present via <strong>voice match</strong> only.
+        The isolated sound clip above is enough for Makato to place him in the scene —
+        even when the camera is on someone else.</p>
       </div>
     </div>
     <p class="{'ok' if meta.get('ok') else 'bad'}" style="margin-top:1rem">{status}</p>
@@ -267,7 +274,7 @@ def build_demo_html(meta: dict[str, Any]) -> str:
   </div>
 
   <div class="card">
-    <h2>4. Why it matters</h2>
+    <h2>Why it matters</h2>
     <p>A film editor holds faces <em>and</em> voices in mind at once. Makato does the same:
     <strong>face or voice (or both) = present</strong>. That is how agents learn the movie
     the way a human cutting room would — and how AVN becomes a real NLE replacement path.</p>
