@@ -1,0 +1,20 @@
+{
+  "product": "makato",
+  "component": "avn",
+  "tenant": "malibu_road",
+  "scene_id": "scene-054",
+  "ok": true,
+  "mode": "speechbrain_ecapa",
+  "dim": 192,
+  "heard_name": "Raymond Forrester",
+  "seen_name": "Dorothy Crowder",
+  "completed_at": "2026-07-12T03:12:56Z",
+  "html": "infra/green/demo/avn-voice-who-is-talking.html",
+  "clip": "clip-raymond-scene054.wav",
+  "clip_bytes": 256078,
+  "start_sec": 120.0,
+  "duration_sec": 8.0,
+  "endpoint": "maliburoad-voice-embed",
+  "error": null,
+  "conclusion": "This voice is Raymond Forrester."
+}
