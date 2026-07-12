@@ -570,5 +570,75 @@ def build_avn_status(*, catalog: dict[str, Any] | None = None) -> dict[str, Any]
             "version_label": "AVN presence cut + HITL decide",
             "scene_054_summary": (presence_054 or {}).get("summary"),
             "public_demo": True,
+            "dorothy_360": _load_dorothy_360_pointer(),
         },
+        # Stage 2 proposals for Operator Missions (from last swarm verify if present)
+        "swarm_proposals": _load_swarm_proposals(),
+        "dorothy_360": _load_dorothy_360_pointer(),
     }
+
+
+def _load_dorothy_360_pointer() -> dict[str, Any]:
+    """C: formal multi-angle bank pointer (real path; virtualize next)."""
+    status = _load_json(
+        "fan/agent-curation/LATEST-DOROTHY-360-STATUS.json",
+        "LATEST-DOROTHY-360-STATUS.json",
+    )
+    if not isinstance(status, dict) or not status:
+        return {
+            "ref_count": 0,
+            "product_claim_ready": False,
+            "bank_pointer": "infra/green/LATEST-DOROTHY-360-BANK.json",
+            "notes": "bank not built",
+        }
+    return {
+        "character": status.get("character") or "Dorothy Crowder",
+        "ref_count": status.get("ref_count"),
+        "virtualized_count": status.get("virtualized_count") or 0,
+        "bank_pointer": status.get("bank_pointer"),
+        "product_claim": status.get("product_claim"),
+        "product_claim_ready": bool(status.get("product_claim_ready")),
+        "updated_at": status.get("updated_at"),
+        "notes": status.get("notes"),
+    }
+
+
+def _load_swarm_proposals() -> list[dict[str, Any]]:
+    """Stage 2 proposals from LATEST-AVN-SWARM-VERIFY (S3 or local green)."""
+    doc = _load_json(
+        "fan/agent-curation/LATEST-AVN-SWARM-VERIFY.json",
+        "LATEST-AVN-SWARM-VERIFY.json",
+    )
+    if not isinstance(doc, dict):
+        return []
+    props = doc.get("proposals")
+    if not isinstance(props, list):
+        return []
+    out = []
+    for p in props[:12]:
+        if isinstance(p, dict):
+            out.append(
+                {
+                    "id": p.get("id"),
+                    "title": p.get("title"),
+                    "detail": p.get("detail"),
+                    "risk_tier": p.get("risk_tier"),
+                    "auto_act_class": p.get("auto_act_class"),
+                }
+            )
+    # attach last act for missions pane
+    if doc.get("act_result"):
+        out.append(
+            {
+                "id": "last_auto_act",
+                "title": f"Last auto-act: {doc.get('act')}",
+                "detail": str(
+                    (doc.get("act_result") or {}).get("detail")
+                    or (doc.get("act_result") or {}).get("status")
+                ),
+                "risk_tier": "reversible_batch",
+                "auto_act_class": doc.get("act"),
+                "status": (doc.get("act_result") or {}).get("status"),
+            }
+        )
+    return out

@@ -33,7 +33,10 @@ foreach ($name in @(
     "LATEST-VOICE-BANK.json",
     "LATEST-VOICE-IDENTITY-JOB.json",
     "LATEST-VOICE-BY-SCENE.json",
-    "LATEST-SCENE-TAG-ENRICH.json"
+    "LATEST-SCENE-TAG-ENRICH.json",
+    "LATEST-AVN-SWARM-VERIFY.json",
+    "LATEST-DOROTHY-360-STATUS.json",
+    "LATEST-DOROTHY-360-BANK.json"
 )) {
     $src = Join-Path $GreenDir $name
     if (Test-Path $src) {

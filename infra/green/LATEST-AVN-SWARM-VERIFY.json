@@ -1,0 +1,111 @@
+{
+  "mode": "stage2_propose",
+  "component": "avn",
+  "tenant": "malibu_road",
+  "sensed_at": "2026-07-12T04:51:32Z",
+  "avn_health": {
+    "component": "avn",
+    "tenant": "malibu_road",
+    "healthy": true,
+    "bind_rate": 0.9167,
+    "speakers_bound": 11,
+    "speakers_total": 12,
+    "scene_tag_coverage": 0.9932,
+    "scene_tag_policy": "primary_evidence_face_voice_continuity_v7",
+    "voice_by_scene_count": 659,
+    "transcript_status": "COMPLETED",
+    "transcript_job": "malibu-film-66c1d065e0",
+    "scene_054_characters": [
+      "Dorothy Crowder",
+      "Raymond Forrester"
+    ],
+    "scene_054_evidence": {
+      "Dorothy Crowder": [
+        "face_match"
+      ],
+      "Raymond Forrester": [
+        "voice_match"
+      ]
+    },
+    "pointers_present": {
+      "identity_bindings": true,
+      "scene_tag_enrich": true,
+      "transcript": true,
+      "voice_by_scene": true
+    }
+  },
+  "pass": true,
+  "failures": [],
+  "laws": [
+    {
+      "id": "bind_rate",
+      "ok": true,
+      "detail": "0.9167 >= 0.8"
+    },
+    {
+      "id": "scene_054_no_sally",
+      "ok": true,
+      "detail": "['Dorothy Crowder', 'Raymond Forrester']"
+    },
+    {
+      "id": "dorothy_face",
+      "ok": true,
+      "detail": "['face_match']"
+    },
+    {
+      "id": "raymond_voice",
+      "ok": true,
+      "detail": "['voice_match']"
+    },
+    {
+      "id": "pointer_identity_bindings",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "id": "pointer_scene_tag_enrich",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "id": "pointer_transcript",
+      "ok": true,
+      "detail": "True"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "galaxy_reemit",
+      "risk_tier": "reversible_batch",
+      "title": "Re-emit AVN Galaxy edges",
+      "detail": "Perception laws passed. Safe auto-act: dual-write edges to green + corporate-ops suite memory.",
+      "auto_act_class": "galaxy_emit"
+    },
+    {
+      "id": "version_refresh",
+      "risk_tier": "propose_only",
+      "title": "Refresh version cut list",
+      "detail": "Bind rate healthy \u2014 propose new presence-density cut for Principal HITL.",
+      "auto_act_class": null
+    },
+    {
+      "id": "identity_improve",
+      "risk_tier": "propose_only",
+      "title": "Run identity improve pack",
+      "detail": "bind_rate=0.9167 < 0.95 \u2014 consider re-link unbound speakers.",
+      "auto_act_class": null
+    }
+  ],
+  "act_skipped": false,
+  "act": "galaxy_emit",
+  "act_result": {
+    "ok": true,
+    "status": "COMPLETED",
+    "edge_count": 3004,
+    "s3_uri": "s3://maliburoad-creatives-source-371397508650/fan/agent-curation/avn-edges-malibu-road.jsonl",
+    "corporate_ops_s3": "s3://markland-corporate-ops-100002491542/ops/avn/edges/malibu_road/latest.jsonl",
+    "detail": "edges=3004"
+  },
+  "galaxy_note": "galaxy corporate_ops_s3=s3://markland-corporate-ops-100002491542/ops/avn/edges/malibu_road/latest.jsonl",
+  "stage": 3
+}

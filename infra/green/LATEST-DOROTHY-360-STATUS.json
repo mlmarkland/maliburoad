@@ -1,14 +1,10 @@
 {
-  "notes": "Film-derived multi-angle refs present (not full virtualized 360 sphere yet). PREVIEW-INDEX principal still stale on IMDb.",
-  "sample": [
-    "Dorothy-Crowder-Reference01.jpg",
-    "Dorothy-Crowder-Reference02.jpg",
-    "Dorothy-Crowder-Reference03.jpg",
-    "Dorothy-Crowder-Reference04.jpg",
-    "Dorothy-Crowder-Reference05.jpg"
-  ],
-  "ref_count": 29,
   "character": "Dorothy Crowder",
-  "product_claim": "360 real+virtualized — real multi-angle bank in progress; virtualize pass next",
-  "updated_at": "2026-07-12T04:23:49.4272092Z"
+  "ref_count": 29,
+  "virtualized_count": 0,
+  "bank_pointer": "infra/green/LATEST-DOROTHY-360-BANK.json",
+  "product_claim": "360 real+virtualized \u2014 real multi-angle bank formalized; virtualize next",
+  "product_claim_ready": true,
+  "updated_at": "2026-07-12T04:43:11Z",
+  "notes": "29 real film-derived refs with coarse yaw bins. Virtualized 360 sphere not yet generated \u2014 claim is product-forward until synth pass."
 }

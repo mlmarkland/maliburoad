@@ -1,0 +1,259 @@
+{
+  "character": "Dorothy Crowder",
+  "character_id": "dorothy-crowder",
+  "actor": "Lillian Solange Beaudoin",
+  "product": "makato",
+  "component": "avn",
+  "bank_version": "v0.1-real-multi-angle",
+  "updated_at": "2026-07-12T04:43:11Z",
+  "real_card_count": 29,
+  "virtualized_card_count": 0,
+  "distinction_pairs": [
+    "infra/green/char-ref-preview/Sally-Dorsey-Dorothy-Crowder-Distinction-Reference01.jpg",
+    "infra/green/char-ref-preview/Sally-Dorsey-Dorothy-Crowder-Distinction-Reference02.jpg",
+    "infra/green/char-ref-preview/Sally-Dorsey-Dorothy-Crowder-Distinction-Reference03.jpg",
+    "infra/green/char-ref-preview/Sally-Dorsey-Dorothy-Crowder-Distinction-Reference04.jpg",
+    "infra/green/char-ref-preview/Sally-Dorsey-Dorothy-Crowder-Distinction-Reference05.jpg",
+    "infra/green/char-ref-preview/Sally-Dorsey-Dorothy-Crowder-Profile-Distinction-Reference1.jpg"
+  ],
+  "cards": [
+    {
+      "index": 1,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference01.jpg",
+      "bytes": 107781,
+      "kind": "film_real",
+      "yaw_bin": 0,
+      "pitch_bin": 0
+    },
+    {
+      "index": 2,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference02.jpg",
+      "bytes": 101622,
+      "kind": "film_real",
+      "yaw_bin": 1,
+      "pitch_bin": 0
+    },
+    {
+      "index": 3,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference03.jpg",
+      "bytes": 101629,
+      "kind": "film_real",
+      "yaw_bin": 2,
+      "pitch_bin": 0
+    },
+    {
+      "index": 4,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference04.jpg",
+      "bytes": 92706,
+      "kind": "film_real",
+      "yaw_bin": 3,
+      "pitch_bin": 0
+    },
+    {
+      "index": 5,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference05.jpg",
+      "bytes": 92694,
+      "kind": "film_real",
+      "yaw_bin": 4,
+      "pitch_bin": 0
+    },
+    {
+      "index": 6,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference06.jpg",
+      "bytes": 92651,
+      "kind": "film_real",
+      "yaw_bin": 5,
+      "pitch_bin": 0
+    },
+    {
+      "index": 7,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference07.jpg",
+      "bytes": 86790,
+      "kind": "film_real",
+      "yaw_bin": 6,
+      "pitch_bin": 0
+    },
+    {
+      "index": 8,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference08.jpg",
+      "bytes": 86840,
+      "kind": "film_real",
+      "yaw_bin": 7,
+      "pitch_bin": 0
+    },
+    {
+      "index": 9,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference09.jpg",
+      "bytes": 79377,
+      "kind": "film_real",
+      "yaw_bin": 8,
+      "pitch_bin": 0
+    },
+    {
+      "index": 10,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference10.jpg",
+      "bytes": 77855,
+      "kind": "film_real",
+      "yaw_bin": 9,
+      "pitch_bin": 0
+    },
+    {
+      "index": 11,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference11.jpg",
+      "bytes": 76120,
+      "kind": "film_real",
+      "yaw_bin": 10,
+      "pitch_bin": 0
+    },
+    {
+      "index": 12,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference12.jpg",
+      "bytes": 76119,
+      "kind": "film_real",
+      "yaw_bin": 11,
+      "pitch_bin": 0
+    },
+    {
+      "index": 13,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference13.jpg",
+      "bytes": 73109,
+      "kind": "film_real",
+      "yaw_bin": 0,
+      "pitch_bin": 1
+    },
+    {
+      "index": 14,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference14.jpg",
+      "bytes": 62002,
+      "kind": "film_real",
+      "yaw_bin": 1,
+      "pitch_bin": 1
+    },
+    {
+      "index": 15,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference15.jpg",
+      "bytes": 33351,
+      "kind": "film_real",
+      "yaw_bin": 2,
+      "pitch_bin": 1
+    },
+    {
+      "index": 16,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference16.jpg",
+      "bytes": 31481,
+      "kind": "film_real",
+      "yaw_bin": 3,
+      "pitch_bin": 1
+    },
+    {
+      "index": 17,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference17.jpg",
+      "bytes": 27654,
+      "kind": "film_real",
+      "yaw_bin": 4,
+      "pitch_bin": 1
+    },
+    {
+      "index": 18,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference18.jpg",
+      "bytes": 24709,
+      "kind": "film_real",
+      "yaw_bin": 5,
+      "pitch_bin": 1
+    },
+    {
+      "index": 19,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference19.jpg",
+      "bytes": 24448,
+      "kind": "film_real",
+      "yaw_bin": 6,
+      "pitch_bin": 1
+    },
+    {
+      "index": 20,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference20.jpg",
+      "bytes": 22307,
+      "kind": "film_real",
+      "yaw_bin": 7,
+      "pitch_bin": 1
+    },
+    {
+      "index": 21,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference21.jpg",
+      "bytes": 19935,
+      "kind": "film_real",
+      "yaw_bin": 8,
+      "pitch_bin": 1
+    },
+    {
+      "index": 22,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference22.jpg",
+      "bytes": 19373,
+      "kind": "film_real",
+      "yaw_bin": 9,
+      "pitch_bin": 1
+    },
+    {
+      "index": 23,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference23.jpg",
+      "bytes": 18846,
+      "kind": "film_real",
+      "yaw_bin": 10,
+      "pitch_bin": 1
+    },
+    {
+      "index": 24,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference24.jpg",
+      "bytes": 18719,
+      "kind": "film_real",
+      "yaw_bin": 11,
+      "pitch_bin": 1
+    },
+    {
+      "index": 25,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference25.jpg",
+      "bytes": 18379,
+      "kind": "film_real",
+      "yaw_bin": 0,
+      "pitch_bin": 2
+    },
+    {
+      "index": 26,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference26.jpg",
+      "bytes": 14257,
+      "kind": "film_real",
+      "yaw_bin": 1,
+      "pitch_bin": 2
+    },
+    {
+      "index": 27,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference27.jpg",
+      "bytes": 13155,
+      "kind": "film_real",
+      "yaw_bin": 2,
+      "pitch_bin": 2
+    },
+    {
+      "index": 28,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference28.jpg",
+      "bytes": 9925,
+      "kind": "film_real",
+      "yaw_bin": 3,
+      "pitch_bin": 2
+    },
+    {
+      "index": 29,
+      "path": "infra/green/char-ref-preview/Dorothy-Crowder-Reference29.jpg",
+      "bytes": 4008,
+      "kind": "film_real",
+      "yaw_bin": 4,
+      "pitch_bin": 2
+    }
+  ],
+  "coverage": {
+    "real_multi_angle": true,
+    "virtualized_360": false,
+    "product_claim_ready": true,
+    "notes": "29 real film-derived refs with coarse yaw bins. Virtualized 360 sphere not yet generated \u2014 claim is product-forward until synth pass."
+  }
+}

@@ -250,33 +250,62 @@
       `;
     }
 
-    // Missions — humanized A / V / N outcomes (not raw JSON)
+    // Missions — Stage 2 swarm proposals + humanized A / V / N outcomes
     const mOut = $("avn-missions-out");
     if (mOut) {
+      const props = Array.isArray(data.swarm_proposals) ? data.swarm_proposals : [];
       const list = Array.isArray(data.missions) ? data.missions : null;
+      let html = "";
+      if (props.length) {
+        html +=
+          `<div style="margin-bottom:0.75rem;"><strong>Stage 2 proposals</strong></div>` +
+          props
+            .map((p) => {
+              const tier = escapeHtml(p.risk_tier || "propose_only");
+              const act = p.auto_act_class
+                ? ` · auto: ${escapeHtml(p.auto_act_class)}`
+                : "";
+              const st = p.status ? ` · ${escapeHtml(p.status)}` : "";
+              return (
+                `<div style="margin-bottom:0.75rem;">` +
+                `<strong>${escapeHtml(p.title || p.id || "proposal")}</strong>` +
+                `<div class="scene-presence-meta">[${tier}]${act}${st}</div>` +
+                (p.detail
+                  ? `<div class="scene-presence-meta">${escapeHtml(p.detail)}</div>`
+                  : "") +
+                `</div>`
+              );
+            })
+            .join("");
+      }
       if (list && list.length) {
-        mOut.innerHTML = list
-          .map((m) => {
-            const mod = escapeHtml(m.modality || "?");
-            const title = escapeHtml(m.title || "Mission");
-            const st = escapeHtml(m.status || "—");
-            const outcome = escapeHtml(m.outcome || "");
-            const at = m.at ? escapeHtml(m.at) : "";
-            return (
-              `<div style="margin-bottom:0.75rem;">` +
-              `<strong>[${mod}] ${title}</strong>` +
-              `<div class="scene-presence-meta">Status: ${st}${at ? " · " + at : ""}</div>` +
-              (outcome ? `<div class="scene-presence-meta">${outcome}</div>` : "") +
-              `</div>`
-            );
-          })
-          .join("");
-      } else {
+        html +=
+          (html
+            ? `<div style="margin:0.85rem 0 0.5rem;"><strong>Modality outcomes</strong></div>`
+            : "") +
+          list
+            .map((m) => {
+              const mod = escapeHtml(m.modality || "?");
+              const title = escapeHtml(m.title || "Mission");
+              const st = escapeHtml(m.status || "—");
+              const outcome = escapeHtml(m.outcome || "");
+              const at = m.at ? escapeHtml(m.at) : "";
+              return (
+                `<div style="margin-bottom:0.75rem;">` +
+                `<strong>[${mod}] ${title}</strong>` +
+                `<div class="scene-presence-meta">Status: ${st}${at ? " · " + at : ""}</div>` +
+                (outcome ? `<div class="scene-presence-meta">${outcome}</div>` : "") +
+                `</div>`
+              );
+            })
+            .join("");
+      }
+      if (!html) {
         const st = data.voice_job_status || "unknown";
         const at = data.voice_job_at || "";
         const enroll = data.speakers_enrolled != null ? data.speakers_enrolled : "?";
         const en = data.last_enrich || {};
-        mOut.innerHTML = `
+        html = `
           <div style="margin-bottom:0.75rem;">
             <strong>[A] Voice identity</strong>
             <div class="scene-presence-meta">Status: ${escapeHtml(st)}${at ? " · " + escapeHtml(at) : ""}</div>
@@ -298,6 +327,7 @@
           </div>
         `;
       }
+      mOut.innerHTML = html;
     }
   }
 
