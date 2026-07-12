@@ -2,6 +2,7 @@
 from app.ops.avn_desk import (
     build_avn_status,
     build_version_proposal_v0,
+    decide_version_proposal,
     presence_from_evidence,
 )
 from app.agent_curation.voice_identity import _pcm_embed_from_wav
@@ -97,6 +98,17 @@ def test_version_proposal_v0_from_catalog():
     assert prop["scene_count"] >= 1
     ids = [s["scene_id"] for s in prop["scenes"]]
     assert "scene-001" in ids
+
+    decided = decide_version_proposal(
+        decision="approve",
+        note="Ship presence cut",
+        proposal=prop,
+        publish_s3=False,
+    )
+    assert decided["contract"] == "VersionProposalV1"
+    assert decided["decision"] == "approve"
+    assert decided["status"] == "APPROVED"
+    assert decided["decision_note"] == "Ship presence cut"
 
 
 def test_avn_status_shape_local():

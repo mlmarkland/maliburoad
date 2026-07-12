@@ -376,6 +376,77 @@ def build_version_proposal_v0(
     }
 
 
+def decide_version_proposal(
+    *,
+    decision: str,
+    note: str | None = None,
+    proposal: dict[str, Any] | None = None,
+    max_scenes: int = 24,
+    brief: str | None = None,
+    publish_s3: bool = True,
+) -> dict[str, Any]:
+    """HITL decide on a version proposal (approve|reject). Persists to green S3.
+
+    Version rail v1: durable decision pointer — not generative re-encode.
+    """
+    from datetime import datetime, timezone
+
+    act = (decision or "").strip().lower()
+    if act not in ("approve", "reject"):
+        raise ValueError("decision must be approve or reject")
+
+    prop = proposal if isinstance(proposal, dict) and proposal.get("scenes") else None
+    if prop is None:
+        prop = build_version_proposal_v0(max_scenes=max_scenes, brief=brief)
+
+    decided_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out: dict[str, Any] = {
+        **prop,
+        "contract": "VersionProposalV1",
+        "version": "v1",
+        "decision": act,
+        "decision_note": (note or "").strip() or None,
+        "decided_at": decided_at,
+        "status": "APPROVED" if act == "approve" else "REJECTED",
+        "policy": "avn_version_rail_v1_hitl_decide",
+    }
+
+    if publish_s3:
+        try:
+            import boto3
+
+            bucket = os.environ.get(
+                "CREATIVE_SOURCE_BUCKET", "maliburoad-creatives-source-371397508650"
+            )
+            key = "fan/agent-curation/LATEST-VERSION-PROPOSAL.json"
+            body = (json.dumps(out, indent=2) + "\n").encode("utf-8")
+            s3 = boto3.client("s3")
+            s3.put_object(
+                Bucket=bucket,
+                Key=key,
+                Body=body,
+                ContentType="application/json",
+            )
+            out["s3_uri"] = f"s3://{bucket}/{key}"
+            # dual-write suite memory when IAM allows
+            try:
+                ops_bucket = "markland-corporate-ops-100002491542"
+                ops_key = "ops/avn/versions/malibu_road/latest.json"
+                s3.put_object(
+                    Bucket=ops_bucket,
+                    Key=ops_key,
+                    Body=body,
+                    ContentType="application/json",
+                )
+                out["corporate_ops_s3"] = f"s3://{ops_bucket}/{ops_key}"
+            except Exception as exc:  # noqa: BLE001
+                out["corporate_ops_note"] = f"skipped: {str(exc)[:120]}"
+        except Exception as exc:  # noqa: BLE001
+            out["publish_error"] = str(exc)[:200]
+
+    return out
+
+
 def build_avn_status(*, catalog: dict[str, Any] | None = None) -> dict[str, Any]:
     bindings = _load_json(S3_KEYS["bindings"], "LATEST-IDENTITY-BINDINGS.json")
     bank = _load_json(S3_KEYS["voice_bank"], "LATEST-VOICE-BANK.json")
@@ -491,4 +562,13 @@ def build_avn_status(*, catalog: dict[str, Any] | None = None) -> dict[str, Any]
         "missions": missions,
         "voice_by_scene_count": bindings.get("voice_by_scene_count")
         or (enrich.get("voice_names_added") if enrich else None),
+        # D-light cockpit — Principal zero-AWS home strip
+        "cockpit": {
+            "demo_url": "https://marklandmakato.one/demo",
+            "desk_url": "https://operator.marklandmakato.one/avn?tenant=malibu_road",
+            "version_rail": "v1",
+            "version_label": "AVN presence cut + HITL decide",
+            "scene_054_summary": (presence_054 or {}).get("summary"),
+            "public_demo": True,
+        },
     }

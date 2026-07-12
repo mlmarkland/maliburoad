@@ -34,6 +34,15 @@ class VersionProposalIn(BaseModel):
     max_scenes: int = Field(default=24, ge=1, le=80)
 
 
+class VersionDecideIn(BaseModel):
+    decision: str = Field(..., pattern=r"^(approve|reject)$")
+    note: str | None = Field(default=None, max_length=800)
+    brief: str | None = None
+    max_scenes: int = Field(default=24, ge=1, le=80)
+    # Optional full proposal body from client; if omitted, server rebuilds
+    proposal: dict[str, Any] | None = None
+
+
 @router.get("/status")
 def avn_film_health(
     _auth: None = Depends(require_operator_token),
@@ -138,6 +147,29 @@ def avn_version_proposal_post(
         max_scenes=int(body.max_scenes),
         brief=body.brief,
     )
+
+
+@router.post("/versions/proposal/decide")
+def avn_version_decide(
+    body: VersionDecideIn,
+    _auth: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    """HITL approve/reject version proposal — Version rail v1."""
+    from fastapi import HTTPException
+
+    from app.ops.avn_desk import decide_version_proposal
+
+    try:
+        return decide_version_proposal(
+            decision=body.decision,
+            note=body.note,
+            proposal=body.proposal,
+            max_scenes=int(body.max_scenes),
+            brief=body.brief,
+            publish_s3=True,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/galaxy/emit")

@@ -2,8 +2,8 @@
   "sessionId": "019f4d61-20b1-7a81-97b5-392baec37552",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
-  "updatedAt": "2026-07-12T03:13:52Z",
-  "title": "Makato AVN Desk product path — Operator multi-tenant + HITL + galaxy + version v0",
+  "updatedAt": "2026-07-12T04:23:58Z",
+  "title": "Spine-first A-D: D-light cockpit + version v1 HITL + Dorothy 360 bank",
   "lastCommit": "ed9ff41",
   "product": "makato",
   "component": "avn",
@@ -25,7 +25,9 @@
     "who_is_talking": "infra/green/demo/avn-voice-who-is-talking.html"
   },
   "residuals": [
-    "Generative new movie version (beyond cut list v0)"
+    "Swarm Stage 2 propose into Operator",
+    "Generative version beyond cut list",
+    "Dorothy virtualize 360 sphere"
   ],
   "agentic": {
     "ci_dogfood": "scripts/dogfood-avn-desk.ps1 + .github/workflows/ci.yml avn-dogfood-live",
@@ -37,5 +39,12 @@
     "note": "Dual sprint C: Stage 1 sense/verify/report + Who-is-talking ECAPA demo via scripts/run-dual-sprint-c.ps1; packs + CI exist but not yet a closed autonomous swarm loop"
   },
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
-  "summaryFile": "docs/sessions/LATEST-SESSION.json"
+  "summaryFile": "docs/sessions/LATEST-SESSION.json",
+  "spine_first": {
+    "D_light": "Operator cockpit strip + demo link",
+    "A": "POST /versions/proposal/decide APPROVED live",
+    "C_dorothy_refs": 29,
+    "demo": "https://marklandmakato.one/demo",
+    "operator": "https://operator.marklandmakato.one/avn?tenant=malibu_road"
+  }
 }
