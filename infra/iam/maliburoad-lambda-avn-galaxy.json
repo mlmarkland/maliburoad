@@ -1,0 +1,31 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AvnGalaxyCorporateOpsWrite",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::markland-corporate-ops-100002491542",
+        "arn:aws:s3:::markland-corporate-ops-100002491542/ops/avn/*"
+      ]
+    },
+    {
+      "Sid": "VoiceEmbedInvoke",
+      "Effect": "Allow",
+      "Action": [
+        "sagemaker:InvokeEndpoint",
+        "sagemaker:InvokeEndpointAsync",
+        "sagemaker:DescribeEndpoint"
+      ],
+      "Resource": [
+        "arn:aws:sagemaker:us-east-1:371397508650:endpoint/maliburoad-voice-embed",
+        "arn:aws:sagemaker:us-east-1:371397508650:endpoint/*"
+      ]
+    }
+  ]
+}

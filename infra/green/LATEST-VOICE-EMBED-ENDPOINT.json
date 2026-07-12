@@ -1,0 +1,9 @@
+{
+  "image": "371397508650.dkr.ecr.us-east-1.amazonaws.com/maliburoad-voice-embed:latest",
+  "build": "codebuild",
+  "instance": "ml.m5.xlarge",
+  "endpoint": "maliburoad-voice-embed",
+  "voice_embed_endpoint_env": "maliburoad-voice-embed",
+  "completed_at": "2026-07-12T01:49:22.2633870Z",
+  "cost_note": "Stop billing: pwsh scripts/deploy-voice-embed-endpoint.ps1 -DeleteEndpoint -SkipBuild"
+}

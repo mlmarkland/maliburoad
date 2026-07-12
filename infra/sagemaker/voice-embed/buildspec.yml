@@ -1,0 +1,39 @@
+version: 0.2
+
+# Cloud-only Docker build for maliburoad-voice-embed (no local Docker required).
+# Source zip layout expected at zip root:
+#   Dockerfile
+#   inference.py
+#   buildspec.yml (this file)
+
+env:
+  variables:
+    IMAGE_REPO: maliburoad-voice-embed
+    IMAGE_TAG: latest
+
+phases:
+  pre_build:
+    commands:
+      - echo "Logging in to Amazon ECR..."
+      - export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - export IMAGE_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$IMAGE_REPO:$IMAGE_TAG
+      - echo "IMAGE_URI=$IMAGE_URI"
+      - aws ecr describe-repositories --repository-names $IMAGE_REPO --region $AWS_DEFAULT_REGION || aws ecr create-repository --repository-name $IMAGE_REPO --region $AWS_DEFAULT_REGION
+      # Login to public SageMaker DLC base (PyTorch inference)
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin 763104351884.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+  build:
+    commands:
+      - echo "Building ECAPA voice-embed image (SpeechBrain weights download on first build)..."
+      - docker build --platform linux/amd64 -t $IMAGE_REPO:$IMAGE_TAG .
+      - docker tag $IMAGE_REPO:$IMAGE_TAG $IMAGE_URI
+  post_build:
+    commands:
+      - echo "Pushing $IMAGE_URI"
+      - docker push $IMAGE_URI
+      - printf '{"image":"%s","repo":"%s","tag":"%s"}' "$IMAGE_URI" "$IMAGE_REPO" "$IMAGE_TAG" > image-manifest.json
+      - cat image-manifest.json
+
+artifacts:
+  files:
+    - image-manifest.json

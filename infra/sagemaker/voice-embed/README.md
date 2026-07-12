@@ -1,5 +1,7 @@
 # maliburoad-voice-embed (SageMaker voice embeddings)
 
+**No local Docker.** Image builds run in **AWS CodeBuild** (privileged Linux container). Laptop only needs AWS CLI + markland-deploy.
+
 Async (or sync) SageMaker endpoint serving **SpeechBrain ECAPA-TDNN** speaker
 embeddings for Malibu Road / Makato voice enroll + cosine match.
 
@@ -64,8 +66,32 @@ With `endpoint_name=None`, embeddings are a deterministic sha256-derived 16-d fa
 Embeddings returned by the endpoint are stored by `VoiceStore` (in-memory for tests;
 production may use S3 `fan/voices/{character_id}/…` + Dynamo index — out of scope for the client).
 
+## Deploy (cloud-only — no local Docker)
+
+```powershell
+# Full path: CodeBuild → ECR → SageMaker endpoint → VOICE_EMBED_ENDPOINT on maliburoad-api
+pwsh scripts/deploy-voice-embed-endpoint.ps1
+
+# Image only (no endpoint billing)
+pwsh scripts/deploy-voice-embed-endpoint.ps1 -SkipEndpoint
+
+# After image exists: create/wire endpoint only
+pwsh scripts/deploy-voice-embed-endpoint.ps1 -SkipBuild
+
+# Stop endpoint billing
+pwsh scripts/deploy-voice-embed-endpoint.ps1 -DeleteEndpoint -SkipBuild
+```
+
+| Piece | Name |
+|-------|------|
+| CodeBuild project | `maliburoad-voice-embed-images` |
+| ECR | `371397508650.dkr.ecr.us-east-1.amazonaws.com/maliburoad-voice-embed:latest` |
+| Source zip | `s3://maliburoad-creatives-source-371397508650/_build/voice-embed-docker-src.zip` |
+| Pointer | `infra/green/LATEST-VOICE-EMBED-ENDPOINT.json` |
+
 ## Deploy notes
 
 - Do **not** leave a large GPU endpoint warm 24/7 for Malibu batch jobs.
 - Prefer **async batch enroll** after IdentityLinker face↔spk binds (P3.2).
 - Hitl / flags: keep `run_voice_enroll: false` until audio + IAM + endpoint verified.
+- Default instance `ml.m5.xlarge` (~$0.23/hr). Delete when idle.

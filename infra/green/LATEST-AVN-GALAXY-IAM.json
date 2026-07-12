@@ -1,0 +1,12 @@
+{
+  "apply_script": "markland-makato-harness/scripts/apply-corporate-ops-avn-galaxy-iam.ps1",
+  "bucket_policy": "MalibuAvnGalaxyWrite on markland-corporate-ops-100002491542",
+  "applied_at": "2026-07-12T01:41:49.7189240Z",
+  "green_role_policy": "maliburoad-avn-galaxy-corporate-ops on maliburoad-lambda-role",
+  "smoke": {
+    "green_s3": "s3://maliburoad-creatives-source-371397508650/fan/agent-curation/avn-edges-malibu-road.jsonl",
+    "edge_count": 3004,
+    "status": "COMPLETED",
+    "corporate_ops_s3": "s3://markland-corporate-ops-100002491542/ops/avn/edges/malibu_road/latest.jsonl"
+  }
+}
