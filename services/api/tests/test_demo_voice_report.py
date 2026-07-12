@@ -15,11 +15,17 @@ def test_html_contains_plain_english_sections():
             "scene_title": "Psychedelic Reverie on Malibu Shores",
             "seen_name": "Dorothy Crowder",
             "heard_name": "Raymond Forrester",
-            "conclusion": "This voice is Raymond Forrester.",
+            "conclusion": (
+                "Makato AVN AI identified Raymond Forrester's presence using only audio, "
+                "and Dorothy Crowder's presence using 360° real + virtualized character "
+                "reference cards."
+            ),
             "mode": "speechbrain_ecapa",
             "dim": 192,
             "video_rel": "scene-054-film.mp4",
+            "audio_rel": "clip-raymond-scene054.wav",
             "has_video": True,
+            "has_audio": True,
             "video_has_audio": True,
             "has_thumb": True,
             "thumb_rel": "scene-054.webp",
@@ -29,16 +35,16 @@ def test_html_contains_plain_english_sections():
             "ok": True,
         }
     )
-    assert "Watch and listen" in html or "watch" in html.lower()
     assert "Raymond Forrester" in html
     assert "Dorothy Crowder" in html
     assert "<video" in html
-    assert "scene-054-film.mp4" in html
-    assert "volume" in html.lower() or "sound" in html.lower()
+    assert "<audio" in html
+    assert "clip-raymond-scene054.wav" in html
+    assert "using only audio" in html
+    assert "360" in html and "character reference" in html.lower()
     assert "00:04:33" in html
     assert "scene-054" in html
     assert "operator.marklandmakato.one" in html
-    assert "same audio" in html.lower() or "presence" in html.lower()
 
 
 def test_load_scene_window_uses_catalog_not_two_minutes():

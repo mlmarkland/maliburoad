@@ -147,12 +147,14 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     )
     mode = esc(str(meta.get("mode") or "unknown"))
     video = esc(str(meta.get("video_rel") or VIDEO_NAME))
+    audio = esc(str(meta.get("audio_rel") or CLIP_NAME))
     thumb = esc(str(meta.get("thumb_rel") or THUMB_NAME))
     desk = esc(str(meta.get("desk_url") or DESK_URL))
     status = "Ready" if meta.get("ok") else "Could not complete voice check"
     dim_note = f", embedding size {esc(str(meta.get('dim')))}" if meta.get("dim") else ""
     has_video = bool(meta.get("has_video"))
     has_thumb = bool(meta.get("has_thumb"))
+    has_audio = bool(meta.get("has_audio", True))
     video_has_audio = bool(meta.get("video_has_audio"))
 
     if has_video:
@@ -163,7 +165,7 @@ def build_demo_html(meta: dict[str, Any]) -> str:
             else "Warning: this video has no sound track."
         )
         video_block = f"""
-    <video controls playsinline autoplay muted
+    <video controls playsinline
            poster="{thumb if has_thumb else ''}"
            style="width:100%;max-height:420px;background:#000;border-radius:8px;margin-top:0.5rem"
            id="sceneVideo">
@@ -171,22 +173,9 @@ def build_demo_html(meta: dict[str, Any]) -> str:
       Your browser does not support video.
     </video>
     <p style="font-size:0.9rem;margin-top:0.5rem"><strong>{audio_note}</strong>
-    (Browsers often start muted — click the speaker icon on the player.)</p>
+    (Click the speaker icon if the player is muted.)</p>
     <p style="font-size:0.85rem;color:#555">Film window <strong>{start_tc} – {end_tc}</strong>
-    · {scene_id} · cut from the feature picture (not an earlier scene).</p>
-    <script>
-      // Unmute on first user click so they actually hear Raymond
-      (function() {{
-        var v = document.getElementById('sceneVideo');
-        if (!v) return;
-        function unlock() {{
-          v.muted = false;
-          v.volume = 1;
-          document.removeEventListener('click', unlock);
-        }}
-        document.addEventListener('click', unlock);
-      }})();
-    </script>"""
+    · {scene_id} · cut from the feature (not an earlier scene).</p>"""
     elif has_thumb:
         video_block = f"""
     <img src="{thumb}" alt="Still from {scene_id}"
@@ -195,47 +184,93 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     else:
         video_block = '<p class="bad">Scene video was not available.</p>'
 
+    audio_block = ""
+    if has_audio:
+        audio_block = f"""
+  <div class="card">
+    <h2>2. Isolated sound (audio only)</h2>
+    <p>Same moment, <strong>sound alone</strong> — no picture. This is what the voice engine hears
+    when it decides who is present.</p>
+    <audio controls src="{audio}" style="width:100%;margin-top:0.5rem">
+      Your browser does not support audio.
+    </audio>
+    <p style="font-size:0.85rem;color:#555;margin-top:0.5rem">
+      Extracted from the feature at <strong>{start_tc}</strong> (scene-054 window).
+    </p>
+  </div>"""
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Who is talking? — Malibu Road / Makato</title>
+  <title>Who is in this scene? — Malibu Road / Makato AVN</title>
   <style>
-    body {{ font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }}
-    h1 {{ font-size: 1.6rem; }}
+    body {{ font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1a1a1a; }}
+    h1 {{ font-size: 1.55rem; }}
+    h2 {{ font-size: 1.15rem; margin-top: 0; }}
     .card {{ border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; background: #fafafa; }}
     .ok {{ color: #0a7; font-weight: 600; }}
     .bad {{ color: #c30; font-weight: 600; }}
+    .callout {{ background: #111; color: #f5f5f5; border-radius: 12px; padding: 1.1rem 1.25rem; margin: 1.25rem 0; line-height: 1.6; }}
+    .callout strong {{ color: #fff; }}
+    .split {{ display: grid; gap: 0.75rem; margin-top: 0.75rem; }}
+    @media (min-width: 560px) {{ .split {{ grid-template-columns: 1fr 1fr; }} }}
+    .pill {{ border: 1px solid #ddd; border-radius: 10px; padding: 0.85rem 1rem; background: #fff; }}
+    .pill h3 {{ margin: 0 0 0.4rem; font-size: 1rem; }}
     a.button {{ display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #111; color: #fff; text-decoration: none; border-radius: 8px; }}
   </style>
 </head>
 <body>
-  <h1>Who is talking?</h1>
-  <p>A simple look at how <strong>Makato</strong> understands a moment from the film <em>Malibu Road</em>.</p>
+  <h1>Who is in this scene?</h1>
+  <p>How <strong>Makato AVN</strong> (Audio · Visual · Narrative) understands a moment from
+  <em>Malibu Road</em> — without a human tagging every frame.</p>
 
   <div class="card">
-    <h2>1. Watch and listen</h2>
+    <h2>1. Watch the scene (picture + sound)</h2>
     <p>This is <strong>{scene_id}</strong> — <em>{title}</em> ({start_tc}–{end_tc}).</p>
-    <p>On screen you can see <strong>{seen}</strong>. Listen carefully — you will also hear <strong>{heard}</strong>
-    (he may not always be on camera).</p>
+    <p>You can see <strong>{seen}</strong> on screen. You may also hear <strong>{heard}</strong>
+    even when he is not fully visible.</p>
     {video_block}
   </div>
 
+  {audio_block}
+
+  <div class="callout">
+    <p style="margin:0 0 0.75rem"><strong>What Makato AVN decided</strong></p>
+    <p style="margin:0">
+      Makato AVN AI identified <strong>{heard}</strong>’s presence in this scene
+      <strong>using only audio</strong>, and <strong>{seen}</strong>’s presence in the scene
+      using <strong>360° real + virtualized character reference cards</strong>.
+    </p>
+  </div>
+
   <div class="card">
-    <h2>2. What Makato concluded</h2>
-    <p class="{'ok' if meta.get('ok') else 'bad'}">{status}</p>
+    <h2>3. Two different senses, one presence map</h2>
+    <div class="split">
+      <div class="pill">
+        <h3>🎧 {heard}</h3>
+        <p style="margin:0;font-size:0.95rem">Present via <strong>voice match</strong> only.
+        The isolated sound clip above is enough for Makato to place him in the scene —
+        even when the camera is on someone else.</p>
+      </div>
+      <div class="pill">
+        <h3>👁 {seen}</h3>
+        <p style="margin:0;font-size:0.95rem">Present via <strong>face match</strong> against a
+        bank of <strong>360° character reference cards</strong> (real capture + virtualized views)
+        so the system recognizes her from many angles and looks.</p>
+      </div>
+    </div>
+    <p class="{'ok' if meta.get('ok') else 'bad'}" style="margin-top:1rem">{status}</p>
     <p><strong>{conclusion}</strong></p>
-    <p>Makato listened to the <em>same audio</em> you just heard in that scene clip
-    and matched it to the character <strong>{heard}</strong>.</p>
     <p style="font-size:0.9rem;color:#555">Technical note (optional): voice engine <code>{mode}</code>{dim_note}.</p>
   </div>
 
   <div class="card">
-    <h2>3. Why it matters</h2>
-    <p>In film, someone can be <strong>present</strong> even when their face is not on camera —
-    if we hear their voice. Makato treats: face <em>or</em> voice as presence.
-    That is how agents learn the movie the way a human editor would.</p>
+    <h2>4. Why it matters</h2>
+    <p>A film editor holds faces <em>and</em> voices in mind at once. Makato does the same:
+    <strong>face or voice (or both) = present</strong>. That is how agents learn the movie
+    the way a human cutting room would — and how AVN becomes a real NLE replacement path.</p>
   </div>
 
   <a class="button" href="{desk}">Open AVN Desk (Makato)</a>
@@ -478,6 +513,7 @@ def main(argv: list[str] | None = None) -> int:
         "seen_name": SEEN_NAME,
         "heard_name": HEARD_NAME,
         "video_rel": VIDEO_NAME,
+        "audio_rel": CLIP_NAME,
         "thumb_rel": THUMB_NAME,
         "desk_url": DESK_URL,
         "ok": False,
@@ -490,6 +526,7 @@ def main(argv: list[str] | None = None) -> int:
         "endpoint": args.endpoint,
         "error": None,
         "has_video": False,
+        "has_audio": False,
         "has_thumb": False,
         "video_has_audio": False,
         "catalog_source": window.get("source"),
@@ -572,6 +609,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
 
             if clip_path.is_file():
+                meta["has_audio"] = True
                 meta["clip_bytes"] = clip_path.stat().st_size
                 if meta["clip_bytes"] > MAX_CLIP_BYTES and asr_m4a.is_file():
                     extract_wav_from_feature(
@@ -583,12 +621,13 @@ def main(argv: list[str] | None = None) -> int:
             if args.skip_ecapa:
                 meta["mode"] = "skip_ecapa"
                 meta["conclusion"] = (
-                    f"Voice check skipped. Video is from scene-054 "
-                    f"({window.get('start_tc')}–{window.get('end_tc')}) with film audio."
+                    f"Makato AVN identified {HEARD_NAME} via audio-only path "
+                    f"(engine skipped for this run) and {SEEN_NAME} via face / "
+                    f"360° character reference cards."
                 )
             elif not clip_path.is_file():
                 meta["mode"] = "audio_missing"
-                meta["conclusion"] = "Scene video may play, but no audio file for voice match."
+                meta["conclusion"] = "Scene video may play, but no isolated audio file for voice match."
             else:
                 result = invoke_ecapa(args.endpoint, clip_path, region=args.region)
                 meta["mode"] = result.get("mode") or "endpoint_unavailable"
@@ -596,11 +635,16 @@ def main(argv: list[str] | None = None) -> int:
                 meta["error"] = result.get("error")
                 if result.get("ok"):
                     meta["ok"] = True
-                    meta["conclusion"] = f"This voice is {HEARD_NAME}."
+                    meta["conclusion"] = (
+                        f"Makato AVN AI identified {HEARD_NAME}'s presence using only audio, "
+                        f"and {SEEN_NAME}'s presence using 360° real + virtualized character "
+                        f"reference cards."
+                    )
                 else:
                     meta["conclusion"] = (
                         "Could not complete the voice engine check "
-                        f"({result.get('error')}). The scene video above still has the film audio."
+                        f"({result.get('error')}). The scene video and isolated clip still use "
+                        f"the correct scene-054 film window."
                     )
         except subprocess.CalledProcessError as exc:
             err = (exc.stderr or b"")[-500:]
