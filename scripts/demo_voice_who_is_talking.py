@@ -793,11 +793,28 @@ def prepare_dorothy_360_strip(
         except (OSError, json.JSONDecodeError):
             pass
 
+    def _demo_thumb(src: Path, dest: Path, *, max_side: int = 480, quality: int = 82) -> int:
+        """Write web-safe JPEG thumb so all synths load on CF (full 1k JPGs thrash mobile)."""
+        try:
+            from PIL import Image  # noqa: PLC0415
+
+            im = Image.open(src).convert("RGB")
+            w, h = im.size
+            scale = min(1.0, max_side / max(w, h))
+            if scale < 1.0:
+                im = im.resize((int(w * scale), int(h * scale)), Image.Resampling.LANCZOS)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            im.save(dest, "JPEG", quality=quality, optimize=True)
+            return dest.stat().st_size
+        except Exception:
+            shutil.copy2(src, dest)
+            return dest.stat().st_size if dest.is_file() else 0
+
     cards: list[dict[str, Any]] = []
     i = 1
     for src in reals:
         name = f"card-{i:02d}-film.jpg"
-        shutil.copy2(src, out / name)
+        nbytes = _demo_thumb(src, out / name)
         cards.append(
             {
                 "file": name,
@@ -805,13 +822,14 @@ def prepare_dorothy_360_strip(
                 "label": "Film",
                 "human_label": "Film capture",
                 "badge": "film",
+                "bytes": nbytes,
                 "source": str(src.relative_to(malibu_root)).replace("\\", "/"),
             }
         )
         i += 1
     for src in synths:
         name = f"card-{i:02d}-synth.jpg"
-        shutil.copy2(src, out / name)
+        nbytes = _demo_thumb(src, out / name)
         rel = str(src.relative_to(malibu_root)).replace("\\", "/")
         # stem Dorothy-Crowder-Synth-A06-low-angle → low-angle
         slug = src.stem
@@ -829,6 +847,7 @@ def prepare_dorothy_360_strip(
                 "human_label": human,
                 "badge": "synth",
                 "slug": slug,
+                "bytes": nbytes,
                 "source": rel,
             }
         )

@@ -6,6 +6,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 23751,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference01.jpg"
     },
     {
@@ -14,6 +15,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 25366,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference02.jpg"
     },
     {
@@ -22,6 +24,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 25348,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference03.jpg"
     },
     {
@@ -30,6 +33,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 27642,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference04.jpg"
     },
     {
@@ -38,6 +42,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 27642,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference05.jpg"
     },
     {
@@ -46,6 +51,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 27627,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference06.jpg"
     },
     {
@@ -54,6 +60,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 18877,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference07.jpg"
     },
     {
@@ -62,6 +69,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 18877,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference08.jpg"
     },
     {
@@ -70,6 +78,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 12469,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference09.jpg"
     },
     {
@@ -78,6 +87,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 13957,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference10.jpg"
     },
     {
@@ -86,6 +96,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 18251,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference11.jpg"
     },
     {
@@ -94,6 +105,7 @@
       "label": "Film",
       "human_label": "Film capture",
       "badge": "film",
+      "bytes": 18232,
       "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference12.jpg"
     },
     {
@@ -103,6 +115,7 @@
       "human_label": "Front \u00b7 eye-level",
       "badge": "synth",
       "slug": "front-eye-level",
+      "bytes": 25741,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A01-front-eye-level.jpg"
     },
     {
@@ -112,6 +125,7 @@
       "human_label": "Front \u00b7 shoulder-level",
       "badge": "synth",
       "slug": "front-shoulder-level",
+      "bytes": 26816,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A02-front-shoulder-level.jpg"
     },
     {
@@ -121,6 +135,7 @@
       "human_label": "\u215b left \u00b7 eye-level",
       "badge": "synth",
       "slug": "eighth-left-eye",
+      "bytes": 23488,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A03-eighth-left-eye.jpg"
     },
     {
@@ -130,6 +145,7 @@
       "human_label": "\u00bc left \u00b7 eye-level",
       "badge": "synth",
       "slug": "quarter-left-eye",
+      "bytes": 20942,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A04-quarter-left-eye.jpg"
     },
     {
@@ -139,6 +155,7 @@
       "human_label": "\u00be left \u00b7 eye-level",
       "badge": "synth",
       "slug": "three-quarter-left-eye",
+      "bytes": 25440,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A05-three-quarter-left-eye.jpg"
     },
     {
@@ -148,6 +165,7 @@
       "human_label": "Profile left \u00b7 eye-level",
       "badge": "synth",
       "slug": "profile-left-eye",
+      "bytes": 23610,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A06-profile-left-eye.jpg"
     },
     {
@@ -157,6 +175,7 @@
       "human_label": "Rear \u00be left \u00b7 eye-level",
       "badge": "synth",
       "slug": "rear-three-quarter-left-eye",
+      "bytes": 20365,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A07-rear-three-quarter-left-eye.jpg"
     },
     {
@@ -166,6 +185,7 @@
       "human_label": "Back \u00b7 eye-level",
       "badge": "synth",
       "slug": "back-eye",
+      "bytes": 24027,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A08-back-eye.jpg"
     },
     {
@@ -175,6 +195,7 @@
       "human_label": "Rear \u00be right \u00b7 eye-level",
       "badge": "synth",
       "slug": "rear-three-quarter-right-eye",
+      "bytes": 22055,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A09-rear-three-quarter-right-eye.jpg"
     },
     {
@@ -184,6 +205,7 @@
       "human_label": "Profile right \u00b7 eye-level",
       "badge": "synth",
       "slug": "profile-right-eye",
+      "bytes": 24604,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A10-profile-right-eye.jpg"
     },
     {
@@ -193,6 +215,7 @@
       "human_label": "\u00be right \u00b7 eye-level",
       "badge": "synth",
       "slug": "three-quarter-right-eye",
+      "bytes": 24866,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A11-three-quarter-right-eye.jpg"
     },
     {
@@ -202,6 +225,7 @@
       "human_label": "\u00bc right \u00b7 eye-level",
       "badge": "synth",
       "slug": "quarter-right-eye",
+      "bytes": 21162,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A12-quarter-right-eye.jpg"
     },
     {
@@ -211,6 +235,7 @@
       "human_label": "\u215b right \u00b7 eye-level",
       "badge": "synth",
       "slug": "eighth-right-eye",
+      "bytes": 24056,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A13-eighth-right-eye.jpg"
     },
     {
@@ -220,6 +245,7 @@
       "human_label": "Front \u00b7 high angle",
       "badge": "synth",
       "slug": "front-high",
+      "bytes": 26180,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A14-front-high.jpg"
     },
     {
@@ -229,6 +255,7 @@
       "human_label": "\u00be left \u00b7 high angle",
       "badge": "synth",
       "slug": "three-quarter-left-high",
+      "bytes": 26311,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A15-three-quarter-left-high.jpg"
     },
     {
@@ -238,6 +265,7 @@
       "human_label": "Profile left \u00b7 high angle",
       "badge": "synth",
       "slug": "profile-left-high",
+      "bytes": 17099,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A16-profile-left-high.jpg"
     },
     {
@@ -247,6 +275,7 @@
       "human_label": "\u00be right \u00b7 high angle",
       "badge": "synth",
       "slug": "three-quarter-right-high",
+      "bytes": 21382,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A17-three-quarter-right-high.jpg"
     },
     {
@@ -256,6 +285,7 @@
       "human_label": "Profile right \u00b7 high angle",
       "badge": "synth",
       "slug": "profile-right-high",
+      "bytes": 25338,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A18-profile-right-high.jpg"
     },
     {
@@ -265,6 +295,7 @@
       "human_label": "Front \u00b7 low angle",
       "badge": "synth",
       "slug": "front-low",
+      "bytes": 21818,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A19-front-low.jpg"
     },
     {
@@ -274,6 +305,7 @@
       "human_label": "\u00be left \u00b7 low angle",
       "badge": "synth",
       "slug": "three-quarter-left-low",
+      "bytes": 23717,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A20-three-quarter-left-low.jpg"
     },
     {
@@ -283,6 +315,7 @@
       "human_label": "Profile left \u00b7 low angle",
       "badge": "synth",
       "slug": "profile-left-low",
+      "bytes": 20987,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A21-profile-left-low.jpg"
     },
     {
@@ -292,6 +325,7 @@
       "human_label": "\u00be right \u00b7 low angle",
       "badge": "synth",
       "slug": "three-quarter-right-low",
+      "bytes": 23177,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A22-three-quarter-right-low.jpg"
     },
     {
@@ -301,6 +335,7 @@
       "human_label": "Profile right \u00b7 low angle",
       "badge": "synth",
       "slug": "profile-right-low",
+      "bytes": 19106,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A23-profile-right-low.jpg"
     },
     {
@@ -310,6 +345,7 @@
       "human_label": "Front \u00b7 worm\u2019s-eye",
       "badge": "synth",
       "slug": "front-worms-eye",
+      "bytes": 24888,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A24-front-worms-eye.jpg"
     },
     {
@@ -319,6 +355,7 @@
       "human_label": "Front \u00b7 overhead",
       "badge": "synth",
       "slug": "front-overhead",
+      "bytes": 22604,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A25-front-overhead.jpg"
     },
     {
@@ -328,6 +365,7 @@
       "human_label": "Front \u00b7 Dutch left",
       "badge": "synth",
       "slug": "front-dutch-left",
+      "bytes": 23113,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A26-front-dutch-left.jpg"
     },
     {
@@ -337,6 +375,7 @@
       "human_label": "Front \u00b7 Dutch right",
       "badge": "synth",
       "slug": "front-dutch-right",
+      "bytes": 21544,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A27-front-dutch-right.jpg"
     },
     {
@@ -346,6 +385,7 @@
       "human_label": "OTS \u00b7 rear-left",
       "badge": "synth",
       "slug": "ots-rear-left",
+      "bytes": 19952,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A28-ots-rear-left.jpg"
     },
     {
@@ -355,6 +395,7 @@
       "human_label": "OTS \u00b7 rear-right",
       "badge": "synth",
       "slug": "ots-rear-right",
+      "bytes": 25712,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A29-ots-rear-right.jpg"
     },
     {
@@ -364,6 +405,7 @@
       "human_label": "Front \u00b7 ECU eyes",
       "badge": "synth",
       "slug": "front-ecu-eyes",
+      "bytes": 18510,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A30-front-ecu-eyes.jpg"
     },
     {
@@ -373,6 +415,7 @@
       "human_label": "\u00be left \u00b7 close-up",
       "badge": "synth",
       "slug": "three-quarter-left-cu",
+      "bytes": 24163,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A31-three-quarter-left-cu.jpg"
     },
     {
@@ -382,6 +425,7 @@
       "human_label": "Front \u00b7 MCU",
       "badge": "synth",
       "slug": "front-mcu",
+      "bytes": 21123,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A32-front-mcu.jpg"
     },
     {
@@ -391,6 +435,7 @@
       "human_label": "\u00be right \u00b7 low \u00b7 CU",
       "badge": "synth",
       "slug": "three-quarter-right-low-cu",
+      "bytes": 26507,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A33-three-quarter-right-low-cu.jpg"
     },
     {
@@ -400,6 +445,7 @@
       "human_label": "Front \u00b7 high \u00b7 CU",
       "badge": "synth",
       "slug": "front-high-cu",
+      "bytes": 25554,
       "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A34-front-high-cu.jpg"
     }
   ],
@@ -407,7 +453,7 @@
   "synth_count": 34,
   "virtualized": true,
   "method_synth": "grok_imagine_image_edit_novel_view",
-  "asset_version": "20260712053932",
+  "asset_version": "20260712055021",
   "notes": "12 film multi-angle crops + 34 Grok Imagine novel-view synths with human shot labels.",
-  "updated_at": "2026-07-12T05:39:32Z"
+  "updated_at": "2026-07-12T05:50:21Z"
 }
