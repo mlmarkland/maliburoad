@@ -241,7 +241,7 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     <p style="margin:0">
       Makato AVN AI identified <strong>{heard}</strong>’s presence in this scene
       <strong>using only audio</strong>, and <strong>{seen}</strong>’s presence in the scene
-      using <strong>360° real + virtualized character reference cards</strong>.
+      using <strong>360&deg; real + virtualized character reference cards</strong>.
     </p>
   </div>
 
@@ -257,7 +257,7 @@ def build_demo_html(meta: dict[str, Any]) -> str:
       <div class="pill">
         <h3>👁 {seen}</h3>
         <p style="margin:0;font-size:0.95rem">Present via <strong>face match</strong> against a
-        bank of <strong>360° character reference cards</strong> (real capture + virtualized views)
+        bank of <strong>360&deg; character reference cards</strong> (real capture + virtualized views)
         so the system recognizes her from many angles and looks.</p>
       </div>
     </div>
@@ -637,8 +637,8 @@ def main(argv: list[str] | None = None) -> int:
                     meta["ok"] = True
                     meta["conclusion"] = (
                         f"Makato AVN AI identified {HEARD_NAME}'s presence using only audio, "
-                        f"and {SEEN_NAME}'s presence using 360° real + virtualized character "
-                        f"reference cards."
+                        f"and {SEEN_NAME}'s presence using 360-degree real + virtualized "
+                        f"character reference cards."
                     )
                 else:
                     meta["conclusion"] = (
