@@ -231,7 +231,7 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     <span>Who Agents Hear</span><span class="sep">|</span>
     <span>How Does Makato AVN AI Work?</span>
   </p>
-  <p>A moment from <em>Malibu Road</em> — without a human tagging every frame.</p>
+  <p>A moment from <em>Malibu Road</em> — without any human watching.</p>
 
   <div class="card">
     <h2>1. Watch the scene (picture + sound)</h2>
