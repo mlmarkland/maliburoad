@@ -1,0 +1,108 @@
+{
+  "product": "makato",
+  "component": "avn",
+  "contract": "VersionProposalV1",
+  "version": "v1",
+  "title": "AVN presence cut (v0)",
+  "brief": "Audience cut: scenes with strongest face+voice AVN presence",
+  "scene_count": 5,
+  "scenes": [
+    {
+      "scene_id": "scene-169",
+      "title": "Scene 169",
+      "start_tc": "00:17:39",
+      "end_tc": "00:17:44",
+      "duration_sec": 5.756,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "face_count": 4,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-194",
+      "title": "Scene 194",
+      "start_tc": "00:20:09",
+      "end_tc": "00:20:18",
+      "duration_sec": 9.301,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "face_count": 2,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-197",
+      "title": "Scene 197",
+      "start_tc": "00:20:31",
+      "end_tc": "00:20:46",
+      "duration_sec": 15.015,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "face_count": 2,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-199",
+      "title": "Scene 199",
+      "start_tc": "00:20:52",
+      "end_tc": "00:21:01",
+      "duration_sec": 9.635,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Paul Gar\u00e7on",
+        "Old Wise",
+        "Sally Dorsey"
+      ],
+      "face_count": 3,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-843",
+      "title": "Scene 843",
+      "start_tc": "01:32:00",
+      "end_tc": "01:32:06",
+      "duration_sec": 6.006,
+      "score": 12,
+      "characters": [
+        "Convicted Murderer",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca",
+        "Sally Dorsey"
+      ],
+      "face_count": 6,
+      "voice_count": 0,
+      "both_count": 0
+    }
+  ],
+  "rationale": "Selected by character_evidence density (both > face/voice alone). Not generative re-encode \u2014 cut list for swarm/editor HITL.",
+  "policy": "avn_version_rail_v1_hitl_decide",
+  "decision": "approve",
+  "decision_note": "dogfood principal path",
+  "decided_at": "2026-07-12T04:36:21Z",
+  "status": "APPROVED"
+}

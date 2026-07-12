@@ -1,0 +1,830 @@
+{
+  "product": "makato",
+  "component": "avn",
+  "contract": "VersionProposalV0",
+  "version": "v0",
+  "title": "AVN presence cut (v0)",
+  "brief": "Audience cut: scenes with strongest face+voice AVN presence",
+  "scene_count": 48,
+  "scenes": [
+    {
+      "scene_id": "scene-045",
+      "title": "Scene 045",
+      "start_tc": "00:03:48",
+      "end_tc": "00:03:53",
+      "duration_sec": 4.755,
+      "score": 6,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 2,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-063",
+      "title": "Scene 063",
+      "start_tc": "00:05:57",
+      "end_tc": "00:06:07",
+      "duration_sec": 10.052,
+      "score": 8,
+      "characters": [
+        "Hugo Von Brandt",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "face_count": 1,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-064",
+      "title": "Scene 064",
+      "start_tc": "00:06:07",
+      "end_tc": "00:06:17",
+      "duration_sec": 10.135,
+      "score": 6,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 2,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-066",
+      "title": "Scene 066",
+      "start_tc": "00:06:24",
+      "end_tc": "00:06:33",
+      "duration_sec": 9.051,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-067",
+      "title": "Scene 067",
+      "start_tc": "00:06:33",
+      "end_tc": "00:06:40",
+      "duration_sec": 6.757,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-068",
+      "title": "Scene 068",
+      "start_tc": "00:06:40",
+      "end_tc": "00:06:46",
+      "duration_sec": 6.548,
+      "score": 6,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Raymond Forrester"
+      ],
+      "face_count": 3,
+      "voice_count": 0,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-072",
+      "title": "Scene 072",
+      "start_tc": "00:07:02",
+      "end_tc": "00:07:10",
+      "duration_sec": 8.759,
+      "score": 6,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 2,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-078",
+      "title": "Scene 078",
+      "start_tc": "00:07:50",
+      "end_tc": "00:07:56",
+      "duration_sec": 6.048,
+      "score": 6,
+      "characters": [
+        "Paul Gar\u00e7on",
+        "Old Wise",
+        "Raymond Forrester"
+      ],
+      "face_count": 1,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-079",
+      "title": "Scene 079",
+      "start_tc": "00:07:56",
+      "end_tc": "00:07:59",
+      "duration_sec": 3.17,
+      "score": 6,
+      "characters": [
+        "Hugo Von Brandt",
+        "Sally Dorsey",
+        "Old Wise"
+      ],
+      "face_count": 2,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-085",
+      "title": "Scene 085",
+      "start_tc": "00:08:18",
+      "end_tc": "00:08:22",
+      "duration_sec": 4.463,
+      "score": 6,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "William Billy"
+      ],
+      "face_count": 3,
+      "voice_count": 0,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-091",
+      "title": "Scene 091",
+      "start_tc": "00:08:45",
+      "end_tc": "00:08:49",
+      "duration_sec": 3.795,
+      "score": 6,
+      "characters": [
+        "William Billy",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "face_count": 1,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-097",
+      "title": "Scene 097",
+      "start_tc": "00:09:20",
+      "end_tc": "00:09:26",
+      "duration_sec": 5.506,
+      "score": 6,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 2,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-098",
+      "title": "Scene 098",
+      "start_tc": "00:09:26",
+      "end_tc": "00:09:32",
+      "duration_sec": 6.548,
+      "score": 6,
+      "characters": [
+        "William Billy",
+        "Dorothy Crowder",
+        "Raymond Forrester"
+      ],
+      "face_count": 1,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-099",
+      "title": "Scene 099",
+      "start_tc": "00:09:32",
+      "end_tc": "00:09:41",
+      "duration_sec": 8.55,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Raymond Forrester",
+        "Hugo Von Brandt",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 2,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-119",
+      "title": "1960 \u00b7 Noir \u2014 00:12:04",
+      "start_tc": "00:12:04",
+      "end_tc": "00:12:10",
+      "duration_sec": 5.589,
+      "score": 6,
+      "characters": [
+        "Paul Gar\u00e7on",
+        "Old Wise",
+        "Raymond Forrester"
+      ],
+      "face_count": 1,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-125",
+      "title": "1960 \u00b7 Noir \u2014 00:12:36",
+      "start_tc": "00:12:36",
+      "end_tc": "00:12:42",
+      "duration_sec": 6.048,
+      "score": 6,
+      "characters": [
+        "Paul Gar\u00e7on",
+        "Old Wise",
+        "Raymond Forrester"
+      ],
+      "face_count": 1,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-153",
+      "title": "Scene 153",
+      "start_tc": "00:15:57",
+      "end_tc": "00:16:04",
+      "duration_sec": 6.924,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-156",
+      "title": "Scene 156",
+      "start_tc": "00:16:11",
+      "end_tc": "00:16:16",
+      "duration_sec": 5.631,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "face_count": 2,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-165",
+      "title": "Scene 165",
+      "start_tc": "00:17:08",
+      "end_tc": "00:17:14",
+      "duration_sec": 6.006,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Old Wise"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-169",
+      "title": "Scene 169",
+      "start_tc": "00:17:39",
+      "end_tc": "00:17:44",
+      "duration_sec": 5.756,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "face_count": 4,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-179",
+      "title": "Scene 179",
+      "start_tc": "00:18:32",
+      "end_tc": "00:18:54",
+      "duration_sec": 22.064,
+      "score": 8,
+      "characters": [
+        "Raymond Forrester",
+        "Sally Dorsey",
+        "Dorothy Crowder",
+        "Old Wise"
+      ],
+      "face_count": 2,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-193",
+      "title": "Scene 193",
+      "start_tc": "00:20:00",
+      "end_tc": "00:20:09",
+      "duration_sec": 8.759,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "face_count": 2,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-194",
+      "title": "Scene 194",
+      "start_tc": "00:20:09",
+      "end_tc": "00:20:18",
+      "duration_sec": 9.301,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "face_count": 2,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-197",
+      "title": "Scene 197",
+      "start_tc": "00:20:31",
+      "end_tc": "00:20:46",
+      "duration_sec": 15.015,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "face_count": 2,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-198",
+      "title": "Scene 198",
+      "start_tc": "00:20:46",
+      "end_tc": "00:20:52",
+      "duration_sec": 5.797,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "face_count": 1,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-199",
+      "title": "Scene 199",
+      "start_tc": "00:20:52",
+      "end_tc": "00:21:01",
+      "duration_sec": 9.635,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Paul Gar\u00e7on",
+        "Old Wise",
+        "Sally Dorsey"
+      ],
+      "face_count": 3,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-200",
+      "title": "Scene 200",
+      "start_tc": "00:21:01",
+      "end_tc": "00:21:20",
+      "duration_sec": 18.602,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-202",
+      "title": "Scene 202",
+      "start_tc": "00:21:25",
+      "end_tc": "00:21:33",
+      "duration_sec": 8.05,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Paul Gar\u00e7on",
+        "Sally Dorsey"
+      ],
+      "face_count": 3,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-203",
+      "title": "Scene 203",
+      "start_tc": "00:21:33",
+      "end_tc": "00:21:41",
+      "duration_sec": 7.799,
+      "score": 10,
+      "characters": [
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Old Wise",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "face_count": 2,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-225",
+      "title": "Scene 225",
+      "start_tc": "00:24:57",
+      "end_tc": "00:25:02",
+      "duration_sec": 4.838,
+      "score": 8,
+      "characters": [
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Raymond Forrester"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-226",
+      "title": "1960 \u00b7 Climax \u2014 00:25:02",
+      "start_tc": "00:25:02",
+      "end_tc": "00:25:07",
+      "duration_sec": 5.088,
+      "score": 8,
+      "characters": [
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Raymond Forrester"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-233",
+      "title": "Scene 233",
+      "start_tc": "00:25:30",
+      "end_tc": "00:25:34",
+      "duration_sec": 3.837,
+      "score": 10,
+      "characters": [
+        "Debbie Lenore",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Old Wise",
+        "Sally Dorsey"
+      ],
+      "face_count": 3,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-234",
+      "title": "1960 \u00b7 Climax \u2014 00:25:34",
+      "start_tc": "00:25:34",
+      "end_tc": "00:25:40",
+      "duration_sec": 5.631,
+      "score": 8,
+      "characters": [
+        "Debbie Lenore",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Sally Dorsey"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-243",
+      "title": "1960 Climax: Psychedelic at Malibu (243)",
+      "start_tc": "00:26:35",
+      "end_tc": "00:26:48",
+      "duration_sec": 12.554,
+      "score": 10,
+      "characters": [
+        "Debbie Lenore",
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "Sally Dorsey"
+      ],
+      "face_count": 4,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-253",
+      "title": "Scene 253",
+      "start_tc": "00:27:47",
+      "end_tc": "00:27:50",
+      "duration_sec": 3.17,
+      "score": 8,
+      "characters": [
+        "Dorothy Crowder",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "face_count": 1,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-256",
+      "title": "Scene 256",
+      "start_tc": "00:28:14",
+      "end_tc": "00:28:23",
+      "duration_sec": 8.675,
+      "score": 8,
+      "characters": [
+        "Paul Gar\u00e7on",
+        "Old Wise",
+        "Raymond Forrester",
+        "Sally Dorsey"
+      ],
+      "face_count": 1,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-261",
+      "title": "Scene 261",
+      "start_tc": "00:28:44",
+      "end_tc": "00:28:49",
+      "duration_sec": 5.839,
+      "score": 8,
+      "characters": [
+        "Deborah Eisner",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-267",
+      "title": "Scene 267",
+      "start_tc": "00:29:11",
+      "end_tc": "00:29:14",
+      "duration_sec": 3.086,
+      "score": 8,
+      "characters": [
+        "Claudia Donna Vetruccio",
+        "Deborah Eisner",
+        "Houston Sloan",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-361",
+      "title": "Scene 361",
+      "start_tc": "00:38:02",
+      "end_tc": "00:38:10",
+      "duration_sec": 7.591,
+      "score": 8,
+      "characters": [
+        "Raymond Forrester",
+        "Sally Dorsey",
+        "Dorothy Crowder",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 2,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-362",
+      "title": "Scene 362",
+      "start_tc": "00:38:10",
+      "end_tc": "00:38:20",
+      "duration_sec": 10.344,
+      "score": 8,
+      "characters": [
+        "Sally Dorsey",
+        "Dorothy Crowder",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "face_count": 1,
+      "voice_count": 3,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-470",
+      "title": "Scene 470",
+      "start_tc": "00:48:14",
+      "end_tc": "00:48:18",
+      "duration_sec": 4.213,
+      "score": 8,
+      "characters": [
+        "Raymond Forrester",
+        "Sally Dorsey",
+        "Dorothy Crowder",
+        "Paul Gar\u00e7on"
+      ],
+      "face_count": 2,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-736",
+      "title": "Scene 736",
+      "start_tc": "01:19:20",
+      "end_tc": "01:19:34",
+      "duration_sec": 14.515,
+      "score": 8,
+      "characters": [
+        "Convicted Murderer",
+        "Dorothy Crowder",
+        "Paul Gar\u00e7on",
+        "Raymond Forrester"
+      ],
+      "face_count": 2,
+      "voice_count": 2,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-737",
+      "title": "Scene 737",
+      "start_tc": "01:19:34",
+      "end_tc": "01:19:43",
+      "duration_sec": 8.55,
+      "score": 8,
+      "characters": [
+        "Convicted Murderer",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Raymond Forrester"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-813",
+      "title": "Scene 813",
+      "start_tc": "01:28:02",
+      "end_tc": "01:28:05",
+      "duration_sec": 3.504,
+      "score": 8,
+      "characters": [
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "Sally Dorsey",
+        "Raymond Forrester"
+      ],
+      "face_count": 3,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-816",
+      "title": "Present Day Climax: Psychedelic at The Lasko House",
+      "start_tc": "01:28:13",
+      "end_tc": "01:28:18",
+      "duration_sec": 5.547,
+      "score": 10,
+      "characters": [
+        "Convicted Murderer",
+        "Dorothy Crowder",
+        "Hugo Von Brandt",
+        "LaBianca",
+        "Raymond Forrester"
+      ],
+      "face_count": 4,
+      "voice_count": 1,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-842",
+      "title": "Scene 842",
+      "start_tc": "01:31:56",
+      "end_tc": "01:32:00",
+      "duration_sec": 3.879,
+      "score": 10,
+      "characters": [
+        "Convicted Murderer",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca",
+        "Sally Dorsey"
+      ],
+      "face_count": 5,
+      "voice_count": 0,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-843",
+      "title": "Scene 843",
+      "start_tc": "01:32:00",
+      "end_tc": "01:32:06",
+      "duration_sec": 6.006,
+      "score": 12,
+      "characters": [
+        "Convicted Murderer",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca",
+        "Sally Dorsey"
+      ],
+      "face_count": 6,
+      "voice_count": 0,
+      "both_count": 0
+    },
+    {
+      "scene_id": "scene-846",
+      "title": "Scene 846",
+      "start_tc": "01:32:15",
+      "end_tc": "01:32:23",
+      "duration_sec": 8.717,
+      "score": 10,
+      "characters": [
+        "Convicted Murderer",
+        "Dorothy Crowder",
+        "Houston Sloan",
+        "Hugo Von Brandt",
+        "LaBianca"
+      ],
+      "face_count": 5,
+      "voice_count": 0,
+      "both_count": 0
+    }
+  ],
+  "rationale": "Selected by character_evidence density (both > face/voice alone). Not generative re-encode \u2014 cut list for swarm/editor HITL.",
+  "policy": "avn_version_rail_v0_presence_density"
+}

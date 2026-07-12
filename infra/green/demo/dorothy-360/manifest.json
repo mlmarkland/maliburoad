@@ -1,0 +1,65 @@
+{
+  "cards": [
+    {
+      "file": "card-01-real.jpg",
+      "kind": "real",
+      "label": "Real film"
+    },
+    {
+      "file": "card-02-real.jpg",
+      "kind": "real",
+      "label": "Real film"
+    },
+    {
+      "file": "card-03-real.jpg",
+      "kind": "real",
+      "label": "Real film"
+    },
+    {
+      "file": "card-04-real.jpg",
+      "kind": "real",
+      "label": "Real film"
+    },
+    {
+      "file": "card-05-real.jpg",
+      "kind": "real",
+      "label": "Real film"
+    },
+    {
+      "file": "card-06-real.jpg",
+      "kind": "real",
+      "label": "Real film"
+    },
+    {
+      "file": "card-07-virtual.jpg",
+      "kind": "virtualized",
+      "label": "Virtualized"
+    },
+    {
+      "file": "card-08-virtual.jpg",
+      "kind": "virtualized",
+      "label": "Virtualized"
+    },
+    {
+      "file": "card-09-virtual.jpg",
+      "kind": "virtualized",
+      "label": "Virtualized"
+    },
+    {
+      "file": "card-10-virtual.jpg",
+      "kind": "virtualized",
+      "label": "Virtualized"
+    },
+    {
+      "file": "card-11-virtual.jpg",
+      "kind": "virtualized",
+      "label": "Virtualized"
+    },
+    {
+      "file": "card-12-virtual.jpg",
+      "kind": "virtualized",
+      "label": "Virtualized"
+    }
+  ],
+  "updated_at": "2026-07-12T05:05:40Z"
+}
