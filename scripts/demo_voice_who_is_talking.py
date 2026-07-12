@@ -146,9 +146,17 @@ def build_demo_html(meta: dict[str, Any]) -> str:
         str(meta.get("conclusion") or f"This voice is {meta.get('heard_name') or HEARD_NAME}.")
     )
     mode = esc(str(meta.get("mode") or "unknown"))
-    video = esc(str(meta.get("video_rel") or VIDEO_NAME))
-    audio = esc(str(meta.get("audio_rel") or CLIP_NAME))
-    thumb = esc(str(meta.get("thumb_rel") or THUMB_NAME))
+    # media_base: "" for local file:// ; "/demo/" for marklandmakato.one/demo
+    # (relative src breaks when page URL is /demo without trailing slash)
+    base = str(meta.get("media_base") or "")
+    if base and not base.endswith("/"):
+        base = base + "/"
+    video_name = str(meta.get("video_rel") or VIDEO_NAME)
+    audio_name = str(meta.get("audio_rel") or CLIP_NAME)
+    thumb_name = str(meta.get("thumb_rel") or THUMB_NAME)
+    video = esc(base + video_name if base else video_name)
+    audio = esc(base + audio_name if base else audio_name)
+    thumb = esc(base + thumb_name if base else thumb_name)
     desk = esc(str(meta.get("desk_url") or DESK_URL))
     status = "Ready" if meta.get("ok") else "Could not complete voice check"
     dim_note = f", embedding size {esc(str(meta.get('dim')))}" if meta.get("dim") else ""
@@ -493,6 +501,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Reuse existing scene-054-film.mp4 if present (skip film cut)",
     )
+    ap.add_argument(
+        "--media-base",
+        default="",
+        help='Prefix for media URLs in HTML. Use "/demo/" when publishing to marklandmakato.one',
+    )
     args = ap.parse_args(argv)
 
     root = Path(args.malibu_root).resolve()
@@ -537,6 +550,7 @@ def main(argv: list[str] | None = None) -> int:
         "has_thumb": False,
         "video_has_audio": False,
         "catalog_source": window.get("source"),
+        "media_base": (args.media_base or "").strip(),
     }
 
     ffmpeg = find_ffmpeg(root)
