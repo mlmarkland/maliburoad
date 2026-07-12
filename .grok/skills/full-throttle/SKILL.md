@@ -34,6 +34,19 @@ description: Execute at maximum tempo on reversible work — parallel agents, ro
 - Treating all HITL as "ask before any step"
 - Defaulting to underpowered profile when root available
 - Serial work when domains are independent
+- **Blind redeploy loops** — rebuild/recreate endpoint until it “works” without docs
+
+## Research before redeploy (binding)
+
+Full throttle ≠ thrash deploys. Before the **second** (and ideally first non-trivial) image/endpoint/infra deploy:
+
+1. Capture **exact** error (CloudWatch / CodeBuild / API body).  
+2. Search **AWS docs + forums + GitHub issues** for that error.  
+3. Check **in-repo use cases** (e.g. mezzanine CodeBuild, `RESEARCH-NOTES.md`).  
+4. Write root cause + chosen option; apply **one** deliberate change; smoke.
+
+Skill: `.grok/skills/research-before-redeploy/SKILL.md`  
+Example: `infra/sagemaker/voice-embed/RESEARCH-NOTES.md` (2026-07-12 ECAPA).
 
 ## Parallelization
 

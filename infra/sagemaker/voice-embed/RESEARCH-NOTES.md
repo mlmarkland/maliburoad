@@ -1,7 +1,8 @@
 # Research: ECAPA on SageMaker (no local Docker)
 
 **Date:** 2026-07-12  
-**Status:** Diagnosis locked from CloudWatch + docs (not trial-and-error)
+**Status:** Diagnosis locked from CloudWatch + docs (not trial-and-error)  
+**Doctrine skill:** `.grok/skills/research-before-redeploy/SKILL.md` (never blind redeploy)
 
 ## What failed (evidence)
 

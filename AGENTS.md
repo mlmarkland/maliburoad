@@ -76,6 +76,7 @@ Read at session start:
 - **No voter/FEC/PAC** concepts in this codebase
 - **Run commands yourself** — do not tell the user what to run unless blocked on auth
 - **Domains live** — `montgomerymarkland.com` (hub), `api.montgomerymarkland.com`, `ops.montgomerymarkland.com`
+- **Research before redeploy** — never blind-fire image/endpoint/infra redeploy loops. Capture exact errors → AWS docs/forums/GitHub + in-repo use cases → one deliberate fix. Skill: `.grok/skills/research-before-redeploy/SKILL.md`. Full throttle does not override this.
 
 ## Deploy (when code exists)
 

@@ -88,6 +88,7 @@ gh run list --limit 3
 - HITL before public outreach
 - Full-bundle deploy only
 - Never commit lambda boto3 pip debris
+- **Research before redeploy** — no blind SageMaker/Lambda/image loops; docs + logs + in-repo use cases first (`.grok/skills/research-before-redeploy/SKILL.md`)
 
 ## Recover crashed session
 
