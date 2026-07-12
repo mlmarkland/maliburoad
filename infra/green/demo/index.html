@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>How AI agents can watch a movie — Makato AVN</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1a1a1a; }
+    h1 { font-size: 1.65rem; line-height: 1.25; margin-bottom: 0.5rem; }
+    .subhead { font-size: 1.05rem; color: #333; margin: 0 0 1.25rem; font-weight: 500; }
+    .subhead span { white-space: nowrap; }
+    .subhead .sep { color: #999; margin: 0 0.35rem; font-weight: 400; }
+    h2 { font-size: 1.15rem; margin-top: 0; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; background: #fafafa; }
+    .ok { color: #0a7; font-weight: 600; }
+    .bad { color: #c30; font-weight: 600; }
+    .callout { background: #111; color: #f5f5f5; border-radius: 12px; padding: 1.1rem 1.25rem; margin: 1.25rem 0; line-height: 1.6; }
+    .callout strong { color: #fff; }
+    .split { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+    @media (min-width: 560px) { .split { grid-template-columns: 1fr 1fr; } }
+    .pill { border: 1px solid #ddd; border-radius: 10px; padding: 0.85rem 1rem; background: #fff; }
+    .pill h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+    a.button { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #111; color: #fff; text-decoration: none; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>How AI agents can watch a movie</h1>
+  <p class="subhead">
+    <span>Who Agents See</span><span class="sep">|</span>
+    <span>Who Agents Hear</span><span class="sep">|</span>
+    <span>How Does Makato AVN AI Work?</span>
+  </p>
+  <p>A moment from <em>Malibu Road</em> — without any human watching.</p>
+
+  <div class="card">
+    <h2>1. Watch the scene (picture + sound)</h2>
+    <p>This is <strong>scene-054</strong> — <em>Psychedelic Reverie on Malibu Shores</em> (00:04:33–00:04:48).</p>
+    <p>You can see <strong>Dorothy Crowder</strong> on screen. You may also hear <strong>Raymond Forrester</strong>
+    even when he is not fully visible.</p>
+    
+    <video controls playsinline
+           poster="scene-054.webp"
+           style="width:100%;max-height:420px;background:#000;border-radius:8px;margin-top:0.5rem"
+           id="sceneVideo">
+      <source src="scene-054-film.mp4" type="video/mp4"/>
+      Your browser does not support video.
+    </video>
+    <p style="font-size:0.9rem;margin-top:0.5rem"><strong>This clip includes the film’s sound — play it with the volume on.</strong>
+    (Click the speaker icon if the player is muted.)</p>
+    <p style="font-size:0.85rem;color:#555">Film window <strong>00:04:33 – 00:04:48</strong>
+    · scene-054 · cut from the feature (not an earlier scene).</p>
+  </div>
+
+  
+  <div class="card">
+    <h2>2. Isolated sound (audio only)</h2>
+    <p>Same moment, <strong>sound alone</strong> — no picture. This is what the voice engine hears
+    when it decides who is present.</p>
+    <audio controls src="clip-raymond-scene054.wav" style="width:100%;margin-top:0.5rem">
+      Your browser does not support audio.
+    </audio>
+    <p style="font-size:0.85rem;color:#555;margin-top:0.5rem">
+      Extracted from the feature at <strong>00:04:33</strong> (scene-054 window).
+    </p>
+  </div>
+
+  <div class="callout">
+    <p style="margin:0 0 0.75rem"><strong>How Does Makato AVN AI Work?</strong></p>
+    <p style="margin:0">
+      Makato AVN AI identified <strong>Raymond Forrester</strong>’s presence in this scene
+      <strong>using only audio</strong>, and <strong>Dorothy Crowder</strong>’s presence in the scene
+      using <strong>360&deg; real + virtualized character reference cards</strong>.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Who Agents See | Who Agents Hear</h2>
+    <div class="split">
+      <div class="pill">
+        <h3>Who Agents See — Dorothy Crowder</h3>
+        <p style="margin:0;font-size:0.95rem">Present via <strong>face match</strong> against a
+        bank of <strong>360&deg; character reference cards</strong> (real capture + virtualized views)
+        so the system recognizes her from many angles and looks.</p>
+      </div>
+      <div class="pill">
+        <h3>Who Agents Hear — Raymond Forrester</h3>
+        <p style="margin:0;font-size:0.95rem">Present via <strong>voice match</strong> only.
+        The isolated sound clip above is enough for Makato to place him in the scene —
+        even when the camera is on someone else.</p>
+      </div>
+    </div>
+    <p class="ok" style="margin-top:1rem">Ready</p>
+    <p><strong>Makato AVN AI identified Raymond Forrester&#x27;s presence using only audio, and Dorothy Crowder&#x27;s presence using 360-degree real + virtualized character reference cards.</strong></p>
+    <p style="font-size:0.9rem;color:#555">Technical note (optional): voice engine <code>speechbrain_ecapa</code>, embedding size 192.</p>
+  </div>
+
+  <div class="card">
+    <h2>Why it matters</h2>
+    <p>A film editor holds faces <em>and</em> voices in mind at once. Makato does the same:
+    <strong>face or voice (or both) = present</strong>. That is how agents learn the movie
+    the way a human cutting room would — and how AVN becomes a real NLE replacement path.</p>
+  </div>
+
+  <a class="button" href="https://operator.marklandmakato.one/avn?tenant=malibu_road">Open AVN Desk (Makato)</a>
+</body>
+</html>
