@@ -2,9 +2,9 @@
   "sessionId": "019f4d61-20b1-7a81-97b5-392baec37552",
   "workspace": "C:\\dev\\maliburoad",
   "branch": "master",
-  "updatedAt": "2026-07-12T01:30:00Z",
+  "updatedAt": "2026-07-12T03:13:52Z",
   "title": "Makato AVN Desk product path — Operator multi-tenant + HITL + galaxy + version v0",
-  "lastCommit": "735b297",
+  "lastCommit": "ed9ff41",
   "product": "makato",
   "component": "avn",
   "tenant_dogfood": "malibu_road",
@@ -19,11 +19,12 @@
     "reel_scenes": 886,
     "galaxy_edges_green": "s3://maliburoad-creatives-source-371397508650/fan/agent-curation/avn-edges-malibu-road.jsonl",
     "scene_054": "Dorothy face | Raymond voice",
-    "voice_embed_mode": "real_audio_pcm_embed (VOICE_EMBED_ENDPOINT for ECAPA)"
+    "voice_embed_mode": "sagemaker_ecapa"
+  },
+  "demo": {
+    "who_is_talking": "infra/green/demo/avn-voice-who-is-talking.html"
   },
   "residuals": [
-    "Full SpeechBrain ECAPA SageMaker",
-    "Corporate-ops Galaxy dual-write IAM",
     "Generative new movie version (beyond cut list v0)"
   ],
   "agentic": {
@@ -32,7 +33,8 @@
       "config/mission-packs/avn-perception-verify.json",
       "config/mission-packs/avn-identity-improve.json"
     ],
-    "note": "Session execution was primarily single-agent full-throttle; packs + CI exist but are not yet a closed autonomous swarm loop"
+    "stage1_verify": "C:\\dev\\markland-makato-harness\\docs\\handoff\\AVN-SWARM-VERIFY-READABLE.md",
+    "note": "Dual sprint C: Stage 1 sense/verify/report + Who-is-talking ECAPA demo via scripts/run-dual-sprint-c.ps1; packs + CI exist but not yet a closed autonomous swarm loop"
   },
   "bootstrapFile": "docs/sessions/BOOTSTRAP-2026-06-15-ux-reevaluation-1.md",
   "summaryFile": "docs/sessions/LATEST-SESSION.json"
