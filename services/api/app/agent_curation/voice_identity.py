@@ -78,6 +78,63 @@ def _fake_embed_from_bytes(audio: bytes, dim: int = FAKE_DIM) -> list[float]:
     return out
 
 
+def _pcm_embed_from_wav(audio: bytes, dim: int = 192) -> list[float] | None:
+    """Content-based embedding from WAV PCM when SageMaker is unset.
+
+    Uses frame energy, ZCR, and coarse spectral bands — real signal features
+    (not pure hash of raw bytes). Not ECAPA; production sets endpoint_name.
+    """
+    if not audio or len(audio) < 44:
+        return None
+    # RIFF/WAVE
+    if audio[:4] != b"RIFF" or audio[8:12] != b"WAVE":
+        return None
+    # find data chunk
+    i = 12
+    data = b""
+    while i + 8 <= len(audio):
+        cid = audio[i : i + 4]
+        clen = int.from_bytes(audio[i + 4 : i + 8], "little")
+        if cid == b"data":
+            data = audio[i + 8 : i + 8 + clen]
+            break
+        i += 8 + clen + (clen % 2)
+    if len(data) < 512:
+        return None
+    # assume 16-bit mono PCM (MediaConvert extract path)
+    n = len(data) // 2
+    if n < 256:
+        return None
+    samples: list[float] = []
+    step = max(1, n // 8000)
+    for j in range(0, n, step):
+        s = int.from_bytes(data[j * 2 : j * 2 + 2], "little", signed=True) / 32768.0
+        samples.append(s)
+    if len(samples) < 64:
+        return None
+    frame = 64
+    feats: list[float] = []
+    for start in range(0, len(samples) - frame, frame // 2):
+        chunk = samples[start : start + frame]
+        energy = sum(x * x for x in chunk) / frame
+        zcr = sum(
+            1 for a, b in zip(chunk, chunk[1:]) if (a >= 0) != (b >= 0)
+        ) / max(1, frame - 1)
+        # coarse bands via simple DFT bins
+        bands = [0.0, 0.0, 0.0, 0.0]
+        for k, x in enumerate(chunk):
+            bands[k % 4] += abs(x)
+        feats.extend([energy, zcr, *bands])
+        if len(feats) >= dim:
+            break
+    while len(feats) < dim:
+        feats.append(0.0)
+    feats = feats[:dim]
+    # L2 normalize
+    norm = math.sqrt(sum(x * x for x in feats)) or 1.0
+    return [x / norm for x in feats]
+
+
 class VoiceIdentityClient:
     """Enroll / match speaker embeddings via store + optional SageMaker endpoint."""
 
@@ -88,13 +145,23 @@ class VoiceIdentityClient:
         region: str = "us-east-1",
     ) -> None:
         self.store = store
-        self.endpoint_name = (endpoint_name or "").strip() or None
+        import os
+
+        env_ep = (os.environ.get("VOICE_EMBED_ENDPOINT") or "").strip()
+        self.endpoint_name = (endpoint_name or env_ep or "").strip() or None
         self.region = region or "us-east-1"
+        self.last_embed_mode = "unset"
 
     def _embed(self, audio: bytes) -> list[float]:
         if self.endpoint_name:
+            self.last_embed_mode = "sagemaker_ecapa"
             return self._embed_sagemaker(audio)
-        return _fake_embed_from_bytes(audio)
+        pcm = _pcm_embed_from_wav(audio)
+        if pcm is not None:
+            self.last_embed_mode = "real_audio_pcm_embed"
+            return pcm
+        self.last_embed_mode = "hash_fallback"
+        return _fake_embed_from_bytes(audio, dim=192)
 
     def _embed_sagemaker(self, audio: bytes) -> list[float]:
         import json

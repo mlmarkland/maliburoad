@@ -165,6 +165,8 @@ def hero_summary(catalog: dict[str, Any] | None = None) -> dict[str, Any]:
                     "mood_tags": (s.get("metadata") or {}).get("mood_tags") or [],
                     "locations": (s.get("metadata") or {}).get("locations") or [],
                     "characters": (s.get("metadata") or {}).get("characters") or [],
+                    "character_evidence": (s.get("metadata") or {}).get("character_evidence")
+                    or {},
                     "enrichment_source": (s.get("metadata") or {}).get("enrichment_source"),
                 },
             }

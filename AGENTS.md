@@ -3,11 +3,23 @@
 Repo: `C:\dev\maliburoad` · GitHub: `mlmarkland/maliburoad`  
 Canonical domain: `montgomerymarkland.com` (GoDaddy → AWS) · Redirect: `maliburoadmovie.com` (optional)
 
+## Cardinal rules (Principal — binding)
+
+1. **Beat the NLE or scrap it.**
+2. **End goal:** agentic + generative **new versions of any movie**.
+3. **Agency:** **96%** now · **99%** final.
+4. **AVN replaces the NLE** (go-forward; Malibu = first tenant).
+5. **Swarm learns full AVN** (audio + visual + narrative), not voice bank alone.
+6. **AVN Desk = Makato umbrella**, multi-tenant — not Malibu-only.
+
+Detail: `docs/CARDINAL-RULES.md`
+
 ## Identity
 
 - **Film:** *Malibu Road* — independent psychedelic neo-noir thriller (2021, R, ~95 min)
 - **Director:** Montgomery Markland
 - **Platform job:** Convert trailer awareness → Tubi/Amazon watches + review advocacy via agentic swarm marketing
+- **Makato job (umbrella):** AVN perception → swarm that can re-version film; Malibu is tenant dogfood
 
 ## Corporate governance (PD-1 B→A)
 

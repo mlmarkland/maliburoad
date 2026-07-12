@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from app.ops.operator_auth import require_operator_token
@@ -21,6 +21,133 @@ class VoiceIdentityRunIn(BaseModel):
     audio_key: str | None = None
     transcript_key: str | None = None
     max_clip_sec: float = Field(default=4.0, ge=0.5, le=30.0)
+
+
+class PresenceCorrectIn(BaseModel):
+    character: str = Field(..., min_length=1)
+    modalities: list[str] = Field(default_factory=list)
+    action: str = Field(default="set", pattern=r"^(set|clear|remove)$")
+
+
+class VersionProposalIn(BaseModel):
+    brief: str | None = None
+    max_scenes: int = Field(default=24, ge=1, le=80)
+
+
+@router.get("/status")
+def avn_film_health(
+    _auth: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    """Film health strip — bind rate, enrolls, last voice job, last enrich. No S3 paths."""
+    from app.ops.avn_desk import build_avn_status
+
+    return build_avn_status()
+
+
+@router.get("/presence")
+def avn_presence_batch(
+    ids: str = Query(
+        ...,
+        description="Comma-separated scene ids, e.g. scene-054,scene-002",
+    ),
+    _auth: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    """Per-scene face / voice / both presence for movie desk."""
+    from app.ops.avn_desk import SWARM_COPY, build_presence_for_ids
+
+    scene_ids = [p.strip() for p in ids.split(",") if p.strip()][:40]
+    by_id = build_presence_for_ids(scene_ids)
+    return {
+        "tenant_id": "malibu_road",
+        "component": "avn",
+        "swarm": SWARM_COPY,
+        "count": len(by_id),
+        "scenes": by_id,
+    }
+
+
+@router.get("/presence/{scene_id}")
+def avn_presence_one(
+    scene_id: str,
+    _auth: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    from app.ops.avn_desk import SWARM_COPY, build_presence_for_ids
+
+    by_id = build_presence_for_ids([scene_id])
+    presence = by_id.get(scene_id) or {
+        "scene_id": scene_id,
+        "face": [],
+        "voice": [],
+        "both": [],
+        "lines": [],
+        "summary": "No face/voice tags yet",
+        "has_face": False,
+        "has_voice": False,
+    }
+    return {
+        "tenant_id": "malibu_road",
+        "component": "avn",
+        "swarm": SWARM_COPY,
+        "presence": presence,
+    }
+
+
+@router.post("/presence/{scene_id}/correct")
+def avn_presence_correct(
+    scene_id: str,
+    body: PresenceCorrectIn,
+    _auth: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    """Studio HITL: set/clear face and/or voice presence for a character on a scene."""
+    from fastapi import HTTPException
+
+    from app.ops.avn_desk import apply_presence_correction
+
+    try:
+        return apply_presence_correction(
+            scene_id,
+            character=body.character,
+            modalities=list(body.modalities or []),
+            action=body.action,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/versions/proposal")
+def avn_version_proposal(
+    max_scenes: int = Query(24, ge=1, le=80),
+    brief: str | None = Query(None, max_length=400),
+    _auth: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    """Version rail v0 — cut list from AVN presence density."""
+    from app.ops.avn_desk import build_version_proposal_v0
+
+    return build_version_proposal_v0(max_scenes=max_scenes, brief=brief)
+
+
+@router.post("/versions/proposal")
+def avn_version_proposal_post(
+    body: VersionProposalIn | None = None,
+    _auth: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    from app.ops.avn_desk import build_version_proposal_v0
+
+    body = body or VersionProposalIn()
+    return build_version_proposal_v0(
+        max_scenes=int(body.max_scenes),
+        brief=body.brief,
+    )
+
+
+@router.post("/galaxy/emit")
+def avn_galaxy_emit(
+    _auth: None = Depends(require_operator_token),
+) -> dict[str, Any]:
+    """Re-emit AVN evidence edges from catalog presence → Galaxy S3 pointer."""
+    from app.ops.avn_galaxy import emit_galaxy_edges
+
+    return emit_galaxy_edges(publish_s3=True)
 
 
 @router.get("/voice-identity/status")

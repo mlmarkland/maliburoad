@@ -1,0 +1,95 @@
+{
+  "agent": "identity_linker",
+  "policy": "avn_p3_face_spk_co_temporal_v1",
+  "source_transcript": "C:\\Users\\19727\\AppData\\Local\\Temp\\malibu-tx.json",
+  "speech_segments": 1035,
+  "face_events": 594,
+  "speakers_total": 12,
+  "speakers_bound": 11,
+  "bind_rate": 0.9167,
+  "bindings": {
+    "spk_0": "raymond-forrester",
+    "spk_3": "sally-dorsey",
+    "spk_4": "paul-garcon",
+    "spk_6": "old-wise",
+    "spk_7": "raymond-forrester",
+    "spk_2": "dorothy-crowder",
+    "spk_1": "dorothy-crowder",
+    "spk_8": "sally-dorsey",
+    "spk_10": "raymond-forrester",
+    "spk_5": "hugo-von-brandt",
+    "spk_9": "raymond-forrester"
+  },
+  "voice_by_scene_count": 659,
+  "completed_at": "2026-07-11T21:52:59Z",
+  "suite": {
+    "product": "makato",
+    "component": "avn",
+    "tenant": "malibu_road",
+    "galaxy_emit": "deferred_stub",
+    "eps_fields": [
+      "bind_rate",
+      "speakers_bound",
+      "voice_by_scene_count"
+    ]
+  },
+  "strategy": "majority",
+  "collapse": {
+    "by_character": {
+      "dorothy-crowder": [
+        "spk_1",
+        "spk_2"
+      ],
+      "hugo-von-brandt": [
+        "spk_5"
+      ],
+      "old-wise": [
+        "spk_6"
+      ],
+      "paul-garcon": [
+        "spk_4"
+      ],
+      "raymond-forrester": [
+        "spk_0",
+        "spk_10",
+        "spk_7",
+        "spk_9"
+      ],
+      "sally-dorsey": [
+        "spk_3",
+        "spk_8"
+      ]
+    },
+    "canonical_spk": {
+      "raymond-forrester": "spk_0",
+      "dorothy-crowder": "spk_2",
+      "sally-dorsey": "spk_3",
+      "paul-garcon": "spk_4",
+      "hugo-von-brandt": "spk_5",
+      "old-wise": "spk_6"
+    },
+    "speech_seconds": {
+      "raymond-forrester": 1462.137999999998,
+      "dorothy-crowder": 641.2080000000014,
+      "sally-dorsey": 273.16599999999676,
+      "paul-garcon": 110.73599999999999,
+      "hugo-von-brandt": 42.957000000000335,
+      "old-wise": 127.57399999999882
+    },
+    "unique_characters": 6
+  },
+  "first_bind_diff": {
+    "spk_4": {
+      "first": "old-wise",
+      "majority": "paul-garcon"
+    },
+    "spk_8": {
+      "first": "raymond-forrester",
+      "majority": "sally-dorsey"
+    },
+    "spk_1": {
+      "first": "paul-garcon",
+      "majority": "dorothy-crowder"
+    }
+  }
+}

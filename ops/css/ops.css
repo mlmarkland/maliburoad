@@ -951,6 +951,328 @@ th {
   cursor: wait;
 }
 
+/* —— Global busy / "Working on it" (ops-busy.js) —— */
+html.ops-is-busy,
+html.ops-is-busy body {
+  cursor: progress;
+}
+
+.ops-busy-root {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.ops-busy-root[hidden] {
+  display: none !important;
+}
+
+.ops-busy-bar {
+  height: 5px;
+  width: 100%;
+  background: rgba(196, 77, 255, 0.2);
+  overflow: hidden;
+}
+
+.ops-busy-bar-indeterminate {
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(90deg, var(--accent), var(--neon), var(--accent));
+  background-size: 200% 100%;
+  animation: ops-busy-slide 0.9s linear infinite;
+  box-shadow: 0 0 12px rgba(0, 255, 213, 0.7);
+}
+
+@keyframes ops-busy-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+.ops-busy-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0.55rem auto 0;
+  max-width: min(520px, 92vw);
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(18, 10, 28, 0.96);
+  border: 1px solid rgba(0, 255, 213, 0.55);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 20px rgba(196, 77, 255, 0.25);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.ops-busy-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(0, 255, 213, 0.25);
+  border-top-color: var(--neon);
+  border-radius: 50%;
+  animation: ops-busy-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes ops-busy-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ops-busy-label {
+  color: var(--neon);
+}
+
+/* AVN face / voice presence */
+.avn-health-metrics {
+  display: grid;
+  gap: 0.35rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin: 0.75rem 0;
+}
+
+.avn-health-metrics .metric-row {
+  margin: 0;
+}
+
+.avn-presence-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  align-items: center;
+}
+
+.avn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.avn-chip-face {
+  color: #e8d4ff;
+  background: rgba(196, 77, 255, 0.18);
+  border-color: rgba(196, 77, 255, 0.45);
+}
+
+.avn-chip-voice {
+  color: #b8fff0;
+  background: rgba(0, 255, 213, 0.12);
+  border-color: rgba(0, 255, 213, 0.45);
+}
+
+.avn-chip-both {
+  color: #ffe6b0;
+  background: rgba(212, 168, 83, 0.15);
+  border-color: rgba(212, 168, 83, 0.5);
+}
+
+.avn-presence-block {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 255, 213, 0.25);
+  background: rgba(0, 255, 213, 0.05);
+  font-size: 0.88rem;
+}
+
+.avn-presence-block strong {
+  color: var(--neon);
+}
+
+.scene-presence-meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.bundle-meta .avn-presence-line,
+.scene-result-meta .avn-presence-line {
+  margin-top: 0.25rem;
+}
+
+/* —— AVN Desk v1 —— */
+.avn-desk-layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.avn-desk-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.avn-desk-title {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.avn-desk-title span {
+  color: var(--accent);
+}
+
+.avn-tenant-pill {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--neon);
+  border: 1px solid rgba(0, 255, 213, 0.4);
+  background: rgba(0, 255, 213, 0.08);
+  vertical-align: middle;
+}
+
+.avn-mode-toggle {
+  display: inline-flex;
+  border: 1px solid rgba(196, 77, 255, 0.35);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.avn-mode-toggle button {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.avn-mode-toggle button.active {
+  background: rgba(0, 255, 213, 0.15);
+  color: var(--neon);
+}
+
+.avn-doctrine {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 52rem;
+}
+
+.avn-desk-grid {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 1rem;
+  min-height: 70vh;
+}
+
+@media (max-width: 800px) {
+  .avn-desk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.avn-pane-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.avn-pane-nav button {
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid rgba(196, 77, 255, 0.2);
+  color: var(--text);
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.avn-pane-nav button.active {
+  border-color: var(--neon);
+  color: var(--neon);
+}
+
+.avn-pane {
+  display: none;
+}
+
+.avn-pane.active {
+  display: block;
+}
+
+.avn-scene-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  max-height: 28rem;
+  overflow: auto;
+  border: 1px solid rgba(196, 77, 255, 0.15);
+  border-radius: 8px;
+}
+
+.avn-scene-list li button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(196, 77, 255, 0.12);
+  color: var(--text);
+  padding: 0.55rem 0.65rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.avn-scene-list li:last-child button {
+  border-bottom: 0;
+}
+
+.avn-scene-list li.selected button {
+  background: rgba(0, 255, 213, 0.08);
+}
+
+.avn-scene-list .sid {
+  color: var(--neon);
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+
+html.avn-mode-studio .operator-only {
+  display: none !important;
+}
+
+.avn-session-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.avn-session-row input {
+  min-width: 12rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid rgba(196, 77, 255, 0.3);
+  background: #0d0814;
+  color: var(--text);
+}
+
 .scene-loop-wrap {
   position: relative;
   background: #000;

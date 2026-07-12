@@ -5,6 +5,15 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  schedule:
+    # Daily agentic AVN dogfood (96% agency — Principal does not click)
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      avn_dogfood:
+        description: "Run live Makato AVN Desk dogfood against green API"
+        type: boolean
+        default: true
 
 jobs:
   api:
@@ -60,3 +69,39 @@ jobs:
         run: npm run test:studio-mobile-deep
         env:
           STUDIO_URL: http://localhost:3000/studio.html
+
+  # Makato AVN product loop — live green. Requires repo secret MALIBU_OPERATOR_TOKEN.
+  # Also accepts MARKLAND_DEPLOY_* for SM fetch path (optional).
+  avn-dogfood-live:
+    name: AVN Desk dogfood (live)
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/master')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup PowerShell
+        shell: bash
+        run: |
+          if ! command -v pwsh >/dev/null 2>&1; then
+            curl -sL https://aka.ms/install-powershell.sh | sudo bash
+          fi
+          pwsh -NoLogo -Command '$PSVersionTable.PSVersion'
+      - name: Configure AWS (optional SM path)
+        if: ${{ secrets.MARKLAND_DEPLOY_ACCESS_KEY_ID != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.MARKLAND_DEPLOY_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.MARKLAND_DEPLOY_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Run AVN dogfood loop
+        shell: pwsh
+        env:
+          MALIBU_OPERATOR_TOKEN: ${{ secrets.MALIBU_OPERATOR_TOKEN }}
+        run: |
+          if (-not $env:MALIBU_OPERATOR_TOKEN) {
+            Write-Host "MALIBU_OPERATOR_TOKEN secret missing — trying SM via markland-deploy env"
+          }
+          pwsh -File scripts/dogfood-avn-desk.ps1
+        # Fail the job on dogfood fail (agency: swarm must keep green)

@@ -23,6 +23,23 @@ pip install -r (Join-Path $RepoRoot "services\api\requirements-lambda.txt") `
 
 Copy-Item -Recurse (Join-Path $RepoRoot "services\api\app") $BuildDir
 Copy-Item -Recurse (Join-Path $RepoRoot "services\api\data") $BuildDir
+
+# AVN desk local fallbacks (voice bank, bindings, scene-054 showcase) when S3 lag
+$DataDir = Join-Path $BuildDir "data"
+New-Item -ItemType Directory -Path $DataDir -Force | Out-Null
+$GreenDir = Join-Path $RepoRoot "infra\green"
+foreach ($name in @(
+    "LATEST-IDENTITY-BINDINGS.json",
+    "LATEST-VOICE-BANK.json",
+    "LATEST-VOICE-IDENTITY-JOB.json",
+    "LATEST-VOICE-BY-SCENE.json",
+    "LATEST-SCENE-TAG-ENRICH.json"
+)) {
+    $src = Join-Path $GreenDir $name
+    if (Test-Path $src) {
+        Copy-Item $src (Join-Path $DataDir $name) -Force
+    }
+}
 $TaxonomySrc = Join-Path $RepoRoot "data\character-taxonomy.json"
 if (Test-Path $TaxonomySrc) {
     Copy-Item $TaxonomySrc (Join-Path $BuildDir "data\character-taxonomy.json") -Force

@@ -198,14 +198,16 @@ def run_voice_identity_job(
         speech = parse_speaker_segments(transcript)
         ffmpeg = _ffmpeg_bin()
 
+        enrollments: list[dict[str, Any]] = []
+        embed_mode = "unset"
         with tempfile.TemporaryDirectory(prefix="avn-voice-") as tmp:
             tmp_path = Path(tmp)
             audio_path = tmp_path / "feature.m4a"
             _download(bucket, audio_key, audio_path)
 
             store = InMemoryVoiceStore()
-            client = VoiceIdentityClient(store=store, endpoint_name=None)
-            enrollments: list[dict[str, Any]] = []
+            endpoint = os.environ.get("VOICE_EMBED_ENDPOINT", "").strip() or None
+            client = VoiceIdentityClient(store=store, endpoint_name=endpoint)
 
             for cid, spk in sorted(canonical.items()):
                 win = _longest_segment(speech, spk)
@@ -226,6 +228,7 @@ def run_voice_identity_job(
                 else:
                     clip_uri = f"s3://{bucket}/{clip_key}"
                 eid = client.enroll(cid, audio_bytes)
+                embed_mode = getattr(client, "last_embed_mode", "unset")
                 hits = client.match(audio_bytes, threshold=0.5)
                 enrollments.append(
                     {
@@ -239,7 +242,7 @@ def run_voice_identity_job(
                         "clip_s3": clip_uri,
                         "clip_bytes": len(audio_bytes),
                         "voice_embedding_id": eid,
-                        "mode": "real_audio_mock_embed",
+                        "mode": embed_mode,
                         "match_self": bool(
                             hits and hits[0].get("character_id") == cid
                         ),
@@ -251,7 +254,7 @@ def run_voice_identity_job(
         )
         bank = {
             "agent": "voice_enroll_canonical_cloud",
-            "mode": "real_audio_mock_embed",
+            "mode": embed_mode if enrollments else "unset",
             "policy": "canonical_spk_cloud_v1",
             "completed_at": _utcnow(),
             "enroll_count": sum(1 for e in enrollments if e.get("voice_embedding_id")),
@@ -260,7 +263,11 @@ def run_voice_identity_job(
             "audio_key": audio_key,
             "transcript_key": transcript_key,
             "tenant_contract": "no_local_ffmpeg_required",
-            "note": "Cloud job; SageMaker ECAPA later. Mock embed still deterministic.",
+            "endpoint": os.environ.get("VOICE_EMBED_ENDPOINT") or None,
+            "note": (
+                "SageMaker ECAPA when VOICE_EMBED_ENDPOINT set; "
+                "else real_audio_pcm_embed from WAV signal features."
+            ),
         }
         if not dry_run:
             bank_uri = _upload_json(bucket, bank_key, bank)

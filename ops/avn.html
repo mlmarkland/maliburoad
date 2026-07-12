@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" class="avn-mode-studio">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Makato AVN Desk</title>
+  <link rel="stylesheet" href="/css/ops.css">
+</head>
+<body>
+  <header class="ops-header">
+    <h1>Makato <span>AVN</span></h1>
+    <nav class="ops-nav">
+      <a href="/avn.html" class="active">AVN Desk</a>
+      <a href="/index.html">Scorecard</a>
+      <a href="/hitl.html">Approve &amp; Push</a>
+      <a href="/catalog.html">Legacy catalog</a>
+      <a href="/film-intel.html">Scene Scout</a>
+    </nav>
+  </header>
+
+  <main class="avn-desk-layout">
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <div id="success-banner" class="success-banner" role="status"></div>
+
+    <div class="avn-desk-topbar">
+      <h2 class="avn-desk-title">AVN Desk <span class="avn-tenant-pill" title="Makato tenant context">tenant: malibu_road</span></h2>
+      <div class="avn-mode-toggle" role="group" aria-label="Desk mode">
+        <button type="button" id="mode-studio" class="active" data-mode="studio">Studio</button>
+        <button type="button" id="mode-operator" data-mode="operator">Operator</button>
+      </div>
+    </div>
+
+    <p class="avn-doctrine" id="avn-doctrine">
+      Makato AVN Desk — agent swarm uses <strong>audio, visual, and narrative</strong> context
+      to self-improve (voice, faces/character refs, dialogue/subtitles, scene meaning).
+      Humans inspect and correct. Tenant dogfood: malibu_road — not the product.
+    </p>
+
+    <section class="card" id="avn-session-card">
+      <h2>Session <span id="avn-session-status" class="status-badge warn">Not signed in</span></h2>
+      <p class="placeholder">Studio needs a session to load presence and health. Product login without secrets is planned.</p>
+      <div class="avn-session-row">
+        <label>
+          Session token
+          <input type="password" id="avn-token-input" autocomplete="off" placeholder="Operator session token">
+        </label>
+        <button type="button" class="btn btn-primary btn-sm" id="avn-token-save" data-busy-label="Saving session…">Save</button>
+      </div>
+    </section>
+
+    <div class="avn-desk-grid">
+      <nav class="avn-pane-nav" aria-label="AVN panes">
+        <button type="button" class="active" data-pane="reel">Reel</button>
+        <button type="button" data-pane="presence">Presence</button>
+        <button type="button" data-pane="identity">Identity</button>
+        <button type="button" data-pane="health">Health</button>
+        <button type="button" data-pane="missions">Missions</button>
+        <button type="button" data-pane="versions">Versions</button>
+      </nav>
+
+      <div class="avn-pane-stack">
+        <section class="card avn-pane active" id="pane-reel" data-pane="reel">
+          <h2>Reel</h2>
+          <p class="placeholder">Scenes on the film timeline. Select one to load face / voice presence.</p>
+          <div class="filter-row">
+            <label>
+              Filter
+              <input type="search" id="avn-scene-filter" placeholder="scene-054 or title">
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="avn-scenes-refresh" data-busy-label="Loading scenes…">Refresh scenes</button>
+          </div>
+          <p class="placeholder">Selected: <code id="avn-selected-scene">—</code></p>
+          <ul class="avn-scene-list" id="avn-scene-list"></ul>
+        </section>
+
+        <section class="card avn-pane" id="pane-presence" data-pane="presence">
+          <h2>Presence</h2>
+          <p class="placeholder">Who is on camera (face) vs speaking (voice) — swarm perception, not NLE tags.</p>
+          <div id="avn-presence-out" class="avn-presence-block">
+            <span class="placeholder">Select a scene on Reel.</span>
+          </div>
+        </section>
+
+        <section class="card avn-pane" id="pane-identity" data-pane="identity">
+          <h2>Identity (A · V · N)</h2>
+          <p class="placeholder">
+            Swarm memory across modalities — not voice alone. Audio enrolls, visual refs, narrative bind context.
+            Humans inspect; swarm improves.
+          </p>
+          <div id="avn-identity-out" class="avn-health-metrics">
+            <p class="placeholder">Sign in and open Health first, or refresh.</p>
+          </div>
+        </section>
+
+        <section class="card avn-pane" id="pane-health" data-pane="health">
+          <h2>Film health</h2>
+          <div id="avn-health-metrics" class="avn-health-metrics">
+            <p class="placeholder">Sign in to load health…</p>
+          </div>
+          <div id="avn-health-example" class="avn-presence-block" hidden></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="avn-health-refresh" data-busy-label="Refreshing film health…">Refresh health</button>
+        </section>
+
+        <section class="card avn-pane" id="pane-missions" data-pane="missions">
+          <h2>Missions (swarm)</h2>
+          <p class="placeholder">
+            Humanized swarm outcomes across audio, visual, and narrative.
+            Operator mode may request an audio enroll mission; Studio does not drive pipelines.
+          </p>
+          <div id="avn-missions-out" class="avn-presence-block">—</div>
+          <div class="operator-only" style="margin-top:0.75rem;">
+            <button type="button" class="btn btn-primary btn-sm" id="avn-voice-run" data-busy-label="Running voice mission…">Request voice enroll mission (A)</button>
+          </div>
+        </section>
+
+        <section class="card avn-pane" id="pane-versions" data-pane="versions">
+          <h2>Versions</h2>
+          <p class="placeholder">
+            <strong>Later.</strong> Agentic generative re-versioning of the film (cardinal end goal).
+            This rail is intentionally empty in v1 — no fake cut lists.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/ops-busy.js"></script>
+  <script src="/js/avn-desk.js"></script>
+</body>
+</html>

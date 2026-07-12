@@ -4,16 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Malibu Road — Fan Catalog</title>
+  <title>Malibu Road — Film Ops</title>
   <link rel="stylesheet" href="/css/ops.css">
 </head>
 <body>
   <header class="ops-header">
-    <h1>Malibu <span>Road</span> Catalog</h1>
+    <h1>Malibu <span>Road</span> Film Ops</h1>
     <nav class="ops-nav">
+      <a href="/avn.html">AVN Desk</a>
       <a href="/index.html">Scorecard</a>
       <a href="/hitl.html">Approve &amp; Push</a>
-      <a href="/catalog.html" class="active">Fan Catalog</a>
+      <a href="/catalog.html" class="active">Legacy catalog</a>
       <a href="/film-intel.html">Scene Scout</a>
     </nav>
   </header>
@@ -22,15 +23,42 @@
     <div id="error-banner" class="error-banner" role="alert"></div>
     <div id="success-banner" class="success-banner" role="status"></div>
 
+    <section class="card" id="curator-token-card">
+      <h2>Sign in <span id="curator-token-status" class="status-badge warn">Not signed in</span></h2>
+      <p class="placeholder">
+        Temporary: paste session token once (stored only in this browser). Product login without secrets is a planned PR.
+      </p>
+      <div class="filter-row">
+        <label class="token-field">
+          Session token
+          <input type="password" id="curator-token-input" autocomplete="off" placeholder="Operator session token">
+        </label>
+        <button type="button" class="btn btn-primary" id="save-curator-token">Save</button>
+      </div>
+    </section>
+
+    <section class="card" id="avn-health-card" aria-label="Film health">
+      <h2>Film health</h2>
+      <p class="placeholder" id="avn-health-swarm">
+        Agent swarm uses audio, visual, and narrative context to self-improve.
+        Humans inspect and correct.
+      </p>
+      <div id="avn-health-metrics" class="avn-health-metrics">
+        <p class="placeholder">Sign in to load health…</p>
+      </div>
+      <div id="avn-health-example" class="avn-presence-block" hidden></div>
+      <button type="button" class="btn btn-secondary btn-sm" id="avn-health-refresh" data-busy-label="Refreshing film health…">Refresh health</button>
+    </section>
+
     <section class="card catalog-summary" id="catalog-summary">
-      <h2>Catalog manifest</h2>
+      <h2>Film inventory</h2>
       <p class="placeholder">Loading…</p>
     </section>
 
-    <section class="card" id="avn-voice-panel" aria-label="AVN voice identity">
-      <h2>AVN voice identity (cloud)</h2>
+    <section class="card" id="avn-voice-panel" aria-label="Voice identity">
+      <h2>Voice bank (swarm)</h2>
       <p class="placeholder">
-        Managed cloud job — no local ffmpeg. Uses S3 audio + Transcribe windows + canonical speakers.
+        One audio mission under AVN (speaker enroll). Swarm also learns from faces, dialogue, and scene narrative — not voice alone.
       </p>
       <div class="metric-row" style="gap:0.5rem;flex-wrap:wrap;margin:0.75rem 0;">
         <button type="button" class="btn btn-secondary btn-sm" id="avn-voice-status-btn">Refresh status</button>
@@ -55,7 +83,7 @@
         <button type="button" class="btn btn-ghost btn-sm" id="viewport-dock-toggle" title="Collapse viewport">◀</button>
       </div>
       <div class="viewport-dock-body" id="viewport-dock-body">
-        <p class="placeholder viewport-dock-status" id="viewport-status">Anchored across curator tabs — scrub while editing scenes.</p>
+        <p class="placeholder viewport-dock-status" id="viewport-status">Anchored across Film Ops tabs — scrub while editing scenes.</p>
         <div class="viewport-scene-context" id="viewport-scene-context">
           <span class="viewport-scene-label">At playhead</span>
           <code id="viewport-scene-id">—</code>
@@ -562,6 +590,7 @@
     }
   </style>
   <script src="/js/config.js"></script>
+  <script src="/js/ops-busy.js"></script>
   <script src="/js/fractalizer-reject.js"></script>
   <script src="/js/chip-input.js"></script>
   <script src="/js/characters-mining.js"></script>

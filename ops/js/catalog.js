@@ -84,15 +84,30 @@
     showSuccess(`Fractalizer reject recorded for ${selectedHeroId}.`);
   }
 
+  function formatApiDetail(detail, status) {
+    if (detail == null || detail === "") return `Request failed (${status})`;
+    if (typeof detail === "string") return detail;
+    try {
+      return JSON.stringify(detail);
+    } catch {
+      return `Request failed (${status})`;
+    }
+  }
+
   async function api(path, options = {}) {
     const misconfigured = apiMisconfiguredMessage();
     if (misconfigured) throw new Error(misconfigured);
 
+    const { headers: optHeaders, ...rest } = options;
     let res;
     try {
+      // headers must win over rest — never let options.headers clobber Content-Type merge
       res = await fetch(`${API}${path}`, {
-        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-        ...options,
+        ...rest,
+        headers: {
+          "Content-Type": "application/json",
+          ...(optHeaders || {}),
+        },
       });
     } catch (error) {
       const msg = error?.message || "";
@@ -105,7 +120,7 @@
     }
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || `Request failed (${res.status})`);
+      throw new Error(formatApiDetail(err.detail, res.status));
     }
     return res.json();
   }
@@ -121,12 +136,123 @@
     return (list || []).join(", ");
   }
 
+  const presenceCache = new Map();
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function presenceChipsHtml(p) {
+    if (!p) return "";
+    const chips = [];
+    for (const n of p.both || []) {
+      chips.push(`<span class="avn-chip avn-chip-both" title="Face + voice">${escapeHtml(n)} · both</span>`);
+    }
+    for (const n of p.face || []) {
+      chips.push(`<span class="avn-chip avn-chip-face" title="Face present">${escapeHtml(n)} · face</span>`);
+    }
+    for (const n of p.voice || []) {
+      chips.push(`<span class="avn-chip avn-chip-voice" title="Voice present">${escapeHtml(n)} · voice</span>`);
+    }
+    if (!chips.length) return "";
+    return `<span class="avn-presence-line">${chips.join("")}</span>`;
+  }
+
+  async function fetchPresenceMap(ids) {
+    const need = [...new Set((ids || []).filter(Boolean))].filter((id) => !presenceCache.has(id));
+    if (need.length && operatorTokenAvn()) {
+      try {
+        const data = await avnApi(
+          `/ops/catalog/avn/presence?ids=${encodeURIComponent(need.slice(0, 40).join(","))}`
+        );
+        const scenes = data.scenes || {};
+        for (const [id, p] of Object.entries(scenes)) presenceCache.set(id, p);
+        for (const id of need) {
+          if (!presenceCache.has(id)) presenceCache.set(id, null);
+        }
+      } catch {
+        /* presence optional for list paint */
+      }
+    }
+    const out = {};
+    for (const id of ids || []) out[id] = presenceCache.get(id) || null;
+    return out;
+  }
+
+  function renderAvnHealth(data) {
+    const metrics = $("avn-health-metrics");
+    const swarm = $("avn-health-swarm");
+    const example = $("avn-health-example");
+    if (swarm) {
+      swarm.textContent =
+        data.swarm ||
+        "Agent swarm uses audio, visual, and narrative context to self-improve. Humans inspect and correct.";
+    }
+    if (metrics) {
+      const bind =
+        data.bind_rate_pct != null
+          ? `${data.bind_rate_pct}%`
+          : data.bind_rate != null
+            ? `${Math.round(Number(data.bind_rate) * 1000) / 10}%`
+            : "—";
+      const speakers =
+        data.speakers_bound != null
+          ? `${data.speakers_bound}/${data.speakers_total ?? "?"} bound`
+          : "—";
+      const enroll = data.speakers_enrolled != null ? String(data.speakers_enrolled) : "—";
+      const job = data.voice_job_status || "—";
+      const jobAt = data.voice_job_at ? ` · ${data.voice_job_at}` : "";
+      const en = data.last_enrich || {};
+      const enrichLine =
+        en.scenes_tagged != null
+          ? `${en.scenes_tagged}/${en.scenes_total ?? "?"} tagged` +
+            (en.coverage != null ? ` · ${Math.round(Number(en.coverage) * 1000) / 10}%` : "")
+          : "—";
+      metrics.innerHTML = `
+        <div class="metric-row"><span>Speaker bind</span><strong>${escapeHtml(bind)}</strong></div>
+        <div class="metric-row"><span>Speakers</span><strong>${escapeHtml(speakers)}</strong></div>
+        <div class="metric-row"><span>Voice bank enrolls</span><strong>${escapeHtml(enroll)}</strong></div>
+        <div class="metric-row"><span>Last voice job</span><strong>${escapeHtml(job)}${escapeHtml(jobAt)}</strong></div>
+        <div class="metric-row"><span>Last scene enrich</span><strong>${escapeHtml(enrichLine)}</strong></div>
+      `;
+    }
+    if (example) {
+      const p = data.example_scene;
+      if (p && (p.summary || p.lines?.length)) {
+        example.hidden = false;
+        example.innerHTML =
+          `<strong>Example ${escapeHtml(p.scene_id || "scene-054")}</strong>` +
+          `<div class="scene-presence-meta">${escapeHtml(p.summary || "")}</div>` +
+          presenceChipsHtml(p);
+      } else {
+        example.hidden = true;
+      }
+    }
+  }
+
+  async function loadAvnHealth() {
+    if (!operatorTokenAvn()) {
+      const metrics = $("avn-health-metrics");
+      if (metrics) metrics.innerHTML = '<p class="placeholder">Sign in above to load film health.</p>';
+      return;
+    }
+    const data = await avnApi("/ops/catalog/avn/status");
+    renderAvnHealth(data);
+    if (data.example_scene?.scene_id) {
+      presenceCache.set(data.example_scene.scene_id, data.example_scene);
+    }
+  }
+
   async function loadSummary() {
     const data = await api("/ops/catalog");
     const el = $("catalog-summary");
     if (!el) return;
     el.innerHTML = `
-      <h2>Catalog manifest</h2>
+      <h2>Film inventory</h2>
       <div class="metric-row"><span>Version</span><strong>${data.version || "—"}</strong></div>
       <div class="metric-row"><span>Updated</span><span>${data.updatedAt || "—"}</span></div>
       <div class="metric-row"><span>Stills</span><strong>${data.counts?.stills ?? 0}</strong></div>
@@ -454,10 +580,11 @@
         ? '<span class="status-pill pending">review</span> '
         : '<span class="status-pill placed">reviewed</span> ';
       const cell = hero.browse?.act_segment || "—";
+      const pres = presenceChipsHtml(presenceCache.get(hero.id));
       li.innerHTML = `
         <button type="button" data-id="${hero.id}">
           ${review}<code>${hero.id}</code>
-          <span class="bundle-meta">${hero.title || "Untitled"} · ${cell}</span>
+          <span class="bundle-meta">${hero.title || "Untitled"} · ${cell}${pres}</span>
         </button>`;
       li.querySelector("button").addEventListener("click", () => selectHero(hero.id));
       list.appendChild(li);
@@ -522,6 +649,8 @@
     const data = await api("/ops/catalog/hero");
     heroScenes = data.heroes || [];
     renderHeroSummary(data);
+    renderHeroList();
+    await fetchPresenceMap(heroScenes.map((h) => h.id).filter(Boolean));
     renderHeroList();
     if (!selectedHeroId && heroScenes.length) {
       const playheadScene = window.MalibuOpsViewport?.getSceneAtPlayhead?.();
@@ -637,10 +766,11 @@
         ? '<span class="status-pill pending">review</span> '
         : '<span class="status-pill placed">ok</span> ';
       const hero = scene.ops?.hero_scene ? '<span class="status-pill placed">hero</span> ' : "";
+      const pres = presenceChipsHtml(presenceCache.get(scene.id));
       li.innerHTML = `
         <button type="button" data-id="${scene.id}">
           ${review}${hero}<code>${scene.id}</code>
-          <span class="bundle-meta">${scene.title || "Untitled"} · ${scene.browse?.act_segment || "—"}</span>
+          <span class="bundle-meta">${scene.title || "Untitled"} · ${scene.browse?.act_segment || "—"}${pres}</span>
         </button>`;
       li.querySelector("button").addEventListener("click", () => selectEnrich(scene.id));
       list.appendChild(li);
@@ -746,6 +876,8 @@
     const data = await api(`/ops/catalog/enrichment/queue?${enrichParams()}`);
     enrichScenes = data.scenes || [];
     enrichTotal = data.total || 0;
+    renderEnrichList();
+    await fetchPresenceMap(enrichScenes.map((s) => s.id).filter(Boolean));
     renderEnrichList();
     if (!selectedEnrichId && enrichScenes.length) {
       const playheadScene = window.MalibuOpsViewport?.getSceneAtPlayhead?.();
@@ -1186,11 +1318,28 @@
 
     $("asset-form")?.addEventListener("submit", saveAsset);
 
+    $("avn-health-refresh")?.addEventListener("click", () => {
+      loadAvnHealth().catch(reportAvnError);
+    });
     $("avn-voice-status-btn")?.addEventListener("click", () => {
-      refreshAvnVoiceStatus().catch((e) => showError(e.message));
+      refreshAvnVoiceStatus().catch(reportAvnError);
     });
     $("avn-voice-run-btn")?.addEventListener("click", () => {
-      runAvnVoiceIdentity().catch((e) => showError(e.message));
+      runAvnVoiceIdentity().catch(reportAvnError);
+    });
+    $("save-curator-token")?.addEventListener("click", () => {
+      const input = $("curator-token-input");
+      const val = (input && input.value || "").trim();
+      if (!val) {
+        showError("Paste the operator token, then Save.");
+        return;
+      }
+      sessionStorage.setItem("maliburoad_operator_token", val);
+      if (input) input.value = "";
+      updateTokenUi();
+      showSuccess("Token saved for this browser session.");
+      loadAvnHealth().catch(reportAvnError);
+      refreshAvnVoiceStatus().catch(reportAvnError);
     });
   }
 
@@ -1202,10 +1351,35 @@
     ).trim();
   }
 
+  function updateTokenUi() {
+    const has = !!operatorTokenAvn();
+    const badge = $("curator-token-status");
+    if (badge) {
+      badge.textContent = has ? "Session signed in" : "Not signed in";
+      badge.className = "status-badge" + (has ? " ok" : " warn");
+    }
+    const card = $("curator-token-card");
+    // Keep card visible when missing token so voice actions can work without Scene Scout detour
+    if (card) card.hidden = has;
+    const out = $("avn-voice-out");
+    if (out && !has && (out.textContent === "—" || !out.textContent.trim())) {
+      out.textContent =
+        "Sign in above (or on Scene Scout) to run voice identity. Commercial login without pasting secrets is tracked as a follow-up PR.";
+    }
+  }
+
+  function reportAvnError(e) {
+    const msg = (e && e.message) || String(e);
+    showError(msg);
+    const out = $("avn-voice-out");
+    if (out) out.textContent = "Error: " + msg;
+  }
+
   async function avnApi(path, options = {}) {
     const token = operatorTokenAvn();
     if (!token) {
-      throw new Error("Operator token required — save token on Scene Scout first.");
+      updateTokenUi();
+      throw new Error("Not signed in — paste operator token above and click Save.");
     }
     return api(path, {
       ...options,
@@ -1216,26 +1390,79 @@
     });
   }
 
+  function formatVoiceJobSummary(data, actionLabel) {
+    const job = (data && data.job) || data || {};
+    const st = job.status || "unknown";
+    const lines = [];
+    lines.push(actionLabel || "Voice identity");
+    lines.push("Status: " + st);
+    if (job.started_at) lines.push("Started: " + job.started_at);
+    if (job.completed_at) lines.push("Completed: " + job.completed_at);
+    if (job.enroll_count != null) lines.push("Speakers enrolled: " + job.enroll_count);
+    if (job.match_smoke_all_hit != null) {
+      lines.push("Self-check: " + (job.match_smoke_all_hit ? "all passed" : "some missed"));
+    }
+    if (job.bank_s3) lines.push("Voice bank: " + job.bank_s3);
+    if (job.error) lines.push("Error: " + job.error);
+    const enrolls = Array.isArray(job.enrollments) ? job.enrollments : [];
+    if (enrolls.length) {
+      lines.push("");
+      lines.push("Characters:");
+      for (const e of enrolls) {
+        const name = e.character_id || e.character || "?";
+        const spk = e.canonical_spk || e.spk || "";
+        const ok = e.match_self === true ? "ok" : e.match_self === false ? "miss" : "";
+        const clip = e.clip_s3 ? " clip" : "";
+        lines.push("  • " + name + (spk ? " (" + spk + ")" : "") + (ok ? " — " + ok : "") + clip);
+      }
+    }
+    if (st === "never_run") {
+      lines.push("");
+      lines.push("No job yet — press Run voice identity.");
+    }
+    return lines.join("\n");
+  }
+
   async function refreshAvnVoiceStatus() {
     const out = $("avn-voice-out");
-    if (out) out.textContent = "Loading…";
-    const data = await avnApi("/ops/catalog/avn/voice-identity/status");
-    if (out) out.textContent = JSON.stringify(data, null, 2);
+    const btn = $("avn-voice-status-btn");
+    if (btn) btn.disabled = true;
+    if (out) out.textContent = "Loading voice status…";
+    try {
+      const data = await avnApi("/ops/catalog/avn/voice-identity/status");
+      if (out) out.textContent = formatVoiceJobSummary(data, "Last voice job");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   async function runAvnVoiceIdentity() {
     const out = $("avn-voice-out");
+    const btn = $("avn-voice-run-btn");
+    if (btn) btn.disabled = true;
     if (out) out.textContent = "Starting cloud voice identity job…";
-    const data = await avnApi("/ops/catalog/avn/voice-identity/run", {
-      method: "POST",
-      body: JSON.stringify({ dry_run: false, max_clip_sec: 4 }),
-    });
-    if (out) out.textContent = JSON.stringify(data, null, 2);
-    const st = (data && data.job && data.job.status) || "";
-    if (st === "COMPLETED" || st === "COMPLETED_WITH_ERRORS") {
-      showSuccess("AVN voice identity " + st + " — enrolls: " + ((data.job && data.job.enroll_count) != null ? data.job.enroll_count : "?"));
-    } else if (st === "FAILED") {
-      showError((data.job && data.job.error) || "Voice identity job failed");
+    try {
+      const data = await avnApi("/ops/catalog/avn/voice-identity/run", {
+        method: "POST",
+        body: JSON.stringify({ dry_run: false, max_clip_sec: 4 }),
+      });
+      if (out) out.textContent = formatVoiceJobSummary(data, "Voice run result");
+      const st = (data && data.job && data.job.status) || "";
+      if (st === "COMPLETED" || st === "COMPLETED_WITH_ERRORS") {
+        showSuccess(
+          "Voice identity " +
+            st +
+            " — " +
+            ((data.job && data.job.enroll_count) != null ? data.job.enroll_count : "?") +
+            " speakers enrolled"
+        );
+      } else if (st === "FAILED") {
+        showError((data.job && data.job.error) || "Voice identity job failed");
+      } else if (st) {
+        showSuccess("Voice identity job: " + st);
+      }
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -1244,12 +1471,16 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     bindEvents();
+    updateTokenUi();
     try {
       await loadSummary();
       setAssetType("still");
-      refreshAvnVoiceStatus().catch(function () {});
+      if (operatorTokenAvn()) {
+        await loadAvnHealth().catch(reportAvnError);
+        await refreshAvnVoiceStatus().catch(reportAvnError);
+      }
     } catch (error) {
-      showError(error.message || "Could not load catalog ops");
+      showError(error.message || "Could not load Film Ops");
     }
   });
 })();

@@ -8,6 +8,17 @@ description: Bootstrap and continue work on Malibu Road — first Makato tenant 
 **Product:** Makato (AI C-Suite). **This repo:** tenant spoke `malibu_road` / stress-test for **AVN** (Audio·Visual·Narrative) perception.  
 **Not** the product root — invent contracts in harness + elevate from dogfood.
 
+## Cardinal rules (binding)
+
+1. **Beat the NLE or scrap it**
+2. **End goal** — Agentic + generative **new versions of any movie**
+3. **Agency** — **96%** now · **99%** final
+4. **AVN replaces the NLE** (go-forward; Malibu = first tenant)
+5. **Full AVN learning** — swarm uses **audio + visual + narrative**, not voice bank alone
+6. **AVN Desk = Makato umbrella** multi-tenant
+
+Full text: `docs/CARDINAL-RULES.md`
+
 ## Session bootstrap (run first)
 
 1. Read `C:\dev\maliburoad\docs\CONTEXT-PORT.md` (product hierarchy + cascade pointer)
@@ -33,7 +44,8 @@ Report briefly: branch, last commit, AVN pointers (transcript/bindings/scene-tag
 | Hub | https://www.montgomerymarkland.com |
 | Fan Studio | https://www.montgomerymarkland.com/studio.html |
 | API | https://api.montgomerymarkland.com |
-| Ops catalog | https://ops.montgomerymarkland.com/catalog.html |
+| AVN Desk (Makato; tenant dogfood host) | https://ops.montgomerymarkland.com/avn.html |
+| Legacy catalog | https://ops.montgomerymarkland.com/catalog.html |
 
 ## Roadmap (UX Reevaluation 1 — 2026-06-15)
 

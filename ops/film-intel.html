@@ -11,9 +11,10 @@
   <header class="ops-header">
     <h1>Malibu <span>Road</span> Film Intel</h1>
     <nav class="ops-nav">
+      <a href="/avn.html">AVN Desk</a>
       <a href="/index.html">Scorecard</a>
       <a href="/hitl.html">Approve &amp; Push</a>
-      <a href="/catalog.html">Fan Catalog</a>
+      <a href="/catalog.html">Legacy catalog</a>
       <a href="/film-intel.html" class="active">Scene Scout</a>
     </nav>
   </header>
@@ -44,6 +45,18 @@
       <div class="metric-row"><span>Last run</span><code id="last-run-id">—</code></div>
       <div class="metric-row"><span>Eval run</span><code id="eval-run-id">—</code></div>
       <button type="button" class="btn btn-secondary" id="refresh-status">Refresh status</button>
+    </section>
+
+    <section class="card" id="avn-health-card" aria-label="Film health">
+      <h2>Film health</h2>
+      <p class="placeholder" id="avn-health-swarm">
+        Agent swarm uses audio, visual, and narrative context to self-improve.
+        Humans inspect and correct.
+      </p>
+      <div id="avn-health-metrics" class="avn-health-metrics">
+        <p class="placeholder">Sign in to load health…</p>
+      </div>
+      <div id="avn-health-example" class="avn-presence-block" hidden></div>
     </section>
 
     <section class="card" id="pov-card">
@@ -179,6 +192,7 @@
   </main>
 
   <script src="/js/config.js"></script>
+  <script src="/js/ops-busy.js"></script>
   <script src="/js/fractalizer-reject.js"></script>
   <script src="/js/film-intel.js"></script>
 </body>

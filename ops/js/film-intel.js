@@ -172,6 +172,104 @@
     }
   }
 
+  const presenceCache = new Map();
+
+  function presenceChipsEl(p) {
+    if (!p) return null;
+    const row = document.createElement("div");
+    row.className = "avn-presence-line";
+    const add = (names, cls, label) => {
+      for (const n of names || []) {
+        const chip = document.createElement("span");
+        chip.className = `avn-chip ${cls}`;
+        chip.title = label;
+        chip.textContent = `${n} · ${label}`;
+        row.appendChild(chip);
+      }
+    };
+    add(p.both, "avn-chip-both", "both");
+    add(p.face, "avn-chip-face", "face");
+    add(p.voice, "avn-chip-voice", "voice");
+    return row.childNodes.length ? row : null;
+  }
+
+  async function fetchPresenceMap(ids) {
+    const need = [...new Set((ids || []).filter(Boolean))].filter((id) => !presenceCache.has(id));
+    if (!need.length || !storedToken()) return;
+    try {
+      const data = await api(
+        `/ops/catalog/avn/presence?ids=${encodeURIComponent(need.slice(0, 40).join(","))}`
+      );
+      for (const [id, p] of Object.entries(data.scenes || {})) presenceCache.set(id, p);
+    } catch {
+      /* optional */
+    }
+  }
+
+  function renderAvnHealth(data) {
+    const metrics = $("avn-health-metrics");
+    const swarm = $("avn-health-swarm");
+    const example = $("avn-health-example");
+    if (swarm && data.swarm) swarm.textContent = data.swarm;
+    if (metrics) {
+      const bind =
+        data.bind_rate_pct != null
+          ? `${data.bind_rate_pct}%`
+          : data.bind_rate != null
+            ? `${Math.round(Number(data.bind_rate) * 1000) / 10}%`
+            : "—";
+      const enroll = data.speakers_enrolled != null ? String(data.speakers_enrolled) : "—";
+      const job = data.voice_job_status || "—";
+      const en = data.last_enrich || {};
+      const enrichLine =
+        en.scenes_tagged != null
+          ? `${en.scenes_tagged}/${en.scenes_total ?? "?"} tagged`
+          : "—";
+      metrics.innerHTML = "";
+      const rows = [
+        ["Speaker bind", bind],
+        ["Voice bank enrolls", enroll],
+        ["Last voice job", job],
+        ["Last scene enrich", enrichLine],
+      ];
+      for (const [k, v] of rows) {
+        const div = document.createElement("div");
+        div.className = "metric-row";
+        div.innerHTML = `<span>${k}</span><strong></strong>`;
+        div.querySelector("strong").textContent = v;
+        metrics.appendChild(div);
+      }
+    }
+    if (example) {
+      const p = data.example_scene;
+      if (p?.summary) {
+        example.hidden = false;
+        example.replaceChildren();
+        const title = document.createElement("strong");
+        title.textContent = `Example ${p.scene_id || "scene-054"}`;
+        const meta = document.createElement("div");
+        meta.className = "scene-presence-meta";
+        meta.textContent = p.summary;
+        example.append(title, meta);
+        const chips = presenceChipsEl(p);
+        if (chips) example.appendChild(chips);
+        if (p.scene_id) presenceCache.set(p.scene_id, p);
+      } else {
+        example.hidden = true;
+      }
+    }
+  }
+
+  async function loadAvnHealth() {
+    if (!storedToken()) return;
+    try {
+      const data = await api("/ops/catalog/avn/status");
+      renderAvnHealth(data);
+    } catch {
+      /* health optional if route not deployed yet */
+    }
+  }
+
   async function refreshStatus() {
     const button = $("refresh-status");
     setButtonBusy(button, true, { busyLabel: "Refreshing…" });
@@ -179,6 +277,7 @@
       const data = await api("/ops/film/status");
       renderStatus(data);
       await loadSympathyMap();
+      await loadAvnHealth();
       showSuccess("Status updated.");
     } catch (error) {
       showError(error.message);
@@ -544,6 +643,20 @@
         copy.append(title, meta, blurb);
       }
 
+      const presence = presenceChipsEl(presenceCache.get(hit.scene_id));
+      if (presence) {
+        const pwrap = document.createElement("div");
+        pwrap.className = "scene-result-meta";
+        if (presenceCache.get(hit.scene_id)?.summary) {
+          const s = document.createElement("div");
+          s.className = "scene-presence-meta";
+          s.textContent = presenceCache.get(hit.scene_id).summary;
+          pwrap.appendChild(s);
+        }
+        pwrap.appendChild(presence);
+        copy.appendChild(pwrap);
+      }
+
       body.append(thumb, copy);
       item.appendChild(body);
 
@@ -572,7 +685,9 @@
       const hits = data.hits || [];
       lastSceneHits = hits;
       ensureLoopObserver();
-      await loadLoopUrls(hits.map((h) => h.scene_id).filter(Boolean));
+      const ids = hits.map((h) => h.scene_id).filter(Boolean);
+      await loadLoopUrls(ids);
+      await fetchPresenceMap(ids);
       renderSceneResults(hits);
       showSuccess(`Found ${data.hit_count ?? 0} scene(s).`);
     } catch (error) {
