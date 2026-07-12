@@ -70,10 +70,13 @@
     }
     .ring-film .ref-frame { box-shadow: 0 8px 20px rgba(5, 150, 105, 0.2); border: 2px solid #6ee7b7; }
     .ring-synth .ref-frame { box-shadow: 0 8px 20px rgba(124, 58, 237, 0.22); border: 2px solid #c4b5fd; }
-    .ref-frame img {
+    .ref-frame img, .ref-frame .ref-img {
       width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
-      display: block; background: #111;
+      display: block; background: #1a1f27;
     }
+    .ref-frame .ref-img.is-loading { opacity: 0.35; }
+    .ref-frame .ref-img.is-ready { opacity: 1; transition: opacity 0.2s ease; }
+    .ref-frame .ref-img.is-err { opacity: 0.5; filter: grayscale(1); }
     .ref-tile figcaption {
       display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.45rem; padding: 0 0.05rem;
       min-height: 2.4rem;
@@ -222,18 +225,18 @@
         <span class="count-pill">12</span>
       </div>
       <div class="ref-rail" tabindex="0" aria-label="Film reference cards">
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-01-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-02-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-03-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-04-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-05-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-06-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-07-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-08-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-09-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-10-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-11-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
-        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-12-film.jpg?v=20260712055021" alt="Dorothy Crowder — Film capture" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="/demo/dorothy-360/card-01-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async" fetchpriority="high"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="/demo/dorothy-360/card-02-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async" fetchpriority="high"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="/demo/dorothy-360/card-03-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async" fetchpriority="high"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="/demo/dorothy-360/card-04-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async" fetchpriority="high"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-05-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-06-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-07-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-08-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-09-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-10-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-11-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-12-film.jpg?v=20260712055410" alt="Dorothy Crowder | Film capture" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film capture</span></figcaption></figure>
       </div>
     </div>
     <div class="ref-panel" data-panel="synth">
@@ -242,40 +245,40 @@
         <span class="count-pill synth">34</span>
       </div>
       <div class="ref-rail" tabindex="0" aria-label="Synthetic novel-view cards">
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-13-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-14-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · shoulder level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · shoulder level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-15-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ⅛ left · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">⅛ left · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-16-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¼ left · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¼ left · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-17-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¾ left · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ left · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-18-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Profile left · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile left · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-19-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Rear ¾ left · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Rear ¾ left · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-20-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Back · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Back · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-21-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Rear ¾ right · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Rear ¾ right · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-22-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Profile right · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile right · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-23-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¾ right · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ right · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-24-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¼ right · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¼ right · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-25-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ⅛ right · eye level" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">⅛ right · eye level</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-26-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · high angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · high angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-27-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¾ left · high angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ left · high angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-28-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Profile left · high angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile left · high angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-29-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¾ right · high angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ right · high angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-30-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Profile right · high angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile right · high angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-31-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · low angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · low angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-32-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¾ left · low angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ left · low angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-33-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Profile left · low angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile left · low angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-34-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¾ right · low angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ right · low angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-35-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Profile right · low angle" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile right · low angle</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-36-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · worm’s eye" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · worm’s eye</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-37-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · overhead" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · overhead</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-38-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · Dutch left" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · Dutch left</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-39-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · Dutch right" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · Dutch right</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-40-synth.jpg?v=20260712055021" alt="Dorothy Crowder — OTS · rear left" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">OTS · rear left</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-41-synth.jpg?v=20260712055021" alt="Dorothy Crowder — OTS · rear right" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">OTS · rear right</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-42-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · ECU eyes" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · ECU eyes</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-43-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¾ left · close up" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ left · close up</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-44-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · MCU" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · MCU</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-45-synth.jpg?v=20260712055021" alt="Dorothy Crowder — ¾ right · low · CU" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ right · low · CU</span></figcaption></figure>
-        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-46-synth.jpg?v=20260712055021" alt="Dorothy Crowder — Front · high · CU" width="288" height="360" decoding="async" loading="eager"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front · high · CU</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="/demo/dorothy-360/card-13-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | eye level" width="288" height="360" decoding="async" fetchpriority="high"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="/demo/dorothy-360/card-14-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | shoulder level" width="288" height="360" decoding="async" fetchpriority="high"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | shoulder level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="/demo/dorothy-360/card-15-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ⅛ left | eye level" width="288" height="360" decoding="async" fetchpriority="high"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">⅛ left | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="/demo/dorothy-360/card-16-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¼ left | eye level" width="288" height="360" decoding="async" fetchpriority="high"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¼ left | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-17-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¾ left | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ left | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-18-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Profile left | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile left | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-19-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Rear ¾ left | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Rear ¾ left | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-20-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Back | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Back | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-21-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Rear ¾ right | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Rear ¾ right | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-22-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Profile right | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile right | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-23-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¾ right | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ right | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-24-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¼ right | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¼ right | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-25-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ⅛ right | eye level" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">⅛ right | eye level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-26-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | high angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | high angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-27-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¾ left | high angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ left | high angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-28-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Profile left | high angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile left | high angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-29-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¾ right | high angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ right | high angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-30-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Profile right | high angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile right | high angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-31-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | low angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | low angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-32-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¾ left | low angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ left | low angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-33-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Profile left | low angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile left | low angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-34-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¾ right | low angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ right | low angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-35-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Profile right | low angle" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Profile right | low angle</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-36-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | worm&#x27;s eye" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | worm&#x27;s eye</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-37-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | overhead" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | overhead</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-38-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | Dutch left" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | Dutch left</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-39-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | Dutch right" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | Dutch right</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-40-synth.jpg?v=20260712055410" alt="Dorothy Crowder | OTS | rear left" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">OTS | rear left</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-41-synth.jpg?v=20260712055410" alt="Dorothy Crowder | OTS | rear right" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">OTS | rear right</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-42-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | ECU eyes" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | ECU eyes</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-43-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¾ left | close up" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ left | close up</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-44-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | MCU" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | MCU</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-45-synth.jpg?v=20260712055410" alt="Dorothy Crowder | ¾ right | low | CU" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">¾ right | low | CU</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="/demo/dorothy-360/card-46-synth.jpg?v=20260712055410" alt="Dorothy Crowder | Front | high | CU" width="288" height="360" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front | high | CU</span></figcaption></figure>
       </div>
     </div>
   </section>
@@ -390,10 +393,98 @@
             t.classList.toggle("active", on);
             t.setAttribute("aria-selected", on ? "true" : "false");
           });
+          // kick progressive loader for newly visible rail
+          if (window.__loadDorothyRefs) window.__loadDorothyRefs();
         });
       });
       bank.setAttribute("data-filter", "all");
     }
+
+    // Progressive ref-image loader: max 4 concurrent (browsers drop 40+ eager GETs)
+    (function () {
+      var MAX = 4;
+      var q = [];
+      var active = 0;
+      function pump() {
+        while (active < MAX && q.length) {
+          var img = q.shift();
+          if (!img || img.getAttribute("data-loaded") === "1") continue;
+          var url = img.getAttribute("data-src");
+          if (!url) continue;
+          active++;
+          img.classList.add("is-loading");
+          var probe = new Image();
+          probe.onload = function () {
+            img.src = url;
+            img.removeAttribute("data-src");
+            img.setAttribute("data-loaded", "1");
+            img.classList.remove("is-loading");
+            img.classList.add("is-ready");
+            active--;
+            pump();
+          };
+          probe.onerror = function () {
+            img.classList.remove("is-loading");
+            img.classList.add("is-err");
+            img.setAttribute("data-loaded", "err");
+            active--;
+            // one retry after short delay
+            if (!img.getAttribute("data-retry")) {
+              img.setAttribute("data-retry", "1");
+              img.setAttribute("data-src", url);
+              img.removeAttribute("data-loaded");
+              setTimeout(function () { q.push(img); pump(); }, 400);
+            }
+            pump();
+          };
+          probe.src = url;
+        }
+      }
+      function enqueue(img, front) {
+        if (!img || img.getAttribute("data-loaded") === "1") return;
+        if (!img.getAttribute("data-src")) return;
+        if (q.indexOf(img) >= 0) return;
+        if (front) q.unshift(img); else q.push(img);
+        pump();
+      }
+      function scan() {
+        var imgs = document.querySelectorAll(".ref-bank img.ref-img[data-src]");
+        for (var i = 0; i < imgs.length; i++) enqueue(imgs[i], false);
+      }
+      window.__loadDorothyRefs = scan;
+
+      // Prefer tiles near the visible part of each horizontal rail
+      if ("IntersectionObserver" in window) {
+        var rails = document.querySelectorAll(".ref-rail");
+        rails.forEach(function (rail) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+              if (!en.isIntersecting) return;
+              var img = en.target.querySelector("img.ref-img[data-src]");
+              if (img) enqueue(img, true);
+            });
+          }, { root: rail, rootMargin: "0px 240px 0px 240px", threshold: 0.01 });
+          rail.querySelectorAll(".ref-tile").forEach(function (tile) { io.observe(tile); });
+          rail.addEventListener("scroll", function () {
+            // ensure queue keeps filling as user scrolls
+            rail.querySelectorAll("img.ref-img[data-src]").forEach(function (img) {
+              var rect = img.getBoundingClientRect();
+              var rrect = rail.getBoundingClientRect();
+              if (rect.left < rrect.right + 320 && rect.right > rrect.left - 320) enqueue(img, true);
+            });
+          }, { passive: true });
+        });
+      }
+      // Always queue the full bank so offline-scroll still fills
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", scan);
+      } else {
+        scan();
+      }
+      // second pass after first paint / idle
+      setTimeout(scan, 300);
+      setTimeout(scan, 1200);
+    })();
 
     // AVN cut-list carousel — no image re-fetch thrash
     var root = document.getElementById("avnCarousel");

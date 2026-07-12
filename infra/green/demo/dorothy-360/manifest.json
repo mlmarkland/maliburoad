@@ -453,7 +453,7 @@
   "synth_count": 34,
   "virtualized": true,
   "method_synth": "grok_imagine_image_edit_novel_view",
-  "asset_version": "20260712055021",
+  "asset_version": "20260712055410",
   "notes": "12 film multi-angle crops + 34 Grok Imagine novel-view synths with human shot labels.",
-  "updated_at": "2026-07-12T05:50:21Z"
+  "updated_at": "2026-07-12T05:54:10Z"
 }

@@ -241,32 +241,46 @@ def build_demo_html(meta: dict[str, Any]) -> str:
         except (OSError, json.JSONDecodeError):
             pass
 
-    def _card_figure(c: dict[str, Any]) -> str:
+    def _card_figure(c: dict[str, Any], *, idx: int = 0) -> str:
         rel = f"dorothy-360/{c['file']}"
         raw_src = (base + rel if base else rel) + f"?v={asset_ver}"
         src = esc(raw_src)
         synth = _is_synth(c)
         kind_l = "Synth" if synth else "Film"
         human = str(c.get("human_label") or c.get("slug") or kind_l).replace("-", " ")
+        # normalize fancy punctuation that breaks alt/title in some clients
+        human = human.replace("·", "|").replace("\u2019", "'").replace("\u2018", "'")
         sub = esc(human)
         ring = "ring-synth" if synth else "ring-film"
         badge = "badge-synth" if synth else "badge-film"
+        # First 4 tiles per rail use real src (above-the-fold); rest data-src progressive
+        eager = idx < 4
+        if eager:
+            img = (
+                f'<img class="ref-img" src="{src}" alt="{esc(seen)} | {sub}" '
+                f'width="288" height="360" decoding="async" fetchpriority="high"/>'
+            )
+        else:
+            # 1x1 transparent gif keeps layout; real URL loads via queue/IO
+            img = (
+                f'<img class="ref-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" '
+                f'data-src="{src}" alt="{esc(seen)} | {sub}" '
+                f'width="288" height="360" decoding="async"/>'
+            )
         return (
             f'<figure class="ref-tile {ring}">'
-            f'<div class="ref-frame">'
-            f'<img src="{src}" alt="{esc(seen)} — {sub}" '
-            f'width="288" height="360" decoding="async" loading="eager"/></div>'
+            f'<div class="ref-frame">{img}</div>'
             f'<figcaption><span class="{badge}">{esc(kind_l)}</span>'
             f'<span class="ref-sub">{sub}</span></figcaption></figure>'
         )
 
     film_row = (
-        "\n".join(f"        {_card_figure(c)}" for c in film_cards)
+        "\n".join(f"        {_card_figure(c, idx=i)}" for i, c in enumerate(film_cards))
         if film_cards
         else '        <p class="empty-row">No film references in this build.</p>'
     )
     synth_row = (
-        "\n".join(f"        {_card_figure(c)}" for c in synth_cards)
+        "\n".join(f"        {_card_figure(c, idx=i)}" for i, c in enumerate(synth_cards))
         if synth_cards
         else (
             '        <p class="empty-row">Synthetic novel views not in this build yet '
@@ -455,10 +469,13 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     }}
     .ring-film .ref-frame {{ box-shadow: 0 8px 20px rgba(5, 150, 105, 0.2); border: 2px solid #6ee7b7; }}
     .ring-synth .ref-frame {{ box-shadow: 0 8px 20px rgba(124, 58, 237, 0.22); border: 2px solid #c4b5fd; }}
-    .ref-frame img {{
+    .ref-frame img, .ref-frame .ref-img {{
       width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
-      display: block; background: #111;
+      display: block; background: #1a1f27;
     }}
+    .ref-frame .ref-img.is-loading {{ opacity: 0.35; }}
+    .ref-frame .ref-img.is-ready {{ opacity: 1; transition: opacity 0.2s ease; }}
+    .ref-frame .ref-img.is-err {{ opacity: 0.5; filter: grayscale(1); }}
     .ref-tile figcaption {{
       display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.45rem; padding: 0 0.05rem;
       min-height: 2.4rem;
@@ -611,10 +628,98 @@ def build_demo_html(meta: dict[str, Any]) -> str:
             t.classList.toggle("active", on);
             t.setAttribute("aria-selected", on ? "true" : "false");
           }});
+          // kick progressive loader for newly visible rail
+          if (window.__loadDorothyRefs) window.__loadDorothyRefs();
         }});
       }});
       bank.setAttribute("data-filter", "all");
     }}
+
+    // Progressive ref-image loader: max 4 concurrent (browsers drop 40+ eager GETs)
+    (function () {{
+      var MAX = 4;
+      var q = [];
+      var active = 0;
+      function pump() {{
+        while (active < MAX && q.length) {{
+          var img = q.shift();
+          if (!img || img.getAttribute("data-loaded") === "1") continue;
+          var url = img.getAttribute("data-src");
+          if (!url) continue;
+          active++;
+          img.classList.add("is-loading");
+          var probe = new Image();
+          probe.onload = function () {{
+            img.src = url;
+            img.removeAttribute("data-src");
+            img.setAttribute("data-loaded", "1");
+            img.classList.remove("is-loading");
+            img.classList.add("is-ready");
+            active--;
+            pump();
+          }};
+          probe.onerror = function () {{
+            img.classList.remove("is-loading");
+            img.classList.add("is-err");
+            img.setAttribute("data-loaded", "err");
+            active--;
+            // one retry after short delay
+            if (!img.getAttribute("data-retry")) {{
+              img.setAttribute("data-retry", "1");
+              img.setAttribute("data-src", url);
+              img.removeAttribute("data-loaded");
+              setTimeout(function () {{ q.push(img); pump(); }}, 400);
+            }}
+            pump();
+          }};
+          probe.src = url;
+        }}
+      }}
+      function enqueue(img, front) {{
+        if (!img || img.getAttribute("data-loaded") === "1") return;
+        if (!img.getAttribute("data-src")) return;
+        if (q.indexOf(img) >= 0) return;
+        if (front) q.unshift(img); else q.push(img);
+        pump();
+      }}
+      function scan() {{
+        var imgs = document.querySelectorAll(".ref-bank img.ref-img[data-src]");
+        for (var i = 0; i < imgs.length; i++) enqueue(imgs[i], false);
+      }}
+      window.__loadDorothyRefs = scan;
+
+      // Prefer tiles near the visible part of each horizontal rail
+      if ("IntersectionObserver" in window) {{
+        var rails = document.querySelectorAll(".ref-rail");
+        rails.forEach(function (rail) {{
+          var io = new IntersectionObserver(function (entries) {{
+            entries.forEach(function (en) {{
+              if (!en.isIntersecting) return;
+              var img = en.target.querySelector("img.ref-img[data-src]");
+              if (img) enqueue(img, true);
+            }});
+          }}, {{ root: rail, rootMargin: "0px 240px 0px 240px", threshold: 0.01 }});
+          rail.querySelectorAll(".ref-tile").forEach(function (tile) {{ io.observe(tile); }});
+          rail.addEventListener("scroll", function () {{
+            // ensure queue keeps filling as user scrolls
+            rail.querySelectorAll("img.ref-img[data-src]").forEach(function (img) {{
+              var rect = img.getBoundingClientRect();
+              var rrect = rail.getBoundingClientRect();
+              if (rect.left < rrect.right + 320 && rect.right > rrect.left - 320) enqueue(img, true);
+            }});
+          }}, {{ passive: true }});
+        }});
+      }}
+      // Always queue the full bank so offline-scroll still fills
+      if (document.readyState === "loading") {{
+        document.addEventListener("DOMContentLoaded", scan);
+      }} else {{
+        scan();
+      }}
+      // second pass after first paint / idle
+      setTimeout(scan, 300);
+      setTimeout(scan, 1200);
+    }})();
 
     // AVN cut-list carousel — no image re-fetch thrash
     var root = document.getElementById("avnCarousel");
