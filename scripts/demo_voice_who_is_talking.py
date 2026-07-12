@@ -253,7 +253,7 @@ def build_demo_html(meta: dict[str, Any]) -> str:
   </div>
 
   <div class="card">
-    <h2>Who Agents See · Who Agents Hear</h2>
+    <h2>Who Agents See | Who Agents Hear</h2>
     <div class="split">
       <div class="pill">
         <h3>Who Agents See — {seen}</h3>
