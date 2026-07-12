@@ -1,10 +1,13 @@
 {
   "character": "Dorothy Crowder",
   "ref_count": 29,
-  "virtualized_count": 0,
+  "virtualized_count": 36,
+  "sphere_bins_covered": 36,
+  "sphere_slots": 36,
   "bank_pointer": "infra/green/LATEST-DOROTHY-360-BANK.json",
-  "product_claim": "360 real+virtualized \u2014 real multi-angle bank formalized; virtualize next",
+  "product_claim": "360 real+virtualized \u2014 geometric sphere complete",
   "product_claim_ready": true,
-  "updated_at": "2026-07-12T04:43:11Z",
-  "notes": "29 real film-derived refs with coarse yaw bins. Virtualized 360 sphere not yet generated \u2014 claim is product-forward until synth pass."
+  "virtualized_360": true,
+  "updated_at": "2026-07-12T04:56:16Z",
+  "notes": "29 real film-derived refs + 36 virtualized geometric orbit views covering 36/36 yaw\u00d7pitch sphere slots."
 }

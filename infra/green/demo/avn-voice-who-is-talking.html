@@ -21,6 +21,10 @@
     .pill { border: 1px solid #ddd; border-radius: 10px; padding: 0.85rem 1rem; background: #fff; }
     .pill h3 { margin: 0 0 0.4rem; font-size: 1rem; }
     a.button { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #111; color: #fff; text-decoration: none; border-radius: 8px; }
+    .ref-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.75rem; }
+    @media (min-width: 560px) { .ref-grid { grid-template-columns: repeat(6, 1fr); } }
+    .ref-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #111; }
+    .ref-cap { font-size: 0.8rem; color: #555; margin: 0.5rem 0 0; }
   </style>
 </head>
 <body>
@@ -39,10 +43,10 @@
     even when he is not fully visible.</p>
     
     <video controls playsinline
-           poster="scene-054.webp"
+           poster="/demo/scene-054.webp"
            style="width:100%;max-height:420px;background:#000;border-radius:8px;margin-top:0.5rem"
            id="sceneVideo">
-      <source src="scene-054-film.mp4" type="video/mp4"/>
+      <source src="/demo/scene-054-film.mp4" type="video/mp4"/>
       Your browser does not support video.
     </video>
     <p style="font-size:0.9rem;margin-top:0.5rem"><strong>This clip includes the film’s sound — play it with the volume on.</strong>
@@ -56,7 +60,7 @@
     <h2>2. Isolated sound (audio only)</h2>
     <p>Same moment, <strong>sound alone</strong> — no picture. This is what the voice engine hears
     when it decides who is present.</p>
-    <audio controls src="clip-raymond-scene054.wav" style="width:100%;margin-top:0.5rem">
+    <audio controls src="/demo/clip-raymond-scene054.wav" style="width:100%;margin-top:0.5rem">
       Your browser does not support audio.
     </audio>
     <p style="font-size:0.85rem;color:#555;margin-top:0.5rem">
@@ -71,6 +75,29 @@
       <strong>using only audio</strong>, and <strong>Dorothy Crowder</strong>’s presence in the scene
       using <strong>360&deg; real + virtualized character reference cards</strong>.
     </p>
+  </div>
+
+  <div class="card">
+    <h2>Dorothy Crowder — 360° reference bank</h2>
+    <p style="margin:0;font-size:0.95rem">
+      Real film crops plus <strong>virtualized orbit views</strong> so agents match her face
+      from many angles (not a single mugshot).
+    </p>
+    <div class="ref-grid">
+      <img src="/demo/dorothy-360/card-01.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-02.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-03.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-04.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-05.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-06.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-07.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-08.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-09.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-10.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-11.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+      <img src="/demo/dorothy-360/card-12.jpg" alt="Dorothy Crowder reference" loading="lazy"/>
+    </div>
+    <p class="ref-cap">29 real · 36 virtualized · sphere 36/36</p>
   </div>
 
   <div class="card">

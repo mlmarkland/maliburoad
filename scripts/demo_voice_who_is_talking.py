@@ -165,6 +165,32 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     has_audio = bool(meta.get("has_audio", True))
     video_has_audio = bool(meta.get("video_has_audio"))
 
+    # Dorothy 360 demo thumbs (real + virtualized) under demo/dorothy-360/
+    dorothy_thumbs = ""
+    d360_dir = Path(str(meta.get("malibu_root") or _default_root())) / "infra" / "green" / "demo" / "dorothy-360"
+    thumb_paths = sorted(d360_dir.glob("card-*.jpg")) if d360_dir.is_dir() else []
+    if thumb_paths:
+        imgs = []
+        for p in thumb_paths[:12]:
+            rel = f"dorothy-360/{p.name}"
+            src = esc(base + rel if base else rel)
+            imgs.append(f'      <img src="{src}" alt="{seen} reference" loading="lazy"/>')
+        dorothy_thumbs = "\n".join(imgs)
+    else:
+        dorothy_thumbs = '      <p style="grid-column:1/-1;margin:0;color:#555">360° card strip not built yet.</p>'
+    status_path = Path(str(meta.get("malibu_root") or _default_root())) / "infra" / "green" / "LATEST-DOROTHY-360-STATUS.json"
+    dorothy_cap = "Real film crops + virtualized geometric orbit views (12 yaw × 3 pitch sphere)."
+    if status_path.is_file():
+        try:
+            st = json.loads(status_path.read_text(encoding="utf-8"))
+            dorothy_cap = (
+                f"{st.get('ref_count', '?')} real · {st.get('virtualized_count', 0)} virtualized · "
+                f"sphere {st.get('sphere_bins_covered', '?')}/{st.get('sphere_slots', 36)}"
+            )
+        except (OSError, json.JSONDecodeError):
+            pass
+    dorothy_cap = esc(dorothy_cap)
+
     if has_video:
         vtype = "video/mp4" if video.endswith(".mp4") else "video/webm"
         audio_note = (
@@ -230,6 +256,10 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     .pill {{ border: 1px solid #ddd; border-radius: 10px; padding: 0.85rem 1rem; background: #fff; }}
     .pill h3 {{ margin: 0 0 0.4rem; font-size: 1rem; }}
     a.button {{ display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #111; color: #fff; text-decoration: none; border-radius: 8px; }}
+    .ref-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.75rem; }}
+    @media (min-width: 560px) {{ .ref-grid {{ grid-template-columns: repeat(6, 1fr); }} }}
+    .ref-grid img {{ width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #111; }}
+    .ref-cap {{ font-size: 0.8rem; color: #555; margin: 0.5rem 0 0; }}
   </style>
 </head>
 <body>
@@ -258,6 +288,18 @@ def build_demo_html(meta: dict[str, Any]) -> str:
       <strong>using only audio</strong>, and <strong>{seen}</strong>’s presence in the scene
       using <strong>360&deg; real + virtualized character reference cards</strong>.
     </p>
+  </div>
+
+  <div class="card">
+    <h2>{seen} — 360° reference bank</h2>
+    <p style="margin:0;font-size:0.95rem">
+      Real film crops plus <strong>virtualized orbit views</strong> so agents match her face
+      from many angles (not a single mugshot).
+    </p>
+    <div class="ref-grid">
+{dorothy_thumbs}
+    </div>
+    <p class="ref-cap">{dorothy_cap}</p>
   </div>
 
   <div class="card">
@@ -536,6 +578,7 @@ def main(argv: list[str] | None = None) -> int:
         "audio_rel": CLIP_NAME,
         "thumb_rel": THUMB_NAME,
         "desk_url": DESK_URL,
+        "malibu_root": str(root),
         "ok": False,
         "mode": "unknown",
         "dim": None,

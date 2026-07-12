@@ -4,10 +4,12 @@
   "actor": "Lillian Solange Beaudoin",
   "product": "makato",
   "component": "avn",
-  "bank_version": "v0.1-real-multi-angle",
-  "updated_at": "2026-07-12T04:43:11Z",
+  "bank_version": "v0.2-real+virtualized-geom",
+  "updated_at": "2026-07-12T04:56:16Z",
   "real_card_count": 29,
-  "virtualized_card_count": 0,
+  "virtualized_card_count": 36,
+  "sphere_slots": 36,
+  "sphere_bins_covered": 36,
   "distinction_pairs": [
     "infra/green/char-ref-preview/Sally-Dorsey-Dorothy-Crowder-Distinction-Reference01.jpg",
     "infra/green/char-ref-preview/Sally-Dorsey-Dorothy-Crowder-Distinction-Reference02.jpg",
@@ -248,12 +250,301 @@
       "kind": "film_real",
       "yaw_bin": 4,
       "pitch_bin": 2
+    },
+    {
+      "index": 30,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y00-P0.jpg",
+      "bytes": 78131,
+      "kind": "virtualized_geom",
+      "yaw_bin": 0,
+      "pitch_bin": 0
+    },
+    {
+      "index": 31,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y00-P1.jpg",
+      "bytes": 50311,
+      "kind": "virtualized_geom",
+      "yaw_bin": 0,
+      "pitch_bin": 1
+    },
+    {
+      "index": 32,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y00-P2.jpg",
+      "bytes": 13810,
+      "kind": "virtualized_geom",
+      "yaw_bin": 0,
+      "pitch_bin": 2
+    },
+    {
+      "index": 33,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y01-P0.jpg",
+      "bytes": 72646,
+      "kind": "virtualized_geom",
+      "yaw_bin": 1,
+      "pitch_bin": 0
+    },
+    {
+      "index": 34,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y01-P1.jpg",
+      "bytes": 47367,
+      "kind": "virtualized_geom",
+      "yaw_bin": 1,
+      "pitch_bin": 1
+    },
+    {
+      "index": 35,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y01-P2.jpg",
+      "bytes": 11533,
+      "kind": "virtualized_geom",
+      "yaw_bin": 1,
+      "pitch_bin": 2
+    },
+    {
+      "index": 36,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y02-P0.jpg",
+      "bytes": 72968,
+      "kind": "virtualized_geom",
+      "yaw_bin": 2,
+      "pitch_bin": 0
+    },
+    {
+      "index": 37,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y02-P1.jpg",
+      "bytes": 24706,
+      "kind": "virtualized_geom",
+      "yaw_bin": 2,
+      "pitch_bin": 1
+    },
+    {
+      "index": 38,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y02-P2.jpg",
+      "bytes": 10350,
+      "kind": "virtualized_geom",
+      "yaw_bin": 2,
+      "pitch_bin": 2
+    },
+    {
+      "index": 39,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y03-P0.jpg",
+      "bytes": 62029,
+      "kind": "virtualized_geom",
+      "yaw_bin": 3,
+      "pitch_bin": 0
+    },
+    {
+      "index": 40,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y03-P1.jpg",
+      "bytes": 23957,
+      "kind": "virtualized_geom",
+      "yaw_bin": 3,
+      "pitch_bin": 1
+    },
+    {
+      "index": 41,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y03-P2.jpg",
+      "bytes": 7842,
+      "kind": "virtualized_geom",
+      "yaw_bin": 3,
+      "pitch_bin": 2
+    },
+    {
+      "index": 42,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y04-P0.jpg",
+      "bytes": 62044,
+      "kind": "virtualized_geom",
+      "yaw_bin": 4,
+      "pitch_bin": 0
+    },
+    {
+      "index": 43,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y04-P1.jpg",
+      "bytes": 20590,
+      "kind": "virtualized_geom",
+      "yaw_bin": 4,
+      "pitch_bin": 1
+    },
+    {
+      "index": 44,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y04-P2.jpg",
+      "bytes": 3155,
+      "kind": "virtualized_geom",
+      "yaw_bin": 4,
+      "pitch_bin": 2
+    },
+    {
+      "index": 45,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y05-P0.jpg",
+      "bytes": 62023,
+      "kind": "virtualized_geom",
+      "yaw_bin": 5,
+      "pitch_bin": 0
+    },
+    {
+      "index": 46,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y05-P1.jpg",
+      "bytes": 18326,
+      "kind": "virtualized_geom",
+      "yaw_bin": 5,
+      "pitch_bin": 1
+    },
+    {
+      "index": 47,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y05-P2.jpg",
+      "bytes": 63585,
+      "kind": "virtualized_geom",
+      "yaw_bin": 5,
+      "pitch_bin": 2
+    },
+    {
+      "index": 48,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y06-P0.jpg",
+      "bytes": 59130,
+      "kind": "virtualized_geom",
+      "yaw_bin": 6,
+      "pitch_bin": 0
+    },
+    {
+      "index": 49,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y06-P1.jpg",
+      "bytes": 17935,
+      "kind": "virtualized_geom",
+      "yaw_bin": 6,
+      "pitch_bin": 1
+    },
+    {
+      "index": 50,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y06-P2.jpg",
+      "bytes": 60982,
+      "kind": "virtualized_geom",
+      "yaw_bin": 6,
+      "pitch_bin": 2
+    },
+    {
+      "index": 51,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y07-P0.jpg",
+      "bytes": 59201,
+      "kind": "virtualized_geom",
+      "yaw_bin": 7,
+      "pitch_bin": 0
+    },
+    {
+      "index": 52,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y07-P1.jpg",
+      "bytes": 17047,
+      "kind": "virtualized_geom",
+      "yaw_bin": 7,
+      "pitch_bin": 1
+    },
+    {
+      "index": 53,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y07-P2.jpg",
+      "bytes": 61001,
+      "kind": "virtualized_geom",
+      "yaw_bin": 7,
+      "pitch_bin": 2
+    },
+    {
+      "index": 54,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y08-P0.jpg",
+      "bytes": 58131,
+      "kind": "virtualized_geom",
+      "yaw_bin": 8,
+      "pitch_bin": 0
+    },
+    {
+      "index": 55,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y08-P1.jpg",
+      "bytes": 15855,
+      "kind": "virtualized_geom",
+      "yaw_bin": 8,
+      "pitch_bin": 1
+    },
+    {
+      "index": 56,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y08-P2.jpg",
+      "bytes": 59872,
+      "kind": "virtualized_geom",
+      "yaw_bin": 8,
+      "pitch_bin": 2
+    },
+    {
+      "index": 57,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y09-P0.jpg",
+      "bytes": 55914,
+      "kind": "virtualized_geom",
+      "yaw_bin": 9,
+      "pitch_bin": 0
+    },
+    {
+      "index": 58,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y09-P1.jpg",
+      "bytes": 14655,
+      "kind": "virtualized_geom",
+      "yaw_bin": 9,
+      "pitch_bin": 1
+    },
+    {
+      "index": 59,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y09-P2.jpg",
+      "bytes": 57174,
+      "kind": "virtualized_geom",
+      "yaw_bin": 9,
+      "pitch_bin": 2
+    },
+    {
+      "index": 60,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y10-P0.jpg",
+      "bytes": 51271,
+      "kind": "virtualized_geom",
+      "yaw_bin": 10,
+      "pitch_bin": 0
+    },
+    {
+      "index": 61,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y10-P1.jpg",
+      "bytes": 14267,
+      "kind": "virtualized_geom",
+      "yaw_bin": 10,
+      "pitch_bin": 1
+    },
+    {
+      "index": 62,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y10-P2.jpg",
+      "bytes": 52938,
+      "kind": "virtualized_geom",
+      "yaw_bin": 10,
+      "pitch_bin": 2
+    },
+    {
+      "index": 63,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y11-P0.jpg",
+      "bytes": 51709,
+      "kind": "virtualized_geom",
+      "yaw_bin": 11,
+      "pitch_bin": 0
+    },
+    {
+      "index": 64,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y11-P1.jpg",
+      "bytes": 14536,
+      "kind": "virtualized_geom",
+      "yaw_bin": 11,
+      "pitch_bin": 1
+    },
+    {
+      "index": 65,
+      "path": "infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y11-P2.jpg",
+      "bytes": 52960,
+      "kind": "virtualized_geom",
+      "yaw_bin": 11,
+      "pitch_bin": 2
     }
   ],
   "coverage": {
     "real_multi_angle": true,
-    "virtualized_360": false,
+    "virtualized_360": true,
     "product_claim_ready": true,
-    "notes": "29 real film-derived refs with coarse yaw bins. Virtualized 360 sphere not yet generated \u2014 claim is product-forward until synth pass."
+    "method": "geometric_orbit_warp",
+    "notes": "29 real film-derived refs + 36 virtualized geometric orbit views covering 36/36 yaw\u00d7pitch sphere slots."
   }
 }

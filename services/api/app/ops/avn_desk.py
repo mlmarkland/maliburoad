@@ -579,7 +579,7 @@ def build_avn_status(*, catalog: dict[str, Any] | None = None) -> dict[str, Any]
 
 
 def _load_dorothy_360_pointer() -> dict[str, Any]:
-    """C: formal multi-angle bank pointer (real path; virtualize next)."""
+    """C: multi-angle bank pointer (real + virtualized geometric sphere)."""
     status = _load_json(
         "fan/agent-curation/LATEST-DOROTHY-360-STATUS.json",
         "LATEST-DOROTHY-360-STATUS.json",
@@ -587,6 +587,8 @@ def _load_dorothy_360_pointer() -> dict[str, Any]:
     if not isinstance(status, dict) or not status:
         return {
             "ref_count": 0,
+            "virtualized_count": 0,
+            "virtualized_360": False,
             "product_claim_ready": False,
             "bank_pointer": "infra/green/LATEST-DOROTHY-360-BANK.json",
             "notes": "bank not built",
@@ -595,6 +597,9 @@ def _load_dorothy_360_pointer() -> dict[str, Any]:
         "character": status.get("character") or "Dorothy Crowder",
         "ref_count": status.get("ref_count"),
         "virtualized_count": status.get("virtualized_count") or 0,
+        "virtualized_360": bool(status.get("virtualized_360")),
+        "sphere_bins_covered": status.get("sphere_bins_covered"),
+        "sphere_slots": status.get("sphere_slots") or 36,
         "bank_pointer": status.get("bank_pointer"),
         "product_claim": status.get("product_claim"),
         "product_claim_ready": bool(status.get("product_claim_ready")),
