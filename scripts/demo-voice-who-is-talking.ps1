@@ -1,14 +1,16 @@
-# Who-is-talking demo: short film clip + ECAPA SageMaker invoke + HTML report.
-# Assumes green OrganizationAccountAccessRole via markland-deploy unless -SkipEcapa.
+# Who-is-talking demo: scene-054 film A/V (with sound) + ECAPA + HTML.
+# Default timing comes from fan catalog (00:04:33–00:04:48) — do NOT force early-film window.
 param(
     [string]$Profile = "markland-deploy",
     [string]$GreenAccount = "371397508650",
     [string]$Endpoint = "maliburoad-voice-embed",
     [string]$Region = "us-east-1",
-    [double]$StartSec = 120,
-    [double]$DurationSec = 8,
+    # $null = use catalog defaults (scene-054 @ 273s)
+    [Nullable[double]]$StartSec = $null,
+    [Nullable[double]]$DurationSec = $null,
     [switch]$SkipEcapa,
-    [switch]$Strict
+    [switch]$Strict,
+    [switch]$ReuseVideo
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path $PSScriptRoot -Parent
@@ -36,18 +38,23 @@ $pyArgs = @(
     "$PSScriptRoot\demo_voice_who_is_talking.py",
     "--malibu-root", $Root,
     "--endpoint", $Endpoint,
-    "--region", $Region,
-    "--start-sec", "$StartSec",
-    "--duration-sec", "$DurationSec"
+    "--region", $Region
 )
+if ($null -ne $StartSec) { $pyArgs += @("--start-sec", "$StartSec") }
+if ($null -ne $DurationSec) { $pyArgs += @("--duration-sec", "$DurationSec") }
 if ($SkipEcapa) { $pyArgs += "--skip-ecapa" }
 if ($Strict) { $pyArgs += "--strict" }
+if ($ReuseVideo) { $pyArgs += "--reuse-video" }
 
-Write-Host "== python demo_voice_who_is_talking.py ==" -ForegroundColor Cyan
+Write-Host "== python demo_voice_who_is_talking.py (catalog scene-054 window) ==" -ForegroundColor Cyan
 python @pyArgs
 $code = $LASTEXITCODE
 $html = Join-Path $Root "infra\green\demo\avn-voice-who-is-talking.html"
 $ptr = Join-Path $Root "infra\green\LATEST-VOICE-DEMO.json"
 Write-Host "HTML: $html"
 Write-Host "POINTER: $ptr"
+if (Test-Path $ptr) {
+    $j = Get-Content $ptr -Raw | ConvertFrom-Json
+    Write-Host "start_sec=$($j.start_sec) duration=$($j.duration_sec) video=$($j.video) video_has_audio=$($j.video_has_audio) ok=$($j.ok)"
+}
 exit $code

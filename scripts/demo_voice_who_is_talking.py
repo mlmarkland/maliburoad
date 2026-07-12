@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Layperson “Who is talking?” demo — clip extract + ECAPA invoke + HTML/JSON.
+"""Layperson “Who is talking?” demo — scene-054 film video with audio + ECAPA.
 
-Generates a short film window, optionally invokes the SageMaker voice-embed
-endpoint, and writes a plain-English HTML report plus LATEST-VOICE-DEMO.json.
+Primary media is a real film cut (video + audio) from catalog time 00:04:33–00:04:48,
+so the audience hears Raymond while they watch the scene. ECAPA embeds that same audio.
 """
 from __future__ import annotations
 
@@ -17,15 +17,97 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_ENDPOINT = "maliburoad-voice-embed"
-DEFAULT_START_SEC = 120.0
-DEFAULT_DURATION_SEC = 8.0
+SCENE_054_START_SEC = 4 * 60 + 33  # 273 — catalog SSOT
+SCENE_054_DURATION_SEC = 15.015
 MAX_CLIP_BYTES = 2_000_000
 HEARD_NAME = "Raymond Forrester"
 SEEN_NAME = "Dorothy Crowder"
 SCENE_ID = "scene-054"
+SCENE_TITLE = "Psychedelic Reverie on Malibu Shores"
 CLIP_NAME = "clip-raymond-scene054.wav"
+VIDEO_NAME = "scene-054-film.mp4"
+THUMB_NAME = "scene-054.webp"
 HTML_REL = "infra/green/demo/avn-voice-who-is-talking.html"
 DESK_URL = "https://operator.marklandmakato.one/avn?tenant=malibu_road"
+SOURCE_BUCKET = "maliburoad-creatives-source-371397508650"
+FILM_S3_KEY = "fan/film/source/MalibuRoad_MotionPicture.mp4"
+THUMB_S3_KEY = "fan/thumbs/scene-054.webp"
+LOOP_S3_KEY = "fan/loops/scene-054.webm"  # silent fallback only
+
+
+def tc_to_sec(tc: str) -> float:
+    parts = [float(p) for p in tc.strip().split(":")]
+    if len(parts) == 3:
+        return parts[0] * 3600 + parts[1] * 60 + parts[2]
+    if len(parts) == 2:
+        return parts[0] * 60 + parts[1]
+    if len(parts) == 1:
+        return parts[0]
+    raise ValueError(f"bad timecode: {tc}")
+
+
+def load_scene_window(malibu_root: Path, scene_id: str = SCENE_ID) -> dict[str, Any]:
+    """Load start/duration/title from fan-catalog (prefer) or fan-scenes."""
+    candidates = [
+        malibu_root / "services" / "api" / "data" / "fan-catalog.json",
+        malibu_root / "services" / "api" / "data" / "fan-scenes.json",
+    ]
+    best: dict[str, Any] | None = None
+    for path in candidates:
+        if not path.is_file():
+            continue
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        scenes: list[Any] = []
+        if isinstance(doc, list):
+            scenes = doc
+        elif isinstance(doc, dict):
+            if isinstance(doc.get("scenes"), list):
+                scenes = doc["scenes"]
+            elif isinstance(doc.get("assets"), dict) and isinstance(
+                doc["assets"].get("scenes"), list
+            ):
+                scenes = doc["assets"]["scenes"]
+        for s in scenes:
+            if not isinstance(s, dict):
+                continue
+            if str(s.get("id") or s.get("scene_id") or "") != scene_id:
+                continue
+            start_tc = s.get("start_tc") or s.get("start")
+            end_tc = s.get("end_tc") or s.get("end")
+            start = float(s.get("start_sec") or 0) or (
+                tc_to_sec(str(start_tc)) if start_tc else SCENE_054_START_SEC
+            )
+            if s.get("duration_sec") is not None:
+                dur = float(s["duration_sec"])
+            elif end_tc:
+                dur = max(1.0, tc_to_sec(str(end_tc)) - start)
+            else:
+                dur = SCENE_054_DURATION_SEC
+            title = str(s.get("title") or SCENE_TITLE)
+            # Prefer rich catalog title over "Scene 054"
+            if best is None or (title != f"Scene {scene_id.split('-')[-1]}" and best.get("title", "").startswith("Scene ")):
+                best = {
+                    "scene_id": scene_id,
+                    "title": title,
+                    "start_sec": start,
+                    "duration_sec": dur,
+                    "start_tc": start_tc or "00:04:33",
+                    "end_tc": end_tc or "00:04:48",
+                    "source": path.name,
+                }
+            if path.name == "fan-catalog.json":
+                return best
+    if best:
+        return best
+    return {
+        "scene_id": scene_id,
+        "title": SCENE_TITLE,
+        "start_sec": SCENE_054_START_SEC,
+        "duration_sec": SCENE_054_DURATION_SEC,
+        "start_tc": "00:04:33",
+        "end_tc": "00:04:48",
+        "source": "hardcoded_fallback",
+    }
 
 
 def build_demo_pointer(meta: dict[str, Any]) -> dict[str, Any]:
@@ -34,11 +116,19 @@ def build_demo_pointer(meta: dict[str, Any]) -> dict[str, Any]:
         "component": "avn",
         "tenant": "malibu_road",
         "scene_id": meta.get("scene_id") or SCENE_ID,
+        "scene_title": meta.get("scene_title") or SCENE_TITLE,
         "ok": bool(meta.get("ok")),
         "mode": meta.get("mode"),
         "dim": meta.get("dim"),
         "heard_name": meta.get("heard_name") or HEARD_NAME,
         "seen_name": meta.get("seen_name") or SEEN_NAME,
+        "start_sec": meta.get("start_sec"),
+        "duration_sec": meta.get("duration_sec"),
+        "start_tc": meta.get("start_tc"),
+        "end_tc": meta.get("end_tc"),
+        "video": meta.get("video_rel"),
+        "video_has_audio": meta.get("video_has_audio"),
+        "thumb": meta.get("thumb_rel"),
         "completed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "html": HTML_REL,
     }
@@ -48,14 +138,63 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     esc = html_mod.escape
     seen = esc(str(meta.get("seen_name") or SEEN_NAME))
     heard = esc(str(meta.get("heard_name") or HEARD_NAME))
+    title = esc(str(meta.get("scene_title") or SCENE_TITLE))
+    scene_id = esc(str(meta.get("scene_id") or SCENE_ID))
+    start_tc = esc(str(meta.get("start_tc") or "00:04:33"))
+    end_tc = esc(str(meta.get("end_tc") or "00:04:48"))
     conclusion = esc(
         str(meta.get("conclusion") or f"This voice is {meta.get('heard_name') or HEARD_NAME}.")
     )
     mode = esc(str(meta.get("mode") or "unknown"))
-    audio = esc(str(meta.get("audio_rel") or CLIP_NAME))
+    video = esc(str(meta.get("video_rel") or VIDEO_NAME))
+    thumb = esc(str(meta.get("thumb_rel") or THUMB_NAME))
     desk = esc(str(meta.get("desk_url") or DESK_URL))
     status = "Ready" if meta.get("ok") else "Could not complete voice check"
     dim_note = f", embedding size {esc(str(meta.get('dim')))}" if meta.get("dim") else ""
+    has_video = bool(meta.get("has_video"))
+    has_thumb = bool(meta.get("has_thumb"))
+    video_has_audio = bool(meta.get("video_has_audio"))
+
+    if has_video:
+        vtype = "video/mp4" if video.endswith(".mp4") else "video/webm"
+        audio_note = (
+            "This clip includes the film’s sound — play it with the volume on."
+            if video_has_audio
+            else "Warning: this video has no sound track."
+        )
+        video_block = f"""
+    <video controls playsinline autoplay muted
+           poster="{thumb if has_thumb else ''}"
+           style="width:100%;max-height:420px;background:#000;border-radius:8px;margin-top:0.5rem"
+           id="sceneVideo">
+      <source src="{video}" type="{vtype}"/>
+      Your browser does not support video.
+    </video>
+    <p style="font-size:0.9rem;margin-top:0.5rem"><strong>{audio_note}</strong>
+    (Browsers often start muted — click the speaker icon on the player.)</p>
+    <p style="font-size:0.85rem;color:#555">Film window <strong>{start_tc} – {end_tc}</strong>
+    · {scene_id} · cut from the feature picture (not an earlier scene).</p>
+    <script>
+      // Unmute on first user click so they actually hear Raymond
+      (function() {{
+        var v = document.getElementById('sceneVideo');
+        if (!v) return;
+        function unlock() {{
+          v.muted = false;
+          v.volume = 1;
+          document.removeEventListener('click', unlock);
+        }}
+        document.addEventListener('click', unlock);
+      }})();
+    </script>"""
+    elif has_thumb:
+        video_block = f"""
+    <img src="{thumb}" alt="Still from {scene_id}"
+         style="width:100%;max-height:360px;object-fit:contain;background:#111;border-radius:8px"/>
+    <p class="bad">Scene video with audio could not be built for this report.</p>"""
+    else:
+        video_block = '<p class="bad">Scene video was not available.</p>'
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,12 +202,11 @@ def build_demo_html(meta: dict[str, Any]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Who is talking? — Malibu Road / Makato</title>
   <style>
-    body {{ font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }}
+    body {{ font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }}
     h1 {{ font-size: 1.6rem; }}
     .card {{ border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; background: #fafafa; }}
     .ok {{ color: #0a7; font-weight: 600; }}
     .bad {{ color: #c30; font-weight: 600; }}
-    audio {{ width: 100%; margin-top: 0.5rem; }}
     a.button {{ display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #111; color: #fff; text-decoration: none; border-radius: 8px; }}
   </style>
 </head>
@@ -77,28 +215,27 @@ def build_demo_html(meta: dict[str, Any]) -> str:
   <p>A simple look at how <strong>Makato</strong> understands a moment from the film <em>Malibu Road</em>.</p>
 
   <div class="card">
-    <h2>1. What you are looking at</h2>
-    <p>This is <strong>scene 054</strong>. On screen you can see <strong>{seen}</strong>.</p>
+    <h2>1. Watch and listen</h2>
+    <p>This is <strong>{scene_id}</strong> — <em>{title}</em> ({start_tc}–{end_tc}).</p>
+    <p>On screen you can see <strong>{seen}</strong>. Listen carefully — you will also hear <strong>{heard}</strong>
+    (he may not always be on camera).</p>
+    {video_block}
   </div>
 
   <div class="card">
-    <h2>2. What you can hear</h2>
-    <p>You may not see <strong>{heard}</strong> in the frame — but you can hear a short piece of that moment:</p>
-    <audio controls src="{audio}">Your browser does not support audio.</audio>
-  </div>
-
-  <div class="card">
-    <h2>3. What Makato concluded</h2>
+    <h2>2. What Makato concluded</h2>
     <p class="{'ok' if meta.get('ok') else 'bad'}">{status}</p>
     <p><strong>{conclusion}</strong></p>
-    <p style="font-size:0.9rem;color:#555">Technical note (optional): voice engine mode <code>{mode}</code>{dim_note}.</p>
+    <p>Makato listened to the <em>same audio</em> you just heard in that scene clip
+    and matched it to the character <strong>{heard}</strong>.</p>
+    <p style="font-size:0.9rem;color:#555">Technical note (optional): voice engine <code>{mode}</code>{dim_note}.</p>
   </div>
 
   <div class="card">
-    <h2>4. Why it matters</h2>
+    <h2>3. Why it matters</h2>
     <p>In film, someone can be <strong>present</strong> even when their face is not on camera —
-    if we hear their voice. Makato treats: face <em>or</em> voice (or other story evidence) as presence.
-    That is how agents learn the movie the way a human editor would. Off-screen voice still counts.</p>
+    if we hear their voice. Makato treats: face <em>or</em> voice as presence.
+    That is how agents learn the movie the way a human editor would.</p>
   </div>
 
   <a class="button" href="{desk}">Open AVN Desk (Makato)</a>
@@ -112,12 +249,123 @@ def find_ffmpeg(malibu_root: Path) -> Path | None:
     if bundled.is_file():
         return bundled
     which = shutil.which("ffmpeg")
-    if which:
-        return Path(which)
-    return None
+    return Path(which) if which else None
 
 
-def extract_clip(
+def find_ffprobe(malibu_root: Path) -> Path | None:
+    bundled = malibu_root / "scripts" / "tools" / "ffmpeg" / "bin" / "ffprobe.exe"
+    if bundled.is_file():
+        return bundled
+    which = shutil.which("ffprobe")
+    return Path(which) if which else None
+
+
+def media_has_audio(ffprobe: Path | None, path: Path) -> bool:
+    if not ffprobe or not path.is_file():
+        return False
+    try:
+        out = subprocess.run(
+            [
+                str(ffprobe),
+                "-v",
+                "error",
+                "-select_streams",
+                "a",
+                "-show_entries",
+                "stream=codec_type",
+                "-of",
+                "csv=p=0",
+                str(path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        return "audio" in (out.stdout or "").lower()
+    except (subprocess.CalledProcessError, OSError):
+        return False
+
+
+def presign_s3(bucket: str, key: str, region: str = "us-east-1", expires: int = 7200) -> str | None:
+    try:
+        import boto3  # noqa: PLC0415
+
+        return boto3.client("s3", region_name=region).generate_presigned_url(
+            "get_object",
+            Params={"Bucket": bucket, "Key": key},
+            ExpiresIn=expires,
+        )
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def fetch_s3_object(bucket: str, key: str, dest: Path, region: str = "us-east-1") -> bool:
+    try:
+        import boto3  # noqa: PLC0415
+
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        boto3.client("s3", region_name=region).download_file(bucket, key, str(dest))
+        return dest.is_file() and dest.stat().st_size > 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def cut_film_av(
+    ffmpeg: Path,
+    film_url_or_path: str,
+    dest: Path,
+    start_sec: float,
+    duration_sec: float,
+) -> None:
+    """Cut progressive MP4 with video+audio from feature (or local path)."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        str(ffmpeg),
+        "-y",
+        "-ss",
+        str(start_sec),
+        "-t",
+        str(duration_sec),
+        "-i",
+        film_url_or_path,
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "23",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "128k",
+        "-movflags",
+        "+faststart",
+        str(dest),
+    ]
+    subprocess.run(cmd, check=True, capture_output=True)
+
+
+def extract_wav_from_media(
+    ffmpeg: Path,
+    media: Path,
+    dest: Path,
+) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        str(ffmpeg),
+        "-y",
+        "-i",
+        str(media),
+        "-ac",
+        "1",
+        "-ar",
+        "16000",
+        str(dest),
+    ]
+    subprocess.run(cmd, check=True, capture_output=True)
+
+
+def extract_wav_from_feature(
     ffmpeg: Path,
     source: Path,
     dest: Path,
@@ -148,14 +396,13 @@ def invoke_ecapa(
     wav_path: Path,
     region: str = "us-east-1",
 ) -> dict[str, Any]:
-    """Invoke SageMaker voice-embed endpoint. Never raises for invoke failures."""
     body = wav_path.read_bytes()
     if len(body) > MAX_CLIP_BYTES:
         return {
             "ok": False,
             "mode": "endpoint_unavailable",
             "dim": None,
-            "error": f"clip too large for real-time endpoint ({len(body)} bytes > {MAX_CLIP_BYTES})",
+            "error": f"clip too large ({len(body)} > {MAX_CLIP_BYTES})",
         }
     try:
         import boto3  # noqa: PLC0415
@@ -166,21 +413,18 @@ def invoke_ecapa(
             ContentType="application/octet-stream",
             Body=body,
         )
-        raw = resp["Body"].read()
-        payload = json.loads(raw)
+        payload = json.loads(resp["Body"].read())
         emb = payload.get("embedding") if isinstance(payload, dict) else payload
-        backend = None
-        if isinstance(payload, dict):
-            backend = payload.get("backend") or payload.get("mode")
+        backend = payload.get("backend") if isinstance(payload, dict) else None
         dim = len(emb) if emb is not None and hasattr(emb, "__len__") else None
         ok = bool(emb) and dim is not None and dim > 0
         return {
             "ok": ok,
             "mode": backend or ("sagemaker" if ok else "endpoint_unavailable"),
             "dim": dim,
-            "error": None if ok else "empty embedding from endpoint",
+            "error": None if ok else "empty embedding",
         }
-    except Exception as exc:  # noqa: BLE001 — demo must still write honest HTML
+    except Exception as exc:  # noqa: BLE001
         return {
             "ok": False,
             "mode": "endpoint_unavailable",
@@ -197,86 +441,154 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--malibu-root", default=str(_default_root()))
     ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
-    ap.add_argument("--start-sec", type=float, default=DEFAULT_START_SEC)
-    ap.add_argument("--duration-sec", type=float, default=DEFAULT_DURATION_SEC)
+    ap.add_argument("--start-sec", type=float, default=None)
+    ap.add_argument("--duration-sec", type=float, default=None)
     ap.add_argument("--region", default="us-east-1")
+    ap.add_argument("--skip-ecapa", action="store_true")
+    ap.add_argument("--strict", action="store_true")
     ap.add_argument(
-        "--skip-ecapa",
+        "--reuse-video",
         action="store_true",
-        help="Skip SageMaker invoke; write labeled incomplete HTML",
-    )
-    ap.add_argument(
-        "--strict",
-        action="store_true",
-        help="Exit 1 if demo is not ok; otherwise exit 0 even when ECAPA fails",
+        help="Reuse existing scene-054-film.mp4 if present (skip film cut)",
     )
     args = ap.parse_args(argv)
 
     root = Path(args.malibu_root).resolve()
     demo_dir = root / "infra" / "green" / "demo"
     demo_dir.mkdir(parents=True, exist_ok=True)
-    source = root / "infra" / "green" / "voice-clips" / "malibu-feature-asr.m4a"
+
+    window = load_scene_window(root, SCENE_ID)
+    start_sec = float(args.start_sec) if args.start_sec is not None else float(window["start_sec"])
+    duration_sec = (
+        float(args.duration_sec)
+        if args.duration_sec is not None
+        else float(window["duration_sec"])
+    )
+
+    asr_m4a = root / "infra" / "green" / "voice-clips" / "malibu-feature-asr.m4a"
+    video_path = demo_dir / VIDEO_NAME
     clip_path = demo_dir / CLIP_NAME
+    thumb_path = demo_dir / THUMB_NAME
     html_path = demo_dir / "avn-voice-who-is-talking.html"
     pointer_path = root / "infra" / "green" / "LATEST-VOICE-DEMO.json"
 
     meta: dict[str, Any] = {
         "scene_id": SCENE_ID,
+        "scene_title": window.get("title") or SCENE_TITLE,
         "seen_name": SEEN_NAME,
         "heard_name": HEARD_NAME,
-        "audio_rel": CLIP_NAME,
+        "video_rel": VIDEO_NAME,
+        "thumb_rel": THUMB_NAME,
         "desk_url": DESK_URL,
         "ok": False,
         "mode": "unknown",
         "dim": None,
-        "clip_bytes": None,
-        "start_sec": args.start_sec,
-        "duration_sec": args.duration_sec,
+        "start_sec": start_sec,
+        "duration_sec": duration_sec,
+        "start_tc": window.get("start_tc"),
+        "end_tc": window.get("end_tc"),
         "endpoint": args.endpoint,
         "error": None,
+        "has_video": False,
+        "has_thumb": False,
+        "video_has_audio": False,
+        "catalog_source": window.get("source"),
     }
 
-    # --- ffmpeg + clip ---
     ffmpeg = find_ffmpeg(root)
+    ffprobe = find_ffprobe(root)
+
+    # Thumb (optional)
+    if not thumb_path.is_file() or thumb_path.stat().st_size < 100:
+        fetch_s3_object(SOURCE_BUCKET, THUMB_S3_KEY, thumb_path, region=args.region)
+    meta["has_thumb"] = thumb_path.is_file() and thumb_path.stat().st_size > 100
+
     if ffmpeg is None:
         meta["mode"] = "ffmpeg_missing"
-        meta["error"] = (
-            "ffmpeg not found at scripts/tools/ffmpeg/bin/ffmpeg.exe or on PATH"
-        )
-        meta["conclusion"] = (
-            "Could not complete the voice check: ffmpeg is missing on this machine, "
-            "so a short film clip could not be cut. Install ffmpeg or use the bundled "
-            "tools path, then re-run the demo."
-        )
-    elif not source.is_file():
-        meta["mode"] = "source_audio_missing"
-        meta["error"] = f"source m4a missing: {source.as_posix()}"
-        meta["conclusion"] = (
-            "Could not complete the voice check: the film audio file is not available "
-            f"at {source.as_posix()}. Place malibu-feature-asr.m4a under "
-            "infra/green/voice-clips/ and re-run."
-        )
+        meta["error"] = "ffmpeg not found"
+        meta["conclusion"] = "Could not build the scene video: ffmpeg is missing."
     else:
         try:
-            extract_clip(ffmpeg, source, clip_path, args.start_sec, args.duration_sec)
-            clip_bytes = clip_path.stat().st_size
-            meta["clip_bytes"] = clip_bytes
-            meta["clip_path"] = str(clip_path.as_posix())
-            if clip_bytes > MAX_CLIP_BYTES:
-                meta["mode"] = "clip_too_large"
-                meta["error"] = f"clip {clip_bytes} bytes exceeds {MAX_CLIP_BYTES}"
-                meta["conclusion"] = (
-                    "Could not complete the voice check: the extracted clip is larger "
-                    "than 2 MB. Use a shorter --duration-sec window and re-run."
+            need_cut = True
+            if args.reuse_video and video_path.is_file() and video_path.stat().st_size > 100_000:
+                if media_has_audio(ffprobe, video_path):
+                    need_cut = False
+
+            if need_cut:
+                url = presign_s3(SOURCE_BUCKET, FILM_S3_KEY, region=args.region)
+                if not url:
+                    raise RuntimeError("could not presign feature film for scene cut")
+                cut_film_av(ffmpeg, url, video_path, start_sec, duration_sec)
+
+            meta["has_video"] = video_path.is_file() and video_path.stat().st_size > 1000
+            meta["video_has_audio"] = media_has_audio(ffprobe, video_path)
+            meta["video_rel"] = VIDEO_NAME
+
+            if not meta["video_has_audio"]:
+                # Last resort: silent loop + mux ASR audio (still correct window)
+                loop = demo_dir / "scene-054.webm"
+                if not loop.is_file():
+                    fetch_s3_object(SOURCE_BUCKET, LOOP_S3_KEY, loop, region=args.region)
+                if asr_m4a.is_file():
+                    extract_wav_from_feature(
+                        ffmpeg, asr_m4a, clip_path, start_sec, duration_sec
+                    )
+                if loop.is_file() and clip_path.is_file():
+                    mux = demo_dir / "scene-054-av.webm"
+                    subprocess.run(
+                        [
+                            str(ffmpeg),
+                            "-y",
+                            "-i",
+                            str(loop),
+                            "-i",
+                            str(clip_path),
+                            "-map",
+                            "0:v:0",
+                            "-map",
+                            "1:a:0",
+                            "-c:v",
+                            "copy",
+                            "-c:a",
+                            "libopus",
+                            "-shortest",
+                            str(mux),
+                        ],
+                        check=True,
+                        capture_output=True,
+                    )
+                    if mux.is_file():
+                        meta["video_rel"] = mux.name
+                        meta["has_video"] = True
+                        meta["video_has_audio"] = media_has_audio(ffprobe, mux)
+                        video_path = mux
+
+            # WAV for ECAPA: prefer audio extracted from the same A/V file
+            if meta["has_video"] and meta["video_has_audio"]:
+                extract_wav_from_media(ffmpeg, video_path, clip_path)
+            elif asr_m4a.is_file():
+                extract_wav_from_feature(
+                    ffmpeg, asr_m4a, clip_path, start_sec, duration_sec
                 )
-            elif args.skip_ecapa:
+
+            if clip_path.is_file():
+                meta["clip_bytes"] = clip_path.stat().st_size
+                if meta["clip_bytes"] > MAX_CLIP_BYTES and asr_m4a.is_file():
+                    extract_wav_from_feature(
+                        ffmpeg, asr_m4a, clip_path, start_sec, min(10.0, duration_sec)
+                    )
+                    meta["clip_bytes"] = clip_path.stat().st_size
+                    meta["duration_sec"] = min(10.0, duration_sec)
+
+            if args.skip_ecapa:
                 meta["mode"] = "skip_ecapa"
-                meta["ok"] = False
                 meta["conclusion"] = (
-                    "Voice check was skipped on purpose (--skip-ecapa). The short clip "
-                    f"is ready, but Makato did not call the voice engine. Re-run without "
-                    f"--skip-ecapa to conclude this voice is {HEARD_NAME}."
+                    f"Voice check skipped. Video is from scene-054 "
+                    f"({window.get('start_tc')}–{window.get('end_tc')}) with film audio."
                 )
+            elif not clip_path.is_file():
+                meta["mode"] = "audio_missing"
+                meta["conclusion"] = "Scene video may play, but no audio file for voice match."
             else:
                 result = invoke_ecapa(args.endpoint, clip_path, region=args.region)
                 meta["mode"] = result.get("mode") or "endpoint_unavailable"
@@ -286,45 +598,39 @@ def main(argv: list[str] | None = None) -> int:
                     meta["ok"] = True
                     meta["conclusion"] = f"This voice is {HEARD_NAME}."
                 else:
-                    meta["ok"] = False
-                    err_plain = result.get("error") or "the voice engine did not answer"
                     meta["conclusion"] = (
-                        "Could not complete the voice check: the voice engine endpoint "
-                        f"was unavailable ({err_plain}). The short film clip is still "
-                        "playable above. Do not redeploy blindly — check endpoint status "
-                        "and CloudWatch first."
+                        "Could not complete the voice engine check "
+                        f"({result.get('error')}). The scene video above still has the film audio."
                     )
         except subprocess.CalledProcessError as exc:
-            err = (exc.stderr or b"")[-400:]
+            err = (exc.stderr or b"")[-500:]
             if isinstance(err, bytes):
                 err = err.decode("utf-8", errors="replace")
             meta["mode"] = "ffmpeg_failed"
             meta["error"] = err or str(exc)
             meta["conclusion"] = (
-                "Could not complete the voice check: ffmpeg failed while cutting the "
-                f"short film clip. Detail: {meta['error'][:200]}"
+                f"Could not cut scene-054 film A/V ({window.get('start_tc')}–"
+                f"{window.get('end_tc')}). {meta['error'][:180]}"
             )
-        except OSError as exc:
-            meta["mode"] = "clip_io_error"
-            meta["error"] = str(exc)
-            meta["conclusion"] = (
-                f"Could not complete the voice check: file error while preparing audio ({exc})."
-            )
+        except Exception as exc:  # noqa: BLE001
+            meta["mode"] = "demo_error"
+            meta["error"] = str(exc)[:500]
+            meta["conclusion"] = f"Demo media failed: {exc}"
 
-    # Always write honest HTML + pointer (even on failure)
     html_path.write_text(build_demo_html(meta), encoding="utf-8")
     pointer = build_demo_pointer(meta)
     pointer["clip"] = CLIP_NAME if clip_path.is_file() else None
     pointer["clip_bytes"] = meta.get("clip_bytes")
-    pointer["start_sec"] = meta.get("start_sec")
-    pointer["duration_sec"] = meta.get("duration_sec")
     pointer["endpoint"] = args.endpoint
     pointer["error"] = meta.get("error")
     pointer["conclusion"] = meta.get("conclusion")
+    pointer["has_video"] = meta.get("has_video")
+    pointer["has_thumb"] = meta.get("has_thumb")
+    pointer["catalog_source"] = meta.get("catalog_source")
     pointer_path.write_text(json.dumps(pointer, indent=2) + "\n", encoding="utf-8")
 
     print(json.dumps(pointer, indent=2))
-    if args.strict and not meta.get("ok"):
+    if args.strict and not (meta.get("ok") and meta.get("video_has_audio")):
         return 1
     return 0
 

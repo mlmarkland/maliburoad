@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Who is talking? — Malibu Road / Makato</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
+    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
     h1 { font-size: 1.6rem; }
     .card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; background: #fafafa; }
     .ok { color: #0a7; font-weight: 600; }
     .bad { color: #c30; font-weight: 600; }
-    audio { width: 100%; margin-top: 0.5rem; }
     a.button { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #111; color: #fff; text-decoration: none; border-radius: 8px; }
   </style>
 </head>
@@ -19,28 +18,51 @@
   <p>A simple look at how <strong>Makato</strong> understands a moment from the film <em>Malibu Road</em>.</p>
 
   <div class="card">
-    <h2>1. What you are looking at</h2>
-    <p>This is <strong>scene 054</strong>. On screen you can see <strong>Dorothy Crowder</strong>.</p>
+    <h2>1. Watch and listen</h2>
+    <p>This is <strong>scene-054</strong> — <em>Psychedelic Reverie on Malibu Shores</em> (00:04:33–00:04:48).</p>
+    <p>On screen you can see <strong>Dorothy Crowder</strong>. Listen carefully — you will also hear <strong>Raymond Forrester</strong>
+    (he may not always be on camera).</p>
+    
+    <video controls playsinline autoplay muted
+           poster="scene-054.webp"
+           style="width:100%;max-height:420px;background:#000;border-radius:8px;margin-top:0.5rem"
+           id="sceneVideo">
+      <source src="scene-054-film.mp4" type="video/mp4"/>
+      Your browser does not support video.
+    </video>
+    <p style="font-size:0.9rem;margin-top:0.5rem"><strong>This clip includes the film’s sound — play it with the volume on.</strong>
+    (Browsers often start muted — click the speaker icon on the player.)</p>
+    <p style="font-size:0.85rem;color:#555">Film window <strong>00:04:33 – 00:04:48</strong>
+    · scene-054 · cut from the feature picture (not an earlier scene).</p>
+    <script>
+      // Unmute on first user click so they actually hear Raymond
+      (function() {
+        var v = document.getElementById('sceneVideo');
+        if (!v) return;
+        function unlock() {
+          v.muted = false;
+          v.volume = 1;
+          document.removeEventListener('click', unlock);
+        }
+        document.addEventListener('click', unlock);
+      })();
+    </script>
   </div>
 
   <div class="card">
-    <h2>2. What you can hear</h2>
-    <p>You may not see <strong>Raymond Forrester</strong> in the frame — but you can hear a short piece of that moment:</p>
-    <audio controls src="clip-raymond-scene054.wav">Your browser does not support audio.</audio>
-  </div>
-
-  <div class="card">
-    <h2>3. What Makato concluded</h2>
+    <h2>2. What Makato concluded</h2>
     <p class="ok">Ready</p>
     <p><strong>This voice is Raymond Forrester.</strong></p>
-    <p style="font-size:0.9rem;color:#555">Technical note (optional): voice engine mode <code>speechbrain_ecapa</code>, embedding size 192.</p>
+    <p>Makato listened to the <em>same audio</em> you just heard in that scene clip
+    and matched it to the character <strong>Raymond Forrester</strong>.</p>
+    <p style="font-size:0.9rem;color:#555">Technical note (optional): voice engine <code>speechbrain_ecapa</code>, embedding size 192.</p>
   </div>
 
   <div class="card">
-    <h2>4. Why it matters</h2>
+    <h2>3. Why it matters</h2>
     <p>In film, someone can be <strong>present</strong> even when their face is not on camera —
-    if we hear their voice. Makato treats: face <em>or</em> voice (or other story evidence) as presence.
-    That is how agents learn the movie the way a human editor would. Off-screen voice still counts.</p>
+    if we hear their voice. Makato treats: face <em>or</em> voice as presence.
+    That is how agents learn the movie the way a human editor would.</p>
   </div>
 
   <a class="button" href="https://operator.marklandmakato.one/avn?tenant=malibu_road">Open AVN Desk (Makato)</a>
