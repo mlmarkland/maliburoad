@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Formalize Dorothy Crowder multi-angle ref bank (C: 360 real + virtualized).
+"""Formalize Dorothy Crowder multi-angle FILM ref bank.
 
-Scans infra/green/char-ref-preview for Dorothy-Crowder-Reference*.jpg and
-virtual/Dorothy-Crowder-Virtual-*.jpg, writes LATEST-DOROTHY-360-BANK.json
-+ status pointer.
+Scans infra/green/char-ref-preview for Dorothy-Crowder-Reference*.jpg.
+Honest claims only: these are real film crops. Geometric warps under
+virtual/ (if present) are film_augment — NOT novel-view virtualization.
+virtualized_360 stays false until a true synth pass exists.
 """
 from __future__ import annotations
 
@@ -41,45 +42,46 @@ def main() -> int:
             }
         )
 
-    virtual_cards: list[dict] = []
+    # Optional geometric augments (warped film) — not novel-view virtualization
+    augment_cards: list[dict] = []
     if VIRTUAL.is_dir():
         for p in sorted(VIRTUAL.glob("Dorothy-Crowder-Virtual-*.jpg")):
             m = _VIRTUAL_RE.search(p.name)
             if not m:
                 continue
             yaw_b, pitch_b = int(m.group(1)), int(m.group(2))
-            virtual_cards.append(
+            augment_cards.append(
                 {
-                    "index": len(cards) + len(virtual_cards) + 1,
+                    "index": len(cards) + len(augment_cards) + 1,
                     "path": str(p.relative_to(ROOT)).replace("\\", "/"),
                     "bytes": p.stat().st_size,
-                    "kind": "virtualized_geom",
+                    "kind": "film_augment_geom",
                     "yaw_bin": yaw_b,
                     "pitch_bin": pitch_b,
+                    "notes": "Perspective warp of film seed — not novel synthetic pose",
                 }
             )
 
     sphere_slots = YAW_BINS * PITCH_BINS
     real_bins = {(c["yaw_bin"], c["pitch_bin"]) for c in cards}
-    virt_bins = {(c["yaw_bin"], c["pitch_bin"]) for c in virtual_cards}
-    covered = real_bins | virt_bins
-    virtualized_360 = len(virt_bins) >= sphere_slots or (
-        len(covered) >= sphere_slots and len(virtual_cards) > 0
-    )
+    # Honest: no true virtualized novel views
+    novel_virtualized_count = 0
+    virtualized_360 = False
 
-    all_cards = cards + virtual_cards
+    all_cards = cards + augment_cards
     bank = {
         "character": "Dorothy Crowder",
         "character_id": "dorothy-crowder",
         "actor": "Lillian Solange Beaudoin",
         "product": "makato",
         "component": "avn",
-        "bank_version": "v0.2-real+virtualized-geom",
+        "bank_version": "v0.3-film-multi-angle-honest",
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "real_card_count": len(cards),
-        "virtualized_card_count": len(virtual_cards),
+        "film_augment_count": len(augment_cards),
+        "virtualized_card_count": novel_virtualized_count,
         "sphere_slots": sphere_slots,
-        "sphere_bins_covered": len(covered),
+        "sphere_bins_covered_real": len(real_bins),
         "distinction_pairs": [
             str(p.relative_to(ROOT)).replace("\\", "/") for p in distinction
         ],
@@ -87,12 +89,12 @@ def main() -> int:
         "coverage": {
             "real_multi_angle": len(cards) >= 12,
             "virtualized_360": virtualized_360,
-            "product_claim_ready": len(cards) >= 24 and virtualized_360,
-            "method": "geometric_orbit_warp" if virtual_cards else None,
+            "product_claim_ready": len(cards) >= 12,
+            "method": None,
             "notes": (
-                f"{len(cards)} real film-derived refs + {len(virtual_cards)} "
-                f"virtualized geometric orbit views covering {len(covered)}/{sphere_slots} "
-                f"yaw×pitch sphere slots."
+                f"{len(cards)} real film-derived multi-angle refs. "
+                f"{len(augment_cards)} geometric film warps on disk (not claimed as novel virtualization). "
+                "True novel-view synth not shipped."
             ),
         },
     }
@@ -100,13 +102,14 @@ def main() -> int:
     status = {
         "character": bank["character"],
         "ref_count": bank["real_card_count"],
-        "virtualized_count": bank["virtualized_card_count"],
-        "sphere_bins_covered": bank["sphere_bins_covered"],
+        "virtualized_count": 0,
+        "film_augment_count": bank["film_augment_count"],
+        "sphere_bins_covered": bank["sphere_bins_covered_real"],
         "sphere_slots": sphere_slots,
         "bank_pointer": str(OUT_BANK.relative_to(ROOT)).replace("\\", "/"),
-        "product_claim": "360 real+virtualized — geometric sphere complete",
+        "product_claim": "multi-angle film bank — real crops only; novel virtualization not claimed",
         "product_claim_ready": bank["coverage"]["product_claim_ready"],
-        "virtualized_360": virtualized_360,
+        "virtualized_360": False,
         "updated_at": bank["updated_at"],
         "notes": bank["coverage"]["notes"],
     }

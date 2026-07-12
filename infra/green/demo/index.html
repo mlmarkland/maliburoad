@@ -22,18 +22,84 @@
     .pill { border: 1px solid #ddd; border-radius: 10px; padding: 0.85rem 1rem; background: #fff; }
     .pill h3 { margin: 0 0 0.4rem; font-size: 1rem; }
     a.button { display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #111; color: #fff; text-decoration: none; border-radius: 8px; }
-    .ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.75rem; }
-    @media (min-width: 560px) { .ref-grid { grid-template-columns: repeat(6, 1fr); } }
-    .ref-card { margin: 0; position: relative; }
-    .ref-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #111; display: block; border: 2px solid #ddd; }
-    .ref-card figcaption { position: absolute; left: 4px; bottom: 4px; font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.35rem; border-radius: 4px; letter-spacing: 0.02em; }
-    .badge-real { background: #0a7; color: #fff; }
-    .badge-virt { background: #5b21b6; color: #fff; }
-    .ref-cap { font-size: 0.8rem; color: #555; margin: 0.5rem 0 0; }
+    /* —— Dorothy identity bank (UI) —— */
+    .ref-bank { padding: 1.25rem 1.25rem 1.35rem; overflow: hidden; }
+    .ref-bank-head { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: flex-start; }
+    .eyebrow { margin: 0 0 0.25rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; }
+    .ref-bank h2 { margin: 0 0 0.4rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .ref-lede { margin: 0; max-width: 36rem; font-size: 0.95rem; color: #444; line-height: 1.5; }
+    .ref-lede em { font-style: normal; font-weight: 600; color: #111; }
+    .ref-stats { display: flex; gap: 0.5rem; }
+    .stat { min-width: 4.25rem; text-align: center; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 0.5rem 0.65rem; }
+    .stat.synth { background: #f5f3ff; border-color: #ddd6fe; }
+    .stat-n { display: block; font-size: 1.35rem; font-weight: 750; line-height: 1.1; color: #065f46; }
+    .stat.synth .stat-n { color: #5b21b6; }
+    .stat-l { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6b7280; }
+    .ref-legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0.75rem; }
+    .legend-chip { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: #374151; background: #fff; border: 1px solid #e5e7eb; border-radius: 999px; padding: 0.28rem 0.7rem; }
+    .legend-chip i { width: 0.55rem; height: 0.55rem; border-radius: 50%; display: inline-block; }
+    .legend-chip.film i { background: #059669; }
+    .legend-chip.synth i { background: #7c3aed; }
+    .ref-toolbar { display: inline-flex; gap: 0.25rem; background: #eef0f3; border-radius: 10px; padding: 0.2rem; margin-bottom: 1rem; }
+    .ref-tab { border: 0; background: transparent; color: #4b5563; font-weight: 600; font-size: 0.85rem; padding: 0.4rem 0.75rem; border-radius: 8px; cursor: pointer; }
+    .ref-tab:hover { color: #111; }
+    .ref-tab.active { background: #fff; color: #111; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .ref-tab:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+    .ref-panel { margin-top: 0.85rem; }
+    .ref-panel-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .ref-panel-head h3 { margin: 0; font-size: 0.95rem; font-weight: 650; }
+    .count-pill { font-size: 0.72rem; font-weight: 700; background: #ecfdf5; color: #065f46; border-radius: 999px; padding: 0.12rem 0.5rem; }
+    .count-pill.synth { background: #f5f3ff; color: #5b21b6; }
+    .ref-rail {
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.5rem, 8.5rem);
+      gap: 0.75rem; overflow-x: auto; padding: 0.15rem 0.1rem 0.65rem;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .ref-rail:focus-visible { outline: 2px solid #111; outline-offset: 3px; border-radius: 8px; }
+    .ref-tile { margin: 0; scroll-snap-align: start; }
+    .ref-frame {
+      border-radius: 14px; overflow: hidden; background: #111;
+      aspect-ratio: 4 / 5; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .ring-film .ref-frame { box-shadow: 0 6px 18px rgba(5, 150, 105, 0.18); outline: 2px solid #6ee7b7; outline-offset: -2px; }
+    .ring-synth .ref-frame { box-shadow: 0 6px 18px rgba(124, 58, 237, 0.2); outline: 2px solid #c4b5fd; outline-offset: -2px; }
+    .ref-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }
+    .ref-tile:hover .ref-frame img { transform: scale(1.04); }
+    .ref-tile figcaption { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.4rem; padding: 0 0.1rem; }
+    .badge-film, .badge-real, .badge-synth, .badge-virt {
+      display: inline-flex; align-self: flex-start; font-size: 0.65rem; font-weight: 750;
+      letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 0.15rem 0.45rem; color: #fff;
+    }
+    .badge-film, .badge-real { background: #059669; }
+    .badge-synth, .badge-virt { background: #7c3aed; }
+    .ref-sub { font-size: 0.78rem; color: #6b7280; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty-row { margin: 0; color: #6b7280; font-size: 0.9rem; padding: 0.75rem 0; }
+    .ref-bank[data-filter="film"] .ref-panel[data-panel="synth"] { display: none; }
+    .ref-bank[data-filter="synth"] .ref-panel[data-panel="film"] { display: none; }
+    @media (min-width: 640px) {
+      .ref-rail { grid-auto-columns: minmax(8.25rem, 9rem); gap: 0.85rem; }
+    }
+    .integ-grid { display: grid; gap: 0.4rem; margin-top: 0.75rem; }
+    .integ { display: grid; grid-template-columns: 1.2fr 1.4fr auto; gap: 0.35rem; align-items: center;
+      border: 1px solid #ddd; border-radius: 8px; padding: 0.45rem 0.65rem; background: #fff; font-size: 0.88rem; }
+    .integ.ok { border-color: #9dceb4; }
+    .integ.bad { border-color: #e8b4b4; }
+    .integ em { font-style: normal; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.04em; }
+    .integ.ok em { color: #0a7; }
+    .integ.bad em { color: #c30; }
+    @media (max-width: 520px) {
+      .integ { grid-template-columns: 1fr auto; }
+      .integ span { grid-column: 1 / -1; color: #6b7280; font-size: 0.82rem; }
+    }
     .carousel { position: relative; margin-top: 0.75rem; }
     .carousel-viewport { position: relative; overflow: hidden; border-radius: 10px; background: #111; min-height: 220px; }
-    .slide { display: none; }
-    .slide.active { display: block; }
+    /* Stack slides — keep all imgs in layout tree so browsers don't re-decode on each step */
+    .slide {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease; z-index: 0;
+    }
+    .slide.active { position: relative; opacity: 1; pointer-events: auto; z-index: 1; }
     .slide img { width: 100%; max-height: 280px; object-fit: contain; background: #111; display: block; }
     .slide-cap { padding: 0.65rem 0.85rem; background: #1a1a1a; color: #f0f0f0; font-size: 0.88rem; line-height: 1.4; }
     .slide-cap .mods { color: #8cf; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.04em; }
@@ -88,34 +154,87 @@
     <p style="margin:0 0 0.75rem"><strong>How Does Makato AVN AI Work?</strong></p>
     <p style="margin:0">
       Makato AVN AI identified <strong>Raymond Forrester</strong>’s presence in this scene
-      <strong>using only audio</strong>, and <strong>Dorothy Crowder</strong>’s presence in the scene
-      using <strong>360&deg; real + virtualized character reference cards</strong>.
+      <strong>using only audio</strong> (live ECAPA embed), and <strong>Dorothy Crowder</strong>’s presence
+      using a <strong>multi-angle film bank plus true novel-view synth angles</strong>
+      (Grok Imagine image edit — not film warps).
     </p>
   </div>
 
   <div class="card">
-    <h2>Dorothy Crowder — 360° reference bank</h2>
-    <p style="margin:0;font-size:0.95rem">
-      <strong>Green badge = real film crop.</strong>
-      <strong style="color:#5b21b6"> Purple badge = virtualized</strong> orbit view
-      (geometric pose synth so agents recognize her from many angles).
-    </p>
-    <div class="ref-grid">
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-01-real.jpg" alt="Dorothy Crowder Real film" loading="lazy" width="200" height="200"/><figcaption class="badge-real">Real film</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-02-real.jpg" alt="Dorothy Crowder Real film" loading="lazy" width="200" height="200"/><figcaption class="badge-real">Real film</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-03-real.jpg" alt="Dorothy Crowder Real film" loading="lazy" width="200" height="200"/><figcaption class="badge-real">Real film</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-04-real.jpg" alt="Dorothy Crowder Real film" loading="lazy" width="200" height="200"/><figcaption class="badge-real">Real film</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-05-real.jpg" alt="Dorothy Crowder Real film" loading="lazy" width="200" height="200"/><figcaption class="badge-real">Real film</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-06-real.jpg" alt="Dorothy Crowder Real film" loading="lazy" width="200" height="200"/><figcaption class="badge-real">Real film</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-07-virtual.jpg" alt="Dorothy Crowder Virtualized" loading="lazy" width="200" height="200"/><figcaption class="badge-virt">Virtualized</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-08-virtual.jpg" alt="Dorothy Crowder Virtualized" loading="lazy" width="200" height="200"/><figcaption class="badge-virt">Virtualized</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-09-virtual.jpg" alt="Dorothy Crowder Virtualized" loading="lazy" width="200" height="200"/><figcaption class="badge-virt">Virtualized</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-10-virtual.jpg" alt="Dorothy Crowder Virtualized" loading="lazy" width="200" height="200"/><figcaption class="badge-virt">Virtualized</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-11-virtual.jpg" alt="Dorothy Crowder Virtualized" loading="lazy" width="200" height="200"/><figcaption class="badge-virt">Virtualized</figcaption></figure>
-      <figure class="ref-card"><img src="/demo/dorothy-360/card-12-virtual.jpg" alt="Dorothy Crowder Virtualized" loading="lazy" width="200" height="200"/><figcaption class="badge-virt">Virtualized</figcaption></figure>
+    <h2>Integrations in this demo</h2>
+    <p style="margin:0;font-size:0.95rem">Every wire this page exercises — LIVE means this build actually ran it.</p>
+    <div class="integ-grid">
+      <div class="integ ok"><strong>Film A/V cut (scene-054)</strong><span>feature window with sound</span><em>LIVE</em></div>
+      <div class="integ ok"><strong>Isolated voice clip</strong><span>Raymond audio-only path</span><em>LIVE</em></div>
+      <div class="integ ok"><strong>ECAPA voice embed</strong><span>speechbrain_ecapa dim=192</span><em>LIVE</em></div>
+      <div class="integ ok"><strong>Film face bank</strong><span>10 Dorothy multi-angle film refs</span><em>LIVE</em></div>
+      <div class="integ ok"><strong>Grok novel-view synth</strong><span>10 AI orbit angles</span><em>LIVE</em></div>
+      <div class="integ ok"><strong>AVN cut-list carousel</strong><span>49 presence scenes</span><em>LIVE</em></div>
+      <div class="integ ok"><strong>Operator AVN Desk</strong><span>operator.marklandmakato.one/avn</span><em>LIVE</em></div>
+      <div class="integ ok"><strong>Public demo host</strong><span>Spaceship DNS → CloudFront → S3</span><em>LIVE</em></div>
     </div>
-    <p class="ref-cap">29 real · 36 virtualized · sphere 36/36 — badges mark Real film vs Virtualized</p>
   </div>
+
+
+  <section class="card ref-bank" aria-labelledby="dorothy-bank-title">
+    <header class="ref-bank-head">
+      <div>
+        <p class="eyebrow">Character identity bank</p>
+        <h2 id="dorothy-bank-title">Dorothy Crowder</h2>
+        <p class="ref-lede">How agents recognize her: multi-angle <em>film</em> crops plus
+        <em>true novel-view synths</em> (Grok Imagine) — never warped stills labeled as virtual.</p>
+      </div>
+      <div class="ref-stats" aria-label="Bank counts">
+        <div class="stat"><span class="stat-n">10</span><span class="stat-l">Film</span></div>
+        <div class="stat synth"><span class="stat-n">10</span><span class="stat-l">Synth</span></div>
+      </div>
+    </header>
+    <div class="ref-legend" role="list">
+      <span class="legend-chip film" role="listitem"><i></i> Film capture</span>
+      <span class="legend-chip synth" role="listitem"><i></i> AI novel view</span>
+    </div>
+    <div class="ref-toolbar" role="tablist" aria-label="Filter reference cards">
+      <button type="button" class="ref-tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button type="button" class="ref-tab" data-filter="film" role="tab" aria-selected="false">Film only</button>
+      <button type="button" class="ref-tab" data-filter="synth" role="tab" aria-selected="false">Synth only</button>
+    </div>
+    <div class="ref-panel" data-panel="film">
+      <div class="ref-panel-head">
+        <h3>From the film</h3>
+        <span class="count-pill">10</span>
+      </div>
+      <div class="ref-rail" tabindex="0" aria-label="Film reference cards">
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-01-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-02-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-03-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-04-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-05-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-06-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-07-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-08-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-09-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+        <figure class="ref-tile ring-film"><div class="ref-frame"><img src="/demo/dorothy-360/card-10-film.jpg" alt="Dorothy Crowder Film reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-film">Film</span><span class="ref-sub">Film</span></figcaption></figure>
+      </div>
+    </div>
+    <div class="ref-panel" data-panel="synth">
+      <div class="ref-panel-head">
+        <h3>Synthetic angles</h3>
+        <span class="count-pill synth">10</span>
+      </div>
+      <div class="ref-rail" tabindex="0" aria-label="Synthetic novel-view cards">
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-11-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Front Level</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-12-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Yaw 30 Left</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-13-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Yaw 60 Left</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-14-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Yaw 90 Left Profile</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-15-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Yaw 30 Right</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-16-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Yaw 60 Right</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-17-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Yaw 90 Right Profile</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-18-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Low Angle 15</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-19-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">High Angle 15</span></figcaption></figure>
+        <figure class="ref-tile ring-synth"><div class="ref-frame"><img src="/demo/dorothy-360/card-20-synth.jpg" alt="Dorothy Crowder Synth reference" width="240" height="300" decoding="async"/></div><figcaption><span class="badge-synth">Synth</span><span class="ref-sub">Back Three Quarter</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
 
   <div class="card">
     <h2>AVN processed reel / cut list</h2>
@@ -125,55 +244,55 @@
     </p>
     <div class="carousel" id="avnCarousel" data-count="49">
       <div class="carousel-viewport">
-      <div class="slide active" data-i="0"><img src="/demo/reel-carousel/scene-054.webp" alt="scene-054" loading="lazy"/><div class="slide-cap"><strong>scene-054</strong> · 00:04:33<br/>Psychedelic Reverie on Malibu Shores<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester</div></div>
-      <div class="slide" data-i="1"><img src="/demo/reel-carousel/scene-045.webp" alt="scene-045" loading="lazy"/><div class="slide-cap"><strong>scene-045</strong> · 00:03:48<br/>Scene 045<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Paul Garçon</div></div>
-      <div class="slide" data-i="2"><img src="/demo/reel-carousel/scene-063.webp" alt="scene-063" loading="lazy"/><div class="slide-cap"><strong>scene-063</strong> · 00:05:57<br/>Scene 063<br/><span class="mods">face/voice</span> · Hugo Von Brandt, Paul Garçon, Raymond Forrester, Sally Dorsey</div></div>
-      <div class="slide" data-i="3"><img src="/demo/reel-carousel/scene-064.webp" alt="scene-064" loading="lazy"/><div class="slide-cap"><strong>scene-064</strong> · 00:06:07<br/>Scene 064<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Paul Garçon</div></div>
-      <div class="slide" data-i="4"><img src="/demo/reel-carousel/scene-066.webp" alt="scene-066" loading="lazy"/><div class="slide-cap"><strong>scene-066</strong> · 00:06:24<br/>Scene 066<br/><span class="mods">face/voice</span> · Dorothy Crowder, Hugo Von Brandt, Raymond Forrester, Sally Dorsey</div></div>
-      <div class="slide" data-i="5"><img src="/demo/reel-carousel/scene-067.webp" alt="scene-067" loading="lazy"/><div class="slide-cap"><strong>scene-067</strong> · 00:06:33<br/>Scene 067<br/><span class="mods">face/voice</span> · Dorothy Crowder, Hugo Von Brandt, Raymond Forrester, Sally Dorsey</div></div>
-      <div class="slide" data-i="6"><img src="/demo/reel-carousel/scene-068.webp" alt="scene-068" loading="lazy"/><div class="slide-cap"><strong>scene-068</strong> · 00:06:40<br/>Scene 068<br/><span class="mods">face</span> · Dorothy Crowder, Hugo Von Brandt, Raymond Forrester</div></div>
-      <div class="slide" data-i="7"><img src="/demo/reel-carousel/scene-072.webp" alt="scene-072" loading="lazy"/><div class="slide-cap"><strong>scene-072</strong> · 00:07:02<br/>Scene 072<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Paul Garçon</div></div>
-      <div class="slide" data-i="8"><img src="/demo/reel-carousel/scene-078.webp" alt="scene-078" loading="lazy"/><div class="slide-cap"><strong>scene-078</strong> · 00:07:50<br/>Scene 078<br/><span class="mods">face/voice</span> · Paul Garçon, Old Wise, Raymond Forrester</div></div>
-      <div class="slide" data-i="9"><img src="/demo/reel-carousel/scene-079.webp" alt="scene-079" loading="lazy"/><div class="slide-cap"><strong>scene-079</strong> · 00:07:56<br/>Scene 079<br/><span class="mods">face/voice</span> · Hugo Von Brandt, Sally Dorsey, Old Wise</div></div>
-      <div class="slide" data-i="10"><img src="/demo/reel-carousel/scene-085.webp" alt="scene-085" loading="lazy"/><div class="slide-cap"><strong>scene-085</strong> · 00:08:18<br/>Scene 085<br/><span class="mods">face</span> · Dorothy Crowder, Raymond Forrester, William Billy</div></div>
-      <div class="slide" data-i="11"><img src="/demo/reel-carousel/scene-091.webp" alt="scene-091" loading="lazy"/><div class="slide-cap"><strong>scene-091</strong> · 00:08:45<br/>Scene 091<br/><span class="mods">face/voice</span> · William Billy, Paul Garçon, Raymond Forrester</div></div>
-      <div class="slide" data-i="12"><img src="/demo/reel-carousel/scene-097.webp" alt="scene-097" loading="lazy"/><div class="slide-cap"><strong>scene-097</strong> · 00:09:20<br/>Scene 097<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Paul Garçon</div></div>
-      <div class="slide" data-i="13"><img src="/demo/reel-carousel/scene-098.webp" alt="scene-098" loading="lazy"/><div class="slide-cap"><strong>scene-098</strong> · 00:09:26<br/>Scene 098<br/><span class="mods">face/voice</span> · William Billy, Dorothy Crowder, Raymond Forrester</div></div>
-      <div class="slide" data-i="14"><img src="/demo/reel-carousel/scene-099.webp" alt="scene-099" loading="lazy"/><div class="slide-cap"><strong>scene-099</strong> · 00:09:32<br/>Scene 099<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Hugo Von Brandt, Paul Garçon</div></div>
-      <div class="slide" data-i="15"><img src="/demo/reel-carousel/scene-119.webp" alt="scene-119" loading="lazy"/><div class="slide-cap"><strong>scene-119</strong> · 00:12:04<br/>1960 · Noir — 00:12:04<br/><span class="mods">face/voice</span> · Paul Garçon, Old Wise, Raymond Forrester</div></div>
-      <div class="slide" data-i="16"><img src="/demo/reel-carousel/scene-125.webp" alt="scene-125" loading="lazy"/><div class="slide-cap"><strong>scene-125</strong> · 00:12:36<br/>1960 · Noir — 00:12:36<br/><span class="mods">face/voice</span> · Paul Garçon, Old Wise, Raymond Forrester</div></div>
-      <div class="slide" data-i="17"><img src="/demo/reel-carousel/scene-153.webp" alt="scene-153" loading="lazy"/><div class="slide-cap"><strong>scene-153</strong> · 00:15:57<br/>Scene 153<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Paul Garçon, Raymond Forrester</div></div>
-      <div class="slide" data-i="18"><img src="/demo/reel-carousel/scene-156.webp" alt="scene-156" loading="lazy"/><div class="slide-cap"><strong>scene-156</strong> · 00:16:11<br/>Scene 156<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Raymond Forrester, Sally Dorsey</div></div>
-      <div class="slide" data-i="19"><img src="/demo/reel-carousel/scene-165.webp" alt="scene-165" loading="lazy"/><div class="slide-cap"><strong>scene-165</strong> · 00:17:08<br/>Scene 165<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Hugo Von Brandt, Old Wise</div></div>
-      <div class="slide" data-i="20"><img src="/demo/reel-carousel/scene-169.webp" alt="scene-169" loading="lazy"/><div class="slide-cap"><strong>scene-169</strong> · 00:17:39<br/>Scene 169<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Hugo Von Brandt, Paul Garçon</div></div>
-      <div class="slide" data-i="21"><img src="/demo/reel-carousel/scene-179.webp" alt="scene-179" loading="lazy"/><div class="slide-cap"><strong>scene-179</strong> · 00:18:32<br/>Scene 179<br/><span class="mods">face/voice</span> · Raymond Forrester, Sally Dorsey, Dorothy Crowder, Old Wise</div></div>
-      <div class="slide" data-i="22"><img src="/demo/reel-carousel/scene-193.webp" alt="scene-193" loading="lazy"/><div class="slide-cap"><strong>scene-193</strong> · 00:20:00<br/>Scene 193<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Paul Garçon, Sally Dorsey</div></div>
-      <div class="slide" data-i="23"><img src="/demo/reel-carousel/scene-194.webp" alt="scene-194" loading="lazy"/><div class="slide-cap"><strong>scene-194</strong> · 00:20:09<br/>Scene 194<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Old Wise, Paul Garçon</div></div>
-      <div class="slide" data-i="24"><img src="/demo/reel-carousel/scene-197.webp" alt="scene-197" loading="lazy"/><div class="slide-cap"><strong>scene-197</strong> · 00:20:31<br/>Scene 197<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Old Wise, Paul Garçon</div></div>
-      <div class="slide" data-i="25"><img src="/demo/reel-carousel/scene-198.webp" alt="scene-198" loading="lazy"/><div class="slide-cap"><strong>scene-198</strong> · 00:20:46<br/>Scene 198<br/><span class="mods">face/voice</span> · Dorothy Crowder, Old Wise, Paul Garçon, Sally Dorsey</div></div>
-      <div class="slide" data-i="26"><img src="/demo/reel-carousel/scene-199.webp" alt="scene-199" loading="lazy"/><div class="slide-cap"><strong>scene-199</strong> · 00:20:52<br/>Scene 199<br/><span class="mods">face/voice</span> · Dorothy Crowder, Hugo Von Brandt, Paul Garçon, Old Wise</div></div>
-      <div class="slide" data-i="27"><img src="/demo/reel-carousel/scene-200.webp" alt="scene-200" loading="lazy"/><div class="slide-cap"><strong>scene-200</strong> · 00:21:01<br/>Scene 200<br/><span class="mods">face/voice</span> · Dorothy Crowder, Hugo Von Brandt, Paul Garçon, Sally Dorsey</div></div>
-      <div class="slide" data-i="28"><img src="/demo/reel-carousel/scene-202.webp" alt="scene-202" loading="lazy"/><div class="slide-cap"><strong>scene-202</strong> · 00:21:25<br/>Scene 202<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Hugo Von Brandt, Paul Garçon</div></div>
-      <div class="slide" data-i="29"><img src="/demo/reel-carousel/scene-203.webp" alt="scene-203" loading="lazy"/><div class="slide-cap"><strong>scene-203</strong> · 00:21:33<br/>Scene 203<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Old Wise, Paul Garçon</div></div>
-      <div class="slide" data-i="30"><img src="/demo/reel-carousel/scene-225.webp" alt="scene-225" loading="lazy"/><div class="slide-cap"><strong>scene-225</strong> · 00:24:57<br/>Scene 225<br/><span class="mods">face/voice</span> · Deborah Eisner, Dorothy Crowder, Hugo Von Brandt, Raymond Forrester</div></div>
-      <div class="slide" data-i="31"><img src="/demo/reel-carousel/scene-226.webp" alt="scene-226" loading="lazy"/><div class="slide-cap"><strong>scene-226</strong> · 00:25:02<br/>1960 · Climax — 00:25:02<br/><span class="mods">face/voice</span> · Deborah Eisner, Dorothy Crowder, Hugo Von Brandt, Raymond Forrester</div></div>
-      <div class="slide" data-i="32"><img src="/demo/reel-carousel/scene-233.webp" alt="scene-233" loading="lazy"/><div class="slide-cap"><strong>scene-233</strong> · 00:25:30<br/>Scene 233<br/><span class="mods">face/voice</span> · Debbie Lenore, Houston Sloan, Hugo Von Brandt, Old Wise</div></div>
-      <div class="slide" data-i="33"><img src="/demo/reel-carousel/scene-234.webp" alt="scene-234" loading="lazy"/><div class="slide-cap"><strong>scene-234</strong> · 00:25:34<br/>1960 · Climax — 00:25:34<br/><span class="mods">face/voice</span> · Debbie Lenore, Houston Sloan, Hugo Von Brandt, Sally Dorsey</div></div>
-      <div class="slide" data-i="34"><img src="/demo/reel-carousel/scene-243.webp" alt="scene-243" loading="lazy"/><div class="slide-cap"><strong>scene-243</strong> · 00:26:35<br/>1960 Climax: Psychedelic at Malibu (243)<br/><span class="mods">face/voice</span> · Debbie Lenore, Deborah Eisner, Dorothy Crowder, Hugo Von Brandt</div></div>
-      <div class="slide" data-i="35"><img src="/demo/reel-carousel/scene-253.webp" alt="scene-253" loading="lazy"/><div class="slide-cap"><strong>scene-253</strong> · 00:27:47<br/>Scene 253<br/><span class="mods">face/voice</span> · Dorothy Crowder, Paul Garçon, Raymond Forrester, Sally Dorsey</div></div>
-      <div class="slide" data-i="36"><img src="/demo/reel-carousel/scene-256.webp" alt="scene-256" loading="lazy"/><div class="slide-cap"><strong>scene-256</strong> · 00:28:14<br/>Scene 256<br/><span class="mods">face/voice</span> · Paul Garçon, Old Wise, Raymond Forrester, Sally Dorsey</div></div>
-      <div class="slide" data-i="37"><img src="/demo/reel-carousel/scene-261.webp" alt="scene-261" loading="lazy"/><div class="slide-cap"><strong>scene-261</strong> · 00:28:44<br/>Scene 261<br/><span class="mods">face/voice</span> · Deborah Eisner, Dorothy Crowder, Houston Sloan, Paul Garçon</div></div>
-      <div class="slide" data-i="38"><img src="/demo/reel-carousel/scene-267.webp" alt="scene-267" loading="lazy"/><div class="slide-cap"><strong>scene-267</strong> · 00:29:11<br/>Scene 267<br/><span class="mods">face/voice</span> · Claudia Donna Vetruccio, Deborah Eisner, Houston Sloan, Paul Garçon</div></div>
-      <div class="slide" data-i="39"><img src="/demo/reel-carousel/scene-361.webp" alt="scene-361" loading="lazy"/><div class="slide-cap"><strong>scene-361</strong> · 00:38:02<br/>Scene 361<br/><span class="mods">face/voice</span> · Raymond Forrester, Sally Dorsey, Dorothy Crowder, Paul Garçon</div></div>
-      <div class="slide" data-i="40"><img src="/demo/reel-carousel/scene-362.webp" alt="scene-362" loading="lazy"/><div class="slide-cap"><strong>scene-362</strong> · 00:38:10<br/>Scene 362<br/><span class="mods">face/voice</span> · Sally Dorsey, Dorothy Crowder, Paul Garçon, Raymond Forrester</div></div>
-      <div class="slide" data-i="41"><img src="/demo/reel-carousel/scene-470.webp" alt="scene-470" loading="lazy"/><div class="slide-cap"><strong>scene-470</strong> · 00:48:14<br/>Scene 470<br/><span class="mods">face/voice</span> · Raymond Forrester, Sally Dorsey, Dorothy Crowder, Paul Garçon</div></div>
-      <div class="slide" data-i="42"><img src="/demo/reel-carousel/scene-736.webp" alt="scene-736" loading="lazy"/><div class="slide-cap"><strong>scene-736</strong> · 01:19:20<br/>Scene 736<br/><span class="mods">face/voice</span> · Convicted Murderer, Dorothy Crowder, Paul Garçon, Raymond Forrester</div></div>
-      <div class="slide" data-i="43"><img src="/demo/reel-carousel/scene-737.webp" alt="scene-737" loading="lazy"/><div class="slide-cap"><strong>scene-737</strong> · 01:19:34<br/>Scene 737<br/><span class="mods">face/voice</span> · Convicted Murderer, Dorothy Crowder, Houston Sloan, Raymond Forrester</div></div>
-      <div class="slide" data-i="44"><img src="/demo/reel-carousel/scene-813.webp" alt="scene-813" loading="lazy"/><div class="slide-cap"><strong>scene-813</strong> · 01:28:02<br/>Scene 813<br/><span class="mods">face/voice</span> · Houston Sloan, Hugo Von Brandt, Sally Dorsey, Raymond Forrester</div></div>
-      <div class="slide" data-i="45"><img src="/demo/reel-carousel/scene-816.webp" alt="scene-816" loading="lazy"/><div class="slide-cap"><strong>scene-816</strong> · 01:28:13<br/>Present Day Climax: Psychedelic at The Lasko House<br/><span class="mods">face/voice</span> · Convicted Murderer, Dorothy Crowder, Hugo Von Brandt, LaBianca</div></div>
-      <div class="slide" data-i="46"><img src="/demo/reel-carousel/scene-842.webp" alt="scene-842" loading="lazy"/><div class="slide-cap"><strong>scene-842</strong> · 01:31:56<br/>Scene 842<br/><span class="mods">face</span> · Convicted Murderer, Houston Sloan, Hugo Von Brandt, LaBianca</div></div>
-      <div class="slide" data-i="47"><img src="/demo/reel-carousel/scene-843.webp" alt="scene-843" loading="lazy"/><div class="slide-cap"><strong>scene-843</strong> · 01:32:00<br/>Scene 843<br/><span class="mods">face</span> · Convicted Murderer, Dorothy Crowder, Houston Sloan, Hugo Von Brandt</div></div>
-      <div class="slide" data-i="48"><img src="/demo/reel-carousel/scene-846.webp" alt="scene-846" loading="lazy"/><div class="slide-cap"><strong>scene-846</strong> · 01:32:15<br/>Scene 846<br/><span class="mods">face</span> · Convicted Murderer, Dorothy Crowder, Houston Sloan, Hugo Von Brandt</div></div>
+      <div class="slide active" data-i="0" aria-hidden="false"><img src="/demo/reel-carousel/scene-054.webp" alt="scene-054" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-054</strong> · 00:04:33<br/>Psychedelic Reverie on Malibu Shores<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester</div></div>
+      <div class="slide" data-i="1" aria-hidden="true"><img src="/demo/reel-carousel/scene-045.webp" alt="scene-045" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-045</strong> · 00:03:48<br/>Scene 045<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Paul Garçon</div></div>
+      <div class="slide" data-i="2" aria-hidden="true"><img src="/demo/reel-carousel/scene-063.webp" alt="scene-063" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-063</strong> · 00:05:57<br/>Scene 063<br/><span class="mods">face/voice</span> · Hugo Von Brandt, Paul Garçon, Raymond Forrester, Sally Dorsey</div></div>
+      <div class="slide" data-i="3" aria-hidden="true"><img src="/demo/reel-carousel/scene-064.webp" alt="scene-064" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-064</strong> · 00:06:07<br/>Scene 064<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Paul Garçon</div></div>
+      <div class="slide" data-i="4" aria-hidden="true"><img src="/demo/reel-carousel/scene-066.webp" alt="scene-066" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-066</strong> · 00:06:24<br/>Scene 066<br/><span class="mods">face/voice</span> · Dorothy Crowder, Hugo Von Brandt, Raymond Forrester, Sally Dorsey</div></div>
+      <div class="slide" data-i="5" aria-hidden="true"><img src="/demo/reel-carousel/scene-067.webp" alt="scene-067" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-067</strong> · 00:06:33<br/>Scene 067<br/><span class="mods">face/voice</span> · Dorothy Crowder, Hugo Von Brandt, Raymond Forrester, Sally Dorsey</div></div>
+      <div class="slide" data-i="6" aria-hidden="true"><img src="/demo/reel-carousel/scene-068.webp" alt="scene-068" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-068</strong> · 00:06:40<br/>Scene 068<br/><span class="mods">face</span> · Dorothy Crowder, Hugo Von Brandt, Raymond Forrester</div></div>
+      <div class="slide" data-i="7" aria-hidden="true"><img src="/demo/reel-carousel/scene-072.webp" alt="scene-072" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-072</strong> · 00:07:02<br/>Scene 072<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Paul Garçon</div></div>
+      <div class="slide" data-i="8" aria-hidden="true"><img src="/demo/reel-carousel/scene-078.webp" alt="scene-078" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-078</strong> · 00:07:50<br/>Scene 078<br/><span class="mods">face/voice</span> · Paul Garçon, Old Wise, Raymond Forrester</div></div>
+      <div class="slide" data-i="9" aria-hidden="true"><img src="/demo/reel-carousel/scene-079.webp" alt="scene-079" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-079</strong> · 00:07:56<br/>Scene 079<br/><span class="mods">face/voice</span> · Hugo Von Brandt, Sally Dorsey, Old Wise</div></div>
+      <div class="slide" data-i="10" aria-hidden="true"><img src="/demo/reel-carousel/scene-085.webp" alt="scene-085" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-085</strong> · 00:08:18<br/>Scene 085<br/><span class="mods">face</span> · Dorothy Crowder, Raymond Forrester, William Billy</div></div>
+      <div class="slide" data-i="11" aria-hidden="true"><img src="/demo/reel-carousel/scene-091.webp" alt="scene-091" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-091</strong> · 00:08:45<br/>Scene 091<br/><span class="mods">face/voice</span> · William Billy, Paul Garçon, Raymond Forrester</div></div>
+      <div class="slide" data-i="12" aria-hidden="true"><img src="/demo/reel-carousel/scene-097.webp" alt="scene-097" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-097</strong> · 00:09:20<br/>Scene 097<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Paul Garçon</div></div>
+      <div class="slide" data-i="13" aria-hidden="true"><img src="/demo/reel-carousel/scene-098.webp" alt="scene-098" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-098</strong> · 00:09:26<br/>Scene 098<br/><span class="mods">face/voice</span> · William Billy, Dorothy Crowder, Raymond Forrester</div></div>
+      <div class="slide" data-i="14" aria-hidden="true"><img src="/demo/reel-carousel/scene-099.webp" alt="scene-099" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-099</strong> · 00:09:32<br/>Scene 099<br/><span class="mods">face/voice</span> · Dorothy Crowder, Raymond Forrester, Hugo Von Brandt, Paul Garçon</div></div>
+      <div class="slide" data-i="15" aria-hidden="true"><img src="/demo/reel-carousel/scene-119.webp" alt="scene-119" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-119</strong> · 00:12:04<br/>1960 · Noir — 00:12:04<br/><span class="mods">face/voice</span> · Paul Garçon, Old Wise, Raymond Forrester</div></div>
+      <div class="slide" data-i="16" aria-hidden="true"><img src="/demo/reel-carousel/scene-125.webp" alt="scene-125" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-125</strong> · 00:12:36<br/>1960 · Noir — 00:12:36<br/><span class="mods">face/voice</span> · Paul Garçon, Old Wise, Raymond Forrester</div></div>
+      <div class="slide" data-i="17" aria-hidden="true"><img src="/demo/reel-carousel/scene-153.webp" alt="scene-153" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-153</strong> · 00:15:57<br/>Scene 153<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Paul Garçon, Raymond Forrester</div></div>
+      <div class="slide" data-i="18" aria-hidden="true"><img src="/demo/reel-carousel/scene-156.webp" alt="scene-156" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-156</strong> · 00:16:11<br/>Scene 156<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Raymond Forrester, Sally Dorsey</div></div>
+      <div class="slide" data-i="19" aria-hidden="true"><img src="/demo/reel-carousel/scene-165.webp" alt="scene-165" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-165</strong> · 00:17:08<br/>Scene 165<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Hugo Von Brandt, Old Wise</div></div>
+      <div class="slide" data-i="20" aria-hidden="true"><img src="/demo/reel-carousel/scene-169.webp" alt="scene-169" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-169</strong> · 00:17:39<br/>Scene 169<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Hugo Von Brandt, Paul Garçon</div></div>
+      <div class="slide" data-i="21" aria-hidden="true"><img src="/demo/reel-carousel/scene-179.webp" alt="scene-179" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-179</strong> · 00:18:32<br/>Scene 179<br/><span class="mods">face/voice</span> · Raymond Forrester, Sally Dorsey, Dorothy Crowder, Old Wise</div></div>
+      <div class="slide" data-i="22" aria-hidden="true"><img src="/demo/reel-carousel/scene-193.webp" alt="scene-193" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-193</strong> · 00:20:00<br/>Scene 193<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Paul Garçon, Sally Dorsey</div></div>
+      <div class="slide" data-i="23" aria-hidden="true"><img src="/demo/reel-carousel/scene-194.webp" alt="scene-194" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-194</strong> · 00:20:09<br/>Scene 194<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Old Wise, Paul Garçon</div></div>
+      <div class="slide" data-i="24" aria-hidden="true"><img src="/demo/reel-carousel/scene-197.webp" alt="scene-197" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-197</strong> · 00:20:31<br/>Scene 197<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Old Wise, Paul Garçon</div></div>
+      <div class="slide" data-i="25" aria-hidden="true"><img src="/demo/reel-carousel/scene-198.webp" alt="scene-198" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-198</strong> · 00:20:46<br/>Scene 198<br/><span class="mods">face/voice</span> · Dorothy Crowder, Old Wise, Paul Garçon, Sally Dorsey</div></div>
+      <div class="slide" data-i="26" aria-hidden="true"><img src="/demo/reel-carousel/scene-199.webp" alt="scene-199" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-199</strong> · 00:20:52<br/>Scene 199<br/><span class="mods">face/voice</span> · Dorothy Crowder, Hugo Von Brandt, Paul Garçon, Old Wise</div></div>
+      <div class="slide" data-i="27" aria-hidden="true"><img src="/demo/reel-carousel/scene-200.webp" alt="scene-200" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-200</strong> · 00:21:01<br/>Scene 200<br/><span class="mods">face/voice</span> · Dorothy Crowder, Hugo Von Brandt, Paul Garçon, Sally Dorsey</div></div>
+      <div class="slide" data-i="28" aria-hidden="true"><img src="/demo/reel-carousel/scene-202.webp" alt="scene-202" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-202</strong> · 00:21:25<br/>Scene 202<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Hugo Von Brandt, Paul Garçon</div></div>
+      <div class="slide" data-i="29" aria-hidden="true"><img src="/demo/reel-carousel/scene-203.webp" alt="scene-203" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-203</strong> · 00:21:33<br/>Scene 203<br/><span class="mods">face/voice</span> · Dorothy Crowder, Houston Sloan, Old Wise, Paul Garçon</div></div>
+      <div class="slide" data-i="30" aria-hidden="true"><img src="/demo/reel-carousel/scene-225.webp" alt="scene-225" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-225</strong> · 00:24:57<br/>Scene 225<br/><span class="mods">face/voice</span> · Deborah Eisner, Dorothy Crowder, Hugo Von Brandt, Raymond Forrester</div></div>
+      <div class="slide" data-i="31" aria-hidden="true"><img src="/demo/reel-carousel/scene-226.webp" alt="scene-226" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-226</strong> · 00:25:02<br/>1960 · Climax — 00:25:02<br/><span class="mods">face/voice</span> · Deborah Eisner, Dorothy Crowder, Hugo Von Brandt, Raymond Forrester</div></div>
+      <div class="slide" data-i="32" aria-hidden="true"><img src="/demo/reel-carousel/scene-233.webp" alt="scene-233" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-233</strong> · 00:25:30<br/>Scene 233<br/><span class="mods">face/voice</span> · Debbie Lenore, Houston Sloan, Hugo Von Brandt, Old Wise</div></div>
+      <div class="slide" data-i="33" aria-hidden="true"><img src="/demo/reel-carousel/scene-234.webp" alt="scene-234" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-234</strong> · 00:25:34<br/>1960 · Climax — 00:25:34<br/><span class="mods">face/voice</span> · Debbie Lenore, Houston Sloan, Hugo Von Brandt, Sally Dorsey</div></div>
+      <div class="slide" data-i="34" aria-hidden="true"><img src="/demo/reel-carousel/scene-243.webp" alt="scene-243" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-243</strong> · 00:26:35<br/>1960 Climax: Psychedelic at Malibu (243)<br/><span class="mods">face/voice</span> · Debbie Lenore, Deborah Eisner, Dorothy Crowder, Hugo Von Brandt</div></div>
+      <div class="slide" data-i="35" aria-hidden="true"><img src="/demo/reel-carousel/scene-253.webp" alt="scene-253" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-253</strong> · 00:27:47<br/>Scene 253<br/><span class="mods">face/voice</span> · Dorothy Crowder, Paul Garçon, Raymond Forrester, Sally Dorsey</div></div>
+      <div class="slide" data-i="36" aria-hidden="true"><img src="/demo/reel-carousel/scene-256.webp" alt="scene-256" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-256</strong> · 00:28:14<br/>Scene 256<br/><span class="mods">face/voice</span> · Paul Garçon, Old Wise, Raymond Forrester, Sally Dorsey</div></div>
+      <div class="slide" data-i="37" aria-hidden="true"><img src="/demo/reel-carousel/scene-261.webp" alt="scene-261" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-261</strong> · 00:28:44<br/>Scene 261<br/><span class="mods">face/voice</span> · Deborah Eisner, Dorothy Crowder, Houston Sloan, Paul Garçon</div></div>
+      <div class="slide" data-i="38" aria-hidden="true"><img src="/demo/reel-carousel/scene-267.webp" alt="scene-267" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-267</strong> · 00:29:11<br/>Scene 267<br/><span class="mods">face/voice</span> · Claudia Donna Vetruccio, Deborah Eisner, Houston Sloan, Paul Garçon</div></div>
+      <div class="slide" data-i="39" aria-hidden="true"><img src="/demo/reel-carousel/scene-361.webp" alt="scene-361" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-361</strong> · 00:38:02<br/>Scene 361<br/><span class="mods">face/voice</span> · Raymond Forrester, Sally Dorsey, Dorothy Crowder, Paul Garçon</div></div>
+      <div class="slide" data-i="40" aria-hidden="true"><img src="/demo/reel-carousel/scene-362.webp" alt="scene-362" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-362</strong> · 00:38:10<br/>Scene 362<br/><span class="mods">face/voice</span> · Sally Dorsey, Dorothy Crowder, Paul Garçon, Raymond Forrester</div></div>
+      <div class="slide" data-i="41" aria-hidden="true"><img src="/demo/reel-carousel/scene-470.webp" alt="scene-470" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-470</strong> · 00:48:14<br/>Scene 470<br/><span class="mods">face/voice</span> · Raymond Forrester, Sally Dorsey, Dorothy Crowder, Paul Garçon</div></div>
+      <div class="slide" data-i="42" aria-hidden="true"><img src="/demo/reel-carousel/scene-736.webp" alt="scene-736" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-736</strong> · 01:19:20<br/>Scene 736<br/><span class="mods">face/voice</span> · Convicted Murderer, Dorothy Crowder, Paul Garçon, Raymond Forrester</div></div>
+      <div class="slide" data-i="43" aria-hidden="true"><img src="/demo/reel-carousel/scene-737.webp" alt="scene-737" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-737</strong> · 01:19:34<br/>Scene 737<br/><span class="mods">face/voice</span> · Convicted Murderer, Dorothy Crowder, Houston Sloan, Raymond Forrester</div></div>
+      <div class="slide" data-i="44" aria-hidden="true"><img src="/demo/reel-carousel/scene-813.webp" alt="scene-813" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-813</strong> · 01:28:02<br/>Scene 813<br/><span class="mods">face/voice</span> · Houston Sloan, Hugo Von Brandt, Sally Dorsey, Raymond Forrester</div></div>
+      <div class="slide" data-i="45" aria-hidden="true"><img src="/demo/reel-carousel/scene-816.webp" alt="scene-816" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-816</strong> · 01:28:13<br/>Present Day Climax: Psychedelic at The Lasko House<br/><span class="mods">face/voice</span> · Convicted Murderer, Dorothy Crowder, Hugo Von Brandt, LaBianca</div></div>
+      <div class="slide" data-i="46" aria-hidden="true"><img src="/demo/reel-carousel/scene-842.webp" alt="scene-842" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-842</strong> · 01:31:56<br/>Scene 842<br/><span class="mods">face</span> · Convicted Murderer, Houston Sloan, Hugo Von Brandt, LaBianca</div></div>
+      <div class="slide" data-i="47" aria-hidden="true"><img src="/demo/reel-carousel/scene-843.webp" alt="scene-843" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-843</strong> · 01:32:00<br/>Scene 843<br/><span class="mods">face</span> · Convicted Murderer, Dorothy Crowder, Houston Sloan, Hugo Von Brandt</div></div>
+      <div class="slide" data-i="48" aria-hidden="true"><img src="/demo/reel-carousel/scene-846.webp" alt="scene-846" width="640" height="360" decoding="async"/><div class="slide-cap"><strong>scene-846</strong> · 01:32:15<br/>Scene 846<br/><span class="mods">face</span> · Convicted Murderer, Dorothy Crowder, Houston Sloan, Hugo Von Brandt</div></div>
       </div>
       <div class="carousel-nav">
         <button type="button" id="carPrev" aria-label="Previous scene">← Prev</button>
@@ -189,8 +308,8 @@
       <div class="pill">
         <h3>Who Agents See — Dorothy Crowder</h3>
         <p style="margin:0;font-size:0.95rem">Present via <strong>face match</strong> against a
-        bank of <strong>360&deg; character reference cards</strong> (real capture + virtualized views)
-        so the system recognizes her from many angles and looks.</p>
+        bank of <strong>multi-angle film reference cards</strong>
+        so the system recognizes her from many looks captured in the movie.</p>
       </div>
       <div class="pill">
         <h3>Who Agents Hear — Raymond Forrester</h3>
@@ -200,7 +319,7 @@
       </div>
     </div>
     <p class="ok" style="margin-top:1rem">Voice check complete</p>
-    <p><strong>Makato AVN AI identified Raymond Forrester&#x27;s presence using only audio (live voice embed, dim=192), and Dorothy Crowder&#x27;s presence using 360-degree real + virtualized character reference cards.</strong></p>
+    <p><strong>Makato AVN AI identified Raymond Forrester&#x27;s presence using only audio (live ECAPA voice embed, dim=192), and Dorothy Crowder&#x27;s presence using multi-angle film refs plus Grok Imagine novel-view synth angles.</strong></p>
     <p style="font-size:0.9rem;color:#555">Voice engine <code>speechbrain_ecapa</code>, embedding size 192 — live ECAPA embedding matched this clip.</p>
   </div>
 
@@ -214,24 +333,67 @@
   <a class="button" href="https://operator.marklandmakato.one/avn?tenant=malibu_road">Open AVN Desk (Makato)</a>
   <script>
   (function () {
+    // Dorothy bank filter tabs
+    var bank = document.querySelector(".ref-bank");
+    if (bank) {
+      var tabs = bank.querySelectorAll(".ref-tab");
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var f = tab.getAttribute("data-filter") || "all";
+          bank.setAttribute("data-filter", f);
+          tabs.forEach(function (t) {
+            var on = t === tab;
+            t.classList.toggle("active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+        });
+      });
+      bank.setAttribute("data-filter", "all");
+    }
+
+    // AVN cut-list carousel — no image re-fetch thrash
     var root = document.getElementById("avnCarousel");
     if (!root) return;
     var slides = root.querySelectorAll(".slide");
     if (!slides.length) return;
     var i = 0;
     var idxEl = document.getElementById("carIdx");
+    var timer = null;
+    var AUTO_MS = 8000;
+    var userPaused = false;
+
     function show(n) {
-      i = (n + slides.length) % slides.length;
+      if (!slides.length) return;
+      i = ((n % slides.length) + slides.length) % slides.length;
       for (var k = 0; k < slides.length; k++) {
-        slides[k].classList.toggle("active", k === i);
+        var on = k === i;
+        slides[k].classList.toggle("active", on);
+        slides[k].setAttribute("aria-hidden", on ? "false" : "true");
       }
       if (idxEl) idxEl.textContent = String(i + 1);
     }
+
+    function stopAuto() {
+      userPaused = true;
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function startAuto() {
+      if (userPaused || slides.length < 2) return;
+      if (timer) clearInterval(timer);
+      timer = setInterval(function () { show(i + 1); }, AUTO_MS);
+    }
+
     var prev = document.getElementById("carPrev");
     var next = document.getElementById("carNext");
-    if (prev) prev.addEventListener("click", function () { show(i - 1); });
-    if (next) next.addEventListener("click", function () { show(i + 1); });
-    setInterval(function () { show(i + 1); }, 4500);
+    if (prev) prev.addEventListener("click", function () { stopAuto(); show(i - 1); });
+    if (next) next.addEventListener("click", function () { stopAuto(); show(i + 1); });
+    root.addEventListener("mouseenter", function () { if (timer) { clearInterval(timer); timer = null; } });
+    root.addEventListener("mouseleave", function () { if (!userPaused) startAuto(); });
+    root.addEventListener("focusin", function () { if (timer) { clearInterval(timer); timer = null; } });
+    root.addEventListener("focusout", function () { if (!userPaused) startAuto(); });
+
+    show(0);
+    startAuto();
   })();
   </script>
 </body>

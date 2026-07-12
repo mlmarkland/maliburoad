@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Virtualize Dorothy Crowder 360° reference sphere (C synth pass).
+"""Geometric film-augment grid for Dorothy (NOT novel-view virtualization).
 
-Fills every yaw×pitch slot (12×3 = 36) with either a film_real seed or a
-geometric virtualized view derived from nearest real crop. Writes:
+Warps nearest film crop with perspective + optional flip into a 12×3 bin
+grid. Output kind is film_augment_geom — still film pixels, not synthetic
+novel poses. Do not claim product "virtualized 360" from this script alone.
 
+Writes:
   infra/green/char-ref-preview/virtual/Dorothy-Crowder-Virtual-Y{yy}-P{p}.jpg
-  demo thumbs under infra/green/demo/dorothy-360/
-  then rebuilds LATEST-DOROTHY-360-BANK.json + STATUS via build-dorothy-360-bank
-
-Geometric virtualization = pose-orbit augmentation (perspective + flip),
-not generative re-identity. Honest kind: virtualized_geom.
+  then rebuilds bank via build-dorothy-360-bank (honest status).
 """
 from __future__ import annotations
 
@@ -215,11 +213,12 @@ def virtualize(*, force: bool = False, demo_thumbs: int = 12) -> dict:
                     "pitch_bin": pitch,
                     "path": str(out_path.relative_to(ROOT)).replace("\\", "/"),
                     "bytes": nbytes,
-                    "kind": "virtualized_geom",
+                    "kind": "film_augment_geom",
                     "source_real": str(src["path"].relative_to(ROOT)).replace("\\", "/"),
                     "yaw_delta_deg": round(yaw_d, 2),
                     "pitch_delta_deg": round(pitch_d, 2),
                     "fills_gap": exact_real is None,
+                    "notes": "Warped film seed — not novel synthetic pose",
                 }
             )
 
@@ -245,7 +244,8 @@ def virtualize(*, force: bool = False, demo_thumbs: int = 12) -> dict:
         "character": "Dorothy Crowder",
         "character_id": "dorothy-crowder",
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "method": "geometric_orbit_warp",
+        "method": "film_augment_geom_orbit_warp",
+        "product_claim": "film multi-angle + optional geometric augment — not novel virtualization",
         "yaw_bins": YAW_BINS,
         "pitch_bins": PITCH_BINS,
         "sphere_slots": YAW_BINS * PITCH_BINS,

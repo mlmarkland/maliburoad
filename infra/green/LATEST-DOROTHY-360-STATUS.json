@@ -1,13 +1,15 @@
 {
   "character": "Dorothy Crowder",
   "ref_count": 29,
-  "virtualized_count": 36,
-  "sphere_bins_covered": 36,
+  "virtualized_count": 10,
+  "film_augment_count": 0,
+  "sphere_bins_covered": 29,
   "sphere_slots": 36,
   "bank_pointer": "infra/green/LATEST-DOROTHY-360-BANK.json",
-  "product_claim": "360 real+virtualized \u2014 geometric sphere complete",
+  "product_claim": "multi-angle film (29) + Grok novel-view synth (10)",
   "product_claim_ready": true,
   "virtualized_360": true,
-  "updated_at": "2026-07-12T04:56:16Z",
-  "notes": "29 real film-derived refs + 36 virtualized geometric orbit views covering 36/36 yaw\u00d7pitch sphere slots."
+  "method_synth": "grok_imagine_image_edit_novel_view",
+  "updated_at": "2026-07-12T05:20:38Z",
+  "notes": "29 real film refs + 10 true AI novel-view synths (not geometric warps)."
 }

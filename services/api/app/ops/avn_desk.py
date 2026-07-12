@@ -579,7 +579,7 @@ def build_avn_status(*, catalog: dict[str, Any] | None = None) -> dict[str, Any]
 
 
 def _load_dorothy_360_pointer() -> dict[str, Any]:
-    """C: multi-angle bank pointer (real + virtualized geometric sphere)."""
+    """C: multi-angle FILM bank pointer (honest — novel virtualization only if claimed)."""
     status = _load_json(
         "fan/agent-curation/LATEST-DOROTHY-360-STATUS.json",
         "LATEST-DOROTHY-360-STATUS.json",
@@ -597,11 +597,13 @@ def _load_dorothy_360_pointer() -> dict[str, Any]:
         "character": status.get("character") or "Dorothy Crowder",
         "ref_count": status.get("ref_count"),
         "virtualized_count": status.get("virtualized_count") or 0,
+        "film_augment_count": status.get("film_augment_count") or 0,
         "virtualized_360": bool(status.get("virtualized_360")),
         "sphere_bins_covered": status.get("sphere_bins_covered"),
         "sphere_slots": status.get("sphere_slots") or 36,
         "bank_pointer": status.get("bank_pointer"),
-        "product_claim": status.get("product_claim"),
+        "product_claim": status.get("product_claim")
+        or "multi-angle film bank — real crops only",
         "product_claim_ready": bool(status.get("product_claim_ready")),
         "updated_at": status.get("updated_at"),
         "notes": status.get("notes"),

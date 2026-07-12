@@ -1,65 +1,160 @@
 {
   "cards": [
     {
-      "file": "card-01-real.jpg",
-      "kind": "real",
-      "label": "Real film"
+      "file": "card-01-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference01.jpg"
     },
     {
-      "file": "card-02-real.jpg",
-      "kind": "real",
-      "label": "Real film"
+      "file": "card-02-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference03.jpg"
     },
     {
-      "file": "card-03-real.jpg",
-      "kind": "real",
-      "label": "Real film"
+      "file": "card-03-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference05.jpg"
     },
     {
-      "file": "card-04-real.jpg",
-      "kind": "real",
-      "label": "Real film"
+      "file": "card-04-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference07.jpg"
     },
     {
-      "file": "card-05-real.jpg",
-      "kind": "real",
-      "label": "Real film"
+      "file": "card-05-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference09.jpg"
     },
     {
-      "file": "card-06-real.jpg",
-      "kind": "real",
-      "label": "Real film"
+      "file": "card-06-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference11.jpg"
     },
     {
-      "file": "card-07-virtual.jpg",
-      "kind": "virtualized",
-      "label": "Virtualized"
+      "file": "card-07-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference13.jpg"
     },
     {
-      "file": "card-08-virtual.jpg",
-      "kind": "virtualized",
-      "label": "Virtualized"
+      "file": "card-08-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference15.jpg"
     },
     {
-      "file": "card-09-virtual.jpg",
-      "kind": "virtualized",
-      "label": "Virtualized"
+      "file": "card-09-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference17.jpg"
     },
     {
-      "file": "card-10-virtual.jpg",
-      "kind": "virtualized",
-      "label": "Virtualized"
+      "file": "card-10-film.jpg",
+      "kind": "film_real",
+      "label": "Film",
+      "badge": "film",
+      "source": "infra/green/char-ref-preview/Dorothy-Crowder-Reference19.jpg"
     },
     {
-      "file": "card-11-virtual.jpg",
-      "kind": "virtualized",
-      "label": "Virtualized"
+      "file": "card-11-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "front-level",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A01-front-level.jpg"
     },
     {
-      "file": "card-12-virtual.jpg",
-      "kind": "virtualized",
-      "label": "Virtualized"
+      "file": "card-12-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "yaw-30-left",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A02-yaw-30-left.jpg"
+    },
+    {
+      "file": "card-13-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "yaw-60-left",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A03-yaw-60-left.jpg"
+    },
+    {
+      "file": "card-14-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "yaw-90-left-profile",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A04-yaw-90-left-profile.jpg"
+    },
+    {
+      "file": "card-15-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "yaw-30-right",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A05-yaw-30-right.jpg"
+    },
+    {
+      "file": "card-16-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "yaw-60-right",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A06-yaw-60-right.jpg"
+    },
+    {
+      "file": "card-17-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "yaw-90-right-profile",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A07-yaw-90-right-profile.jpg"
+    },
+    {
+      "file": "card-18-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "low-angle-15",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A08-low-angle-15.jpg"
+    },
+    {
+      "file": "card-19-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "high-angle-15",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A09-high-angle-15.jpg"
+    },
+    {
+      "file": "card-20-synth.jpg",
+      "kind": "synth_novel_view",
+      "label": "Synth",
+      "badge": "synth",
+      "slug": "back-three-quarter",
+      "source": "infra/green/char-ref-preview/synth/Dorothy-Crowder-Synth-A10-back-three-quarter.jpg"
     }
   ],
-  "updated_at": "2026-07-12T05:05:40Z"
+  "film_count": 10,
+  "synth_count": 10,
+  "virtualized": true,
+  "method_synth": "grok_imagine_image_edit_novel_view",
+  "notes": "10 real film multi-angle crops + 10 Grok Imagine novel-view synths. Labels are honest.",
+  "updated_at": "2026-07-12T05:19:16Z"
 }

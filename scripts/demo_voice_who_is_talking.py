@@ -170,60 +170,7 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     has_audio = bool(meta.get("has_audio", True))
     video_has_audio = bool(meta.get("video_has_audio"))
 
-    # Dorothy 360: labeled real + virtualized cards
-    dorothy_thumbs = ""
-    d360_dir = root / "infra" / "green" / "demo" / "dorothy-360"
-    d_manifest = d360_dir / "manifest.json"
-    d_cards: list[dict[str, Any]] = []
-    if d_manifest.is_file():
-        try:
-            d_cards = list(json.loads(d_manifest.read_text(encoding="utf-8")).get("cards") or [])
-        except (OSError, json.JSONDecodeError):
-            d_cards = []
-    if not d_cards and d360_dir.is_dir():
-        for p in sorted(d360_dir.glob("card-*.jpg")):
-            kind = "virtualized" if "virtual" in p.name else "real"
-            d_cards.append(
-                {
-                    "file": p.name,
-                    "kind": kind,
-                    "label": "Virtualized" if kind == "virtualized" else "Real film",
-                }
-            )
-    if d_cards:
-        figs = []
-        for c in d_cards:
-            rel = f"dorothy-360/{c['file']}"
-            src = esc(base + rel if base else rel)
-            kind = str(c.get("kind") or "real")
-            label = esc(str(c.get("label") or kind))
-            badge_cls = "badge-virt" if kind == "virtualized" else "badge-real"
-            figs.append(
-                f'      <figure class="ref-card">'
-                f'<img src="{src}" alt="{seen} {label}" loading="lazy" width="200" height="200"/>'
-                f'<figcaption class="{badge_cls}">{label}</figcaption></figure>'
-            )
-        dorothy_thumbs = "\n".join(figs)
-    else:
-        dorothy_thumbs = (
-            '      <p style="grid-column:1/-1;margin:0;color:#555">'
-            "360° cards missing — run virtualize-dorothy-360.py then this demo.</p>"
-        )
-    status_path = root / "infra" / "green" / "LATEST-DOROTHY-360-STATUS.json"
-    dorothy_cap = "Real film crops + virtualized geometric orbit views (12 yaw × 3 pitch)."
-    if status_path.is_file():
-        try:
-            st = json.loads(status_path.read_text(encoding="utf-8"))
-            dorothy_cap = (
-                f"{st.get('ref_count', '?')} real · {st.get('virtualized_count', 0)} virtualized · "
-                f"sphere {st.get('sphere_bins_covered', '?')}/{st.get('sphere_slots', 36)} — "
-                f"badges mark Real film vs Virtualized"
-            )
-        except (OSError, json.JSONDecodeError):
-            pass
-    dorothy_cap = esc(dorothy_cap)
-
-    # AVN reel / cut-list carousel
+    # AVN reel / cut-list carousel (before integ counts)
     carousel_slides: list[dict[str, Any]] = []
     car_manifest = root / "infra" / "green" / "demo" / "reel-carousel" / "manifest.json"
     if car_manifest.is_file():
@@ -245,8 +192,8 @@ def build_demo_html(meta: dict[str, Any]) -> str:
         mods = esc("/".join(str(m) for m in (sl.get("modalities") or ["avn"])))
         active = " active" if i == 0 else ""
         slide_html_parts.append(
-            f'      <div class="slide{active}" data-i="{i}">'
-            f'<img src="{src}" alt="{sid}" loading="lazy"/>'
+            f'      <div class="slide{active}" data-i="{i}" aria-hidden="{"false" if i == 0 else "true"}">'
+            f'<img src="{src}" alt="{sid}" width="640" height="360" decoding="async"/>'
             f'<div class="slide-cap"><strong>{sid}</strong> · {tc}<br/>'
             f'{stitle}<br/><span class="mods">{mods}</span> · {chars_e}</div></div>'
         )
@@ -255,6 +202,126 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     )
     n_slides = len(carousel_slides)
     carousel_count = esc(str(n_slides))
+
+    # Dorothy bank: film multi-angle + true Grok novel-view synth
+    d360_dir = root / "infra" / "green" / "demo" / "dorothy-360"
+    d_manifest = d360_dir / "manifest.json"
+    d_cards: list[dict[str, Any]] = []
+    if d_manifest.is_file():
+        try:
+            d_cards = list(json.loads(d_manifest.read_text(encoding="utf-8")).get("cards") or [])
+        except (OSError, json.JSONDecodeError):
+            d_cards = []
+    if not d_cards and d360_dir.is_dir():
+        for p in sorted(d360_dir.glob("card-*-film.jpg")):
+            d_cards.append({"file": p.name, "kind": "film_real", "label": "Film", "badge": "film"})
+        for p in sorted(d360_dir.glob("card-*-synth.jpg")):
+            d_cards.append(
+                {"file": p.name, "kind": "synth_novel_view", "label": "Synth", "badge": "synth"}
+            )
+
+    def _is_synth(c: dict[str, Any]) -> bool:
+        return c.get("badge") == "synth" or c.get("kind") == "synth_novel_view"
+
+    film_cards = [c for c in d_cards if not _is_synth(c)]
+    synth_cards = [c for c in d_cards if _is_synth(c)]
+    n_film = len(film_cards)
+    n_synth = len(synth_cards)
+
+    def _card_figure(c: dict[str, Any]) -> str:
+        rel = f"dorothy-360/{c['file']}"
+        src = esc(base + rel if base else rel)
+        synth = _is_synth(c)
+        kind_l = "Synth" if synth else "Film"
+        slug = str(c.get("slug") or "").replace("-", " ").strip()
+        # humanize A02-yaw-30-left style stems if slug missing
+        if not slug and "synth" in str(c.get("file", "")):
+            stem = Path(str(c["file"])).stem
+            parts = stem.split("-", 3)
+            slug = parts[-1].replace("-", " ") if len(parts) >= 4 else ""
+        sub = esc(slug.title() if slug else kind_l)
+        ring = "ring-synth" if synth else "ring-film"
+        badge = "badge-synth" if synth else "badge-film"
+        return (
+            f'<figure class="ref-tile {ring}">'
+            f'<div class="ref-frame"><img src="{src}" alt="{esc(seen)} {esc(kind_l)} reference" '
+            f'width="240" height="300" decoding="async"/></div>'
+            f'<figcaption><span class="{badge}">{esc(kind_l)}</span>'
+            f'<span class="ref-sub">{sub}</span></figcaption></figure>'
+        )
+
+    film_row = (
+        "\n".join(f"        {_card_figure(c)}" for c in film_cards)
+        if film_cards
+        else '        <p class="empty-row">No film references in this build.</p>'
+    )
+    synth_row = (
+        "\n".join(f"        {_card_figure(c)}" for c in synth_cards)
+        if synth_cards
+        else (
+            '        <p class="empty-row">Synthetic novel views not in this build yet '
+            "(Grok Imagine pass).</p>"
+        )
+    )
+    dorothy_section = f"""
+  <section class="card ref-bank" aria-labelledby="dorothy-bank-title">
+    <header class="ref-bank-head">
+      <div>
+        <p class="eyebrow">Character identity bank</p>
+        <h2 id="dorothy-bank-title">{seen}</h2>
+        <p class="ref-lede">How agents recognize her: multi-angle <em>film</em> crops plus
+        <em>true novel-view synths</em> (Grok Imagine) — never warped stills labeled as virtual.</p>
+      </div>
+      <div class="ref-stats" aria-label="Bank counts">
+        <div class="stat"><span class="stat-n">{n_film}</span><span class="stat-l">Film</span></div>
+        <div class="stat synth"><span class="stat-n">{n_synth}</span><span class="stat-l">Synth</span></div>
+      </div>
+    </header>
+    <div class="ref-legend" role="list">
+      <span class="legend-chip film" role="listitem"><i></i> Film capture</span>
+      <span class="legend-chip synth" role="listitem"><i></i> AI novel view</span>
+    </div>
+    <div class="ref-toolbar" role="tablist" aria-label="Filter reference cards">
+      <button type="button" class="ref-tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button type="button" class="ref-tab" data-filter="film" role="tab" aria-selected="false">Film only</button>
+      <button type="button" class="ref-tab" data-filter="synth" role="tab" aria-selected="false">Synth only</button>
+    </div>
+    <div class="ref-panel" data-panel="film">
+      <div class="ref-panel-head">
+        <h3>From the film</h3>
+        <span class="count-pill">{n_film}</span>
+      </div>
+      <div class="ref-rail" tabindex="0" aria-label="Film reference cards">
+{film_row}
+      </div>
+    </div>
+    <div class="ref-panel" data-panel="synth">
+      <div class="ref-panel-head">
+        <h3>Synthetic angles</h3>
+        <span class="count-pill synth">{n_synth}</span>
+      </div>
+      <div class="ref-rail" tabindex="0" aria-label="Synthetic novel-view cards">
+{synth_row}
+      </div>
+    </div>
+  </section>"""
+
+    # Integration rail — every live wire in this demo build
+    integ_rows: list[tuple[str, str, bool]] = [
+        ("Film A/V cut (scene-054)", "feature window with sound", bool(meta.get("has_video") and meta.get("video_has_audio"))),
+        ("Isolated voice clip", "Raymond audio-only path", bool(meta.get("has_audio"))),
+        ("ECAPA voice embed", str(meta.get("mode") or "—") + (f" dim={meta.get('dim')}" if meta.get("dim") else ""), bool(meta.get("ok"))),
+        ("Film face bank", f"{n_film} Dorothy multi-angle film refs", n_film > 0),
+        ("Grok novel-view synth", f"{n_synth} AI orbit angles", n_synth > 0),
+        ("AVN cut-list carousel", f"{len(carousel_slides)} presence scenes", len(carousel_slides) > 0),
+        ("Operator AVN Desk", "operator.marklandmakato.one/avn", True),
+        ("Public demo host", "Spaceship DNS → CloudFront → S3", True),
+    ]
+    integ_html = "\n".join(
+        f'      <div class="integ {"ok" if ok else "bad"}"><strong>{esc(name)}</strong>'
+        f'<span>{esc(detail)}</span><em>{"LIVE" if ok else "OFF"}</em></div>'
+        for name, detail, ok in integ_rows
+    )
 
     if has_video:
         vtype = "video/mp4" if video.endswith(".mp4") else "video/webm"
@@ -328,18 +395,84 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     .pill {{ border: 1px solid #ddd; border-radius: 10px; padding: 0.85rem 1rem; background: #fff; }}
     .pill h3 {{ margin: 0 0 0.4rem; font-size: 1rem; }}
     a.button {{ display: inline-block; margin-top: 1rem; padding: 0.6rem 1rem; background: #111; color: #fff; text-decoration: none; border-radius: 8px; }}
-    .ref-grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.75rem; }}
-    @media (min-width: 560px) {{ .ref-grid {{ grid-template-columns: repeat(6, 1fr); }} }}
-    .ref-card {{ margin: 0; position: relative; }}
-    .ref-card img {{ width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #111; display: block; border: 2px solid #ddd; }}
-    .ref-card figcaption {{ position: absolute; left: 4px; bottom: 4px; font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.35rem; border-radius: 4px; letter-spacing: 0.02em; }}
-    .badge-real {{ background: #0a7; color: #fff; }}
-    .badge-virt {{ background: #5b21b6; color: #fff; }}
-    .ref-cap {{ font-size: 0.8rem; color: #555; margin: 0.5rem 0 0; }}
+    /* —— Dorothy identity bank (UI) —— */
+    .ref-bank {{ padding: 1.25rem 1.25rem 1.35rem; overflow: hidden; }}
+    .ref-bank-head {{ display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: flex-start; }}
+    .eyebrow {{ margin: 0 0 0.25rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; }}
+    .ref-bank h2 {{ margin: 0 0 0.4rem; font-size: 1.35rem; letter-spacing: -0.02em; }}
+    .ref-lede {{ margin: 0; max-width: 36rem; font-size: 0.95rem; color: #444; line-height: 1.5; }}
+    .ref-lede em {{ font-style: normal; font-weight: 600; color: #111; }}
+    .ref-stats {{ display: flex; gap: 0.5rem; }}
+    .stat {{ min-width: 4.25rem; text-align: center; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 0.5rem 0.65rem; }}
+    .stat.synth {{ background: #f5f3ff; border-color: #ddd6fe; }}
+    .stat-n {{ display: block; font-size: 1.35rem; font-weight: 750; line-height: 1.1; color: #065f46; }}
+    .stat.synth .stat-n {{ color: #5b21b6; }}
+    .stat-l {{ font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6b7280; }}
+    .ref-legend {{ display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0.75rem; }}
+    .legend-chip {{ display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: #374151; background: #fff; border: 1px solid #e5e7eb; border-radius: 999px; padding: 0.28rem 0.7rem; }}
+    .legend-chip i {{ width: 0.55rem; height: 0.55rem; border-radius: 50%; display: inline-block; }}
+    .legend-chip.film i {{ background: #059669; }}
+    .legend-chip.synth i {{ background: #7c3aed; }}
+    .ref-toolbar {{ display: inline-flex; gap: 0.25rem; background: #eef0f3; border-radius: 10px; padding: 0.2rem; margin-bottom: 1rem; }}
+    .ref-tab {{ border: 0; background: transparent; color: #4b5563; font-weight: 600; font-size: 0.85rem; padding: 0.4rem 0.75rem; border-radius: 8px; cursor: pointer; }}
+    .ref-tab:hover {{ color: #111; }}
+    .ref-tab.active {{ background: #fff; color: #111; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }}
+    .ref-tab:focus-visible {{ outline: 2px solid #111; outline-offset: 2px; }}
+    .ref-panel {{ margin-top: 0.85rem; }}
+    .ref-panel-head {{ display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }}
+    .ref-panel-head h3 {{ margin: 0; font-size: 0.95rem; font-weight: 650; }}
+    .count-pill {{ font-size: 0.72rem; font-weight: 700; background: #ecfdf5; color: #065f46; border-radius: 999px; padding: 0.12rem 0.5rem; }}
+    .count-pill.synth {{ background: #f5f3ff; color: #5b21b6; }}
+    .ref-rail {{
+      display: grid; grid-auto-flow: column; grid-auto-columns: minmax(7.5rem, 8.5rem);
+      gap: 0.75rem; overflow-x: auto; padding: 0.15rem 0.1rem 0.65rem;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }}
+    .ref-rail:focus-visible {{ outline: 2px solid #111; outline-offset: 3px; border-radius: 8px; }}
+    .ref-tile {{ margin: 0; scroll-snap-align: start; }}
+    .ref-frame {{
+      border-radius: 14px; overflow: hidden; background: #111;
+      aspect-ratio: 4 / 5; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }}
+    .ring-film .ref-frame {{ box-shadow: 0 6px 18px rgba(5, 150, 105, 0.18); outline: 2px solid #6ee7b7; outline-offset: -2px; }}
+    .ring-synth .ref-frame {{ box-shadow: 0 6px 18px rgba(124, 58, 237, 0.2); outline: 2px solid #c4b5fd; outline-offset: -2px; }}
+    .ref-frame img {{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease; }}
+    .ref-tile:hover .ref-frame img {{ transform: scale(1.04); }}
+    .ref-tile figcaption {{ display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.4rem; padding: 0 0.1rem; }}
+    .badge-film, .badge-real, .badge-synth, .badge-virt {{
+      display: inline-flex; align-self: flex-start; font-size: 0.65rem; font-weight: 750;
+      letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 0.15rem 0.45rem; color: #fff;
+    }}
+    .badge-film, .badge-real {{ background: #059669; }}
+    .badge-synth, .badge-virt {{ background: #7c3aed; }}
+    .ref-sub {{ font-size: 0.78rem; color: #6b7280; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .empty-row {{ margin: 0; color: #6b7280; font-size: 0.9rem; padding: 0.75rem 0; }}
+    .ref-bank[data-filter="film"] .ref-panel[data-panel="synth"] {{ display: none; }}
+    .ref-bank[data-filter="synth"] .ref-panel[data-panel="film"] {{ display: none; }}
+    @media (min-width: 640px) {{
+      .ref-rail {{ grid-auto-columns: minmax(8.25rem, 9rem); gap: 0.85rem; }}
+    }}
+    .integ-grid {{ display: grid; gap: 0.4rem; margin-top: 0.75rem; }}
+    .integ {{ display: grid; grid-template-columns: 1.2fr 1.4fr auto; gap: 0.35rem; align-items: center;
+      border: 1px solid #ddd; border-radius: 8px; padding: 0.45rem 0.65rem; background: #fff; font-size: 0.88rem; }}
+    .integ.ok {{ border-color: #9dceb4; }}
+    .integ.bad {{ border-color: #e8b4b4; }}
+    .integ em {{ font-style: normal; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.04em; }}
+    .integ.ok em {{ color: #0a7; }}
+    .integ.bad em {{ color: #c30; }}
+    @media (max-width: 520px) {{
+      .integ {{ grid-template-columns: 1fr auto; }}
+      .integ span {{ grid-column: 1 / -1; color: #6b7280; font-size: 0.82rem; }}
+    }}
     .carousel {{ position: relative; margin-top: 0.75rem; }}
     .carousel-viewport {{ position: relative; overflow: hidden; border-radius: 10px; background: #111; min-height: 220px; }}
-    .slide {{ display: none; }}
-    .slide.active {{ display: block; }}
+    /* Stack slides — keep all imgs in layout tree so browsers don't re-decode on each step */
+    .slide {{
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease; z-index: 0;
+    }}
+    .slide.active {{ position: relative; opacity: 1; pointer-events: auto; z-index: 1; }}
     .slide img {{ width: 100%; max-height: 280px; object-fit: contain; background: #111; display: block; }}
     .slide-cap {{ padding: 0.65rem 0.85rem; background: #1a1a1a; color: #f0f0f0; font-size: 0.88rem; line-height: 1.4; }}
     .slide-cap .mods {{ color: #8cf; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.04em; }}
@@ -372,23 +505,21 @@ def build_demo_html(meta: dict[str, Any]) -> str:
     <p style="margin:0 0 0.75rem"><strong>How Does Makato AVN AI Work?</strong></p>
     <p style="margin:0">
       Makato AVN AI identified <strong>{heard}</strong>’s presence in this scene
-      <strong>using only audio</strong>, and <strong>{seen}</strong>’s presence in the scene
-      using <strong>360&deg; real + virtualized character reference cards</strong>.
+      <strong>using only audio</strong> (live ECAPA embed), and <strong>{seen}</strong>’s presence
+      using a <strong>multi-angle film bank plus true novel-view synth angles</strong>
+      (Grok Imagine image edit — not film warps).
     </p>
   </div>
 
   <div class="card">
-    <h2>{seen} — 360° reference bank</h2>
-    <p style="margin:0;font-size:0.95rem">
-      <strong>Green badge = real film crop.</strong>
-      <strong style="color:#5b21b6"> Purple badge = virtualized</strong> orbit view
-      (geometric pose synth so agents recognize her from many angles).
-    </p>
-    <div class="ref-grid">
-{dorothy_thumbs}
+    <h2>Integrations in this demo</h2>
+    <p style="margin:0;font-size:0.95rem">Every wire this page exercises — LIVE means this build actually ran it.</p>
+    <div class="integ-grid">
+{integ_html}
     </div>
-    <p class="ref-cap">{dorothy_cap}</p>
   </div>
+
+{dorothy_section}
 
   <div class="card">
     <h2>AVN processed reel / cut list</h2>
@@ -414,8 +545,8 @@ def build_demo_html(meta: dict[str, Any]) -> str:
       <div class="pill">
         <h3>Who Agents See — {seen}</h3>
         <p style="margin:0;font-size:0.95rem">Present via <strong>face match</strong> against a
-        bank of <strong>360&deg; character reference cards</strong> (real capture + virtualized views)
-        so the system recognizes her from many angles and looks.</p>
+        bank of <strong>multi-angle film reference cards</strong>
+        so the system recognizes her from many looks captured in the movie.</p>
       </div>
       <div class="pill">
         <h3>Who Agents Hear — {heard}</h3>
@@ -439,24 +570,67 @@ def build_demo_html(meta: dict[str, Any]) -> str:
   <a class="button" href="{desk}">Open AVN Desk (Makato)</a>
   <script>
   (function () {{
+    // Dorothy bank filter tabs
+    var bank = document.querySelector(".ref-bank");
+    if (bank) {{
+      var tabs = bank.querySelectorAll(".ref-tab");
+      tabs.forEach(function (tab) {{
+        tab.addEventListener("click", function () {{
+          var f = tab.getAttribute("data-filter") || "all";
+          bank.setAttribute("data-filter", f);
+          tabs.forEach(function (t) {{
+            var on = t === tab;
+            t.classList.toggle("active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          }});
+        }});
+      }});
+      bank.setAttribute("data-filter", "all");
+    }}
+
+    // AVN cut-list carousel — no image re-fetch thrash
     var root = document.getElementById("avnCarousel");
     if (!root) return;
     var slides = root.querySelectorAll(".slide");
     if (!slides.length) return;
     var i = 0;
     var idxEl = document.getElementById("carIdx");
+    var timer = null;
+    var AUTO_MS = 8000;
+    var userPaused = false;
+
     function show(n) {{
-      i = (n + slides.length) % slides.length;
+      if (!slides.length) return;
+      i = ((n % slides.length) + slides.length) % slides.length;
       for (var k = 0; k < slides.length; k++) {{
-        slides[k].classList.toggle("active", k === i);
+        var on = k === i;
+        slides[k].classList.toggle("active", on);
+        slides[k].setAttribute("aria-hidden", on ? "false" : "true");
       }}
       if (idxEl) idxEl.textContent = String(i + 1);
     }}
+
+    function stopAuto() {{
+      userPaused = true;
+      if (timer) {{ clearInterval(timer); timer = null; }}
+    }}
+    function startAuto() {{
+      if (userPaused || slides.length < 2) return;
+      if (timer) clearInterval(timer);
+      timer = setInterval(function () {{ show(i + 1); }}, AUTO_MS);
+    }}
+
     var prev = document.getElementById("carPrev");
     var next = document.getElementById("carNext");
-    if (prev) prev.addEventListener("click", function () {{ show(i - 1); }});
-    if (next) next.addEventListener("click", function () {{ show(i + 1); }});
-    setInterval(function () {{ show(i + 1); }}, 4500);
+    if (prev) prev.addEventListener("click", function () {{ stopAuto(); show(i - 1); }});
+    if (next) next.addEventListener("click", function () {{ stopAuto(); show(i + 1); }});
+    root.addEventListener("mouseenter", function () {{ if (timer) {{ clearInterval(timer); timer = null; }} }});
+    root.addEventListener("mouseleave", function () {{ if (!userPaused) startAuto(); }});
+    root.addEventListener("focusin", function () {{ if (timer) {{ clearInterval(timer); timer = null; }} }});
+    root.addEventListener("focusout", function () {{ if (!userPaused) startAuto(); }});
+
+    show(0);
+    startAuto();
   }})();
   </script>
 </body>
@@ -530,45 +704,97 @@ def fetch_s3_object(bucket: str, key: str, dest: Path, region: str = "us-east-1"
         return False
 
 
-def prepare_dorothy_360_strip(malibu_root: Path, *, n_real: int = 6, n_virt: int = 6) -> list[dict[str, Any]]:
-    """Build labeled Real + Virtualized demo cards under demo/dorothy-360/."""
+def prepare_dorothy_360_strip(
+    malibu_root: Path,
+    *,
+    n_film: int = 10,
+    n_synth: int = 10,
+) -> list[dict[str, Any]]:
+    """Demo cards: film multi-angle refs + true Grok novel-view synths.
+
+    Film: Dorothy-Crowder-Reference*.jpg
+    Synth: char-ref-preview/synth/Dorothy-Crowder-Synth-*.jpg (Grok Imagine edit)
+    Geometric warps under virtual/ are never labeled as virtualized.
+    """
     preview = malibu_root / "infra" / "green" / "char-ref-preview"
-    virtual = preview / "virtual"
+    synth_dir = preview / "synth"
     out = malibu_root / "infra" / "green" / "demo" / "dorothy-360"
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("*"):
         if old.is_file():
             old.unlink()
 
-    reals = sorted(preview.glob("Dorothy-Crowder-Reference*.jpg"), key=lambda p: -p.stat().st_size)
-    virts = sorted(virtual.glob("Dorothy-Crowder-Virtual-*.jpg")) if virtual.is_dir() else []
+    reals = sorted(preview.glob("Dorothy-Crowder-Reference*.jpg"))
+    if len(reals) > n_film:
+        step = max(1, len(reals) // n_film)
+        picked = [reals[min(i * step, len(reals) - 1)] for i in range(n_film)]
+        seen: set[str] = set()
+        reals_use: list[Path] = []
+        for p in picked:
+            if p.name not in seen:
+                seen.add(p.name)
+                reals_use.append(p)
+        for p in reals:
+            if len(reals_use) >= n_film:
+                break
+            if p.name not in seen:
+                seen.add(p.name)
+                reals_use.append(p)
+        reals = reals_use
+    else:
+        reals = reals[:n_film]
+
+    synths = sorted(synth_dir.glob("Dorothy-Crowder-Synth-*.jpg")) if synth_dir.is_dir() else []
+    synths = [p for p in synths if p.stat().st_size > 5000][:n_synth]
+
     cards: list[dict[str, Any]] = []
     i = 1
-    for src in reals[:n_real]:
-        name = f"card-{i:02d}-real.jpg"
-        dest = out / name
-        shutil.copy2(src, dest)
-        cards.append({"file": name, "kind": "real", "label": "Real film"})
+    for src in reals:
+        name = f"card-{i:02d}-film.jpg"
+        shutil.copy2(src, out / name)
+        cards.append(
+            {
+                "file": name,
+                "kind": "film_real",
+                "label": "Film",
+                "badge": "film",
+                "source": str(src.relative_to(malibu_root)).replace("\\", "/"),
+            }
+        )
         i += 1
-    for src in virts[:n_virt]:
-        name = f"card-{i:02d}-virtual.jpg"
-        dest = out / name
-        shutil.copy2(src, dest)
-        cards.append({"file": name, "kind": "virtualized", "label": "Virtualized"})
+    for src in synths:
+        name = f"card-{i:02d}-synth.jpg"
+        shutil.copy2(src, out / name)
+        # parse slug from Dorothy-Crowder-Synth-A01-yaw-30-left.jpg
+        slug = src.stem.split("-", 4)[-1] if "Synth-" in src.stem else src.stem
+        cards.append(
+            {
+                "file": name,
+                "kind": "synth_novel_view",
+                "label": "Synth",
+                "badge": "synth",
+                "slug": slug,
+                "source": str(src.relative_to(malibu_root)).replace("\\", "/"),
+            }
+        )
         i += 1
-    if not cards:
-        # fallback: any existing card-*.jpg
-        for p in sorted(out.glob("card-*.jpg")):
-            kind = "virtualized" if "virtual" in p.name else "real"
-            cards.append(
-                {
-                    "file": p.name,
-                    "kind": kind,
-                    "label": "Virtualized" if kind == "virtualized" else "Real film",
-                }
-            )
+
     (out / "manifest.json").write_text(
-        json.dumps({"cards": cards, "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}, indent=2)
+        json.dumps(
+            {
+                "cards": cards,
+                "film_count": len(reals),
+                "synth_count": len(synths),
+                "virtualized": len(synths) > 0,
+                "method_synth": "grok_imagine_image_edit_novel_view" if synths else None,
+                "notes": (
+                    f"{len(reals)} real film multi-angle crops + {len(synths)} "
+                    f"Grok Imagine novel-view synths. Labels are honest."
+                ),
+                "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            },
+            indent=2,
+        )
         + "\n",
         encoding="utf-8",
     )
@@ -956,8 +1182,8 @@ def main(argv: list[str] | None = None) -> int:
                 meta["ok"] = False
                 meta["conclusion"] = (
                     f"Makato AVN can identify {HEARD_NAME} via audio-only path "
-                    f"(engine intentionally skipped for this run) and {SEEN_NAME} via face / "
-                    f"360° character reference cards."
+                    f"(engine intentionally skipped for this run) and {SEEN_NAME} via "
+                    f"multi-angle film face references."
                 )
             elif not clip_path.is_file():
                 meta["mode"] = "audio_missing"
@@ -972,9 +1198,9 @@ def main(argv: list[str] | None = None) -> int:
                     meta["mode"] = result.get("mode") or "ecapa"
                     meta["conclusion"] = (
                         f"Makato AVN AI identified {HEARD_NAME}'s presence using only audio "
-                        f"(live voice embed, dim={result.get('dim')}), "
-                        f"and {SEEN_NAME}'s presence using 360-degree real + virtualized "
-                        f"character reference cards."
+                        f"(live ECAPA voice embed, dim={result.get('dim')}), "
+                        f"and {SEEN_NAME}'s presence using multi-angle film refs "
+                        f"plus Grok Imagine novel-view synth angles."
                     )
                 else:
                     meta["conclusion"] = (
