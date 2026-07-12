@@ -1,9 +1,16 @@
 {
-  "endpoint": "maliburoad-voice-embed",
-  "cost_note": "Stop billing: pwsh scripts/deploy-voice-embed-endpoint.ps1 -DeleteEndpoint -SkipBuild",
-  "completed_at": "2026-07-12T02:23:09.3650503Z",
+  "image": "371397508650.dkr.ecr.us-east-1.amazonaws.com/maliburoad-voice-embed:latest",
+  "research": "infra/sagemaker/voice-embed/RESEARCH-NOTES.md",
+  "base_dlc": "pytorch-inference:2.5.1-cpu-py311-ubuntu22.04-sagemaker",
   "instance": "ml.m5.xlarge",
-  "voice_embed_endpoint_env": "maliburoad-voice-embed",
-  "build": "codebuild",
-  "image": "371397508650.dkr.ecr.us-east-1.amazonaws.com/maliburoad-voice-embed:latest"
+  "endpoint": "maliburoad-voice-embed",
+  "amp_shim": false,
+  "completed_at": "2026-07-12T02:36:15.6809836Z",
+  "smoke": {
+    "dim": 192,
+    "backend": "speechbrain_ecapa",
+    "at": "2026-07-12T02:36:15.6641734Z"
+  },
+  "cost_note": "Stop billing: pwsh scripts/deploy-voice-embed-endpoint.ps1 -DeleteEndpoint -SkipBuild",
+  "build": "codebuild"
 }

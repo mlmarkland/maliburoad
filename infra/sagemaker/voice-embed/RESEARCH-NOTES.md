@@ -78,17 +78,11 @@ Only for staying on 2.1 DLC; prefer A.
 
 ### Verified live (2026-07-12)
 
-- **Base:** DLC `2.1.0-cpu-py310-ubuntu20.04-sagemaker`  
-- **Shim:** `torch.amp.custom_fwd/bwd` accept `device_type`, delegate to `torch.cuda.amp` (see `inference.py`)  
+- **Interim (shim era):** DLC `2.1.0-cpu-py310` + device_type shim → smoke dim=192  
+- **Current (hardening):** DLC **`2.5.1-cpu-py311-ubuntu22.04-sagemaker`** — native `torch.amp.custom_fwd`; **shim removed**  
 - **Smoke:** short 16 kHz mono WAV → `backend=speechbrain_ecapa`, **dim=192**  
 - **Build:** CodeBuild only  
-
-### Preferred hardening (next change, not thrash)
-
-1. Rebase to AWS DLC `2.5.1-cpu-py311-ubuntu22.04-sagemaker` (native amp API; drop shim).  
-2. Keep SpeechBrain `>=1.0.2` + HF ECAPA.  
-3. Same handlers + CodeBuild.  
-4. Smoke same short WAV.
+- **Tag SSOT:** AWS ML blog / ECR paths `pytorch-inference:2.5.1-cpu-py311-ubuntu22.04-sagemaker`
 
 ## Explicit non-goals for this fix
 

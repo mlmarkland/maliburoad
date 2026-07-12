@@ -2,6 +2,8 @@
 
 **No local Docker.** Image builds run in **AWS CodeBuild** (privileged Linux container). Laptop only needs AWS CLI + markland-deploy.
 
+**Base DLC:** `pytorch-inference:2.5.1-cpu-py311-ubuntu22.04-sagemaker` (native AMP; no shim).
+
 **Research:** see `RESEARCH-NOTES.md` (SpeechBrain vs Torch AMP, AWS DLC tags, BYOC alternative). Do not thrash redeploys without reading it.
 
 Async (or sync) SageMaker endpoint serving **SpeechBrain ECAPA-TDNN** speaker
@@ -97,3 +99,4 @@ pwsh scripts/deploy-voice-embed-endpoint.ps1 -DeleteEndpoint -SkipBuild
 - Prefer **async batch enroll** after IdentityLinker face↔spk binds (P3.2).
 - Hitl / flags: keep `run_voice_enroll: false` until audio + IAM + endpoint verified.
 - Default instance `ml.m5.xlarge` (~$0.23/hr). Delete when idle.
+
